@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resident Evil - Survival</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b0a;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.game {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    background:
+        linear-gradient(#0008, #000b),
+        radial-gradient(ellipse at center, #344037 0%, #101812 55%, #050706 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.menu {
+    text-align: center;
+    z-index: 2;
+}
+
+h1 {
+    color: #a51d1d;
+    font-size: clamp(35px, 8vw, 75px);
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px #8b0000;
+}
+
+.subtitle {
+    color: #aaa;
+    letter-spacing: 5px;
+    margin: 15px 0 35px;
+}
+
+button {
+    padding: 15px 35px;
+    background: #751414;
+    color: white;
+    border: 1px solid #b52a2a;
+    font-size: 17px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #b51e1e;
+    box-shadow: 0 0 20px #a00;
+}
+
+.info {
+    position: absolute;
+    bottom: 20px;
+    color: #666;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+#gameCanvas {
+    display: none;
+    background: #111;
+    width: min(95vw, 900px);
+    height: min(75vh, 600px);
+    border: 2px solid #444;
+}
+
+.hud {
+    display: none;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 3;
+    font-size: 16px;
+    line-height: 2;
+}
+
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="game">
+
+    <div class="menu" id="menu">
+        <h1>RESIDENT EVIL</h1>
+        <div class="subtitle">SURVIVAL HORROR</div>
+        <button onclick="startGame()">INICIAR JOGO</button>
+        <div class="info">A SOBREVIVÊNCIA É SUA ÚNICA OPÇÃO</div>
+    </div>
+
+    <div class="hud" id="hud">
+        <div>VIDA: <span id="health">100</span>%</div>
+        <div>MUNIÇÃO: <span id="ammo">12</span></div>
+        <div>ZUMBIS ELIMINADOS: <span id="kills">0</span></div>
+    </div>
+
+    <canvas id="gameCanvas" width="900" height="600"></canvas>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player;
+let zombies = [];
+let bullets = [];
+let health = 100;
+let ammo = 12;
+let kills = 0;
+let running = false;
+let keys = {};
+let frame = 0;
+
+function startGame() {
+
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("hud").style.display = "block";
+    canvas.style.display = "block";
+
+    player = {
+        x: 450,
+        y: 300,
+        size: 24,
+        speed: 4
+    };
+
+    zombies = [];
+    bullets = [];
+    health = 100;
+    ammo = 12;
+    kills = 0;
+    frame = 0;
+
+    running = true;
+
+    updateHUD();
+    loop();
+}
+
+document.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+
+    if (e.key === " ") {
+        shoot();
+        e.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+function shoot() {
+
+    if (!running || ammo <= 0) return;
+
+    ammo--;
+
+    let nearest = null;
+    let minDistance = Infinity;
+
+    zombies.forEach(z => {
+        let distance = Math.hypot(
+            z.x - player.x,
+            z.y - player.y
+        );
+
+        if (distance < minDistance) {
+            minDistance = distance;
+            nearest = z;
+        }
+    });
+
+    if (nearest) {
+
+        let angle = Math.atan2(
+            nearest.y - player.y,
+            nearest.x - player.x
+        );
+
+        bullets.push({
+            x: player.x,
+            y: player.y,
+            dx: Math.cos(angle) * 10,
+            dy: Math.sin(angle) * 10
+        });
+    }
+
+    updateHUD();
+}
+
+function spawnZombie() {
+
+    let side = Math.floor(Math.random() * 4);
+    let x, y;
+
+    if (side === 0) {
+        x = Math.random() * 900;
+        y = -20;
+    } else if (side === 1) {
+        x = 920;
+        y = Math.random() * 600;
+    } else if (side === 2) {
+        x = Math.random() * 900;
+        y = 620;
+    } else {
+        x = -20;
+        y = Math.random() * 600;
+    }
+
+    zombies.push({
+        x: x,
+        y: y,
+        size: 25,
+        speed: 0.8 + Math.random() * 0.5
+    });
+}
+
+function update() {
+
+    if (keys["w"] || keys["arrowup"]) player.y -= player.speed;
+    if (keys["s"] || keys["arrowdown"]) player.y += player.speed;
+    if (keys["a"] || keys["arrowleft"]) player.x -= player.speed;
+    if (keys["d"] || keys["arrowright"]) player.x += player.speed;
+
+    player.x = Math.max(15, Math.min(885, player.x));
+    player.y = Math.max(15, Math.min(585, player.y));
+
+    zombies.forEach(z => {
+
+        let angle = Math.atan2(
+            player.y - z.y,
+            player.x - z.x
+        );
+
+        z.x += Math.cos(angle) * z.speed;
+        z.y += Math.sin(angle) * z.speed;
+
+        if (
+            Math.hypot(z.x - player.x, z.y - player.y) < 35
+        ) {
+            health -= 0.2;
+        }
+    });
+
+    bullets.forEach(b => {
+        b.x += b.dx;
+        b.y += b.dy;
+    });
+
+    bullets = bullets.filter(b =>
+        b.x > 0 && b.x < 900 &&
+        b.y > 0 && b.y < 600
+    );
+
+    bullets.forEach(b => {
+
+        zombies.forEach(z => {
+
+            if (
+                Math.hypot(b.x - z.x, b.y - z.y) < 25 &&
+                !z.dead
+            ) {
+                z.dead = true;
+                b.dead = true;
+                kills++;
+            }
+        });
+    });
+
+    zombies = zombies.filter(z => !z.dead);
+    bullets = bullets.filter(b => !b.dead);
+
+    if (frame % 100 === 0) {
+        spawnZombie();
+    }
+
+    frame++;
+
+    if (health <= 0) {
+        gameOver();
+    }
+
+    updateHUD();
+}
+
+function draw() {
+
+    ctx.fillStyle = "#172018";
+    ctx.fillRect(0, 0, 900, 600);
+
+    // Cenário
+    ctx.strokeStyle = "#26352a";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 900; i += 60) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 600);
+        ctx.stroke();
+    }
+
+    for (let i = 0; i < 600; i += 60) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(900, i);
+        ctx.stroke();
+    }
+
+    // Zumbis
+    zombies.forEach(z => {
+
+        ctx.fillStyle = "#71834a";
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#a00";
+        ctx.fillRect(z.x - 8, z.y - 5, 5, 5);
+        ctx.fillRect(z.x + 5, z.y - 5, 5, 5);
+    });
+
+    // Jogador
+    ctx.fillStyle = "#d6d6d6";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#222";
+    ctx.fillRect(player.x - 5, player.y - 5, 10, 10);
+
+    // Tiros
+    bullets.forEach(b => {
+
+        ctx.fillStyle = "#ffd45c";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function updateHUD() {
+
+    document.getElementById("health").textContent =
+        Math.max(0, Math.floor(health));
+
+    document.getElementById("ammo").textContent = ammo;
+
+    document.getElementById("kills").textContent = kills;
+}
+
+function loop() {
+
+    if (!running) return;
+
+    update();
+    draw();
+
+    requestAnimationFrame(loop);
+}
+
+function gameOver() {
+
+    running = false;
+
+    ctx.fillStyle = "#000b";
+    ctx.fillRect(0, 0, 900, 600);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#a51d1d";
+    ctx.font = "bold 55px Arial";
+    ctx.fillText("GAME OVER", 450, 270);
+
+    ctx.fillStyle = "white";
+    ctx.font = "22px Arial";
+    ctx.fillText("Zumbis eliminados: " + kills, 450, 320);
+
+    ctx.font = "18px Arial";
+    ctx.fillText("Atualize a página para jogar novamente", 450, 370);
+}
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
