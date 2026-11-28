@@ -1,99 +1,105 @@
-let produtos = [];
-let opcao;
 
-do {
-    opcao = Number(prompt(
-        "===== SISTEMA DE ESTOQUE =====\n" +
-        "1 - Cadastrar novo produto\n" +
-        "2 - Listar produtos cadastrados\n" +
-        "3 - Alterar valor de um produto\n" +
-        "4 - Alterar quantidade de um produto\n" +
-        "0 - Sair"
-    ));
+let carrinho = [];
 
-    switch (opcao) {
+function adicionar(nome, preco) {
+    let produto = carrinho.find(p => p.nome === nome);
 
-        case 1:
-            let codigo = Number(prompt("Digite o código do produto:"));
-            let descricao = prompt("Digite a descrição do produto:");
-            let quantidade = Number(prompt("Digite a quantidade:"));
-            let valor = Number(prompt("Digite o valor do produto:"));
-
-            produtos.push({
-                codigo: codigo,
-                descricao: descricao,
-                quantidade: quantidade,
-                valor: valor
-            });
-
-            alert("Produto cadastrado com sucesso!");
-            break;
-
-        case 2:
-            if (produtos.length === 0) {
-                alert("Nenhum produto cadastrado!");
-            } else {
-                let lista = "===== PRODUTOS CADASTRADOS =====\n";
-
-                for (let i = 0; i < produtos.length; i++) {
-                    lista +=
-                        "\nCódigo: " + produtos[i].codigo +
-                        "\nDescrição: " + produtos[i].descricao +
-                        "\nQuantidade: " + produtos[i].quantidade +
-                        "\nValor: R$ " + produtos[i].valor +
-                        "\n-------------------------";
-                }
-
-                alert(lista);
-            }
-            break;
-
-        case 3:
-            let codValor = Number(prompt("Digite o código do produto:"));
-            let encontradoValor = false;
-
-            for (let i = 0; i < produtos.length; i++) {
-                if (produtos[i].codigo === codValor) {
-                    let novoValor = Number(prompt("Digite o novo valor:"));
-                    produtos[i].valor = novoValor;
-
-                    alert("Valor alterado com sucesso!");
-                    encontradoValor = true;
-                    break;
-                }
-            }
-
-            if (!encontradoValor) {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 4:
-            let codQuantidade = Number(prompt("Digite o código do produto:"));
-            let encontradoQuantidade = false;
-
-            for (let i = 0; i < produtos.length; i++) {
-                if (produtos[i].codigo === codQuantidade) {
-                    let novaQuantidade = Number(prompt("Digite a nova quantidade:"));
-                    produtos[i].quantidade = novaQuantidade;
-
-                    alert("Quantidade alterada com sucesso!");
-                    encontradoQuantidade = true;
-                    break;
-                }
-            }
-
-            if (!encontradoQuantidade) {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 0:
-            alert("Sistema encerrado!");
-            break;
-
-        default:
-            alert("Opção inválida!");
+    if (produto) {
+        produto.quantidade++;
+    } else {
+        carrinho.push({
+            nome: nome,
+            preco: preco,
+            quantidade: 1
+        });
     }
 
-} while (opcao !== 0);
+    atualizarCarrinho();
+}
+
+function aumentar(index) {
+    carrinho[index].quantidade++;
+    atualizarCarrinho();
+}
+
+function diminuir(index) {
+    if (carrinho[index].quantidade > 1) {
+        carrinho[index].quantidade--;
+    } else {
+        carrinho.splice(index, 1);
+    }
+
+    atualizarCarrinho();
+}
+
+function remover(index) {
+    carrinho.splice(index, 1);
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    let lista = document.getElementById("lista");
+    let total = 0;
+    let contador = 0;
+
+    lista.innerHTML = "";
+
+    carrinho.forEach((produto, index) => {
+        let subtotal = produto.preco * produto.quantidade;
+
+        total += subtotal;
+        contador += produto.quantidade;
+
+        lista.innerHTML += `
+            <div class="item">
+                <div>
+                    <strong>${produto.nome}</strong>
+                    <p>R$ ${produto.preco.toFixed(2).replace(".", ",")}</p>
+                </div>
+
+                <div class="quantidade">
+                    <button onclick="diminuir(${index})">-</button>
+
+                    <strong>${produto.quantidade}</strong>
+
+                    <button onclick="aumentar(${index})">+</button>
+                </div>
+
+                <strong>
+                    R$ ${subtotal.toFixed(2).replace(".", ",")}
+                </strong>
+
+                <button class="remover"
+                    onclick="remover(${index})">
+                    Remover
+                </button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText =
+        total.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+    document.getElementById("contador").innerText = contador;
+}
+
+function mostrarCarrinho() {
+    document.getElementById("carrinho").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function finalizarCompra() {
+    if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio!");
+        return;
+    }
+
+    alert("Compra simulada com sucesso!");
+
+    carrinho = [];
+    atualizarCarrinho();
+}
