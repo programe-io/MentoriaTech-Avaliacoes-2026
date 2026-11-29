@@ -8,55 +8,133 @@
   <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
 </head>
 <body>
-  <pre><code class="language-javascript">// Array que vai guardar o conjunto de todas as tarefas
-let tarefas = [];
-let geradorCodigo = 0;
+  <pre><code class="language-javascript">let tarefas = [];
+let codigo = 1;
+let tarefaEditando = null;
 
-function validarDadosTarefa(titulo, prioridade){
-    if(titulo.length &lt; 5){
-        throw new Error('O título deve ter no mínimo 5 caracteres');
+const titulo = document.getElementById("titulo");
+const prioridade = document.getElementById("prioridade");
+const lista = document.getElementById("listaTarefas");
+const btAdd = document.getElementById("btAdd");
+
+btAdd.addEventListener("click", adicionarTarefa);
+
+function adicionarTarefa() {
+    let nome = titulo.value.trim();
+    let nivel = Number(prioridade.value);
+
+    if (nome.length &lt; 5) {
+        alert("O título deve ter no mínimo 5 caracteres!");
+        return;
     }
 
-    if(prioridade &lt; 1 || prioridade &gt; 3){
-        throw new Error('Informe uma prioridade entre 1 e 3');
+    if (![1, 2, 3].includes(nivel)) {
+        alert("Prioridade inválida!");
+        return;
+    }
+
+    if (tarefaEditando !== null) {
+        let tarefa = tarefas.find(t =&gt; t.codigo === tarefaEditando);
+
+        tarefa.titulo = nome;
+        tarefa.prioridade = nivel;
+
+        tarefaEditando = null;
+        btAdd.textContent = "Cadastrar Tarefa";
+
+    } else {
+        tarefas.push({
+            codigo: codigo++,
+            titulo: nome,
+            prioridade: nivel,
+            concluida: false
+        });
+    }
+
+    titulo.value = "";
+    prioridade.value = "1";
+
+    listarTarefas();
+}
+
+function listarTarefas() {
+    lista.innerHTML = "";
+
+    tarefas.forEach(tarefa =&gt; {
+        let item = document.createElement("li");
+
+        item.innerHTML = `
+            &lt;strong&gt;Código:&lt;/strong&gt; ${tarefa.codigo}&lt;br&gt;
+            &lt;strong&gt;Título:&lt;/strong&gt; ${tarefa.titulo}&lt;br&gt;
+            &lt;strong&gt;Prioridade:&lt;/strong&gt; ${tarefa.prioridade}
+            (${tarefa.prioridade == 1 ? "Alta" : tarefa.prioridade == 2 ? "Média" : "Baixa"})&lt;br&gt;
+            &lt;strong&gt;Status:&lt;/strong&gt;
+            ${tarefa.concluida ? "Concluída" : "Pendente"}&lt;br&gt;&lt;br&gt;
+
+            &lt;button onclick="concluirTarefa(${tarefa.codigo})"&gt;
+                Concluir
+            &lt;/button&gt;
+
+            &lt;button onclick="editarTarefa(${tarefa.codigo})"&gt;
+                Editar Tarefa
+            &lt;/button&gt;
+
+            &lt;button onclick="alterarPrioridade(${tarefa.codigo})"&gt;
+                Alterar Prioridade
+            &lt;/button&gt;
+        `;
+
+        lista.appendChild(item);
+    });
+}
+
+function concluirTarefa(codigo) {
+    let tarefa = tarefas.find(t =&gt; t.codigo === codigo);
+
+    if (tarefa) {
+        tarefa.concluida = true;
+        listarTarefas();
     }
 }
 
-function buscarTarefa(codigoTarefa){
-    const tarefaBuscada = tarefas.find(t =&gt; t.codigo === codigoTarefa);
+function editarTarefa(codigo) {
+    let tarefa = tarefas.find(t =&gt; t.codigo === codigo);
 
-    if(!tarefaBuscada){
-        throw new Error('Código de tarefa não encontrado');
+    if (tarefa) {
+        titulo.value = tarefa.titulo;
+        prioridade.value = tarefa.prioridade;
+
+        tarefaEditando = codigo;
+        btAdd.textContent = "Salvar Alterações";
+
+        titulo.focus();
     }
-
-    return tarefaBuscada;
 }
 
-function cadastrarTarefa(titulo, prioridade){
-    validarDadosTarefa(titulo, prioridade);
+function alterarPrioridade(codigo) {
+    let tarefa = tarefas.find(t =&gt; t.codigo === codigo);
 
-    let tarefa = {
-        'codigo': ++geradorCodigo,
-        'titulo': titulo,
-        'prioridade': prioridade,
-        'status': true
+    if (tarefa) {
+        let novaPrioridade = prompt(
+            "Digite a nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa",
+            tarefa.prioridade
+        );
+
+        if (novaPrioridade === null) return;
+
+        novaPrioridade = Number(novaPrioridade);
+
+        if (![1, 2, 3].includes(novaPrioridade)) {
+            alert("Digite uma prioridade válida: 1, 2 ou 3!");
+            return;
+        }
+
+        tarefa.prioridade = novaPrioridade;
+
+        listarTarefas();
+
+        alert("Prioridade alterada com sucesso!");
     }
-
-    tarefas.push(tarefa);
-}
-
-function listarTarefas(){
-    return tarefas;
-}
-
-function concluirTarefa(codigo){
-    let tarefa = buscarTarefa(codigo);
-
-    if(tarefa.status === false){
-        throw new Error('Tarefa já estava como concluída');
-    }
-
-    tarefa.status = false;
 }</code></pre>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script>hljs.highlightAll();</script>
