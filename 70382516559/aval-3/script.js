@@ -1,35 +1,55 @@
 
-document.addEventListener("DOMContentLoaded", function() {
-    const formulario = document.getElementById("imcForm");
-    const resultado = document.getElementById("resultado");
+const formulario = document.getElementById("imcForm");
+const resultado = document.getElementById("resultado");
 
-    formulario.addEventListener("submit", function(event) {
-        event.preventDefault();
+formulario.addEventListener("submit", function(event) {
 
-        const nome = document.getElementById("nome").value.trim();
-        const peso = Number(document.getElementById("peso").value);
-        const altura = Number(document.getElementById("altura").value);
+    event.preventDefault();
 
-        if (!nome || !Number.isFinite(peso) ||
-            !Number.isFinite(altura) || peso <= 0 || altura <= 0) {
-            alert("Preencha todos os campos corretamente!");
-            return;
-        }
+    // Capturar os dados
+    const nome = document.getElementById("nome").value.trim();
+    const peso = Number(document.getElementById("peso").value);
+    const altura = Number(document.getElementById("altura").value);
 
-        const imc = peso / (altura * altura);
-
+    // Validar os campos
+    if (
+        nome === "" ||
+        !Number.isFinite(peso) ||
+        !Number.isFinite(altura) ||
+        peso <= 0 ||
+        altura <= 0
+    ) {
         resultado.innerHTML = `
-            <div class="result-icon">📊</div>
-            <h2>Resultado do cálculo</h2>
-            <p id="nomeResultado"></p>
-            <h2 id="valorIMC"></h2>
-            <p>Cálculo realizado com sucesso!</p>
+            <p class="mensagem">
+                Preencha todos os campos com dados válidos.
+            </p>
         `;
+        return;
+    }
 
-        document.getElementById("nomeResultado").textContent =
-            "Participante: " + nome;
+    // Calcular o IMC
+    const imc = peso / (altura * altura);
 
-        document.getElementById("valorIMC").textContent =
-            imc.toFixed(2);
-    });
+    // Exibir o resultado
+    resultado.innerHTML = `
+        <h3>Resultado do cálculo</h3>
+
+        <p class="mensagem">
+            Paciente: <strong>${nome.replace(/[&<>"']/g, "")}</strong>
+        </p>
+
+        <p class="mensagem">Seu IMC calculado foi:</p>
+
+        <div class="valor">${imc.toFixed(2)}</div>
+
+        <p class="mensagem">
+            Cálculo realizado com sucesso!
+        </p>
+
+        <p class="mensagem">
+            Para adolescentes, a interpretação do IMC
+            depende da idade e do sexo.
+        </p>
+    `;
+
 });
