@@ -1,0 +1,378 @@
+//2
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Tarefas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .mensagem {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .erro {
+            color: red;
+        }
+
+        .sucesso {
+            color: green;
+        }
+
+        .concluida {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pendente {
+            color: #d97706;
+            font-weight: bold;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Gerenciamento de Tarefas</h1>
+
+        <h2>Cadastrar Tarefa</h2>
+
+        <form id="formTarefa">
+            <input
+                type="text"
+                id="titulo"
+                placeholder="Título da tarefa"
+                required
+            >
+
+            <select id="prioridade" required>
+                <option value="">Selecione a prioridade</option>
+                <option value="1">1 - Baixa</option>
+                <option value="2">2 - Média</option>
+                <option value="3">3 - Alta</option>
+            </select>
+
+            <button type="submit">Cadastrar Tarefa</button>
+        </form>
+
+        <h2>Concluir Tarefa</h2>
+
+        <form id="formConcluir">
+            <input
+                type="number"
+                id="codigoConcluir"
+                placeholder="Código da tarefa"
+                min="1"
+                required
+            >
+
+            <button type="submit">Concluir Tarefa</button>
+        </form>
+
+        <h2>Alterar Prioridade</h2>
+
+        <form id="formPrioridade">
+            <input
+                type="number"
+                id="codigoPrioridade"
+                placeholder="Código da tarefa"
+                min="1"
+                required
+            >
+
+            <select id="novaPrioridade" required>
+                <option value="">Selecione a nova prioridade</option>
+                <option value="1">1 - Baixa</option>
+                <option value="2">2 - Média</option>
+                <option value="3">3 - Alta</option>
+            </select>
+
+            <button type="submit">Alterar Prioridade</button>
+        </form>
+
+        <div id="mensagem" class="mensagem"></div>
+
+        <h2>Lista de Tarefas</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Título</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="listaTarefas"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        /* Array que vai guardar o conjunto de todas as tarefas */
+        let tarefas = [];
+        let geradorCodigo = 0;
+
+        function validarDadosTarefa(titulo, prioridade) {
+
+            if (titulo.length < 5) {
+                throw new Error(
+                    'O título deve ter no mínimo 5 caracteres'
+                );
+            }
+
+            if (prioridade < 1 || prioridade > 3) {
+                throw new Error(
+                    'Informe uma prioridade entre 1 e 3'
+                );
+            }
+        }
+
+        function buscarTarefa(codigoTarefa) {
+
+            const tarefaBuscada = tarefas.find(
+                t => t.codigo === codigoTarefa
+            );
+
+            if (!tarefaBuscada) {
+                throw new Error('Código de tarefa não encontrado');
+            }
+
+            return tarefaBuscada;
+        }
+
+        function cadastrarTarefa(titulo, prioridade) {
+
+            validarDadosTarefa(titulo, prioridade);
+
+            let tarefa = {
+                codigo: ++geradorCodigo,
+                titulo: titulo,
+                prioridade: prioridade,
+                status: true
+            };
+
+            tarefas.push(tarefa);
+
+            listarTarefas();
+        }
+
+        function listarTarefas() {
+
+            const tabela = document.getElementById("listaTarefas");
+
+            tabela.innerHTML = "";
+
+            tarefas.forEach(tarefa => {
+
+                const linha = document.createElement("tr");
+
+                let prioridadeTexto = {
+                    1: "Baixa",
+                    2: "Média",
+                    3: "Alta"
+                };
+
+                linha.innerHTML = `
+                    <td>${tarefa.codigo}</td>
+                    <td>${tarefa.titulo}</td>
+                    <td>${prioridadeTexto[tarefa.prioridade]}</td>
+                    <td class="${tarefa.status ? 'pendente' : 'concluida'}">
+                        ${tarefa.status ? 'Pendente' : 'Concluída'}
+                    </td>
+                `;
+
+                tabela.appendChild(linha);
+            });
+
+            return tarefas;
+        }
+
+        function concluirTarefa(codigo) {
+
+            let tarefa = buscarTarefa(codigo);
+
+            if (tarefa.status === false) {
+                throw new Error('Tarefa já estava como concluída');
+            }
+
+            tarefa.status = false;
+
+            listarTarefas();
+        }
+
+        function alterarPrioridade(codigo, novaPrioridade) {
+
+            let tarefa = buscarTarefa(codigo);
+
+            validarDadosTarefa(tarefa.titulo, novaPrioridade);
+
+            tarefa.prioridade = novaPrioridade;
+
+            listarTarefas();
+        }
+
+        function exibirMensagem(texto, tipo) {
+
+            const mensagem = document.getElementById("mensagem");
+
+            mensagem.textContent = texto;
+            mensagem.className = "mensagem " + tipo;
+        }
+
+        // Cadastro de tarefas
+        document.getElementById("formTarefa")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                try {
+
+                    const titulo = document
+                        .getElementById("titulo").value.trim();
+
+                    const prioridade = Number(
+                        document.getElementById("prioridade").value
+                    );
+
+                    cadastrarTarefa(titulo, prioridade);
+
+                    exibirMensagem(
+                        "Tarefa cadastrada com sucesso!",
+                        "sucesso"
+                    );
+
+                    this.reset();
+
+                } catch (error) {
+                    exibirMensagem(error.message, "erro");
+                }
+            });
+
+        // Concluir tarefas
+        document.getElementById("formConcluir")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                try {
+
+                    const codigo = Number(
+                        document.getElementById("codigoConcluir").value
+                    );
+
+                    concluirTarefa(codigo);
+
+                    exibirMensagem(
+                        "Tarefa concluída com sucesso!",
+                        "sucesso"
+                    );
+
+                    this.reset();
+
+                } catch (error) {
+                    exibirMensagem(error.message, "erro");
+                }
+            });
+
+        // Alterar prioridade
+        document.getElementById("formPrioridade")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                try {
+
+                    const codigo = Number(
+                        document.getElementById("codigoPrioridade").value
+                    );
+
+                    const prioridade = Number(
+                        document.getElementById("novaPrioridade").value
+                    );
+
+                    alterarPrioridade(codigo, prioridade);
+
+                    exibirMensagem(
+                        "Prioridade alterada com sucesso!",
+                        "sucesso"
+                    );
+
+                    this.reset();
+
+                } catch (error) {
+                    exibirMensagem(error.message, "erro");
+                }
+            });
+
+        // Inicialização
+        listarTarefas();
+
+    </script>
+
+</body>
+</html>
