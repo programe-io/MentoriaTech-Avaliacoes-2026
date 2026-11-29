@@ -1,3 +1,30 @@
+/* Configurações e Referências do DOM */
+const CHAVE_PESSOAS = "cadastro_imc_pessoas";
+let pessoas = [];
+let contadorCodigo = 0;
+
+const formPessoa = document.getElementById("formPessoa");
+const inputNome = document.getElementById("inputNome");
+const inputIdade = document.getElementById("inputIdade");
+const inputAltura = document.getElementById("inputAltura");
+const inputPeso = document.getElementById("inputPeso");
+const mensagemErro = document.getElementById("mensagemErro");
+const tabelaPessoas = document.getElementById("tabelaPessoas");
+
+function gerarCodigo() {
+  contadorCodigo += 1;
+  return contadorCodigo;
+}
+
+function lerFormulario() {
+  return {
+    nome: inputNome.value.trim(),
+    idade: Number(inputIdade.value),
+    altura: Number(inputAltura.value),
+    peso: Number(inputPeso.value)
+  };
+}
+
 /* Funções de Negócio */
 function calcularImc(peso, altura) {
   return peso / (altura * altura);
@@ -97,10 +124,9 @@ function criarCelula(texto) {
 function criarLinha(pessoa) {
   const imc = calcularImc(pessoa.peso, pessoa.altura);
   const classificacao = classificarImc(imc);
-
   const tr = document.createElement("tr");
-  tr.dataset.id = pessoa.id;
 
+  tr.dataset.id = pessoa.id;
   tr.appendChild(criarCelula(pessoa.nome));
   tr.appendChild(criarCelula(pessoa.idade));
   tr.appendChild(criarCelula(formatar(pessoa.altura, 2) + " m"));
@@ -119,18 +145,16 @@ function criarLinha(pessoa) {
 
 function render() {
   tabelaPessoas.innerHTML = "";
-
   if (pessoas.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 7;
+    td.colSpan = 6;
     td.classList.add("vazio");
     td.textContent = "Nenhuma pessoa cadastrada ainda.";
     tr.appendChild(td);
     tabelaPessoas.appendChild(tr);
     return;
   }
-
   pessoas.forEach((pessoa) => {
     tabelaPessoas.appendChild(criarLinha(pessoa));
   });
