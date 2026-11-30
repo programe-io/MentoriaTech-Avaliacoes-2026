@@ -1,22 +1,25 @@
 
-// SISTEMA DE CONTROLE DE IMC
+const formulario = document.getElementById("imcForm");
 
-// Receber os dados do paciente
-let nome = prompt("Digite o nome do paciente:");
-let peso = Number(prompt("Digite o peso em kg:"));
-let altura = Number(prompt("Digite a altura em metros:"));
+formulario.addEventListener("submit", function(event) {
+    event.preventDefault();
 
-// Validar os dados
-if (
-    nome === null ||
-    nome.trim() === "" ||
-    !Number.isFinite(peso) ||
-    !Number.isFinite(altura) ||
-    peso <= 0 ||
-    altura <= 0
-) {
-    alert("Erro: informe nome, peso e altura válidos!");
-} else {
+    // Receber os dados
+    let nome = document.getElementById("nome").value.trim();
+    let peso = Number(document.getElementById("peso").value);
+    let altura = Number(document.getElementById("altura").value);
+
+    // Validar os dados
+    if (
+        nome === "" ||
+        !Number.isFinite(peso) ||
+        !Number.isFinite(altura) ||
+        peso <= 0 ||
+        altura <= 0
+    ) {
+        alert("Informe dados válidos!");
+        return;
+    }
 
     // Calcular o IMC
     let imc = peso / (altura * altura);
@@ -34,13 +37,15 @@ if (
         classificacao = "Obesidade";
     }
 
-    // Exibir as informações
-    alert(
-        "CONTROLE DE IMC\n\n" +
-        "Paciente: " + nome +
-        "\nPeso: " + peso + " kg" +
-        "\nAltura: " + altura + " m" +
-        "\nIMC: " + imc.toFixed(2) +
-        "\nClassificação: " + classificacao
-    );
-}
+    // Exibir o resultado
+    document.getElementById("paciente").textContent =
+        "Paciente: " + nome;
+
+    document.getElementById("valorIMC").textContent =
+        imc.toFixed(2);
+
+    document.getElementById("classificacao").textContent =
+        classificacao;
+
+    document.getElementById("resultado").classList.remove("hidden");
+});
