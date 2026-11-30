@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilium ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;color:#32272b;background:#fff}
+button{cursor:pointer;border:0;font-family:inherit}
+header{position:sticky;top:0;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;padding:14px 6%;z-index:10}
+.logo{font-family:'Playfair Display',serif;font-size:30px;color:#b66e88;font-style:italic}
+.search{background:#f5f1f2;border:0;padding:10px;border-radius:8px}
+.icons{display:flex;gap:20px;font-size:22px}
+.icons span{cursor:pointer}
+main{max-width:950px;margin:25px auto;padding:0 12px}
+.profile{display:flex;gap:45px;align-items:center;padding:25px}
+.avatar{width:140px;height:140px;border-radius:50%;border:3px solid #d8a2b7;padding:3px;flex-shrink:0}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.details{flex:1}
+.username{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.username h1{font-size:23px;font-weight:400}
+.btn{background:#f2e8eb;padding:9px 15px;border-radius:8px}
+.stats{display:flex;gap:25px;margin-bottom:15px;font-size:14px}
+.bio{font-size:14px;line-height:1.7}
+.bio strong{display:block}
+.stories{display:flex;gap:20px;padding:25px 8px;overflow:auto;border-bottom:1px solid #eee}
+.story{min-width:75px;text-align:center;cursor:pointer}
+.story-circle{width:74px;height:74px;border:2px solid #d8a2b7;border-radius:50%;padding:3px;margin-bottom:7px}
+.story-circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.story p{font-size:12px}
+.tabs{display:flex;justify-content:center;gap:50px;border-bottom:1px solid #eee}
+.tab{padding:17px 5px;background:none;color:#888}
+.tab.active{color:#b66e88;border-bottom:2px solid #b66e88}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.post{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer}
+.post img{width:100%;height:100%;object-fit:cover;transition:.3s}
+.post:hover img{transform:scale(1.04)}
+.overlay{position:absolute;inset:0;background:#0005;color:white;display:flex;align-items:center;justify-content:center;gap:20px;opacity:0;transition:.3s}
+.post:hover .overlay{opacity:1}
+.hidden{display:none!important}
+.footer{text-align:center;padding:35px;color:#b66e88;font-family:'Playfair Display',serif;font-style:italic}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:99;align-items:center;justify-content:center;padding:12px}
+.modalbox{background:white;max-width:850px;width:100%;display:flex;position:relative;max-height:90vh;overflow:auto}
+.modalimg{width:55%;object-fit:cover}
+.side{flex:1;padding:20px}
+.close{position:absolute;right:12px;top:8px;background:none;font-size:28px}
+.actions{font-size:26px;display:flex;gap:15px;margin-top:15px}
+.actions span{cursor:pointer}
+.comments{font-size:13px;line-height:1.8;margin-top:10px;max-height:150px;overflow:auto}
+.side input{width:100%;padding:10px;margin-top:10px;border:1px solid #eee;border-radius:8px}
+.side button.pub{background:#d8a2b7;color:white;padding:9px;margin-top:8px;border-radius:8px}
+.storybox{background:white;border-radius:12px;padding:25px;max-width:400px;width:100%;position:relative;text-align:center}
+.storybox img{width:100%;height:300px;object-fit:cover;margin:15px 0;border-radius:8px}
+@media(max-width:650px){
+header{padding:12px 15px}.search{display:none}
+.profile{gap:18px;padding:15px 0}
+.avatar{width:95px;height:95px}
+.username h1{font-size:18px}
+.stats{gap:12px;font-size:12px;flex-wrap:wrap}
+.bio{font-size:12px}
+.stories{gap:15px}
+.story-circle{width:68px;height:68px}
+.tabs{gap:25px}
+.modalbox{flex-direction:column}
+.modalimg{width:100%;height:300px}
+.side{padding:15px}
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+<div class="logo">Lilium ♡</div>
+<input class="search" placeholder="Pesquisar...">
+<div class="icons">
+<span onclick="scrollTo(0,0)">⌂</span>
+<span onclick="alert('Mensagens ♡')">✉</span>
+<span onclick="document.getElementById('feed').scrollIntoView()">♡</span>
+<span onclick="document.getElementById('profile').scrollIntoView()">◉</span>
+</div>
+</header>
+
+<main>
+<section class="profile" id="profile">
+<div class="avatar"><img class="lily" data-n="1"></div>
+<div class="details">
+<div class="username">
+<h1>emanuely.lilium</h1>
+<button class="btn" id="follow" onclick="toggleFollow()">Seguir</button>
+<button class="btn" onclick="alert('Perfil compartilhado ♡')">Compartilhar</button>
+</div>
+<div class="stats">
+<span><b>27</b> publicações</span>
+<span><b id="followers">1.248</b> seguidores</span>
+<span><b>931</b> seguindo</span>
+</div>
+<div class="bio">
+<strong>Emanuely ♡</strong>
+<p>🌷 colecionando pequenos momentos</p>
+<p>🤍 apaixonada por lírios</p>
+<p>𓍢ִ໋🌷͙֒ flores, poesia e calmaria</p>
+</div>
+</div>
+</section>
+
+<section class="stories">
+<div class="story" onclick="showStory(1,'Lírios','Os meus lírios favoritos. 🤍')"><div class="story-circle"><img class="lily" data-n="2"></div><p>Lírios</p></div>
+<div class="story" onclick="showStory(2,'Jardim','Um jardim imaginário cheio de lírios.')"><div class="story-circle"><img class="lily" data-n="3"></div><p>Jardim</p></div>
+<div class="story" onclick="showStory(3,'Pink','Lírios rosados. ♡')"><div class="story-circle"><img class="lily" data-n="4"></div><p>Pink</p></div>
+<div class="story" onclick="showStory(4,'Poesias','Os lírios também contam histórias.')"><div class="story-circle"><img class="lily" data-n="5"></div><p>Poesias</p></div>
+<div class="story" onclick="showStory(5,'Favoritas','As minhas favoritas.')"><div class="story-circle"><img class="lily" data-n="6"></div><p>Favoritas</p></div>
+<div class="story" onclick="showStory(6,'Natureza','Um pouquinho de natureza.')"><div class="story-circle"><img class="lily" data-n="7"></div><p>Natureza</p></div>
+</section>
+
+<section class="tabs">
+<button class="tab active" onclick="tab(this,'feed')">▦ FEED</button>
+<button class="tab" onclick="tab(this,'favorites')">♡ FAVORITOS</button>
+<button class="tab" onclick="tab(this,'tagged')">♧ MARCADOS</button>
+</section>
+
+<section class="grid" id="feed">
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="8"><div class="overlay">♡ 328　💬 19</div>
+<p hidden>Os lírios brancos sempre me lembram que a delicadeza também pode ser forte. 🤍</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="9"><div class="overlay">♡ 215　💬 12</div>
+<p hidden>Lírios e dias ensolarados. 🌷</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="10"><div class="overlay">♡ 410　💬 26</div>
+<p hidden>Um jardim de lírios é uma coleção de pequenos milagres.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="11"><div class="overlay">♡ 187　💬 8</div>
+<p hidden>Meu sonho seria morar em um lugar cheio de lírios.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="12"><div class="overlay">♡ 293　💬 17</div>
+<p hidden>O céu, o vento e os lírios.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="13"><div class="overlay">♡ 352　💬 23</div>
+<p hidden>Lírios cor-de-rosa e tardes calmas. ♡</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="14"><div class="overlay">♡ 510　💬 31</div>
+<p hidden>Os lírios não precisam competir, eles simplesmente florescem.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="15"><div class="overlay">♡ 149　💬 9</div>
+<p hidden>Uma fotografia de lírios, mil sentimentos.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="16"><div class="overlay">♡ 287　💬 15</div>
+<p hidden>Meu pequeno jardim de lírios. 🌿</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="17"><div class="overlay">♡ 622　💬 45</div>
+<p hidden>Os lírios parecem pequenos pedaços de lua que cresceram na terra.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="18"><div class="overlay">♡ 301　💬 21</div>
+<p hidden>Lírios, café e uma manhã tranquila.</p>
+</div>
+
+<div class="post" onclick="openPost(this)">
+<img class="lily" data-n="19"><div class="overlay">♡ 400　💬 27</div>
+<p hidden>Se pudesse, colocaria lírios em todos os cantinhos do mundo. 🌸</p>
+</div>
+</section>
+
+<section class="grid hidden" id="favorites">
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="20"><div class="overlay">♡ Favorito</div><p hidden>Minha foto favorita de lírios. 🤍</p></div>
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="21"><div class="overlay">♡ Favorito</div><p hidden>Lírios que me fazem sorrir.</p></div>
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="22"><div class="overlay">♡ Favorito</div><p hidden>Um jardim de lírios.</p></div>
+</section>
+
+<section class="grid hidden" id="tagged">
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="23"><div class="overlay">♡ 18</div><p hidden>Uma lembrança especial entre lírios. ♡</p></div>
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="24"><div class="overlay">♡ 22</div><p hidden>Marcada em uma foto de lírios.</p></div>
+<div class="post" onclick="openPost(this)"><img class="lily" data-n="25"><div class="overlay">♡ 10</div><p hidden>Um dia bonito entre lírios.</p></div>
+</section>
+
+<div class="footer">"Deixe a vida florescer." 𓍢ִ໋🌷͙֒</div>
+</main>
+
+<div class="modal" id="postModal">
+<div class="modalbox">
+<button class="close" onclick="closePost()">×</button>
+<img class="modalimg" id="modalImage">
+<div class="side">
+<h3>emanuely.lilium ♡</h3>
+<p id="caption" style="font-size:14px;line-height:1.7"></p>
+<div class="actions">
+<span id="like" onclick="like()">♡</span>
+<span onclick="document.getElementById('input').focus()">💬</span>
+<span onclick="alert('Compartilhado ♡')">↗</span>
+</div>
+<p id="likes" style="font-size:13px;margin-top:10px">328 curtidas</p>
+<strong style="margin-top:20px">Comentários</strong>
+<div class="comments" id="comments">
+<div><b>mari.</b> que lindos!! 🌷</div>
+<div><b>Eduarda</b> eu simplesmente amo lírios, são perfeitos! ♡</div>
+<div><b>luiza</b> seu perfil é tão delicado ♡</div>
+<div><b>ana.</b> os lírios brancos são meus favoritos!</div>
+</div>
+<input id="input" placeholder="Adicione um comentário...">
+<button class="pub" onclick="comment()">Publicar</button>
+</div>
+</div>
+</div>
+
+<div class="modal" id="storyModal">
+<div class="storybox">
+<button class="close" onclick="closeStory()">×</button>
+<h3 id="stTitle"></h3>
+<img id="stImage">
+<p id="stText"></p>
+</div>
+</div>
+
+<script>
+
+/* LÍRIOS EMBUTIDOS NO HTML: ILUSTRAÇÃO SVG */
+
+function lilySVG(n){
+let pink=n%3===0;
+let color=pink?'#d991ad':'#fffaf0';
+let bg=pink?'#f5e0e8':'#e9eee6';
+let center=pink?'#9b4b6c':'#d5ad5c';
+
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<defs>
+<radialGradient id="bg"><stop stop-color="${bg}"/><stop offset="1" stop-color="${pink?'#e8c4d3':'#cbd9c9'}"/></radialGradient>
+<linearGradient id="petal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="${pink?'#d58ba8':'#ded9c9'}"/></linearGradient>
+</defs>
+<rect width="500" height="500" fill="url(#bg)"/>
+<g opacity=".25" fill="#fff">
+<circle cx="70" cy="80" r="40"/><circle cx="410" cy="130" r="55"/>
+<circle cx="120" cy="370" r="70"/><circle cx="390" cy="400" r="45"/>
+</g>
+<path d="M250 480 Q240 350 270 200 Q300 100 330 60" stroke="#55795d" stroke-width="9" fill="none"/>
+<path d="M270 320 Q160 250 120 290 Q180 350 270 320" fill="#779a76"/>
+<path d="M290 240 Q400 160 410 210 Q350 270 290 240" fill="#668b70"/>
+<path d="M260 390 Q150 360 100 390 Q170 430 260 390" fill="#759777"/>
+<g transform="translate(330 100)">
+<g fill="url(#petal)" stroke="${pink?'#c17c98':'#d4c9b5'}" stroke-width="2">
+<ellipse cx="0" cy="-55" rx="30" ry="65"/>
+<ellipse cx="0" cy="-55" rx="30" ry="65" transform="rotate(60)"/>
+<ellipse cx="0" cy="-55" rx="30" ry="65" transform="rotate(120)"/>
+<ellipse cx="0" cy="-55" rx="30" ry="65" transform="rotate(180)"/>
+<ellipse cx="0" cy="-55" rx="30" ry="65" transform="rotate(240)"/>
+<ellipse cx="0" cy="-55" rx="30" ry="65" transform="rotate(300)"/>
+</g>
+<circle r="14" fill="${center}"/>
+<g stroke="${center}" stroke-width="4">
+<path d="M0 0 L-30 -70"/><path d="M0 0 L30 -70"/><path d="M0 0 L70 0"/><path d="M0 0 L-70 0"/><path d="M0 0 L40 55"/><path d="M0 0 L-40 55"/>
+</g>
+<g fill="${center}">
+<circle cx="-30" cy="-70" r="7"/><circle cx="30" cy="-70" r="7"/><circle cx="70" cy="0" r="7"/><circle cx="-70" cy="0" r="7"/><circle cx="40" cy="55" r="7"/><circle cx="-40" cy="55" r="7"/>
+</g>
+</g>
+<g transform="translate(210 220) rotate(-35)">
+<g fill="url(#petal)" stroke="${pink?'#c17c98':'#d4c9b5'}" stroke-width="2">
+<ellipse cx="0" cy="-35" rx="20" ry="45"/>
+<ellipse cx="0" cy="-35" rx="20" ry="45" transform="rotate(60)"/>
+<ellipse cx="0" cy="-35" rx="20" ry="45" transform="rotate(120)"/>
+<ellipse cx="0" cy="-35" rx="20" ry="45" transform="rotate(180)"/>
+<ellipse cx="0" cy="-35" rx="20" ry="45" transform="rotate(240)"/>
+<ellipse cx="0" cy="-35" rx="20" ry="45" transform="rotate(300)"/>
+</g>
+<circle r="9" fill="${center}"/>
+</g>
+<g transform="translate(150 390)">
+<g fill="${pink?'#e8b4c9':'#fffaf0'}" stroke="#c7ad91" stroke-width="1.5">
+<ellipse cx="0" cy="-20" rx="14" ry="30"/>
+<ellipse cx="0" cy="-20" rx="14" ry="30" transform="rotate(60)"/>
+<ellipse cx="0" cy="-20" rx="14" ry="30" transform="rotate(120)"/>
+<ellipse cx="0" cy="-20" rx="14" ry="30" transform="rotate(180)"/>
+<ellipse cx="0" cy="-20" rx="14" ry="30" transform="rotate(240)"/>
+<ellipse cx="0" cy="-20" rx="14" ry="30" transform="rotate(300)"/>
+</g>
+<circle r="7" fill="${center}"/>
+</g>
+<text x="250" y="465" text-anchor="middle" font-family="serif" font-style="italic" font-size="22" fill="${pink?'#9c5d78':'#71816e'}">Lilium ♡</text>
+</svg>`;
+}
+
+document.querySelectorAll('.lily').forEach(img=>{
+let n=Number(img.dataset.n||1);
+img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lilySVG(n));
+});
+
+let followed=false;
+function toggleFollow(){
+followed=!followed;
+document.getElementById('follow').textContent=followed?'Seguindo':'Seguir';
+document.getElementById('followers').textContent=followed?'1.249':'1.248';
+}
+
+function tab(btn,id){
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+['feed','favorites','tagged'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+let liked=false,likesCount=328;
+function openPost(post){
+document.getElementById('modalImage').src=post.querySelector('img').src;
+document.getElementById('caption').textContent=post.querySelector('p').textContent;
+document.getElementById('postModal').style.display='flex';
+liked=false;likesCount=328;
+document.getElementById('like').textContent='♡';
+document.getElementById('like').style.color='#333';
+document.getElementById('likes').textContent=likesCount+' curtidas';
+}
+
+function closePost(){document.getElementById('postModal').style.display='none'}
+
+function like(){
+liked=!liked;
+likesCount+=liked?1:-1;
+document.getElementById('like').textContent=liked?'♥':'♡';
+document.getElementById('like').style.color=liked?'#d46d91':'#333';
+document.getElementById('likes').textContent=likesCount+' curtidas';
+}
+
+function comment(){
+let input=document.getElementById('input');
+let t=input.value.trim();
+if(!t)return;
+let div=document.createElement('div');
+let b=document.createElement('b');
+b.textContent='você ';
+div.appendChild(b);
+div.appendChild(document.createTextNode(t));
+document.getElementById('comments').appendChild(div);
+input.value='';
+}
+
+function showStory(n,title,text){
+document.getElementById('stTitle').textContent=title;
+document.getElementById('stImage').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lilySVG(n));
+document.getElementById('stText').textContent=text;
+document.getElementById('storyModal').style.display='flex';
+}
+
+function closeStory(){document.getElementById('storyModal').style.display='none'}
+
+window.onclick=function(e){
+if(e.target===document.getElementById('postModal'))closePost();
+if(e.target===document.getElementById('storyModal'))closeStory();
+};
+
+</script>
+</body>
+</html>
