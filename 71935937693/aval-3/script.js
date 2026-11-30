@@ -1,17 +1,17 @@
 
-// BOTÃO CONHEÇA O ESPORTE
+// BOTÃO ENTRAR NO JOGO
 function mostrarMensagem() {
-    alert("🏈 BEM-VINDO AO MUNDO NFL! Prepare-se para conhecer a emoção do futebol americano!");
+    alert("⚽ BEM-VINDO AO FUTEBOL TOTAL! A paixão pelo futebol começa aqui! 🏆");
 }
 
-// BOTÃO DO DESAFIO
+// BOTÃO ACEITAR DESAFIO
 function desafio() {
-    let resposta = confirm("🔥 Você está preparado para entrar em campo?");
+    let resposta = confirm("🔥 Você entende mesmo de futebol? Quer testar seus conhecimentos?");
 
     if (resposta) {
-        alert("🏆 PARABÉNS! Você está pronto para jogar futebol americano!");
+        alert("🏆 PARABÉNS! Você aceitou o desafio! Vamos jogar!");
     } else {
-        alert("😂 Não desista! Os grandes campeões nunca fogem do desafio!");
+        alert("😂 Não desista! O futebol é para todos!");
     }
 }
 
@@ -22,12 +22,12 @@ cards.forEach((card) => {
     card.addEventListener("click", function() {
         let nome = card.querySelector("h3").textContent;
 
-        alert("🏈 Você selecionou: " + nome);
+        alert("⚽ Você selecionou: " + nome + "!");
     });
 });
 
-// MENSAGEM DE CARREGAMENTO
+// MENSAGEM NO CONSOLE
 window.addEventListener("load", function() {
-    console.log("🏈 MUNDO NFL CARREGADO COM SUCESSO!");
-    console.log("🔥 FORÇA, RAÇA E VITÓRIA!");
+    console.log("⚽ FUTEBOL TOTAL CARREGADO COM SUCESSO!");
+    console.log("🏆 A PAIXÃO PELO FUTEBOL NUNCA ACABA!");
 });
