@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Produtos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8;
+      color: #1f2933;
+      margin: 0;
+      padding: 32px 16px;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 24px;
+    }
+
+    section {
+      background: #fff;
+      border: 1px solid #d7dee6;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin: 0 0 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      border: 1px solid #b8c2cc;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    input:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secundario {
+      background: #52606d;
+    }
+
+    button.secundario:hover {
+      background: #3e4c59;
+    }
+
+    #mensagem {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    #mensagem.erro {
+      color: #b91c1c;
+    }
+
+    #mensagem.sucesso {
+      color: #047857;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e4e9ef;
+    }
+
+    th {
+      background: #f0f4f8;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #52606d;
+    }
+
+    td.numero {
+      text-align: right;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .vazio {
+      color: #7b8794;
+      font-style: italic;
+      padding: 12px 10px;
+    }
+
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .acoes input {
+      flex: 1 1 150px;
+      margin-bottom: 0;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <main>
+    <h1>Cadastro de Produtos</h1>
+
+    <section>
+      <h2>Novo produto</h2>
+      <form id="formProduto">
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" placeholder="Mínimo de 5 caracteres">
+
+        <label for="quantidade">Quantidade</label>
+        <input type="number" id="quantidade" min="1" step="1" value="1">
+
+        <label for="valor">Valor (R$)</label>
+        <input type="number" id="valor" min="0" step="0.01" value="0">
+
+        <button type="submit">Cadastrar</button>
+      </form>
+      <p id="mensagem"></p>
+    </section>
+
+    <section>
+      <h2>Produtos cadastrados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Qtd.</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela">
+          <tr>
+            <td colspan="4" class="vazio">Nenhum produto cadastrado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Atualizar valor</h2>
+      <form id="formAtualizar">
+        <div class="acoes">
+          <div>
+            <label for="codigoProduto">Código</label>
+            <input type="number" id="codigoProduto" min="1" step="1">
+          </div>
+          <div>
+            <label for="novoValor">Novo valor (R$)</label>
+            <input type="number" id="novoValor" min="0" step="0.01">
+          </div>
+          <button type="submit" class="secundario">Atualizar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    let produtos = [];
+    let proximoCodigo = 1;
+
+    function validarProduto(descricao, quantidade, valor) {
+      if (typeof descricao !== "string" || descricao.trim().length < 5) {
+        throw new Error("Descrição deve ter, no mínimo, cinco caracteres");
+      }
+
+      if (typeof quantidade !== "number" || !Number.isFinite(quantidade) || quantidade < 1) {
+        throw new Error("Quantidade deve ser um número maior que zero");
+      }
+
+      if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+        throw new Error("Valor deve ser um número maior ou igual a zero");
+      }
+    }
+
+    function cadastrarProduto(descricao, quantidade, valor) {
+      validarProduto(descricao, quantidade, valor);
+
+      let novoProduto = {
+        codigo: proximoCodigo++,
+        descricao: descricao.trim(),
+        quantidade: quantidade,
+        valor: valor
+      };
+
+      produtos.push(novoProduto);
+      return novoProduto;
+    }
+
+    function listarProdutos() {
+      console.log(produtos);
+    }
+
+    function atualizarValor(codigoProduto, novoValor) {
+      if (typeof novoValor !== "number" || !Number.isFinite(novoValor) || novoValor < 0) {
+        throw new Error("Valor deve ser um número maior ou igual a zero");
+      }
+
+      const produto = produtos.find(
+        (prod) => prod.codigo === codigoProduto
+      );
+
+      if (produto) {
+        produto.valor = novoValor;
+        return produto;
+      } else {
+        throw new Error("Produto não encontrado");
+      }
+    }
+
+    // --- Interface ---
+
+    const formProduto = document.getElementById("formProduto");
+    const formAtualizar = document.getElementById("formAtualizar");
+    const corpoTabela = document.getElementById("corpoTabela");
+    const mensagem = document.getElementById("mensagem");
+
+    const formatarMoeda = (valor) =>
+      valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function mostrarMensagem(texto, tipo) {
+      mensagem.textContent = texto;
+      mensagem.className = tipo;
+    }
+
+    // Cria a célula por textContent para evitar injeção de HTML na tabela
+    function criarCelula(texto, classe) {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      if (classe) td.className = classe;
+      return td;
+    }
+
+    function renderizarTabela() {
+      corpoTabela.innerHTML = "";
+
+      if (produtos.length === 0) {
+        const linha = document.createElement("tr");
+        const td = criarCelula("Nenhum produto cadastrado.", "vazio");
+        td.colSpan = 4;
+        linha.appendChild(td);
+        corpoTabela.appendChild(linha);
+        return;
+      }
+
+      produtos.forEach((produto) => {
+        const linha = document.createElement("tr");
+        linha.appendChild(criarCelula(String(produto.codigo)));
+        linha.appendChild(criarCelula(produto.descricao));
+        linha.appendChild(criarCelula(String(produto.quantidade), "numero"));
+        linha.appendChild(criarCelula(formatarMoeda(produto.valor), "numero"));
+        corpoTabela.appendChild(linha);
+      });
+
+      listarProdutos();
+    }
+
+    formProduto.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      try {
+        const descricao = document.getElementById("descricao").value;
+        const quantidade = Number(document.getElementById("quantidade").value);
+        const valor = Number(document.getElementById("valor").value);
+
+        const produto = cadastrarProduto(descricao, quantidade, valor);
+
+        mostrarMensagem(`Produto "${produto.descricao}" cadastrado com o código ${produto.codigo}.`, "sucesso");
+        formProduto.reset();
+        renderizarTabela();
+      } catch (erro) {
+        mostrarMensagem(erro.message, "erro");
+      }
+    });
+
+    formAtualizar.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      try {
+        const codigo = Number(document.getElementById("codigoProduto").value);
+        const novoValor = Number(document.getElementById("novoValor").value);
+
+        const produto = atualizarValor(codigo, novoValor);
+
+        mostrarMensagem(`Valor do produto ${produto.codigo} atualizado para ${formatarMoeda(produto.valor)}.`, "sucesso");
+        formAtualizar.reset();
+        renderizarTabela();
+      } catch (erro) {
+        mostrarMensagem(erro.message, "erro");
+      }
+    });
+  </script>
+<script src="script.js"></script></body>
+</html>
