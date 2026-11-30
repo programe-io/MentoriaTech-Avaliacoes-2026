@@ -96,3 +96,5 @@ formulario.addEventListener("change", function() {
 
 
 // MENSAGEM NO CONSOLE
+
+console.log("Sistema de Anamnese carregado com sucesso!");
