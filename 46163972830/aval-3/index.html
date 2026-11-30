@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loja Virtual — Código Base</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e4e4e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="search"],
+    select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .cart-btn {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cart-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #e4e4e7;
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--text);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      opacity: 0.9;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 20;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      height: 100%;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 0.35rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Minha Loja</div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Buscar produto..." />
+      <select id="categorySelect">
+        <option value="all">Todas as categorias</option>
+        <option value="Eletrônicos">Eletrônicos</option>
+        <option value="Acessórios">Acessórios</option>
+        <option value="Casa">Casa</option>
+      </select>
+      <button class="cart-btn" id="openCartBtn">Carrinho (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <div class="drawer-backdrop" id="cartDrawer">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <h2>Seu Carrinho</h2>
+        <button class="close-btn" id="closeCartBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div>
+        <p style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:0.75rem;">
+          <span>Total:</span>
+          <span id="cartTotal">R$ 0,00</span>
+        </p>
+        <button class="checkout-btn" id="checkoutBtn">Finalizar Compra</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Fone Wireless", category: "Eletrônicos", price: 249.9, img: "https://via.placeholder.com/400x300?text=Fone+Wireless" },
+      { id: 2, name: "Teclado Mecânico", category: "Eletrônicos", price: 389.0, img: "https://via.placeholder.com/400x300?text=Teclado+Mecanico" },
+      { id: 3, name: "Mochila Urbana", category: "Acessórios", price: 179.5, img: "https://via.placeholder.com/400x300?text=Mochila+Urbana" },
+      { id: 4, name: "Garrafa Térmica", category: "Casa", price: 89.9, img: "https://via.placeholder.com/400x300?text=Garrafa+Termica" },
+      { id: 5, name: "Luminária LED", category: "Casa", price: 129.0, img: "https://via.placeholder.com/400x300?text=Luminaria+LED" },
+      { id: 6, name: "Carteira Slim", category: "Acessórios", price: 69.9, img: "https://via.placeholder.com/400x300?text=Carteira+Slim" }
+    ];
+
+    let cart = [];
+
+    const productGrid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalEl = document.getElementById("cartTotal");
+
+    const formatBRL = (value) =>
+      value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function renderProducts() {
+      const term = searchInput.value.trim().toLowerCase();
+      const cat = categorySelect.value;
+
+      const filtered = products.filter((p) => {
+        const matchesName = p.name.toLowerCase().includes(term);
+        const matchesCat = cat === "all" || p.category === cat;
+        return matchesName && matchesCat;
+      });
+  <script src="script.js"></script>
+  
+</body>
+</html>
