@@ -1,377 +1,442 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#102a43">
 
-    <title>Clínica+ | Ficha de Anamnese</title>
+    <title>Ficha de Anamnese | Clínica</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Fontes -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS externo -->
     <link rel="stylesheet" href="style.css">
-<script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
 
 <body>
 
-    <div class="min-h-screen flex">
-
-        <!-- MENU LATERAL -->
-        <aside class="sidebar fixed inset-y-0 left-0 z-30 w-64 p-5 flex flex-col text-white">
-
-            <div class="flex items-center gap-3 px-2 mb-10">
-                <div class="w-10 h-10 rounded-xl bg-teal-400 flex items-center justify-center text-xl">
-                    ✚
-                </div>
-
-                <div class="brand-name">
-                    <div class="brand text-lg font-extrabold">
-                        Clínica<span class="text-teal-300">+</span>
-                    </div>
-                    <div class="text-[10px] text-slate-300 uppercase">
-                        Gestão de anamnese
-                    </div>
-                </div>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">+</div>
+            <div>
+                <h2>CLINICARE</h2>
+                <span>GESTÃO DE SAÚDE</span>
             </div>
-
-            <nav class="space-y-2">
-                <button class="nav-btn active" data-page="dashboard">
-                    <span>▦</span>
-                    <span class="nav-label">Visão geral</span>
-                </button>
-
-                <button class="nav-btn" data-page="patients">
-                    <span>♙</span>
-                    <span class="nav-label">Pacientes e fichas</span>
-                </button>
-
-                <button class="nav-btn" id="newFromNav">
-                    <span>＋</span>
-                    <span class="nav-label">Nova anamnese</span>
-                </button>
-            </nav>
-
-            <div class="mt-auto side-footer rounded-2xl bg-white/10 p-4">
-                <div class="text-xs font-bold mb-1">
-                    Armazenamento local
-                </div>
-                <p class="text-[11px] text-slate-300">
-                    Registros armazenados neste navegador.
-                </p>
-            </div>
-
-        </aside>
-
-        <!-- CONTEÚDO PRINCIPAL -->
-        <main class="main-area ml-64 flex-1 min-w-0">
-
-            <header class="topbar h-[76px] bg-white border-b flex items-center justify-between px-5 md:px-9">
-                <div>
-                    <div class="text-xs text-slate-400">
-                        PAINEL DA CLÍNICA
-                    </div>
-
-                    <h1 id="pageTitle" class="header-title text-2xl font-extrabold">
-                        Visão geral
-                    </h1>
-                </div>
-
-                <button class="btn-primary" onclick="openForm()">
-                    ＋ Nova ficha
-                </button>
-            </header>
-
-            <div class="p-5 md:p-9 max-w-[1400px] mx-auto">
-
-                <!-- DASHBOARD -->
-                <section id="dashboardPage">
-
-                    <h2 class="text-2xl font-extrabold mb-6">
-                        Resumo da clínica
-                    </h2>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-7">
-
-                        <div class="card p-5">
-                            <span class="text-sm text-slate-500">
-                                Total de pacientes
-                            </span>
-                            <div class="stat-number" id="statPatients">
-                                0
-                            </div>
-                        </div>
-
-                        <div class="card p-5">
-                            <span class="text-sm text-slate-500">
-                                Fichas preenchidas
-                            </span>
-                            <div class="stat-number" id="statForms">
-                                0
-                            </div>
-                        </div>
-
-                        <div class="card p-5">
-                            <span class="text-sm text-slate-500">
-                                Último registro
-                            </span>
-                            <div class="stat-number text-lg" id="statLast">
-                                —
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="card p-5 md:p-6">
-                        <h3 class="font-extrabold text-lg mb-5">
-                            Fichas recentes
-                        </h3>
-
-                        <div id="recentList"></div>
-                    </div>
-
-                </section>
-
-                <!-- PACIENTES -->
-                <section id="patientsPage" class="hidden">
-
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-xl font-extrabold">
-                            Pacientes e fichas
-                        </h2>
-
-                        <div class="flex gap-2">
-                            <button class="btn-secondary" onclick="exportBackup()">
-                                Exportar backup
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="card p-4 mb-4">
-                        <input
-                            id="searchInput"
-                            class="field"
-                            placeholder="Buscar paciente..."
-                            oninput="renderPatients()"
-                        >
-                    </div>
-
-                    <div class="card p-4 md:p-6">
-                        <div id="patientsList"></div>
-                    </div>
-
-                </section>
-
-            </div>
-        </main>
-    </div>
-
-    <!-- MODAL DE ANAMNESE -->
-    <div id="formModal" class="hidden fixed inset-0 overlay z-50 p-2 sm:p-5 flex items-center justify-center">
-
-        <div class="modal bg-white rounded-2xl w-full max-w-5xl shadow-2xl">
-
-            <div class="px-5 md:px-8 py-5 border-b flex justify-between items-center">
-
-                <h2 id="formTitle" class="text-xl font-extrabold">
-                    Nova ficha de anamnese
-                </h2>
-
-                <button onclick="closeForm()" class="text-2xl">
-                    ×
-                </button>
-
-            </div>
-
-            <form id="anamnesisForm" class="p-5 md:p-8 space-y-7">
-
-                <input type="hidden" id="recordId">
-
-                <!-- IDENTIFICAÇÃO -->
-                <section>
-                    <h3 class="section-title">
-                        01 · Identificação do paciente
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                        <label class="md:col-span-2">
-                            <span class="field-label">Nome completo *</span>
-                            <input class="field" name="name" required>
-                        </label>
-
-                        <label>
-                            <span class="field-label">CPF</span>
-                            <input class="field" name="cpf">
-                        </label>
-
-                        <label>
-                            <span class="field-label">Nascimento</span>
-                            <input class="field" name="birth" type="date">
-                        </label>
-
-                        <label>
-                            <span class="field-label">Sexo</span>
-                            <select class="field" name="sex">
-                                <option value="">Selecione</option>
-                                <option>Feminino</option>
-                                <option>Masculino</option>
-                                <option>Outro</option>
-                            </select>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Telefone</span>
-                            <input class="field" name="phone">
-                        </label>
-
-                        <label>
-                            <span class="field-label">E-mail</span>
-                            <input class="field" name="email" type="email">
-                        </label>
-
-                        <label class="md:col-span-2">
-                            <span class="field-label">Endereço</span>
-                            <input class="field" name="address">
-                        </label>
-
-                    </div>
-                </section>
-
-                <!-- QUEIXA PRINCIPAL -->
-                <section>
-                    <h3 class="section-title">
-                        02 · Queixa principal
-                    </h3>
-
-                    <label>
-                        <span class="field-label">Motivo da consulta *</span>
-                        <textarea class="field" name="complaint" rows="4" required></textarea>
-                    </label>
-
-                    <label>
-                        <span class="field-label">Descrição dos sintomas</span>
-                        <textarea class="field" name="symptoms" rows="3"></textarea>
-                    </label>
-                </section>
-
-                <!-- HISTÓRICO CLÍNICO -->
-                <section>
-                    <h3 class="section-title">
-                        03 · Histórico de saúde
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                        <label>
-                            <span class="field-label">Doenças preexistentes</span>
-                            <textarea class="field" name="conditions"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Cirurgias e internações</span>
-                            <textarea class="field" name="surgeries"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Alergias</span>
-                            <textarea class="field" name="allergies"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Medicamentos em uso</span>
-                            <textarea class="field" name="medications"></textarea>
-                        </label>
-
-                    </div>
-                </section>
-
-                <!-- HISTÓRICO FAMILIAR -->
-                <section>
-                    <h3 class="section-title">
-                        04 · Histórico familiar
-                    </h3>
-
-                    <textarea
-                        class="field"
-                        name="familyHistory"
-                        rows="4"
-                        placeholder="Descreva os antecedentes familiares..."
-                    ></textarea>
-                </section>
-
-                <!-- HÁBITOS -->
-                <section>
-                    <h3 class="section-title">
-                        05 · Hábitos de vida
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                        <label>
-                            <span class="field-label">Alimentação</span>
-                            <textarea class="field" name="diet"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Sono</span>
-                            <textarea class="field" name="sleep"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Atividade física</span>
-                            <textarea class="field" name="exercise"></textarea>
-                        </label>
-
-                        <label>
-                            <span class="field-label">Tabagismo</span>
-                            <select class="field" name="smoking">
-                                <option value="">Selecione</option>
-                                <option>Não</option>
-                                <option>Sim</option>
-                                <option>Ex-tabagista</option>
-                            </select>
-                        </label>
-
-                    </div>
-                </section>
-
-                <!-- OBSERVAÇÕES -->
-                <section>
-                    <h3 class="section-title">
-                        06 · Observações adicionais
-                    </h3>
-
-                    <textarea
-                        class="field"
-                        name="notes"
-                        rows="4"
-                    ></textarea>
-                </section>
-
-                <div class="flex justify-end gap-3">
-                    <button type="button" class="btn-secondary" onclick="closeForm()">
-                        Cancelar
-                    </button>
-
-                    <button type="submit" class="btn-primary">
-                        Salvar ficha
-                    </button>
-                </div>
-
-            </form>
         </div>
-    </div>
 
-    <!-- JAVASCRIPT DO SISTEMA -->
-    <script src="script.js"></script>
+        <div class="header-right">
+            <span>Ficha de Anamnese</span>
+            <button onclick="window.print()" class="print-button">
+                Imprimir ficha
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-title">
+            <div>
+                <span class="tag">DOCUMENTO CLÍNICO</span>
+                <h1>Ficha de Anamnese</h1>
+                <p>Preencha as informações abaixo para registrar o histórico do paciente.</p>
+            </div>
+
+            <div class="document-icon">✚</div>
+        </section>
+
+        <form id="anamneseForm">
+
+            <!-- DADOS PESSOAIS -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">01</div>
+                    <div>
+                        <h2>Dados pessoais</h2>
+                        <p>Informações de identificação do paciente</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label>Nome completo *</label>
+                        <input type="text" placeholder="Digite o nome completo" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Data de nascimento *</label>
+                        <input type="date" required>
+                    </div>
+
+                    <div class="field">
+                        <label>CPF</label>
+                        <input type="text" placeholder="000.000.000-00">
+                    </div>
+
+                    <div class="field">
+                        <label>Sexo</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Feminino</option>
+                            <option>Masculino</option>
+                            <option>Outro</option>
+                            <option>Prefere não informar</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Estado civil</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Solteiro(a)</option>
+                            <option>Casado(a)</option>
+                            <option>Divorciado(a)</option>
+                            <option>Viúvo(a)</option>
+                            <option>União estável</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Telefone</label>
+                        <input type="tel" placeholder="(00) 00000-0000">
+                    </div>
+
+                    <div class="field">
+                        <label>E-mail</label>
+                        <input type="email" placeholder="email@exemplo.com">
+                    </div>
+
+                    <div class="field full">
+                        <label>Endereço completo</label>
+                        <input type="text" placeholder="Rua, número, bairro e cidade">
+                    </div>
+
+                    <div class="field">
+                        <label>Profissão</label>
+                        <input type="text" placeholder="Profissão do paciente">
+                    </div>
+
+                    <div class="field">
+                        <label>Data da consulta</label>
+                        <input type="date">
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- QUEIXA PRINCIPAL -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">02</div>
+                    <div>
+                        <h2>Queixa principal</h2>
+                        <p>Motivo da procura pelo atendimento</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Qual é o principal motivo da consulta?</label>
+                    <textarea rows="4" placeholder="Descreva a queixa principal do paciente..."></textarea>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Quando começaram os sintomas?</label>
+                        <input type="text" placeholder="Ex: Há aproximadamente 2 semanas">
+                    </div>
+
+                    <div class="field">
+                        <label>Intensidade dos sintomas</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Leve</option>
+                            <option>Moderada</option>
+                            <option>Intensa</option>
+                        </select>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- HISTÓRICO MÉDICO -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">03</div>
+                    <div>
+                        <h2>Histórico médico</h2>
+                        <p>Condições de saúde e antecedentes pessoais</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Possui alguma doença diagnosticada?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="doenca" value="Sim"> Sim</label>
+                        <label><input type="radio" name="doenca" value="Não"> Não</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Se sim, quais?</label>
+                    <textarea rows="3" placeholder="Descreva as doenças diagnosticadas..."></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Já realizou alguma cirurgia?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="cirurgia" value="Sim"> Sim</label>
+                        <label><input type="radio" name="cirurgia" value="Não"> Não</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Descreva as cirurgias realizadas</label>
+                    <textarea rows="3" placeholder="Informe quais cirurgias e quando foram realizadas..."></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Possui histórico de internações?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="internacao" value="Sim"> Sim</label>
+                        <label><input type="radio" name="internacao" value="Não"> Não</label>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- HISTÓRICO FAMILIAR -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">04</div>
+                    <div>
+                        <h2>Histórico familiar</h2>
+                        <p>Antecedentes de saúde na família</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Existem doenças hereditárias na família?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="hereditaria" value="Sim"> Sim</label>
+                        <label><input type="radio" name="hereditaria" value="Não"> Não</label>
+                        <label><input type="radio" name="hereditaria" value="Não sei"> Não sei</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Quais doenças existem na família?</label>
+                    <textarea rows="3" placeholder="Ex: Diabetes, hipertensão, doenças cardíacas..."></textarea>
+                </div>
+
+            </section>
+
+            <!-- MEDICAMENTOS E ALERGIAS -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">05</div>
+                    <div>
+                        <h2>Medicamentos e alergias</h2>
+                        <p>Informações importantes para o atendimento</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Faz uso de medicamentos atualmente?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="medicamento" value="Sim"> Sim</label>
+                        <label><input type="radio" name="medicamento" value="Não"> Não</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Quais medicamentos utiliza?</label>
+                    <textarea rows="3" placeholder="Nome dos medicamentos, doses e frequência..."></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Possui algum tipo de alergia?</label>
+
+                    <div class="radio-group">
+                        <label><input type="radio" name="alergia" value="Sim"> Sim</label>
+                        <label><input type="radio" name="alergia" value="Não"> Não</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Quais alergias?</label>
+                    <textarea rows="3" placeholder="Informe alergias a medicamentos, alimentos ou outras substâncias..."></textarea>
+                </div>
+
+            </section>
+
+            <!-- HÁBITOS DE VIDA -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">06</div>
+                    <div>
+                        <h2>Hábitos de vida</h2>
+                        <p>Rotina e hábitos do paciente</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Pratica atividade física?</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Sim, frequentemente</option>
+                            <option>Às vezes</option>
+                            <option>Não pratica</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Tabagismo</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Não fuma</option>
+                            <option>Fumante</option>
+                            <option>Ex-fumante</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Consumo de bebidas alcoólicas</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Não consome</option>
+                            <option>Ocasionalmente</option>
+                            <option>Frequentemente</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Qualidade do sono</label>
+                        <select>
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label>Outras informações sobre hábitos</label>
+                        <textarea rows="3" placeholder="Descreva outras informações relevantes..."></textarea>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- AVALIAÇÃO PROFISSIONAL -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+                    <div class="number">07</div>
+                    <div>
+                        <h2>Avaliação profissional</h2>
+                        <p>Registro reservado ao profissional responsável</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Observações clínicas</label>
+                    <textarea rows="5" placeholder="Registre suas observações..."></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Conduta e plano de atendimento</label>
+                    <textarea rows="5" placeholder="Descreva a conduta e o plano de atendimento..."></textarea>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Nome do profissional</label>
+                        <input type="text" placeholder="Nome completo">
+                    </div>
+
+                    <div class="field">
+                        <label>Registro profissional</label>
+                        <input type="text" placeholder="Número do registro">
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- DECLARAÇÃO -->
+
+            <section class="form-section declaration">
+
+                <h2>Declaração do paciente</h2>
+
+                <p>
+                    Declaro que as informações fornecidas nesta ficha são verdadeiras
+                    e estou ciente de que elas serão utilizadas para fins de
+                    atendimento e acompanhamento profissional, conforme as
+                    condições de privacidade e proteção de dados aplicáveis.
+                </p>
+
+                <label class="check-label">
+                    <input type="checkbox" required>
+                    Confirmo que as informações fornecidas são verdadeiras.
+                </label>
+
+                <div class="signature">
+                    <div>
+                        <input type="text" placeholder="Assinatura do paciente">
+                        <span>Assinatura do paciente ou responsável</span>
+                    </div>
+
+                    <div>
+                        <input type="date">
+                        <span>Data</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- BOTÕES -->
+
+            <div class="form-buttons">
+                <button type="reset" class="clear-button">
+                    Limpar formulário
+                </button>
+
+                <button type="button" class="save-button" onclick="window.print()">
+                    Imprimir ficha
+                </button>
+            </div>
+
+        </form>
+
+        <footer>
+            <p>CLINICARE — SISTEMA DE ANAMNESE DIGITAL</p>
+            <span>Documento confidencial</span>
+        </footer>
+
+    </main>
 
 </body>
 </html>
