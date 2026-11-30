@@ -1,33 +1,30 @@
 
-let estoque = [];
+var produtos = [];
 
-const formulario = document.getElementById("formulario");
-const tabela = document.getElementById("produtos");
+var formulario = document.getElementById("formEstoque");
 
-formulario.onsubmit = function(event) {
+formulario.addEventListener("submit", function(event) {
+
     event.preventDefault();
 
-    const codigo = Number(document.getElementById("codigo").value);
-    const descricao = document.getElementById("descricao").value.trim();
-    const quantidade = Number(document.getElementById("quantidade").value);
-    const valor = Number(document.getElementById("valor").value);
+    var codigo = Number(document.getElementById("codigo").value);
+    var descricao = document.getElementById("descricao").value.trim();
+    var quantidade = Number(document.getElementById("quantidade").value);
+    var valor = Number(document.getElementById("valor").value);
 
-    if (
-        !Number.isInteger(codigo) || codigo <= 0 ||
-        descricao === "" ||
-        !Number.isInteger(quantidade) || quantidade < 0 ||
-        !Number.isFinite(valor) || valor < 0
-    ) {
-        alert("Confira os dados informados!");
+    if (codigo <= 0 || descricao === "" || quantidade < 0 || valor < 0) {
+        alert("Preencha os campos corretamente!");
         return;
     }
 
-    if (estoque.some(p => p.codigo === codigo)) {
-        alert("Este código já existe!");
+    if (produtos.some(function(p) {
+        return p.codigo === codigo;
+    })) {
+        alert("Código já cadastrado!");
         return;
     }
 
-    estoque.push({
+    produtos.push({
         codigo: codigo,
         descricao: descricao,
         quantidade: quantidade,
@@ -35,119 +32,160 @@ formulario.onsubmit = function(event) {
     });
 
     formulario.reset();
+
     mostrarProdutos();
 
-    alert("Produto cadastrado!");
-};
+    alert("Produto cadastrado com sucesso!");
+
+});
 
 function mostrarProdutos() {
+
+    var tabela = document.getElementById("tabela");
+    var busca = document.getElementById("buscar").value.toLowerCase();
+
     tabela.innerHTML = "";
 
-    const busca = document.getElementById("pesquisa").value.toLowerCase();
+    produtos.forEach(function(p, indice) {
 
-    const filtrados = estoque.filter(p =>
-        p.descricao.toLowerCase().includes(busca) ||
-        String(p.codigo).includes(busca)
-    );
+        if (
+            p.descricao.toLowerCase().includes(busca) ||
+            String(p.codigo).includes(busca)
+        ) {
 
-    filtrados.forEach(function(p) {
-        const linha = document.createElement("tr");
+            var linha = document.createElement("tr");
 
-        linha.innerHTML = `
-            <td>${p.codigo}</td>
-            <td></td>
-            <td>${p.quantidade}</td>
-            <td>${p.valor.toLocaleString("pt-BR", {
+            var codigo = document.createElement("td");
+            codigo.textContent = p.codigo;
+
+            var descricao = document.createElement("td");
+            descricao.textContent = p.descricao;
+
+            var quantidade = document.createElement("td");
+            quantidade.textContent = p.quantidade;
+
+            var valor = document.createElement("td");
+            valor.textContent = p.valor.toLocaleString("pt-BR", {
                 style: "currency",
                 currency: "BRL"
-            })}</td>
-            <td>
-                <button class="editar" data-acao="valor">Alterar valor</button>
-                <button class="editar" data-acao="quantidade">Alterar quantidade</button>
-                <button class="excluir" data-acao="excluir">Excluir</button>
-            </td>
-        `;
+            });
 
-        linha.children[1].textContent = p.descricao;
+            var acoes = document.createElement("td");
 
-        linha.querySelectorAll("button").forEach(function(botao) {
-            botao.onclick = function() {
-                if (botao.dataset.acao === "valor") alterarValor(p.codigo);
-                if (botao.dataset.acao === "quantidade") alterarQuantidade(p.codigo);
-                if (botao.dataset.acao === "excluir") excluirProduto(p.codigo);
+            var botaoValor = document.createElement("button");
+            botaoValor.textContent = "Alterar valor";
+            botaoValor.className = "alterar";
+
+            botaoValor.onclick = function() {
+                alterarValor(indice);
             };
-        });
 
-        tabela.appendChild(linha);
+            var botaoQuantidade = document.createElement("button");
+            botaoQuantidade.textContent = "Alterar quantidade";
+            botaoQuantidade.className = "alterar";
+
+            botaoQuantidade.onclick = function() {
+                alterarQuantidade(indice);
+            };
+
+            var botaoExcluir = document.createElement("button");
+            botaoExcluir.textContent = "Excluir";
+            botaoExcluir.className = "excluir";
+
+            botaoExcluir.onclick = function() {
+                excluirProduto(indice);
+            };
+
+            acoes.appendChild(botaoValor);
+            acoes.appendChild(botaoQuantidade);
+            acoes.appendChild(botaoExcluir);
+
+            linha.appendChild(codigo);
+            linha.appendChild(descricao);
+            linha.appendChild(quantidade);
+            linha.appendChild(valor);
+            linha.appendChild(acoes);
+
+            tabela.appendChild(linha);
+        }
+
     });
 
-    atualizarPainel();
+    atualizarResumo();
+
 }
 
-function alterarValor(codigo) {
-    const produto = estoque.find(p => p.codigo === codigo);
+function alterarValor(indice) {
 
-    const novoValor = prompt("Digite o novo valor:", produto.valor);
+    var novoValor = prompt("Digite o novo valor:");
 
     if (novoValor === null || novoValor.trim() === "") return;
 
-    const valor = Number(novoValor.replace(",", "."));
+    novoValor = Number(novoValor.replace(",", "."));
 
-    if (!Number.isFinite(valor) || valor < 0) {
+    if (isNaN(novoValor) || novoValor < 0) {
         alert("Valor inválido!");
         return;
     }
 
-    produto.valor = valor;
+    produtos[indice].valor = novoValor;
+
     mostrarProdutos();
 }
 
-function alterarQuantidade(codigo) {
-    const produto = estoque.find(p => p.codigo === codigo);
+function alterarQuantidade(indice) {
 
-    const novaQuantidade = prompt("Digite a nova quantidade:", produto.quantidade);
+    var novaQuantidade = prompt("Digite a nova quantidade:");
 
     if (novaQuantidade === null || novaQuantidade.trim() === "") return;
 
-    const quantidade = Number(novaQuantidade);
+    novaQuantidade = Number(novaQuantidade);
 
-    if (!Number.isInteger(quantidade) || quantidade < 0) {
+    if (!Number.isInteger(novaQuantidade) || novaQuantidade < 0) {
         alert("Quantidade inválida!");
         return;
     }
 
-    produto.quantidade = quantidade;
-    mostrarProdutos();
-}
-
-function excluirProduto(codigo) {
-    if (!confirm("Deseja excluir este produto?")) return;
-
-    estoque = estoque.filter(p => p.codigo !== codigo);
+    produtos[indice].quantidade = novaQuantidade;
 
     mostrarProdutos();
 }
 
-function atualizarPainel() {
-    const total = estoque.length;
+function excluirProduto(indice) {
 
-    const itens = estoque.reduce((soma, p) => soma + p.quantidade, 0);
+    if (confirm("Deseja excluir este produto?")) {
 
-    const valor = estoque.reduce(
-        (soma, p) => soma + p.quantidade * p.valor, 0
-    );
+        produtos.splice(indice, 1);
 
-    document.getElementById("totalProdutos").textContent = total;
+        mostrarProdutos();
+    }
+}
 
-    document.getElementById("totalItens").textContent = itens;
+function atualizarResumo() {
 
-    document.getElementById("valorEstoque").textContent =
+    var total = produtos.length;
+    var quantidade = 0;
+    var valor = 0;
+
+    for (var i = 0; i < produtos.length; i++) {
+
+        quantidade += produtos[i].quantidade;
+
+        valor += produtos[i].quantidade * produtos[i].valor;
+    }
+
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("quantidadeTotal").textContent = quantidade;
+
+    document.getElementById("valorTotal").textContent =
         valor.toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL"
         });
+
 }
 
-document.getElementById("pesquisa").oninput = mostrarProdutos;
+document.getElementById("buscar").addEventListener("input", mostrarProdutos);
 
 mostrarProdutos();
