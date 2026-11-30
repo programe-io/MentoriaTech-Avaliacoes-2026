@@ -1,15 +1,64 @@
-const fatos = [
-    "O Titanic tinha quatro chaminés, mas apenas três funcionavam. A quarta era apenas para ventilação e estética.",
-    "O navio transportava cerca de 900 toneladas de bagagem e carga privada dos passageiros mais ricos.",
-    "A temperatura da água na noite do naufrágio era de cerca de -2°C, o que causou hipotermia rápida nas vítimas.",
-    "O orçamento do filme 'Titanic' de 1997 foi maior do que o custo real de construção do próprio navio histórico.",
-    "Havia apenas 20 botes salva-vidas a bordo, número suficiente para apenas cerca de metade dos passageiros."
-];
 
-const btnFato = document.getElementById('fact-btn');
-const boxFato = document.getElementById('fact-box');
+const botaoTopo = document.getElementById("topo");
 
-btnFato.addEventListener('click', () => {
-    const indiceAleatorio = Math.floor(Math.random() * fatos.length);
-    boxFato.textContent = fatos[indiceAleatorio];
+// Mostrar botão quando descer a página
+window.addEventListener("scroll", function() {
+
+    if (window.scrollY > 300) {
+        botaoTopo.style.display = "block";
+    } else {
+        botaoTopo.style.display = "none";
+    }
+
 });
+
+// Voltar para o início
+function voltarTopo() {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// Animação de entrada das seções
+const secoes = document.querySelectorAll(".conteudo");
+
+const observador = new IntersectionObserver((entradas) => {
+
+    entradas.forEach((entrada) => {
+
+        if (entrada.isIntersecting) {
+            entrada.target.style.opacity = "1";
+            entrada.target.style.transform = "translateY(0)";
+        }
+
+    });
+
+}, {
+    threshold: 0.15
+});
+
+secoes.forEach((secao) => {
+
+    secao.style.opacity = "0";
+    secao.style.transform = "translateY(30px)";
+    secao.style.transition = "all 0.8s ease";
+
+    observador.observe(secao);
+
+});
+
+// Efeito no título
+const titulo = document.querySelector(".banner h2");
+
+setInterval(() => {
+
+    titulo.style.textShadow =
+        "0 0 20px rgba(255,0,0,0.8)";
+
+    setTimeout(() => {
+        titulo.style.textShadow =
+            "3px 3px 15px black";
+    }, 500);
+
+}, 2000);
