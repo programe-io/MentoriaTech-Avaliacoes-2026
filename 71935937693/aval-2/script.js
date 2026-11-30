@@ -1,16 +1,24 @@
 
-// FUNÇÃO DO BOTÃO
+// BOTÃO PRINCIPAL
 function mostrarMensagem() {
-    const mensagem = document.getElementById("mensagem");
-
-    mensagem.innerHTML =
-        "❤️ Maikin, você é lindo, especial e único! Nunca deixe de brilhar! ✨😍";
+    alert("🔥 Bem-vindo ao Mundo dos Rebaixados! 🚗 Baixos é estilo!");
 }
 
 // MENSAGEM NO CONSOLE
-console.log("Bem-vindo ao site do Maikin! ❤️");
+console.log("Mundo dos Rebaixados carregado com sucesso!");
 
-// CARREGAMENTO DO SITE
+// EFEITO NOS CARDS
+const carros = document.querySelectorAll(".card");
+
+carros.forEach((carro) => {
+    carro.addEventListener("click", function() {
+        const nome = carro.querySelector("h3").textContent;
+
+        alert("Você escolheu: " + nome + " 🚗🔥");
+    });
+});
+
+// MENSAGEM DE BOAS-VINDAS
 window.addEventListener("load", function() {
-    console.log("Site carregado com sucesso!");
+    console.log("Seja bem-vindo ao nosso site!");
 });
