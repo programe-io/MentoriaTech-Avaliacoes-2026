@@ -1,53 +1,90 @@
+:root {
+    --fundo: #eef2f6;
+    --superficie: #ffffff;
+    --texto: #1c2733;
+    --texto-suave: #6b7a8c;
+    --borda: #d5dde6;
+    --destaque: #1f5eff;
+    --destaque-hover: #1747c9;
+    --perigo: #d23a3a;
+    --raio: 10px;
+    --sombra: 0 1px 2px rgba(28, 39, 51, 0.06), 0 6px 20px rgba(28, 39, 51, 0.06);
 
-/* Configurações gerais */
-* {
-    margin: 0;
-    padding: 0;
+    /* Cores das classificações */
+    --cor-abaixo: #2a7fd1;
+    --cor-normal: #1f9d6b;
+    --cor-sobrepeso: #c27a0a;
+    --cor-obesidade: #d23a3a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fundo: #121820;
+        --superficie: #1b2430;
+        --texto: #e8edf3;
+        --texto-suave: #8fa0b3;
+        --borda: #2c3949;
+        --destaque: #5b8cff;
+        --destaque-hover: #7aa0ff;
+        --perigo: #ff6b6b;
+        --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+
+        --cor-abaixo: #6db3ff;
+        --cor-normal: #3ccf94;
+        --cor-sobrepeso: #f0b04a;
+        --cor-obesidade: #ff6b6b;
+    }
+}
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #111820;
-    color: #f1f5f9;
-    min-height: 100vh;
-    padding: 30px 20px;
+    margin: 0;
+    padding: 48px 16px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
 }
 
-/* Container principal */
-.container {
-    max-width: 730px;
+main {
+    max-width: 860px;
     margin: 0 auto;
 }
 
 h1 {
-    font-size: 22px;
-    margin-bottom: 18px;
-    font-weight: 700;
+    margin: 0 0 24px;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
 }
 
 h2 {
-    font-size: 14px;
-    margin-bottom: 20px;
-    font-weight: 600;
+    margin: 0 0 16px;
+    font-size: 1.15rem;
 }
 
-/* Cartões */
+/* ---------- Cards ---------- */
+
 .card {
-    background: #1a2533;
-    border: 1px solid #243244;
-    border-radius: 8px;
-    padding: 20px 16px;
-    margin-bottom: 15px;
-    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+    margin-bottom: 24px;
+    padding: 24px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
 }
 
-/* Formulário */
-.campos {
+/* ---------- Formulário ---------- */
+
+form {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 16px;
+    align-items: end;
 }
 
 .campo {
@@ -56,188 +93,195 @@ h2 {
     gap: 6px;
 }
 
-.campo label {
-    font-size: 10px;
+label {
+    font-size: 0.875rem;
     font-weight: 600;
-    color: #cbd5e1;
 }
 
-.campo input {
+input {
     width: 100%;
-    height: 34px;
-    background: #192432;
-    border: 1px solid #29384a;
-    border-radius: 6px;
-    padding: 0 9px;
-    color: white;
+    padding: 11px 12px;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    font: inherit;
+}
+
+input::placeholder {
+    color: var(--texto-suave);
+}
+
+input:focus {
     outline: none;
-    font-size: 12px;
-    transition: 0.2s;
+    border-color: var(--destaque);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 25%, transparent);
 }
 
-.campo input::placeholder {
-    color: #718096;
+input.invalido {
+    border-color: var(--perigo);
 }
 
-.campo input:focus {
-    border-color: #5689f5;
-    box-shadow: 0 0 0 2px rgba(86, 137, 245, 0.15);
+.botoes {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
 }
 
-/* Botão salvar */
-.btn-salvar {
-    background: #5688f5;
-    color: white;
-    border: none;
-    padding: 9px 16px;
-    border-radius: 6px;
-    font-size: 12px;
+button {
+    padding: 11px 20px;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--destaque);
+    color: #fff;
+    font: inherit;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background 0.15s;
 }
 
-.btn-salvar:hover {
-    background: #3f73e5;
+button:hover {
+    background: var(--destaque-hover);
 }
 
-.btn-salvar:active {
-    transform: scale(0.97);
+button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--destaque) 40%, transparent);
+    outline-offset: 2px;
 }
 
-/* Tabela */
-.tabela-container {
-    width: 100%;
-    overflow-x: auto;
+button.secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+}
+
+button.secundario:hover {
+    background: var(--fundo);
+}
+
+#erro {
+    margin: 16px 0 0;
+    color: var(--perigo);
+    font-size: 0.875rem;
+}
+
+/* ---------- Tabela ---------- */
+
+.tabela-wrapper {
+    overflow-x: auto;   /* em telas pequenas, a tabela rola para o lado */
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
     white-space: nowrap;
 }
 
-thead {
-    border-bottom: 1px solid #293647;
+th,
+td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--borda);
 }
 
 th {
-    color: #9ba9ba;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 10px 8px;
-}
-
-td {
-    padding: 10px 8px;
-    font-size: 12px;
-    color: #e2e8f0;
-}
-
-tbody tr {
-    border-bottom: 1px solid #263447;
-}
-
-tbody tr:last-child {
-    border-bottom: none;
-}
-
-/* Classificação */
-.classificacao {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 20px;
-    font-size: 10px;
+    color: var(--texto-suave);
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
-.normal {
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.17);
+tbody tr:last-child td {
+    border-bottom: 0;
 }
 
-.baixo {
-    color: #60a5fa;
-    background: rgba(59, 130, 246, 0.15);
+/* Linha da pessoa que está sendo editada */
+tr.em-edicao {
+    background: color-mix(in srgb, var(--destaque) 10%, transparent);
 }
 
-.sobrepeso {
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.15);
-}
-
-.obesidade {
-    color: #fb7185;
-    background: rgba(244, 63, 94, 0.15);
-}
-
-/* Botão excluir */
-.btn-excluir {
-    background: transparent;
-    border: 2px solid #f43f68;
-    color: #f43f68;
-    width: 34px;
-    height: 22px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 12px;
-    transition: 0.2s;
-}
-
-.btn-excluir:hover {
-    background: #f43f68;
-    color: white;
-}
-
-/* Mensagens */
-.vazio {
+td.vazio {
+    padding: 28px 14px;
     text-align: center;
-    color: #8190a3;
-    font-size: 12px;
-    padding: 15px 0 5px;
+    color: var(--texto-suave);
 }
 
-#mensagem {
-    font-size: 12px;
-    margin-top: 10px;
-    color: #34d399;
+/* ---------- Selo de classificação ---------- */
+
+.selo {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
-/* Responsividade */
-@media (max-width: 650px) {
+.selo.abaixo {
+    color: var(--cor-abaixo);
+    background: color-mix(in srgb, var(--cor-abaixo) 15%, transparent);
+}
 
+.selo.normal {
+    color: var(--cor-normal);
+    background: color-mix(in srgb, var(--cor-normal) 15%, transparent);
+}
+
+.selo.sobrepeso {
+    color: var(--cor-sobrepeso);
+    background: color-mix(in srgb, var(--cor-sobrepeso) 15%, transparent);
+}
+
+.selo.obesidade {
+    color: var(--cor-obesidade);
+    background: color-mix(in srgb, var(--cor-obesidade) 15%, transparent);
+}
+
+/* ---------- Botões da tabela ---------- */
+
+td.acoes {
+    display: flex;
+    gap: 6px;
+}
+
+td.acoes button {
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid color-mix(in srgb, var(--destaque) 40%, transparent);
+}
+
+td.acoes button:hover {
+    background: var(--destaque);
+    color: #fff;
+}
+
+td.acoes button.remover {
+    color: var(--perigo);
+    border-color: color-mix(in srgb, var(--perigo) 40%, transparent);
+}
+
+td.acoes button.remover:hover {
+    background: var(--perigo);
+    color: #fff;
+}
+
+/* ---------- Telas pequenas ---------- */
+
+@media (max-width: 640px) {
     body {
-        padding: 20px 12px;
+        padding: 28px 12px;
     }
 
-    .campos {
+    form {
         grid-template-columns: 1fr 1fr;
     }
 
-    .campo.nome {
-        grid-column: span 2;
+    .campo-nome {
+        grid-column: 1 / -1;
     }
 
     .card {
-        padding: 16px 12px;
-    }
-
-    h1 {
-        font-size: 20px;
-    }
-
-    .tabela-container {
-        padding-bottom: 5px;
-    }
-}
-
-@media (max-width: 380px) {
-    .campos {
-        grid-template-columns: 1fr;
-    }
-
-    .campo.nome {
-        grid-column: span 1;
+        padding: 18px;
     }
 }
