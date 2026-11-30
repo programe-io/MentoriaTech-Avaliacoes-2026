@@ -1,1 +1,216 @@
-<!DOCTYPE html> <html lang="pt-BR"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Gerenciador de Tarefas</title> <link rel="preconnect" href="https://fonts.googleapis.com"> <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"> <link rel="stylesheet" href="style.css"> <link href="style.css" rel="stylesheet"></head> <body> <main class="quadro"> <header class="topo"> <h1 class="titulo">Gerenciador de tarefas</h1> <p class="subtitulo">código · título · prioridade · status</p> </header> <nav class="abas" id="abas"> <button class="aba ativa" data-aba="nova">Nova tarefa</button> <button class="aba" data-aba="lista">Tarefas <span id="contador" class="contador">0</span></button> </nav> <!-- ===== PAINEL: NOVA TAREFA ===== --> <section class="painel ativa" id="painel-nova"> <form id="formTarefa" class="formulario" autocomplete="off"> <div class="campo"> <label for="titulo">Título da tarefa</label> <input type="text" id="titulo" placeholder="Mínimo de 5 caracteres" required> <span class="dica">O título precisa ter pelo menos 5 caracteres.</span> </div> <div class="campo"> <label>Prioridade</label> <div class="chips" id="chipsPrioridade" role="radiogroup" aria-label="Prioridade da tarefa"> <button type="button" class="chip chip-alta" data-valor="1"> <span class="chip-marcador"></span> Alta </button> <button type="button" class="chip chip-media" data-valor="2"> <span class="chip-marcador"></span> Média </button> <button type="button" class="chip chip-baixa" data-valor="3"> <span class="chip-marcador"></span> Baixa </button> </div> <span class="dica">Escala de 1 (alta) a 3 (baixa).</span> </div> <button type="submit" class="botao botao-primario">Cadastrar tarefa</button> </form> <p class="aviso" id="aviso"></p> </section> <!-- ===== PAINEL: LISTA DE TAREFAS ===== --> <section class="painel" id="painel-lista"> <div class="vazio" id="vazio"> <p>Nenhuma tarefa cadastrada ainda.</p> <p class="vazio-sub">Use a aba "Nova tarefa" para começar sua lista.</p> </div> <ul class="lista-tarefas" id="listaTarefas"></ul> </section> </main> <script src="script.js"></script> <script src="script.js"></script></body> </html> let tarefas = []; let proximoCodigo = 1; function validarTitulo(titulo) { return typeof titulo === "string" && titulo.trim().length >= 5; } function validarPrioridade(prioridade) { return Number.isInteger(prioridade) && prioridade >= 1 && prioridade <= 3; } function cadastrarTarefa(titulo, prioridade) { if (!validarTitulo(titulo)) { console.log("Erro: o título deve ter no mínimo 5 caracteres."); return null; } if (!validarPrioridade(prioridade)) { console.log("Erro: a prioridade deve ser um valor entre 1 (alta) e 3 (baixa)."); return null; } const tarefa = { codigo: proximoCodigo++, titulo: titulo.trim(), prioridade: prioridade, concluida: false }; tarefas.push(tarefa); console.log(Tarefa "${tarefa.titulo}" cadastrada com sucesso! (código ${tarefa.codigo})); return tarefa; } function listarTarefas() { if (tarefas.length === 0) { console.log("Nenhuma tarefa cadastrada."); return; } const rotuloPrioridade = { 1: "Alta", 2: "Média", 3: "Baixa" }; console.log("\n===== TAREFAS CADASTRADAS ====="); tarefas.forEach((tarefa) => { console.log("Código:", tarefa.codigo); console.log("Título:", tarefa.titulo); console.log("Prioridade:", rotuloPrioridade[tarefa.prioridade]); console.log("Status:", tarefa.concluida ? "Concluída" : "Pendente"); console.log("-----------------------------"); }); } function buscarTarefa(codigo) { return tarefas.find((tarefa) => tarefa.codigo === codigo); } function marcarComoConcluida(codigo) { const tarefa = buscarTarefa(codigo); if (!tarefa) { console.log("Tarefa não encontrada."); return false; } tarefa.concluida = true; console.log(Tarefa "${tarefa.titulo}" marcada como concluída!); return true; } function alterarPrioridade(codigo, novaPrioridade) { const tarefa = buscarTarefa(codigo); if (!tarefa) { console.log("Tarefa não encontrada."); return false; } if (!validarPrioridade(novaPrioridade)) { console.log("Erro: a prioridade deve ser um valor entre 1 (alta) e 3 (baixa)."); return false; } tarefa.prioridade = novaPrioridade; console.log(Prioridade da tarefa "${tarefa.titulo}" alterada com sucesso!); return true; } // ===== menu interativo (via prompt, para rodar no navegador) ===== function iniciarMenu() { let opcao; do { console.log("\n===== GERENCIADOR DE TAREFAS ====="); console.log("1 - Cadastrar tarefa"); console.log("2 - Listar tarefas"); console.log("3 - Marcar tarefa como concluída"); console.log("4 - Alterar prioridade de uma tarefa"); console.log("0 - Sair"); opcao = prompt("Escolha uma opção:"); switch (opcao) { case "1": { const titulo = prompt("Digite o título da tarefa (mín. 5 caracteres):"); const prioridade = Number(prompt("Digite a prioridade (1-alta, 2-média, 3-baixa):")); cadastrarTarefa(titulo, prioridade); break; } case "2": listarTarefas(); break; case "3": { const codigo = Number(prompt("Digite o código da tarefa:")); marcarComoConcluida(codigo); break; } case "4": { const codigo = Number(prompt("Digite o código da tarefa:")); const novaPrioridade = Number(prompt("Digite a nova prioridade (1-alta, 2-média, 3-baixa):")); alterarPrioridade(codigo, novaPrioridade); break; } case "0": console.log("Sistema encerrado."); break; default: console.log("Opção inválida!"); } } while (opcao !== "0"); } // Descomente a linha abaixo para rodar o menu num ambiente com prompt() (navegador) // iniciarMenu(); module.exports = { cadastrarTarefa, listarTarefas, marcarComoConcluida, alterarPrioridade, validarTitulo, validarPrioridade };
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soul Society | Gerenciador de Tarefas</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+    <div class="background-glow"></div>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">卍</span>
+            <div>
+                <h2>SOUL SOCIETY</h2>
+                <small>GOTEI 13 SYSTEM</small>
+            </div>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">死</div>
+            <div>
+                <h3>Shinigami</h3>
+                <span>Oficial da Soul Society</span>
+            </div>
+        </div>
+
+        <nav>
+            <p class="menu-title">MENU PRINCIPAL</p>
+            <a href="#" class="nav-item active">⚔ Visão Geral</a>
+            <a href="#task-form" class="nav-item">✚ Nova Missão</a>
+            <a href="#tasks" class="nav-item">☰ Todas as Missões</a>
+        </nav>
+
+        <div class="sidebar-quote">
+            <span>「斬月」</span>
+            <p>"Proteja aqueles que você ama."</p>
+            <small>— Ichigo Kurosaki</small>
+        </div>
+
+        <div class="sidebar-footer">
+            <span>GOTEI 13 © 2026</span>
+            <span>SOUL SOCIETY DIVISION</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">SOUL SOCIETY / DASHBOARD</span>
+                <h1>Painel de Missões</h1>
+                <p>Organize suas missões e mantenha o equilíbrio espiritual.</p>
+            </div>
+            <div class="rank">
+                <span>RANK ATUAL</span>
+                <strong>SHINIGAMI</strong>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <span class="welcome-tag">⚔ CENTRAL DE COMANDO</span>
+                <h2>Bem-vindo à Soul Society</h2>
+                <p>Um verdadeiro Shinigami nunca abandona sua missão.</p>
+            </div>
+            <div class="welcome-kanji">死神</div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span class="stat-icon">☰</span>
+                <p>Total de Missões</p>
+                <h2 id="totalTasks">0</h2>
+                <small>Missões registradas</small>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon orange">◷</span>
+                <p>Pendentes</p>
+                <h2 id="pendingTasks">0</h2>
+                <small>Aguardando execução</small>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon blue">⚔</span>
+                <p>Em Andamento</p>
+                <h2 id="progressTasks">0</h2>
+                <small>Missões em execução</small>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon green">✓</span>
+                <p>Concluídas</p>
+                <h2 id="completedTasks">0</h2>
+                <small>Missões finalizadas</small>
+            </div>
+        </section>
+
+        <section class="progress-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">DESEMPENHO</span>
+                    <h2>Progresso das Missões</h2>
+                </div>
+                <strong id="progressPercent">0%</strong>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressBar"></div>
+            </div>
+            <p class="progress-description">Continue avançando, Shinigami!</p>
+        </section>
+
+        <section class="task-form-section" id="task-form">
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">NOVA OPERAÇÃO</span>
+                    <h2>Registrar Missão</h2>
+                </div>
+                <span class="form-decoration">斬魄刀</span>
+            </div>
+
+            <form id="taskForm">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="taskName">Nome da missão</label>
+                        <input type="text" id="taskName" placeholder="Ex: Treinar Bankai..." required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="taskDescription">Descrição</label>
+                        <textarea id="taskDescription" placeholder="Descreva os detalhes da missão..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDate">Prazo</label>
+                        <input type="date" id="taskDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskPriority">Prioridade</label>
+                        <select id="taskPriority">
+                            <option value="Normal">Normal</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Crítica">Crítica</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskStatus">Status</label>
+                        <select id="taskStatus">
+                            <option value="Pendente">Pendente</option>
+                            <option value="Em andamento">Em andamento</option>
+                            <option value="Concluída">Concluída</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDivision">Divisão responsável</label>
+                        <select id="taskDivision">
+                            <option value="1ª Divisão">1ª Divisão</option>
+                            <option value="2ª Divisão">2ª Divisão</option>
+                            <option value="6ª Divisão">6ª Divisão</option>
+                            <option value="10ª Divisão">10ª Divisão</option>
+                            <option value="12ª Divisão">12ª Divisão</option>
+                            <option value="13ª Divisão">13ª Divisão</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="add-button">
+                    ⚔ REGISTRAR MISSÃO
+                </button>
+            </form>
+        </section>
+
+        <section class="tasks-section" id="tasks">
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">QUADRO DE OPERAÇÕES</span>
+                    <h2>Suas Missões</h2>
+                </div>
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" data-filter="Todas">Todas</button>
+                <button class="filter-btn" data-filter="Pendente">Pendentes</button>
+                <button class="filter-btn" data-filter="Em andamento">Em andamento</button>
+                <button class="filter-btn" data-filter="Concluída">Concluídas</button>
+            </div>
+
+            <div id="taskList" class="task-list">
+                <div class="empty-state">
+                    <span>刀</span>
+                    <h3>Nenhuma missão encontrada</h3>
+                    <p>Registre sua primeira missão, Shinigami.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>SOUL SOCIETY SYSTEM — Inspirado em BLEACH</p>
+            <span>「 BANKAI 」</span>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>

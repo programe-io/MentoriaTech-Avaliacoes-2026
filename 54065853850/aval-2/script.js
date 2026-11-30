@@ -1,655 +1,170 @@
-document.addEventListener("DOMContentLoaded", () => {
 
-    // ==========================================
-    // ELEMENTOS DO HTML
-    // ==========================================
+const taskForm = document.getElementById("taskForm");
+const taskList = document.getElementById("taskList");
 
-    const abas = document.querySelectorAll(".aba");
-    const paineis = document.querySelectorAll(".painel");
+let tasks = JSON.parse(localStorage.getItem("bleachTasks")) || [];
+let currentFilter = "Todas";
 
-    const formTarefa = document.getElementById("formTarefa");
-    const tituloInput = document.getElementById("titulo");
+function saveTasks() {
+    localStorage.setItem("bleachTasks", JSON.stringify(tasks));
+}
 
-    const chipsPrioridade = document.getElementById("chipsPrioridade");
-    const chips = document.querySelectorAll(".chip");
+function renderTasks() {
+    taskList.innerHTML = "";
 
-    const listaTarefas = document.getElementById("listaTarefas");
-    const vazio = document.getElementById("vazio");
+    const filteredTasks = currentFilter === "Todas"
+        ? tasks
+        : tasks.filter(task => task.status === currentFilter);
 
-    const contador = document.getElementById("contador");
-    const aviso = document.getElementById("aviso");
-
-
-    // ==========================================
-    // DADOS
-    // ==========================================
-
-    let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
-
-    let proximoCodigo =
-        Number(localStorage.getItem("proximoCodigo")) || 1;
-
-    let prioridadeSelecionada = null;
-
-
-    // ==========================================
-    // CONFIGURAÇÃO DAS PRIORIDADES
-    // ==========================================
-
-    const prioridades = {
-        1: {
-            nome: "Alta",
-            classe: "prioridade-alta"
-        },
-
-        2: {
-            nome: "Média",
-            classe: "prioridade-media"
-        },
-
-        3: {
-            nome: "Baixa",
-            classe: "prioridade-baixa"
-        }
-    };
-
-
-    // ==========================================
-    // SALVAR NO LOCALSTORAGE
-    // ==========================================
-
-    function salvarDados() {
-
-        localStorage.setItem(
-            "tarefas",
-            JSON.stringify(tarefas)
-        );
-
-        localStorage.setItem(
-            "proximoCodigo",
-            proximoCodigo
-        );
+    if (filteredTasks.length === 0) {
+        taskList.innerHTML = `
+            <div class="empty-state">
+                <span>刀</span>
+                <h3>Nenhuma missão encontrada</h3>
+                <p>Registre sua primeira missão, Shinigami.</p>
+            </div>
+        `;
     }
 
-
-    // ==========================================
-    // VALIDAR TÍTULO
-    // ==========================================
-
-    function validarTitulo(titulo) {
-
-        return (
-            typeof titulo === "string" &&
-            titulo.trim().length >= 5
-        );
-    }
-
-
-    // ==========================================
-    // VALIDAR PRIORIDADE
-    // ==========================================
-
-    function validarPrioridade(prioridade) {
-
-        return (
-            Number.isInteger(prioridade) &&
-            prioridade >= 1 &&
-            prioridade <= 3
-        );
-    }
-
-
-    // ==========================================
-    // MOSTRAR AVISO
-    // ==========================================
-
-    function mostrarAviso(mensagem, erro = false) {
-
-        aviso.textContent = mensagem;
-
-        aviso.classList.toggle("erro", erro);
-
-        setTimeout(() => {
-
-            aviso.textContent = "";
-            aviso.classList.remove("erro");
-
-        }, 3500);
-    }
-
-
-    // ==========================================
-    // SELECIONAR PRIORIDADE
-    // ==========================================
-
-    chips.forEach((chip) => {
-
-        chip.addEventListener("click", () => {
-
-            chips.forEach((item) => {
-                item.classList.remove("selecionado");
-            });
-
-            chip.classList.add("selecionado");
-
-            prioridadeSelecionada =
-                Number(chip.dataset.valor);
-
-        });
-
-    });
-
-
-    // ==========================================
-    // CADASTRAR TAREFA
-    // ==========================================
-
-    formTarefa.addEventListener("submit", (evento) => {
-
-        evento.preventDefault();
-
-        const titulo = tituloInput.value.trim();
-
-
-        // Validação do título
-
-        if (!validarTitulo(titulo)) {
-
-            mostrarAviso(
-                "Erro: o título deve ter pelo menos 5 caracteres.",
-                true
-            );
-
-            tituloInput.focus();
-
-            return;
-        }
-
-
-        // Validação da prioridade
-
-        if (!validarPrioridade(prioridadeSelecionada)) {
-
-            mostrarAviso(
-                "Erro: selecione uma prioridade.",
-                true
-            );
-
-            return;
-        }
-
-
-        // Criar tarefa
-
-        const tarefa = {
-
-            codigo: proximoCodigo,
-
-            titulo: titulo,
-
-            prioridade: prioridadeSelecionada,
-
-            concluida: false
-
-        };
-
-
-        // Adicionar ao array
-
-        tarefas.push(tarefa);
-
-        proximoCodigo++;
-
-
-        // Salvar
-
-        salvarDados();
-
-
-        // Atualizar interface
-
-        renderizarTarefas();
-
-        atualizarContador();
-
-
-        // Limpar formulário
-
-        formTarefa.reset();
-
-        prioridadeSelecionada = null;
-
-        chips.forEach((chip) => {
-            chip.classList.remove("selecionado");
-        });
-
-
-        // Mensagem
-
-        mostrarAviso(
-            `Tarefa "${titulo}" cadastrada com sucesso!`
-        );
-
-
-        // Ir para a lista
-
-        setTimeout(() => {
-
-            trocarAba("lista");
-
-        }, 500);
-
-    });
-
-
-    // ==========================================
-    // TROCAR ABAS
-    // ==========================================
-
-    abas.forEach((aba) => {
-
-        aba.addEventListener("click", () => {
-
-            const nomeAba = aba.dataset.aba;
-
-            trocarAba(nomeAba);
-
-        });
-
-    });
-
-
-    function trocarAba(nomeAba) {
-
-        abas.forEach((aba) => {
-
-            aba.classList.toggle(
-                "ativa",
-                aba.dataset.aba === nomeAba
-            );
-
-        });
-
-
-        paineis.forEach((painel) => {
-
-            painel.classList.toggle(
-                "ativa",
-                painel.id === `painel-${nomeAba}`
-            );
-
-        });
-
-
-        if (nomeAba === "lista") {
-
-            renderizarTarefas();
-
-        }
-
-    }
-
-
-    // ==========================================
-    // RENDERIZAR TAREFAS
-    // ==========================================
-
-    function renderizarTarefas() {
-
-        listaTarefas.innerHTML = "";
-
-
-        if (tarefas.length === 0) {
-
-            vazio.style.display = "block";
-
-            return;
-
-        }
-
-
-        vazio.style.display = "none";
-
-
-        tarefas.forEach((tarefa) => {
-
-            const item = criarElementoTarefa(tarefa);
-
-            listaTarefas.appendChild(item);
-
-        });
-
-    }
-
-
-    // ==========================================
-    // CRIAR ELEMENTO DA TAREFA
-    // ==========================================
-
-    function criarElementoTarefa(tarefa) {
-
-        const li = document.createElement("li");
-
-        const prioridade =
-            prioridades[tarefa.prioridade];
-
-
-        li.innerHTML = `
-
-            <div class="tarefa-info">
-
-                <div class="titulo-tarefa">
-                    ${escaparHTML(tarefa.titulo)}
+    filteredTasks.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+
+        const priorityClass = {
+            "Normal": "normal",
+            "Alta": "",
+            "Crítica": "critical"
+        }[task.priority] || "";
+
+        const dateText = task.date
+            ? new Date(task.date + "T00:00:00").toLocaleDateString("pt-BR")
+            : "Sem prazo";
+
+        card.innerHTML = `
+            <div class="task-info">
+                <h3></h3>
+                <p></p>
+
+                <div class="task-meta">
+                    <span class="priority ${priorityClass}">${task.priority}</span>
+                    <span>${task.status}</span>
+                    <span>${task.division}</span>
+                    <span>Prazo: ${dateText}</span>
                 </div>
-
-                <div class="codigo-tarefa">
-                    CÓDIGO #${tarefa.codigo}
-                </div>
-
             </div>
 
-
-            <div class="tarefa-detalhes">
-
-                <span class="prioridade ${prioridade.classe}">
-                    ${prioridade.nome}
-                </span>
-
-                <span class="status ${
-                    tarefa.concluida
-                        ? "status-concluida"
-                        : "status-pendente"
-                }">
-
-                    ${
-                        tarefa.concluida
-                            ? "Concluída"
-                            : "Pendente"
-                    }
-
-                </span>
-
+            <div class="task-actions">
+                <button class="status-btn">Alterar status</button>
+                <button class="delete-btn">Excluir</button>
             </div>
-
-
-            <div class="tarefa-acoes">
-
-                ${
-                    !tarefa.concluida
-                        ? `
-                            <button
-                                class="acao concluir"
-                                data-codigo="${tarefa.codigo}"
-                            >
-                                Concluir
-                            </button>
-                        `
-                        : ""
-                }
-
-
-                <button
-                    class="acao alterar"
-                    data-codigo="${tarefa.codigo}"
-                >
-                    Prioridade
-                </button>
-
-
-                <button
-                    class="acao remover"
-                    data-codigo="${tarefa.codigo}"
-                >
-                    Remover
-                </button>
-
-            </div>
-
         `;
 
-
-        // Botão concluir
-
-        const botaoConcluir =
-            li.querySelector(".concluir");
-
-        if (botaoConcluir) {
-
-            botaoConcluir.addEventListener(
-                "click",
-                () => {
-
-                    marcarComoConcluida(
-                        tarefa.codigo
-                    );
-
-                }
-            );
-
-        }
-
-
-        // Botão alterar prioridade
-
-        const botaoAlterar =
-            li.querySelector(".alterar");
-
-        botaoAlterar.addEventListener(
-            "click",
-            () => {
-
-                alterarPrioridade(
-                    tarefa.codigo
-                );
-
-            }
-        );
-
-
-        // Botão remover
-
-        const botaoRemover =
-            li.querySelector(".remover");
-
-        botaoRemover.addEventListener(
-            "click",
-            () => {
-
-                removerTarefa(
-                    tarefa.codigo
-                );
-
-            }
-        );
-
-
-        return li;
-
-    }
-
-
-    // ==========================================
-    // MARCAR COMO CONCLUÍDA
-    // ==========================================
-
-    function marcarComoConcluida(codigo) {
-
-        const tarefa =
-            tarefas.find(
-                (item) => item.codigo === codigo
-            );
-
-
-        if (!tarefa) {
-
-            mostrarAviso(
-                "Tarefa não encontrada.",
-                true
-            );
-
-            return;
-
-        }
-
-
-        tarefa.concluida = true;
-
-
-        salvarDados();
-
-        renderizarTarefas();
-
-        mostrarAviso(
-            `Tarefa "${tarefa.titulo}" concluída!`
-        );
-
-    }
-
-
-    // ==========================================
-    // ALTERAR PRIORIDADE
-    // ==========================================
-
-    function alterarPrioridade(codigo) {
-
-        const tarefa =
-            tarefas.find(
-                (item) => item.codigo === codigo
-            );
-
-
-        if (!tarefa) {
-
-            mostrarAviso(
-                "Tarefa não encontrada.",
-                true
-            );
-
-            return;
-
-        }
-
-
-        let novaPrioridade;
-
-
-        if (tarefa.prioridade === 1) {
-
-            novaPrioridade = 2;
-
-        } else if (tarefa.prioridade === 2) {
-
-            novaPrioridade = 3;
-
-        } else {
-
-            novaPrioridade = 1;
-
-        }
-
-
-        tarefa.prioridade = novaPrioridade;
-
-
-        salvarDados();
-
-        renderizarTarefas();
-
-
-        mostrarAviso(
-            `Prioridade alterada para ${prioridades[novaPrioridade].nome}.`
-        );
-
-    }
-
-
-    // ==========================================
-    // REMOVER TAREFA
-    // ==========================================
-
-    function removerTarefa(codigo) {
-
-        const tarefa =
-            tarefas.find(
-                (item) => item.codigo === codigo
-            );
-
-
-        if (!tarefa) {
-
-            mostrarAviso(
-                "Tarefa não encontrada.",
-                true
-            );
-
-            return;
-
-        }
-
-
-        const confirmar = confirm(
-            `Deseja remover a tarefa "${tarefa.titulo}"?`
-        );
-
-
-        if (!confirmar) {
-            return;
-        }
-
-
-        tarefas =
-            tarefas.filter(
-                (item) => item.codigo !== codigo
-            );
-
-
-        salvarDados();
-
-        renderizarTarefas();
-
-        atualizarContador();
-
-
-        mostrarAviso(
-            "Tarefa removida com sucesso."
-        );
-
-    }
-
-
-    // ==========================================
-    // CONTADOR
-    // ==========================================
-
-    function atualizarContador() {
-
-        contador.textContent = tarefas.length;
-
-    }
-
-
-    // ==========================================
-    // EVITAR HTML INJETADO
-    // ==========================================
-
-    function escaparHTML(texto) {
-
-        const div =
-            document.createElement("div");
-
-        div.textContent = texto;
-
-        return div.innerHTML;
-
-    }
-
-
-    // ==========================================
-    // INICIALIZAÇÃO
-    // ==========================================
-
-    renderizarTarefas();
-
-    atualizarContador();
-
+        card.querySelector("h3").textContent = task.name;
+        card.querySelector(".task-info p").textContent =
+            task.description || "Sem descrição.";
+
+        card.querySelector(".status-btn").addEventListener("click", () => {
+            changeStatus(task.id);
+        });
+
+        card.querySelector(".delete-btn").addEventListener("click", () => {
+            deleteTask(task.id);
+        });
+
+        taskList.appendChild(card);
+    });
+
+    updateDashboard();
+}
+
+function updateDashboard() {
+    const total = tasks.length;
+    const pending = tasks.filter(t => t.status === "Pendente").length;
+    const progress = tasks.filter(t => t.status === "Em andamento").length;
+    const completed = tasks.filter(t => t.status === "Concluída").length;
+
+    const percentage = total > 0
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("pendingTasks").textContent = pending;
+    document.getElementById("progressTasks").textContent = progress;
+    document.getElementById("completedTasks").textContent = completed;
+
+    document.getElementById("progressPercent").textContent =
+        percentage + "%";
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+}
+
+taskForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const task = {
+        id: Date.now(),
+        name: document.getElementById("taskName").value.trim(),
+        description: document.getElementById("taskDescription").value.trim(),
+        date: document.getElementById("taskDate").value,
+        priority: document.getElementById("taskPriority").value,
+        status: document.getElementById("taskStatus").value,
+        division: document.getElementById("taskDivision").value
+    };
+
+    if (!task.name) return;
+
+    tasks.push(task);
+
+    saveTasks();
+    renderTasks();
+
+    taskForm.reset();
 });
+
+function changeStatus(id) {
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) return;
+
+    const statuses = [
+        "Pendente",
+        "Em andamento",
+        "Concluída"
+    ];
+
+    const currentIndex = statuses.indexOf(task.status);
+
+    task.status = statuses[
+        (currentIndex + 1) % statuses.length
+    ];
+
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(id) {
+    if (!confirm("Deseja realmente excluir esta missão?")) {
+        return;
+    }
+
+    tasks = tasks.filter(t => t.id !== id);
+
+    saveTasks();
+    renderTasks();
+}
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelector(".filter-btn.active")
+            ?.classList.remove("active");
+
+        button.classList.add("active");
+
+        currentFilter = button.dataset.filter;
+
+        renderTasks();
+    });
+});
+
+renderTasks();
