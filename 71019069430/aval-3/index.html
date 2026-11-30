@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotina de Estudos — Erica Ribeiro | CETI Paulo Freire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <header class="cabecalho">
+    <div class="container cabecalho-conteudo">
+      <div>
+        <span class="badge-escola">CETI Paulo Freire • Sistema Acadêmico</span>
+        <h1>Rotina de Estudos — Erica Ribeiro</h1>
+        <p class="subtitulo">Gerenciamento de Tarefas com Validação de Regras e Controle de Prioridades</p>
+      </div>
+      <div class="resumo-progresso">
+        <div class="numeros-progresso">
+          <span>Progresso Geral</span>
+          <strong id="texto-progresso">0% (0/0)</strong>
+        </div>
+        <div class="barra-externa">
+          <div id="barra-interna" class="barra-interna" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid-principal">
+    <!-- Painel Esquerdo: Cadastro e Regras -->
+    <section class="coluna-lateral">
+      <div class="card">
+        <h2>Cadastrar Nova Tarefa</h2>
+        <form id="form-tarefa" novalidate>
+          <div class="grupo-campo">
+            <label for="titulo">Título da Tarefa de Estudo</label>
+            <input 
+              type="text" 
+              id="titulo" 
+              placeholder="Ex: Revisar Redação ENEM" 
+              autocomplete="off"
+              required
+            >
+            <small id="contador-caracteres" class="dica">0 / 5 caracteres mínimos</small>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="prioridade">Nível de Prioridade (1 a 3)</label>
+            <select id="prioridade" required>
+              <option value="1">1 — Alta (Urgente / Prova)</option>
+              <option value="2" selected>2 — Média (Rotina Diária)</option>
+              <option value="3">3 — Baixa (Revisão Leve)</option>
+            </select>
+          </div>
+
+          <div id="mensagem-alerta" class="alerta oculto" role="alert"></div>
+
+          <button type="submit" class="btn-primario">
+            + Cadastrar Tarefa
+          </button>
+        </form>
+      </div>
+
+      <div class="card card-regras">
+        <h3>Regras de Validação do Algoritmo</h3>
+        <ul>
+          <li><strong>Código Único:</strong> Gerado automaticamente (ex: <code>#001</code>).</li>
+          <li><strong>Título:</strong> Obrigatório ter no mínimo <strong>5 caracteres</strong>.</li>
+          <li><strong>Prioridade:</strong> Valor numérico estrito entre <strong>1 (Alta)</strong> e <strong>3 (Baixa)</strong>.</li>
+          <li><strong>Status:</strong> Inicia como <em>Pendente</em> e pode ser alternado para <em>Concluída</em>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Painel Direito: Listagem, Filtros e Console -->
+    <section class="coluna-conteudo">
+      <!-- Indicadores -->
+      <div class="grid-metricas">
+        <div class="metrica">
+          <span>Total de Tarefas</span>
+          <strong id="total-tarefas">0</strong>
+        </div>
+        <div class="metrica">
+          <span>Pendentes</span>
+          <strong id="total-pendentes" class="cor-pendente">0</strong>
+        </div>
+        <div class="metrica">
+          <span>Concluídas</span>
+          <strong id="total-concluidas" class="cor-concluida">0</strong>
+        </div>
+        <div class="metrica">
+          <span>Prioridade Alta (1)</span>
+          <strong id="total-alta" class="cor-alta">0</strong>
+        </div>
+      </div>
+
+      <!-- Tabela de Tarefas -->
+      <div class="card">
+        <div class="cabecalho-tabela">
+          <h2>Tarefas Cadastradas</h2>
+          <div class="filtros">
+            <button type="button" class="btn-filtro ativo" data-filtro="todas">Todas</button>
+            <button type="button" class="btn-filtro" data-filtro="pendentes">Pendentes</button>
+            <button type="button" class="btn-filtro" data-filtro="concluidas">Concluídas</button>
+          </div>
+        </div>
+
+        <div class="tabela-responsiva">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Título da Tarefa</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-tarefas">
+              <!-- Preenchido dinamicamente pelo JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        <p id="estado-vazio" class="estado-vazio oculto">Nenhuma tarefa encontrada neste filtro.</p>
+      </div>
+
+      <!-- Console de Execução do Algoritmo -->
+      <div class="card card-console">
+        <div class="cabecalho-console">
+          <span>Console de Execução (Log do Algoritmo JS)</span>
+          <button type="button" id="btn-limpar-console" class="btn-texto">Limpar</button>
+        </div>
+        <div id="console-logs" class="console-logs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Projeto de Lógica de Programação • Estudante: <strong>Erica Ribeiro</strong> • <strong>CETI Paulo Freire</strong></p>
+  </footer>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
