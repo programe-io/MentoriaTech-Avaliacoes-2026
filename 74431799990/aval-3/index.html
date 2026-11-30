@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de Anamnese</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #1e293b;
+    padding: 25px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #00000012;
+}
+
+.header {
+    text-align: center;
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    color: #1e3a8a;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #64748b;
+}
+
+.section {
+    margin-bottom: 28px;
+}
+
+.section h2 {
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 12px;
+    border-left: 4px solid #2563eb;
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    margin-bottom: 12px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.question {
+    margin-bottom: 16px;
+}
+
+.question p {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.options {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.options input {
+    width: auto;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    background: #2563eb;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.secondary {
+    background: #64748b;
+}
+
+.signature {
+    margin-top: 45px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+}
+
+.signature div {
+    border-top: 1px solid #334155;
+    padding-top: 10px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.notice {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    .signature { grid-template-columns: 1fr; }
+    .buttons { flex-direction: column; }
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .container {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 10px;
+    }
+
+    .buttons {
+        display: none;
+    }
+
+    input, select, textarea {
+        border: 1px solid #999;
+        print-color-adjust: exact;
+    }
+
+    .section {
+        break-inside: avoid;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+<header class="header">
+    <h1>FICHA DE ANAMNESE</h1>
+    <p>Ficha de avaliação e histórico de saúde do paciente</p>
+</header>
+
+<form id="anamnese">
+
+<!-- IDENTIFICAÇÃO -->
+
+<section class="section">
+<h2>1. Identificação do Paciente</h2>
+
+<div class="grid">
+
+<div class="field full">
+<label>Nome completo</label>
+<input type="text" required>
+</div>
+
+<div class="field">
+<label>Data de nascimento</label>
+<input type="date">
+</div>
+
+<div class="field">
+<label>Idade</label>
+<input type="number" min="0">
+</div>
+
+<div class="field">
+<label>Sexo</label>
+<select>
+<option value="">Selecione</option>
+<option>Feminino</option>
+<option>Masculino</option>
+<option>Outro</option>
+<option>Prefiro não informar</option>
+</select>
+</div>
+
+<div class="field">
+<label>Estado civil</label>
+<select>
+<option value="">Selecione</option>
+<option>Solteiro(a)</option>
+<option>Casado(a)</option>
+<option>Divorciado(a)</option>
+<option>Viúvo(a)</option>
+<option>Outro</option>
+</select>
+</div>
+
+<div class="field">
+<label>Telefone</label>
+<input type="tel" placeholder="(00) 00000-0000">
+</div>
+
+<div class="field">
+<label>E-mail</label>
+<input type="email">
+</div>
+
+<div class="field full">
+<label>Endereço</label>
+<input type="text">
+</div>
+
+<div class="field">
+<label>Profissão</label>
+<input type="text">
+</div>
+
+<div class="field">
+<label>Data da avaliação</label>
+<input type="date" id="dataAvaliacao">
+</div>
+
+</div>
+</section>
+
+<!-- QUEIXA PRINCIPAL -->
+
+<section class="section">
+<h2>2. Queixa Principal</h2>
+
+<div class="field">
+<label>Qual o principal motivo da consulta?</label>
+<textarea placeholder="Descreva a queixa principal..."></textarea>
+</div>
+
+<div class="field">
+<label>Há quanto tempo apresenta essa condição?</label>
+<input type="text">
+</div>
+
+<div class="field">
+<label>Já realizou algum tratamento anteriormente?</label>
+<div class="options">
+<label><input type="radio" name="tratamento" value="Sim"> Sim</label>
+<label><input type="radio" name="tratamento" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Se sim, qual tratamento?</label>
+<textarea></textarea>
+</div>
+</section>
+
+<!-- HISTÓRICO DE SAÚDE -->
+
+<section class="section">
+<h2>3. Histórico de Saúde</h2>
+
+<div class="question">
+<p>Possui alguma doença diagnosticada?</p>
+<div class="options">
+<label><input type="radio" name="doenca" value="Sim"> Sim</label>
+<label><input type="radio" name="doenca" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Se sim, qual?</label>
+<textarea></textarea>
+</div>
+
+<div class="question">
+<p>Possui pressão alta?</p>
+<div class="options">
+<label><input type="radio" name="pressao" value="Sim"> Sim</label>
+<label><input type="radio" name="pressao" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="question">
+<p>Possui diabetes?</p>
+<div class="options">
+<label><input type="radio" name="diabetes" value="Sim"> Sim</label>
+<label><input type="radio" name="diabetes" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="question">
+<p>Possui problemas cardíacos?</p>
+<div class="options">
+<label><input type="radio" name="cardiaco" value="Sim"> Sim</label>
+<label><input type="radio" name="cardiaco" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="question">
+<p>Já realizou alguma cirurgia?</p>
+<div class="options">
+<label><input type="radio" name="cirurgia" value="Sim"> Sim</label>
+<label><input type="radio" name="cirurgia" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Quais cirurgias e quando?</label>
+<textarea></textarea>
+</div>
+
+<div class="question">
+<p>Possui alergias?</p>
+<div class="options">
+<label><input type="radio" name="alergia" value="Sim"> Sim</label>
+<label><input type="radio" name="alergia" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Quais alergias?</label>
+<textarea></textarea>
+</div>
+
+</section>
+
+<!-- MEDICAMENTOS -->
+
+<section class="section">
+<h2>4. Medicamentos</h2>
+
+<div class="question">
+<p>Faz uso de medicamentos atualmente?</p>
+<div class="options">
+<label><input type="radio" name="medicamento" value="Sim"> Sim</label>
+<label><input type="radio" name="medicamento" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Quais medicamentos e dosagens?</label>
+<textarea></textarea>
+</div>
+
+<div class="question">
+<p>Faz uso de suplementos?</p>
+<div class="options">
+<label><input type="radio" name="suplemento" value="Sim"> Sim</label>
+<label><input type="radio" name="suplemento" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Quais?</label>
+<textarea></textarea>
+</div>
+</section>
+
+<!-- HÁBITOS -->
+
+<section class="section">
+<h2>5. Hábitos de Vida</h2>
+
+<div class="question">
+<p>Pratica atividade física?</p>
+<div class="options">
+<label><input type="radio" name="atividade" value="Sim"> Sim</label>
+<label><input type="radio" name="atividade" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Qual atividade e frequência?</label>
+<input type="text">
+</div>
+
+<div class="question">
+<p>Faz uso de bebida alcoólica?</p>
+<div class="options">
+<label><input type="radio" name="alcool" value="Sim"> Sim</label>
+<label><input type="radio" name="alcool" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="question">
+<p>É fumante?</p>
+<div class="options">
+<label><input type="radio" name="fumante" value="Sim"> Sim</label>
+<label><input type="radio" name="fumante" value="Não"> Não</label>
+</div>
+</div>
+
+<div class="field">
+<label>Como considera sua qualidade de sono?</label>
+<select>
+<option value="">Selecione</option>
+<option>Excelente</option>
+<option>Boa</option>
+<option>Regular</option>
+<option>Ruim</option>
+</select>
+</div>
+
+<div class="field">
+<label>Observações sobre hábitos de vida</label>
+<textarea></textarea>
+</div>
+</section>
+
+<!-- AVALIAÇÃO -->
+
+<section class="section">
+<h2>6. Avaliação Profissional</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>Peso (kg)</label>
+<input type="number" step="0.1">
+</div>
+
+<div class="field">
+<label>Altura (cm)</label>
+<input type="number" step="0.1">
+</div>
+
+<div class="field">
+<label>Pressão arterial (se aplicável)</label>
+<input type="text" placeholder="Ex: 120/80 mmHg">
+</div>
+
+<div class="field">
+<label>Frequência cardíaca (se aplicável)</label>
+<input type="text">
+</div>
+
+<div class="field full">
+<label>Observações e avaliação profissional</label>
+<textarea style="min-height:130px"></textarea>
+</div>
+
+</div>
+</section>
+
+<!-- DECLARAÇÃO -->
+
+<section class="section">
+<h2>7. Declaração e Consentimento</h2>
+
+<p style="font-size:14px;line-height:1.7">
+Declaro que as informações fornecidas nesta ficha são verdadeiras
+e completas, comprometendo-me a informar qualquer alteração
+relevante no meu estado de saúde.
+</p>
+
+<div class="question" style="margin-top:15px">
+<label>
+<input type="checkbox" required style="width:auto">
+Confirmo que li e concordo com a declaração acima.
+</label>
+</div>
+
+<div class="field">
+<label>Local e data</label>
+<input type="text">
+</div>
+
+<div class="signature">
+<div>Assinatura do paciente</div>
+<div>Assinatura do profissional</div>
+</div>
+
+<p class="notice">
+As informações desta ficha contêm dados pessoais e dados sensíveis
+de saúde. Devem ser tratadas com confidencialidade, acesso restrito
+e observância da LGPD. Este modelo deve ser adaptado à especialidade
+e aos procedimentos realizados.
+</p>
+</section>
+
+<div class="buttons">
+<button type="button" onclick="window.print()">
+🖨 Imprimir / Salvar PDF
+</button>
+
+<button type="reset" class="secondary">
+Limpar formulário
+</button>
+</div>
+
+</form>
+
+</div>
+
+<script>
+document.getElementById('dataAvaliacao').value =
+    new Date().toISOString().split('T')[0];
+</script>
+
+<script src="script.js"></script></body>
+</html>
+
