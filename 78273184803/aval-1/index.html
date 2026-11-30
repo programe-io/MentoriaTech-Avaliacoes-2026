@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore - Loja de PCs</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b0f19;
+    color: white;
+}
+
+header {
+    background: #111827;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logo {
+    color: #00e5ff;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+nav a:hover {
+    color: #00e5ff;
+}
+
+.banner {
+    text-align: center;
+    padding: 85px 20px;
+    background: linear-gradient(135deg, #111827, #003b55);
+}
+
+.banner h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.banner span {
+    color: #00e5ff;
+}
+
+.banner p {
+    color: #ccc;
+    margin-bottom: 25px;
+}
+
+.botao {
+    background: #00c8e8;
+    color: #001018;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.botao:hover {
+    background: #00a5c4;
+}
+
+.produtos {
+    padding: 55px 8%;
+}
+
+.produtos h2 {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: #151e2d;
+    border: 1px solid #26364a;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: #00e5ff;
+}
+
+.card img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+}
+
+.preco {
+    color: #00e5ff;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.card button {
+    width: 100%;
+}
+
+.carrinho {
+    padding: 35px 8%;
+    background: #111827;
+}
+
+.carrinho h2 {
+    margin-bottom: 20px;
+}
+
+.item {
+    padding: 12px 0;
+    border-bottom: 1px solid #344054;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #080c14;
+    color: #888;
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="logo">⚡ TechStore</div>
+    <nav>
+        <a href="#inicio">Início</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#carrinho">Carrinho 🛒</a>
+    </nav>
+</header>
+
+<section class="banner" id="inicio">
+    <h1>Monte seu PC dos <span>sonhos!</span></h1>
+    <p>Os melhores computadores e componentes para você.</p>
+    <a href="#produtos" class="botao">Ver produtos</a>
+</section>
+
+<section class="produtos" id="produtos">
+    <h2>Nossos Produtos</h2>
+
+    <div class="grade" id="listaProdutos"></div>
+</section>
+
+<section class="carrinho" id="carrinho">
+    <h2>🛒 Meu Carrinho</h2>
+    <div id="itensCarrinho">Seu carrinho está vazio.</div>
+    <h3 id="total" style="margin:20px 0;">Total: R$ 0,00</h3>
+    <button class="botao" onclick="finalizarCompra()">
+        Finalizar compra
+    </button>
+</section>
+
+<footer>
+    © 2026 TechStore - Todos os direitos reservados.
+</footer>
+
+<script>
+const produtos = [
+    {
+        nome: "PC Gamer RTX",
+        preco: 4500,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=PC+Gamer"
+    },
+    {
+        nome: "PC Gamer RGB",
+        preco: 3800,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=PC+RGB"
+    },
+    {
+        nome: "Notebook Gamer",
+        preco: 5200,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Notebook"
+    },
+    {
+        nome: "Monitor 144Hz",
+        preco: 1100,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Monitor"
+    },
+    {
+        nome: "Teclado Mecânico",
+        preco: 250,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Teclado"
+    },
+    {
+        nome: "Mouse Gamer",
+        preco: 150,
+        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Mouse"
+    }
+];
+
+let carrinho = [];
+
+function mostrarProdutos() {
+    const lista = document.getElementById("listaProdutos");
+
+    produtos.forEach((produto, index) => {
+        lista.innerHTML += `
+            <div class="card">
+                <img src="${produto.imagem}" alt="${produto.nome}">
+                <h3>${produto.nome}</h3>
+                <p>Produto de alta qualidade!</p>
+                <div class="preco">
+                    ${produto.preco.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL"
+                    })}
+                </div>
+                <button class="botao" onclick="adicionar(${index})">
+                    Adicionar ao carrinho
+                </button>
+            </div>
+        `;
+    });
+}
+
+function adicionar(index) {
+    carrinho.push(produtos[index]);
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    const itens = document.getElementById("itensCarrinho");
+    const total = document.getElementById("total");
+
+    if (carrinho.length === 0) {
+        itens.innerHTML = "Seu carrinho está vazio.";
+    } else {
+        itens.innerHTML = carrinho.map((produto, index) => `
+            <div class="item">
+                ${produto.nome} - R$ ${produto.preco.toFixed(2)}
+                <button onclick="remover(${index})">❌</button>
+            </div>
+        `).join("");
+    }
+
+    const soma = carrinho.reduce(
+        (valor, produto) => valor + produto.preco, 0
+    );
+
+    total.innerText = "Total: " + soma.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function remover(index) {
+    carrinho.splice(index, 1);
+    atualizarCarrinho();
+}
+
+function finalizarCompra() {
+    if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio!");
+        return;
+    }
+
+    alert("Compra simulada! Configure um sistema de pagamento para receber pedidos.");
+}
+
+mostrarProdutos();
+</script>
+
+<script src="script.js"></script></body>
+</html>
