@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FutGram - Futebol Social</title>
+
+    <link rel="stylesheet" href="/style.css">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header class="topo">
+    <h1>⚽ FutGram</h1>
+    <input type="text" placeholder="Pesquisar clubes e jogadores...">
+    <span>🔔</span>
+</header>
+
+<div class="layout">
+
+    <aside class="menu">
+        <h2>Menu</h2>
+        <a href="/">🏠 Início</a>
+        <a href="#stories">⭕ Stories</a>
+        <a href="#publicar">➕ Publicar</a>
+        <a href="#feed">⚽ Futebol</a>
+        <a href="#perfil">👤 Meu perfil</a>
+    </aside>
+
+    <main class="conteudo">
+
+        <section class="stories" id="stories">
+            <div class="story">
+                <div class="foto">⚽</div>
+                <p>Seu story</p>
+            </div>
+
+            <div class="story">
+                <div class="foto vermelho">🔴</div>
+                <p>Flamengo</p>
+            </div>
+
+            <div class="story">
+                <div class="foto verde">🟢</div>
+                <p>Palmeiras</p>
+            </div>
+
+            <div class="story">
+                <div class="foto azul">🔵</div>
+                <p>Seleção</p>
+            </div>
+        </section>
+
+        <section class="publicar" id="publicar">
+            <h2>Compartilhe sua paixão! ⚽</h2>
+
+            <form action="/publicar" method="post">
+
+                <input type="text"
+                       name="usuario"
+                       placeholder="Seu usuário"
+                       required>
+
+                <input type="text"
+                       name="clube"
+                       placeholder="Seu time"
+                       required>
+
+                <textarea name="legenda"
+                          placeholder="O que está acontecendo no futebol?"
+                          required></textarea>
+
+                <input type="url"
+                       name="imagem"
+                       placeholder="Link da imagem"
+                       required>
+
+                <button type="submit">Publicar</button>
+            </form>
+        </section>
+
+        <section id="feed">
+            <h2>Feed de Futebol</h2>
+
+            <article class="post"
+                     th:each="post, stat : ${posts}">
+
+                <div class="post-topo">
+                    <div class="avatar">⚽</div>
+
+                    <div>
+                        <strong th:text="${post.usuario}"></strong>
+                        <p th:text="${post.clube}"></p>
+                    </div>
+
+                    <span class="pontos">•••</span>
+                </div>
+
+                <img class="post-img"
+                     th:src="${post.imagem}"
+                     alt="Publicação de futebol">
+
+                <div class="acoes">
+                    <form th:action="@{/curtir/{id}(id=${stat.index})}"
+                          method="post">
+                        <button class="curtir" type="submit">
+                            ❤️ Curtir
+                        </button>
+                    </form>
+
+                    <span>💬 Comentar</span>
+                    <span>📤 Compartilhar</span>
+                </div>
+
+                <p class="likes">
+                    ❤️ <span th:text="${post.curtidas}"></span> curtidas
+                </p>
+
+                <p class="legenda">
+                    <strong th:text="${post.usuario}"></strong>
+                    <span th:text="${post.legenda}"></span>
+                </p>
+
+            </article>
+        </section>
+
+    </main>
+
+    <aside class="sugestoes">
+        <h3>Times populares</h3>
+        <p>🔴⚫ Flamengo</p>
+        <p>🟢 Palmeiras</p>
+        <p>⚫⚪ Corinthians</p>
+        <p>🔴 São Paulo</p>
+
+        <h3>Comunidade</h3>
+        <p>⚽ Futebol brasileiro</p>
+        <p>🏆 Champions League</p>
+        <p>🌎 Futebol mundial</p>
+    </aside>
+
+</div>
+
+<footer>
+    <p>© 2026 FutGram - Feito para quem ama futebol! ⚽</p>
+</footer>
+
+<script src="script.js"></script></body>
+</html>
