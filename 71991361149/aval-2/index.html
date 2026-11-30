@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">let tarefas = JSON.parse(localStorage.getItem('tarefas')) || [];
+let filtroAtual = 'todas';
+
+const form = document.getElementById('form-tarefa');
+const lista = document.getElementById('lista-tarefas');
+
+function salvarERenderizar() {
+  localStorage.setItem('tarefas', JSON.stringify(tarefas));
+  renderizarTarefas();
+}
+
+function renderizarTarefas() {
+  lista.innerHTML = '';
+
+  const tarefasFiltradas = tarefas.filter(t =&gt; {
+    if (filtroAtual === 'pendentes') return !t.concluida;
+    if (filtroAtual === 'concluidas') return t.concluida;
+    return true;
+  });
+
+  tarefasFiltradas.forEach((tarefa) =&gt; {
+    const li = document.createElement('li');
+    if (tarefa.concluida) li.classList.add('concluida');
+
+    li.innerHTML = `
+      &lt;div&gt;
+        &lt;input type="checkbox" ${tarefa.concluida ? 'checked' : ''} onchange="alternarStatus(${tarefa.id})"&gt;
+        &lt;span&gt;${tarefa.titulo}&lt;/span&gt;
+        &lt;span class="badge ${tarefa.prioridade}"&gt;${tarefa.prioridade}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button class="btn-excluir" onclick="removerTarefa(${tarefa.id})"&gt;Excluir&lt;/button&gt;
+    `;
+    lista.appendChild(li);
+  });
+}
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+  const titulo = document.getElementById('titulo').value;
+  const prioridade = document.getElementById('prioridade').value;
+
+  tarefas.push({
+    id: Date.now(),
+    titulo,
+    prioridade,
+    concluida: false
+  });
+
+  form.reset();
+  salvarERenderizar();
+});
+
+function alternarStatus(id) {
+  tarefas = tarefas.map(t =&gt; t.id === id ? { ...t, concluida: !t.concluida } : t);
+  salvarERenderizar();
+}
+
+function removerTarefa(id) {
+  tarefas = tarefas.filter(t =&gt; t.id !== id);
+  salvarERenderizar();
+}
+
+function filtrar(tipo) {
+  filtroAtual = tipo;
+  document.querySelectorAll('.filtros button').forEach(btn =&gt; btn.classList.remove('ativo'));
+  document.getElementById(`btn-${tipo}`).classList.add('ativo');
+  renderizarTarefas();
+}
+
+renderizarTarefas();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
