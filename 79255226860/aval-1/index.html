@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Estoque</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f4f9;
+    color: #333;
+}
+
+header {
+    background: #172b4d;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.card h3 {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #172b4d;
+}
+
+.formulario, .tabela {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #172b4d;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #2673d9;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #2673d9;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.btn-cadastrar {
+    margin-top: 18px;
+    background: #16834a;
+}
+
+.btn-entrada {
+    background: #16834a;
+    padding: 7px 10px;
+}
+
+.btn-saida {
+    background: #d98a18;
+    padding: 7px 10px;
+}
+
+.btn-excluir {
+    background: #d93636;
+    padding: 7px 10px;
+}
+
+.busca {
+    margin-bottom: 18px;
+    max-width: 350px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #f4f6fa;
+    color: #172b4d;
+}
+
+.baixo {
+    color: #d93636;
+    font-weight: bold;
+}
+
+.normal {
+    color: #16834a;
+    font-weight: bold;
+}
+
+.acoes {
+    display: flex;
+    gap: 5px;
+}
+
+.tabela-conteudo {
+    overflow-x: auto;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 22px;
+    }
+
+    .container {
+        margin: 10px auto;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <h1>📦 Controle de Estoque</h1>
+    <p>Sistema de gerenciamento de produtos</p>
+</header>
+
+<div class="container">
+
+    <section class="resumo">
+
+        <div class="card">
+            <h3>Total de Produtos</h3>
+            <p id="totalProdutos">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Unidades em Estoque</h3>
+            <p id="totalUnidades">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Valor do Estoque</h3>
+            <p id="valorEstoque">R$ 0,00</p>
+        </div>
+
+        <div class="card">
+            <h3>Estoque Baixo</h3>
+            <p id="estoqueBaixo">0</p>
+        </div>
+
+    </section>
+
+    <section class="formulario">
+
+        <h2>➕ Cadastrar Produto</h2>
+
+        <form id="formProduto">
+
+            <div class="form-grid">
+
+                <input type="text" id="codigo"
+                placeholder="Código do produto" required>
+
+                <input type="text" id="nome"
+                placeholder="Nome do produto" required>
+
+                <input type="text" id="categoria"
+                placeholder="Categoria" required>
+
+                <input type="number" id="preco"
+                placeholder="Preço (R$)" min="0.01"
+                step="0.01" required>
+
+                <input type="number" id="quantidade"
+                placeholder="Quantidade inicial" min="0"
+                step="1" required>
+
+                <input type="number" id="minimo"
+                placeholder="Estoque mínimo" min="0"
+                step="1" required>
+
+            </div>
+
+            <button type="submit" class="btn-cadastrar">
+                Cadastrar Produto
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="tabela">
+
+        <h2>📋 Produtos em Estoque</h2>
+
+        <input type="text" id="pesquisa"
+        class="busca"
+        placeholder="Pesquisar produto...">
+
+        <div class="tabela-conteudo">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Preço</th>
+                        <th>Quantidade</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaProdutos"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+let produtos = JSON.parse(
+    localStorage.getItem("estoque")
+) || [];
+
+function salvar() {
+    localStorage.setItem(
+        "estoque",
+        JSON.stringify(produtos)
+    );
+}
+
+function moeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// CADASTRAR PRODUTO
+
+document.getElementById("formProduto")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const codigo = document.getElementById("codigo").value.trim();
+    const nome = document.getElementById("nome").value.trim();
+    const categoria = document.getElementById("categoria").value.trim();
+    const preco = Number(document.getElementById("preco").value);
+    const quantidade = Number(document.getElementById("quantidade").value);
+    const minimo = Number(document.getElementById("minimo").value);
+
+    if (produtos.some(p => p.codigo.toLowerCase() === codigo.toLowerCase())) {
+        alert("Este código já está cadastrado!");
+        return;
+    }
+
+    if (
+        !codigo || !nome || !categoria ||
+        !Number.isFinite(preco) || preco <= 0 ||
+        !Number.isInteger(quantidade) || quantidade < 0 ||
+        !Number.isInteger(minimo) || minimo < 0
+    ) {
+        alert("Verifique os dados informados!");
+        return;
+    }
+
+    produtos.push({
+        codigo,
+        nome,
+        categoria,
+        preco,
+        quantidade,
+        minimo
+    });
+
+    salvar();
+    atualizar();
+
+    this.reset();
+
+    alert("Produto cadastrado com sucesso!");
+
+});
+
+// LISTAR PRODUTOS
+
+function atualizar() {
+
+    const lista = document.getElementById("listaProdutos");
+
+    lista.innerHTML = "";
+
+    produtos.forEach((produto, index) => {
+
+        const status = produto.quantidade <= produto.minimo
+            ? '<span class="baixo">Estoque baixo</span>'
+            : '<span class="normal">Normal</span>';
+
+        const linha = document.createElement("tr");
+
+        [
+            produto.codigo,
+            produto.nome,
+            produto.categoria,
+            moeda(produto.preco),
+            produto.quantidade
+        ].forEach(valor => {
+            const td = document.createElement("td");
+            td.textContent = valor;
+            linha.appendChild(td);
+        });
+
+        const tdStatus = document.createElement("td");
+        tdStatus.innerHTML = status;
+        linha.appendChild(tdStatus);
+
+        const tdAcoes = document.createElement("td");
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+
+        const entrada = document.createElement("button");
+        entrada.className = "btn-entrada";
+        entrada.textContent = "+ Entrada";
+        entrada.addEventListener("click", () => movimentar(index, "entrada"));
+
+        const saida = document.createElement("button");
+        saida.className = "btn-saida";
+        saida.textContent = "- Saída";
+        saida.addEventListener("click", () => movimentar(index, "saida"));
+
+        const excluir = document.createElement("button");
+        excluir.className = "btn-excluir";
+        excluir.textContent = "Excluir";
+        excluir.addEventListener("click", () => remover(index));
+
+        acoes.append(entrada, saida, excluir);
+        tdAcoes.appendChild(acoes);
+        linha.appendChild(tdAcoes);
+
+        lista.appendChild(linha);
+
+    });
+
+    document.getElementById("totalProdutos").textContent =
+        produtos.length;
+
+    document.getElementById("totalUnidades").textContent =
+        produtos.reduce((total, p) => total + p.quantidade, 0);
+
+    const valor = produtos.reduce(
+        (total, p) => total + p.preco * p.quantidade, 0
+    );
+
+    document.getElementById("valorEstoque").textContent =
+        moeda(valor);
+
+    document.getElementById("estoqueBaixo").textContent =
+        produtos.filter(p => p.quantidade <= p.minimo).length;
+
+    filtrar();
+
+}
+
+// ENTRADA E SAÍDA
+
+function movimentar(index, tipo) {
+
+    const quantidade = Number(
+        prompt("Informe a quantidade:")
+    );
+
+    if (
+        !Number.isInteger(quantidade) ||
+        quantidade <= 0
+    ) {
+        alert("Informe uma quantidade inteira válida!");
+        return;
+    }
+
+    if (tipo === "entrada") {
+
+        produtos[index].quantidade += quantidade;
+
+    } else {
+
+        if (quantidade > produtos[index].quantidade) {
+            alert("Estoque insuficiente!");
+            return;
+        }
+
+        produtos[index].quantidade -= quantidade;
+
+    }
+
+    salvar();
+    atualizar();
+
+}
+
+// EXCLUIR PRODUTO
+
+function remover(index) {
+
+    if (confirm("Deseja realmente excluir este produto?")) {
+
+        produtos.splice(index, 1);
+
+        salvar();
+        atualizar();
+
+    }
+
+}
+
+// PESQUISAR PRODUTO
+
+function filtrar() {
+
+    const pesquisa = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    document.querySelectorAll("#listaProdutos tr")
+    .forEach(linha => {
+
+        linha.style.display =
+            linha.textContent.toLowerCase().includes(pesquisa)
+            ? ""
+            : "none";
+
+    });
+
+}
+
+document.getElementById("pesquisa")
+.addEventListener("input", filtrar);
+
+// INICIALIZAR SISTEMA
+
+atualizar();
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
