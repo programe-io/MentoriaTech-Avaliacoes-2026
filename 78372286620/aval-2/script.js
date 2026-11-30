@@ -1,36 +1,26 @@
 
-// Formulário de cadastro
-const form = document.getElementById("newsletterForm");
+function abrirMenu() {
+    const nav = document.querySelector("nav");
+        nav.classList.toggle("ativo");
+        }
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
+        // Fechar menu ao clicar em um link
+        document.querySelectorAll("nav a").forEach(link => {
+            link.addEventListener("click", () => {
+                    document.querySelector("nav").classList.remove("ativo");
+                        });
+                        });
 
-    const email = document.getElementById("email").value;
-      const mensagem = document.getElementById("mensagem");
+                        // Animação de entrada das seções
+                        const observer = new IntersectionObserver((entries) => {
+                            entries.forEach(entry => {
+                                    if (entry.isIntersecting) {
+                                                entry.target.classList.add("aparecer");
+                                                        }
+                                                            });
+                                                            }, { threshold: 0.15 });
 
-        if (email.trim() !== "") {
-            mensagem.textContent =
-                  "Cadastro realizado com sucesso! ⚽";
-
-                      mensagem.style.color = "#00e676";
-
-                          form.reset();
-                            }
-                            });
-
-                            // Efeito de navegação
-                            document.querySelectorAll("nav a").forEach(link => {
-                              link.addEventListener("click", function() {
-                                  console.log("Você acessou: " + this.textContent);
-                                    });
-                                    });
-
-                                    // Animação dos cards
-                                    const cards = document.querySelectorAll(".sport, .news-card");
-
-                                    cards.forEach(card => {
-                                      card.addEventListener("mouseenter", () => {
-                                          card.style.transition = "0.3s";
-                                            });
-                                            });
-                                            
+                                                            document.querySelectorAll("section").forEach(secao => {
+                                                                observer.observe(secao);
+                                                                });
+                                                                
