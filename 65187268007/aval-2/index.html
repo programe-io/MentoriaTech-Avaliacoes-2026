@@ -3,23 +3,195 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contador Interativo</title>
-    <!-- Vincula o arquivo CSS externo -->
+    <title>MiniFeed Social - Yan Vieyra</title>
+    <!-- Fontes e Ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS Externo -->
     <link rel="stylesheet" href="style.css">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet"></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link href="style.css" rel="stylesheet"></head>
 <body>
-    <div class="card">
-        <h1>Meu Contador</h1>
-        <span id="contador">0</span>
-        <div class="botoes">
-            <button id="diminuir">Menos</button>
-            <button id="resetar">Zerar</button>
-            <button id="aumentar">Mais</button>
+
+    <!-- Cabeçalho Superior -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <div class="brand" onclick="resetFilters()">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>MiniFeed</h1>
+                    <span>Social Network</span>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar posts, pessoas ou tags...">
+                <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()" title="Limpar busca">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Alternar Tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="user-pill" onclick="filterByTab('mine')" title="Ver perfil de Yan Vieyra">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Yan Vieyra" id="navUserAvatar">
+                    <div class="user-pill-info">
+                        <span class="name">Yan Vieyra <i class="fa-solid fa-circle-check verified"></i></span>
+                        <span class="handle">@yanvieyra</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-container">
+        
+        <!-- Barra de Stories / Status -->
+        <section class="stories-card">
+            <div class="stories-header">
+                <span class="section-label"><i class="fa-solid fa-bolt"></i> Status &amp; Atualizações</span>
+                <span class="stories-hint">Clique para visualizar</span>
+            </div>
+            <div class="stories-list" id="storiesList">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- Caixa de Nova Publicação -->
+        <section class="composer-card">
+            <div class="composer-top">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Yan Vieyra" class="avatar-md">
+                <div class="composer-input-area">
+                    <div class="composer-author-row">
+                        <span class="composer-author">Yan Vieyra</span>
+                        <span class="composer-badge">Criador &amp; Dev</span>
+                    </div>
+                    <textarea id="postContentInput" rows="2" placeholder="No que você está trabalhando hoje, Yan? Compartilhe ideias ou atualizações..."></textarea>
+                    
+                    <!-- Pré-visualização de Imagem -->
+                    <div class="image-preview-box" id="imagePreviewBox">
+                        <img src="" alt="Pré-visualização" id="imagePreview">
+                        <button type="button" class="remove-img-btn" onclick="removeSelectedImage()" title="Remover imagem">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer-bottom">
+                <div class="composer-tools">
+                    <label class="tool-btn" title="Anexar foto do computador">
+                        <i class="fa-regular fa-image"></i>
+                        <span>Foto</span>
+                        <input type="file" id="imageFileInput" accept="image/*" hidden>
+                    </label>
+
+                    <button type="button" class="tool-btn" onclick="toggleUrlInput()" title="Adicionar link de imagem">
+                        <i class="fa-solid fa-link"></i>
+                        <span>URL</span>
+                    </button>
+
+                    <select id="postTagSelect" class="tag-select" title="Categoria do post">
+                        <option value="Desenvolvimento">#Desenvolvimento</option>
+                        <option value="Mentoria">#Mentoria</option>
+                        <option value="UI/UX Design">#UI/UX Design</option>
+                        <option value="Dia a Dia">#Dia a Dia</option>
+                    </select>
+                </div>
+
+                <button type="button" class="publish-btn" id="publishBtn" onclick="createPost()">
+                    <i class="fa-solid fa-paper-plane"></i> Publicar
+                </button>
+            </div>
+
+            <!-- Input opcional de URL -->
+            <div class="url-input-bar" id="urlInputBar">
+                <input type="url" id="imageUrlInput" placeholder="Cole o endereço (URL) da imagem aqui...">
+                <button type="button" onclick="applyImageUrl()">Aplicar</button>
+            </div>
+        </section>
+
+        <!-- Abas de Filtro -->
+        <nav class="feed-tabs">
+            <button class="tab-btn active" data-tab="all" onclick="filterByTab('all')">
+                <i class="fa-solid fa-stream"></i> Todos os Posts <span class="badge-count" id="countAll">0</span>
+            </button>
+            <button class="tab-btn" data-tab="mine" onclick="filterByTab('mine')">
+                <i class="fa-solid fa-user"></i> Meus Posts <span class="badge-count" id="countMine">0</span>
+            </button>
+            <button class="tab-btn" data-tab="saved" onclick="filterByTab('saved')">
+                <i class="fa-solid fa-bookmark"></i> Salvos <span class="badge-count" id="countSaved">0</span>
+            </button>
+        </nav>
+
+        <!-- Lista de Publicações -->
+        <section class="feed-list" id="feedList">
+            <!-- Renderizado dinamicamente via JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- Modal Visualizador de Story -->
+    <div class="modal-overlay" id="storyModal">
+        <div class="story-viewer">
+            <div class="story-progress-container">
+                <div class="story-progress-bar" id="storyProgressBar"></div>
+            </div>
+            <div class="story-viewer-header">
+                <div class="story-user-meta">
+                    <img src="" alt="" id="storyViewerAvatar">
+                    <div>
+                        <strong id="storyViewerName">Nome</strong>
+                        <span id="storyViewerTime">2h</span>
+                    </div>
+                </div>
+                <button class="close-story-btn" onclick="closeStoryModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="story-viewer-body">
+                <img src="" alt="Story" id="storyViewerImg">
+                <div class="story-caption" id="storyViewerCaption"></div>
+            </div>
+
+            <div class="story-viewer-footer">
+                <input type="text" id="storyReplyInput" placeholder="Enviar mensagem rápida...">
+                <button onclick="sendStoryReply()" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+                <button onclick="likeCurrentStory()" id="storyLikeBtn" title="Curtir story"><i class="fa-regular fa-heart"></i></button>
+            </div>
         </div>
     </div>
 
-    <!-- Vincula o arquivo JavaScript externo -->
+    <!-- Modal de Edição de Post -->
+    <div class="modal-overlay" id="editModal">
+        <div class="edit-dialog">
+            <div class="edit-header">
+                <h3><i class="fa-solid fa-pen-to-square"></i> Editar Publicação</h3>
+                <button onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="edit-body">
+                <textarea id="editPostTextarea" rows="4"></textarea>
+            </div>
+            <div class="edit-footer">
+                <button class="btn-cancel" onclick="closeEditModal()">Cancelar</button>
+                <button class="btn-save" onclick="saveEditedPost()">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div class="toast" id="toast"></div>
+
+    <!-- JavaScript Externo -->
     <script src="script.js"></script>
-<script src="script.js"></script></body>
+</body>
 </html>
