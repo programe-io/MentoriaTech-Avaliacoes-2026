@@ -1,259 +1,202 @@
 
-let produtos = [];
-let proximoCodigo = 1;
-
-const formProduto = document.getElementById("formProduto");
-const listaProdutos = document.getElementById("listaProdutos");
+const form = document.getElementById("formProduto");
+const descricao = document.getElementById("descricao");
+const quantidade = document.getElementById("quantidade");
+const preco = document.getElementById("preco");
+const lista = document.getElementById("listaProdutos");
 const pesquisa = document.getElementById("pesquisa");
-const mensagem = document.getElementById("mensagem");
 
-const moeda = new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-});
-
-function validarProduto(descricao, quantidade, valor) {
-    if (descricao.trim().length < 5) {
-        throw new Error(
-            "A descrição deve ter no mínimo cinco caracteres."
-        );
+let produtos = [
+    {
+        codigo: 1,
+        descricao: "Cadeira Gamer",
+        quantidade: 12,
+        preco: 699
+    },
+    {
+        codigo: 2,
+        descricao: "Mouse Logi",
+        quantidade: 38,
+        preco: 99
     }
+];
 
-    if (!Number.isInteger(quantidade) || quantidade < 1) {
-        throw new Error(
-            "A quantidade deve ser um número inteiro maior que zero."
-        );
-    }
+let proximoCodigo = 3;
 
-    if (!Number.isFinite(valor) || valor < 0) {
-        throw new Error("O valor deve ser maior ou igual a zero.");
-    }
+function moeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 }
 
-function cadastrarProduto(descricao, quantidade, valor) {
-    validarProduto(descricao, quantidade, valor);
+function atualizarResumo() {
+    const totalProdutos = produtos.length;
 
-    const novoProduto = {
-        codigo: proximoCodigo++,
-        descricao: descricao.trim(),
-        quantidade: quantidade,
-        valor: valor
-    };
-
-    produtos.push(novoProduto);
-
-    renderizarProdutos();
-    mostrarMensagem("Produto cadastrado com sucesso!");
-}
-
-function listarProdutos() {
-    return produtos;
-}
-
-function atualizarValor(codigoProduto, novoValor) {
-    if (!Number.isFinite(novoValor) || novoValor < 0) {
-        throw new Error("O valor deve ser maior ou igual a zero.");
-    }
-
-    const produto = produtos.find(
-        prod => prod.codigo === codigoProduto
+    const totalUnidades = produtos.reduce(
+        (soma, p) => soma + p.quantidade, 0
     );
 
-    if (!produto) {
-        throw new Error("Produto não encontrado.");
-    }
-
-    produto.valor = novoValor;
-
-    renderizarProdutos();
-    mostrarMensagem("Valor atualizado com sucesso!");
-}
-
-function atualizarQuantidade(codigoProduto, novaQuantidade) {
-    if (!Number.isInteger(novaQuantidade) || novaQuantidade < 1) {
-        throw new Error(
-            "A quantidade deve ser um número inteiro maior que zero."
-        );
-    }
-
-    const produto = produtos.find(
-        prod => prod.codigo === codigoProduto
+    const valorEstoque = produtos.reduce(
+        (soma, p) => soma + p.quantidade * p.preco, 0
     );
-
-    if (!produto) {
-        throw new Error("Produto não encontrado.");
-    }
-
-    // Adiciona unidades ao estoque atual.
-    produto.quantidade += novaQuantidade;
-
-    renderizarProdutos();
-    mostrarMensagem("Estoque atualizado com sucesso!");
-}
-
-function renderizarProdutos() {
-    const termo = pesquisa.value.trim().toLowerCase();
-
-    const filtrados = listarProdutos().filter(produto =>
-        produto.descricao.toLowerCase().includes(termo) ||
-        String(produto.codigo).includes(termo)
-    );
-
-    if (filtrados.length === 0) {
-        listaProdutos.innerHTML = `
-            <tr>
-                <td colspan="6" class="vazio">
-                    Nenhum produto encontrado.
-                </td>
-            </tr>
-        `;
-    } else {
-        listaProdutos.innerHTML = filtrados.map(produto => `
-            <tr>
-                <td>${produto.codigo}</td>
-                <td>${escaparHTML(produto.descricao)}</td>
-                <td>${produto.quantidade}</td>
-                <td>${moeda.format(produto.valor)}</td>
-                <td>${moeda.format(
-                    produto.quantidade * produto.valor
-                )}</td>
-                <td>
-                    <div class="acoes">
-                        <button
-                            class="botao-editar"
-                            data-acao="valor"
-                            data-codigo="${produto.codigo}">
-                            Editar preço
-                        </button>
-
-                        <button
-                            class="botao-estoque"
-                            data-acao="estoque"
-                            data-codigo="${produto.codigo}">
-                            + Estoque
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join("");
-    }
 
     document.getElementById("totalProdutos").textContent =
-        produtos.length;
+        totalProdutos;
 
-    document.getElementById("totalEstoque").textContent =
-        produtos.reduce(
-            (total, produto) => total + produto.quantidade,
-            0
-        );
-
-    const valorTotal = produtos.reduce(
-        (total, produto) =>
-            total + produto.quantidade * produto.valor,
-        0
-    );
+    document.getElementById("totalUnidades").textContent =
+        totalUnidades;
 
     document.getElementById("valorEstoque").textContent =
-        moeda.format(valorTotal);
+        moeda(valorEstoque);
 }
 
-function escaparHTML(texto) {
-    return texto.replace(/[&<>"']/g, caractere => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[caractere]);
+function mostrarProdutos() {
+    lista.innerHTML = "";
+
+    const termo = pesquisa.value.toLowerCase();
+
+    const encontrados = produtos.filter(p =>
+        p.descricao.toLowerCase().includes(termo)
+    );
+
+    encontrados.forEach(p => {
+        const linha = document.createElement("tr");
+
+        const total = p.quantidade * p.preco;
+
+        linha.innerHTML = `
+            <td>${p.codigo}</td>
+            <td>${p.descricao}</td>
+            <td>${p.quantidade}</td>
+            <td>${moeda(p.preco)}</td>
+            <td>${moeda(total)}</td>
+            <td>
+                <div class="acoes">
+                    <button class="editar"
+                        data-acao="editar"
+                        data-id="${p.codigo}">
+                        Editar preço
+                    </button>
+
+                    <button class="estoque"
+                        data-acao="estoque"
+                        data-id="${p.codigo}">
+                        + Estoque
+                    </button>
+
+                    <button class="excluir"
+                        data-acao="excluir"
+                        data-id="${p.codigo}">
+                        Excluir
+                    </button>
+                </div>
+            </td>
+        `;
+
+        lista.appendChild(linha);
+    });
+
+    document.getElementById("mensagemVazia").style.display =
+        encontrados.length === 0 ? "block" : "none";
+
+    atualizarResumo();
 }
 
-function mostrarMensagem(texto, erro = false) {
-    mensagem.textContent = texto;
-    mensagem.classList.toggle("erro", erro);
-    mensagem.style.display = "block";
-
-    setTimeout(() => {
-        mensagem.style.display = "none";
-    }, 3000);
-}
-
-function executarComSeguranca(operacao) {
-    try {
-        operacao();
-    } catch (erro) {
-        mostrarMensagem(erro.message, true);
-    }
-}
-
-formProduto.addEventListener("submit", function(evento) {
+// CADASTRAR PRODUTO
+form.addEventListener("submit", function(evento) {
     evento.preventDefault();
 
-    const descricao = document.getElementById("descricao").value;
-    const quantidade = Number(
-        document.getElementById("quantidade").value
-    );
-    const valor = Number(
-        document.getElementById("valor").value
-    );
+    const nome = descricao.value.trim();
+    const qtd = Number(quantidade.value);
+    const valor = Number(preco.value);
 
-    executarComSeguranca(() => {
-        cadastrarProduto(descricao, quantidade, valor);
-        formProduto.reset();
-        document.getElementById("descricao").focus();
-    });
-});
-
-pesquisa.addEventListener("input", renderizarProdutos);
-
-listaProdutos.addEventListener("click", function(evento) {
-    const botao = evento.target.closest("button[data-acao]");
-
-    if (!botao) return;
-
-    const codigo = Number(botao.dataset.codigo);
-    const acao = botao.dataset.acao;
-
-    const produto = produtos.find(
-        item => item.codigo === codigo
-    );
-
-    if (!produto) {
-        mostrarMensagem("Produto não encontrado.", true);
+    if (!nome || !Number.isInteger(qtd) ||
+        qtd <= 0 || !Number.isFinite(valor) || valor <= 0) {
+        alert("Preencha os campos corretamente!");
         return;
     }
 
-    if (acao === "valor") {
-        const resposta = prompt(
-            `Novo preço para ${produto.descricao}:`,
-            produto.valor.toFixed(2)
-        );
+    produtos.push({
+        codigo: proximoCodigo++,
+        descricao: nome,
+        quantidade: qtd,
+        preco: valor
+    });
 
-        if (resposta === null || resposta.trim() === "") return;
-
-        const novoValor = Number(resposta.replace(",", "."));
-
-        executarComSeguranca(() => {
-            atualizarValor(codigo, novoValor);
-        });
-    }
-
-    if (acao === "estoque") {
-        const resposta = prompt(
-            `Quantas unidades deseja adicionar a ${produto.descricao}?`
-        );
-
-        if (resposta === null || resposta.trim() === "") return;
-
-        const quantidade = Number(resposta);
-
-        executarComSeguranca(() => {
-            atualizarQuantidade(codigo, quantidade);
-        });
-    }
+    form.reset();
+    mostrarProdutos();
 });
 
-// Exemplo inicial do seu código original:
-cadastrarProduto("Cadeira Gamer", 12, 699.00);
-cadastrarProduto("Mouse Logi", 38, 99.00);
+// PESQUISAR PRODUTO
+pesquisa.addEventListener("input", mostrarProdutos);
 
-renderizarProdutos();
+// AÇÕES DOS PRODUTOS
+lista.addEventListener("click", function(evento) {
+    const botao = evento.target.closest("button");
+
+    if (!botao) return;
+
+    const codigo = Number(botao.dataset.id);
+
+    const produto = produtos.find(p => p.codigo === codigo);
+
+    if (!produto) return;
+
+    const acao = botao.dataset.acao;
+
+    // EDITAR PREÇO
+    if (acao === "editar") {
+        const novoPreco = prompt(
+            "Digite o novo preço:",
+            produto.preco.toFixed(2)
+        );
+
+        if (novoPreco === null) return;
+
+        const valor = Number(novoPreco.replace(",", "."));
+
+        if (!Number.isFinite(valor) || valor <= 0) {
+            alert("Preço inválido!");
+            return;
+        }
+
+        produto.preco = valor;
+    }
+
+    // ADICIONAR ESTOQUE
+    if (acao === "estoque") {
+        const entrada = prompt(
+            "Quantas unidades deseja adicionar?"
+        );
+
+        if (entrada === null) return;
+
+        const qtd = Number(entrada);
+
+        if (!Number.isInteger(qtd) || qtd <= 0) {
+            alert("Quantidade inválida!");
+            return;
+        }
+
+        produto.quantidade += qtd;
+    }
+
+    // EXCLUIR PRODUTO
+    if (acao === "excluir") {
+        const confirmar = confirm(
+            "Deseja excluir este produto?"
+        );
+
+        if (!confirmar) return;
+
+        produtos = produtos.filter(
+            p => p.codigo !== codigo
+        );
+    }
+
+    mostrarProdutos();
+});
+
+// INICIAR SISTEMA
+mostrarProdutos();
