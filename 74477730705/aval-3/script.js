@@ -1,100 +1,63 @@
-// Selecionando os elementos
 
-const formulario = document.getElementById("formAnamnese");
+const formulario = document.getElementById("anamneseForm");
 
-const btnLimpar = document.getElementById("btnLimpar");
+// Preencher data atual
+document.getElementById("dataAtendimento").value =
+    new Date().toISOString().split("T")[0];
 
-const btnImprimir = document.getElementById("btnImprimir");
+// Salvar anamnese
+formulario.addEventListener("submit", function(event) {
 
+    event.preventDefault();
 
-// BOTÃO LIMPAR
+    const dados = new FormData(formulario);
 
-btnLimpar.addEventListener("click", function() {
+    const paciente = {};
 
-    const confirmar = confirm(
-        "Deseja realmente limpar todos os campos da ficha?"
+    dados.forEach((valor, campo) => {
+        paciente[campo] = valor;
+    });
+
+    // Recuperar registros existentes
+    let anamneses = JSON.parse(
+        localStorage.getItem("anamneses")
+    ) || [];
+
+    paciente.id = Date.now();
+    paciente.dataRegistro = new Date().toLocaleString("pt-BR");
+
+    // Adicionar novo registro
+    anamneses.push(paciente);
+
+    // Salvar no navegador
+    localStorage.setItem(
+        "anamneses",
+        JSON.stringify(anamneses)
     );
 
-    if (confirmar) {
+    alert("Anamnese salva com sucesso!");
 
-        formulario.reset();
-
-        document.getElementById("anotacoes").value = "";
-
-        alert("Ficha limpa com sucesso!");
-
-    }
+    console.log("Dados salvos:", paciente);
 
 });
 
+// Imprimir anamnese
+function imprimirAnamnese() {
 
-// BOTÃO IMPRIMIR / SALVAR PDF
-
-btnImprimir.addEventListener("click", function() {
+    if (!formulario.reportValidity()) {
+        return;
+    }
 
     window.print();
 
-});
+}
 
+// Limpar formulário
+formulario.addEventListener("reset", function() {
 
-// MÁSCARA SIMPLES PARA TELEFONES
-
-const telefones = document.querySelectorAll(
-    'input[type="tel"]'
-);
-
-telefones.forEach(function(campo) {
-
-    campo.addEventListener("input", function() {
-
-        let numero = campo.value.replace(/\D/g, "");
-
-        if (numero.length > 11) {
-            numero = numero.slice(0, 11);
-        }
-
-        if (numero.length <= 10) {
-
-            numero = numero.replace(
-                /^(\d{2})(\d)/,
-                "($1) $2"
-            );
-
-            numero = numero.replace(
-                /(\d{4})(\d)/,
-                "$1-$2"
-            );
-
-        } else {
-
-            numero = numero.replace(
-                /^(\d{2})(\d)/,
-                "($1) $2"
-            );
-
-            numero = numero.replace(
-                /(\d{5})(\d)/,
-                "$1-$2"
-            );
-
-        }
-
-        campo.value = numero;
-
-    });
+    setTimeout(() => {
+        document.getElementById("dataAtendimento").value =
+            new Date().toISOString().split("T")[0];
+    }, 0);
 
 });
-
-
-// CONFERIR PREENCHIMENTO
-
-formulario.addEventListener("change", function() {
-
-    console.log("Ficha de anamnese atualizada.");
-
-});
-
-
-// MENSAGEM NO CONSOLE
-
-console.log("Sistema de Anamnese carregado com sucesso!");
