@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">// Lista inicial para armazenar os produtos cadastrados
+let estoque = [];
+
+// Função para cadastrar um novo produto
+function cadastrarProduto() {
+  let codigo = prompt("Digite o código do produto:");
+  
+  // Verifica se o código já existe no estoque
+  let existe = estoque.some(produto =&gt; produto.codigo === codigo);
+  if (existe) {
+    alert("Erro: Já existe um produto com este código.");
+    return;
+  }
+
+  let descricao = prompt("Digite a descrição do produto:");
+  let quantidade = parseInt(prompt("Digite a quantidade em estoque:"));
+  let valor = parseFloat(prompt("Digite o valor unitário (R$):"));
+
+  // Validação básica dos números informados
+  if (isNaN(quantidade) || isNaN(valor) || quantidade &lt; 0 || valor &lt; 0) {
+    alert("Erro: Quantidade ou valor inválido.");
+    return;
+  }
+
+  // Adiciona o novo objeto ao array de estoque
+  estoque.push({
+    codigo: codigo,
+    descricao: descricao,
+    quantidade: quantidade,
+    valor: valor
+  });
+
+  alert("Produto cadastrado com sucesso!");
+}
+
+// Função para listar todos os produtos
+function listarProdutos() {
+  if (estoque.length === 0) {
+    alert("O estoque está vazio.");
+    return;
+  }
+
+  let lista = "--- PRODUTOS EM ESTOQUE ---\n\n";
+  estoque.forEach(produto =&gt; {
+    lista += `Código: ${produto.codigo} | Descrição: ${produto.descricao} | Qtd: ${produto.quantidade} | Valor: R$ ${produto.valor.toFixed(2)}\n`;
+  });
+
+  alert(lista);
+}
+
+// Função para alterar o valor de um produto pelo código
+function alterarValor() {
+  let codigo = prompt("Digite o código do produto que deseja alterar o valor:");
+  let produto = estoque.find(p =&gt; p.codigo === codigo);
+
+  if (!produto) {
+    alert("Produto não encontrado.");
+    return;
+  }
+
+  let novoValor = parseFloat(prompt(`Valor atual de "${produto.descricao}": R$ ${produto.valor.toFixed(2)}\nDigite o novo valor:`));
+
+  if (isNaN(novoValor) || novoValor &lt; 0) {
+    alert("Valor inválido.");
+    return;
+  }
+
+  produto.valor = novoValor;
+  alert("Valor atualizado com sucesso!");
+}
+
+// Função para alterar a quantidade de um produto pelo código
+function alterarQuantidade() {
+  let codigo = prompt("Digite o código do produto que deseja alterar a quantidade:");
+  let produto = estoque.find(p =&gt; p.codigo === codigo);
+
+  if (!produto) {
+    alert("Produto não encontrado.");
+    return;
+  }
+
+  let novaQuantidade = parseInt(prompt(`Quantidade atual de "${produto.descricao}": ${produto.quantidade}\nDigite a nova quantidade:`));
+
+  if (isNaN(novaQuantidade) || novaQuantidade &lt; 0) {
+    alert("Quantidade inválida.");
+    return;
+  }
+
+  produto.quantidade = novaQuantidade;
+  alert("Quantidade atualizada com sucesso!");
+}
+
+// Menu principal do sistema
+function iniciarSistema() {
+  let opcao = "";
+
+  while (opcao !== "5") {
+    opcao = prompt(
+      "=== SISTEMA DE ESTOQUE ===\n\n" +
+      "1 - Cadastrar um novo produto\n" +
+      "2 - Listar os produtos cadastrados\n" +
+      "3 - Alterar o valor de um produto\n" +
+      "4 - Alterar a quantidade de um produto\n" +
+      "5 - Sair\n\n" +
+      "Escolha uma opção:"
+    );
+
+    switch (opcao) {
+      case "1":
+        cadastrarProduto();
+        break;
+      case "2":
+        listarProdutos();
+        break;
+      case "3":
+        alterarValor();
+        break;
+      case "4":
+        alterarQuantidade();
+        break;
+      case "5":
+        alert("Encerrando o sistema...");
+        break;
+      default:
+        alert("Opção inválida! Tente novamente.");
+    }
+  }
+}
+
+// Inicia a execução do algoritmo
+iniciarSistema();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
