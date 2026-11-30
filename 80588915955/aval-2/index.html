@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaClone Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fafafa;
+            color: #262626;
+        }
+
+        /* Cabeçalho Fixo */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #dbdbdb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.8rem 1rem;
+        }
+
+        .header-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .btn-novo-post {
+            background: #0095f6;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Container Principal */
+        .feed-container {
+            max-width: 500px;
+            margin: 1.5rem auto;
+            padding: 0 0.5rem;
+        }
+
+        /* Barra de Stories */
+        .stories {
+            background: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+        }
+
+        .story {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 66px;
+            cursor: pointer;
+        }
+
+        .story-ring {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            margin-bottom: 0.3rem;
+        }
+
+        .story-ring img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            object-fit: cover;
+        }
+
+        .story span {
+            font-size: 0.75rem;
+            color: #262626;
+        }
+
+        /* Modal/Caixa de Nova Publicação */
+        .novo-post-box {
+            background: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .novo-post-box.aberto {
+            display: block;
+        }
+
+        .novo-post-box input {
+            width: 100%;
+            padding: 0.6rem;
+            margin-bottom: 0.6rem;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+        }
+
+        /* Card de Postagem */
+        .post {
+            background: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            gap: 0.7rem;
+        }
+
+        .post-header img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-header strong {
+            font-size: 0.9rem;
+        }
+
+        /* Imagem do Post e Animação de Duplo Clique */
+        .post-image-wrapper {
+            position: relative;
+            width: 100%;
+            background: #000;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 550px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .heart-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .heart-overlay.animar {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        /* Ações (Curtir, Comentar) */
+        .post-actions {
+            padding: 0.7rem 1rem 0.4rem;
+            display: flex;
+            gap: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: transform 0.1s;
+        }
+
+        .action-btn:active {
+            transform: scale(1.2);
+        }
+
+        .curtido {
+            color: #ed4956;
+        }
+
+        /* Curtidas, Legenda e Comentários */
+        .post-info {
+            padding: 0 1rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .likes-count {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        .caption {
+            margin-bottom: 0.5rem;
+        }
+
+        .comments-list {
+            margin-top: 0.5rem;
+            color: #444;
+        }
+
+        .comments-list p {
+            margin-bottom: 0.25rem;
+            font-size: 0.88rem;
+        }
+
+        /* Campo de Adicionar Comentário */
+        .comment-form {
+            border-top: 1px solid #efefef;
+            padding: 0.7rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .comment-form input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .comment-form button {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">Instagram</div>
+            <button class="btn-novo-post" id="abrir-novo-post">+ Novo Post</button>
+        </div>
+    </header>
+
+    <div class="feed-container">
+        <!-- Formulário para publicar novo post -->
+        <div class="novo-post-box" id="box-novo-post">
+            <input type="text" id="input-usuario" placeholder="Seu @usuario" value="dev.pessoal">
+            <input type="url" id="input-imagem" placeholder="URL da imagem (ex: https://picsum.photos)" required>
+            <input type="text" id="input-legenda" placeholder="Escreva uma legenda...">
+            <button class="btn-novo-post" id="btn-publicar" style="width: 100%;">Compartilhar</button>
+        </div>
+
+        <!-- Barra de Stories -->
+        <div class="stories">
+            <div class="story">
+                <div class="story-ring"><img src="https://pravatar.cc" alt="Story"></div>
+                <span>Seu story</span>
+            </div>
+            <div class="story">
+                <div class="story-ring"><img src="https://pravatar.cc" alt="Story"></div>
+                <span>ana.clara</span>
+            </div>
+            <div class="story">
+                <div class="story-ring"><img src="https://pravatar.cc" alt="Story"></div>
+                <span>lucas_dev</span>
+            </div>
+            <div class="story">
+                <div class="story-ring"><img src="https://pravatar.cc" alt="Story"></div>
+                <span>mari.viagens</span>
+            </div>
+            <div class="story">
+                <div class="story-ring"><img src="https://pravatar.cc" alt="Story"></div>
+                <span>cafe.codigo</span>
+            </div>
+        </div>
+
+        <!-- Lista de Postagens -->
+        <div id="feed"></div>
+    </div>
+
+    <script>
+        // Dados iniciais simulando o feed
+        const postsIniciais = [
+            {
+                usuario: 'mari.viagens',
+                avatar: 'https://pravatar.cc',
+                imagem: 'https://unsplash.com',
+                legenda: 'Fim de tarde perfeito para recarregar as energias! 🌊☀️',
+                curtidas: 142,
+                curtido: false,
+                comentarios: [
+                    { usuario: 'ana.clara', texto: 'Que lugar incrível!' }
+                ]
+            },
+            {
+                usuario: 'cafe.codigo',
+                avatar: 'https://pravatar.cc',
+                imagem: 'https://unsplash.com',
+                legenda: 'Mais um projeto saindo do papel com HTML, CSS e JS puro. 💻☕',
+                curtidas: 89,
+                curtido: true,
+                comentarios: [
+                    { usuario: 'lucas_dev', texto: 'Setup limpo demais!' }
+                ]
+            }
+        ];
+
+        const feedEl = document.getElementById('feed');
+
+        function renderizarFeed() {
+            feedEl.innerHTML = '';
+
+            postsIniciais.forEach((post, index) => {
+                const postEl = document.createElement('article');
+                postEl.className = 'post';
+
+                const comentariosHTML = post.comentarios
+                    .map(c => `<p><strong>${c.usuario}</strong> ${c.texto}</p>`)
+                    .join('');
+
+                postEl.innerHTML = `
+                    <div class="post-header">
+                        <img src="${post.avatar}" alt="${post.usuario}">
+                        <strong>${post.usuario}</strong>
+                    </div>
+
+                    <div class="post-image-wrapper" ondblclick="curtirDuploClique(${index}, this)">
+
+  <script src="script.js"></script>
+  
+</body>
+</html>
