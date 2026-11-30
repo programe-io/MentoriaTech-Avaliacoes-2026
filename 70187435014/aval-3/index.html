@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Acompanhamento de IMC</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-delete {
+            background-color: #ef4444;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .btn-delete:hover {
+            background-color: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+        }
+
+        .abaixo { background-color: #3b82f6; }
+        .normal { background-color: #10b981; }
+        .sobrepeso { background-color: #f59e0b; }
+        .obesidade { background-color: #ef4444; }
+
+        .empty-msg {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Acompanhamento de IMC</h1>
+        <p>Cadastre suas medidas e acompanhe sua evolução</p>
+    </header>
+
+    <!-- Formulário de Cadastro -->
+    <div class="card">
+        <form id="imcForm">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" placeholder="Ex: João Silva" required>
+                </div>
+                <div class="input-group">
+                    <label for="peso">Peso (kg)</label>
+                    <input type="number" id="peso" step="0.1" min="1" placeholder="Ex: 75.5" required>
+                </div>
+                <div class="input-group">
+                    <label for="altura">Altura (m)</label>
+                    <input type="number" id="altura" step="0.01" min="0.5" max="2.5" placeholder="Ex: 1.75" required>
+                </div>
+                <div class="input-group">
+                    <label for="data">Data</label>
+                    <input type="date" id="data" required>
+                </div>
+            </div>
+            <button type="submit">Calcular e Salvar Registro</button>
+        </form>
+    </div>
+
+    <!-- Histórico de Acompanhamento -->
+    <div class="card">
+        <h2>Histórico de Registros</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Nome</th>
+                        <th>Peso</th>
+                        <th>Altura</th>
+                        <th>IMC</th>
+                        <th>Classificação</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaHistorico">
+                    <!-- Registros inseridos via JS -->
+                </tbody>
+            </table>
+            <p id="mensagemVazia" class="empty-msg">Nenhum registro cadastrado ainda.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Define a data de hoje como padrão no campo de data
+    document.getElementById('data').valueAsDate = new Date();
+
+    const form = document.getElementById('imcForm');
+    const tabela = document.getElementById('tabelaHistorico');
+    const mensagemVazia = document.getElementById('mensagemVazia');
+
+    // Carrega dados salvos no navegador ou inicia array vazio
+    let registros = JSON.parse(localStorage.getItem('registrosIMC')) || [];
+
+    function classificarIMC(imc) {
+        if (imc < 18.5) return { texto: 'Abaixo do peso', classe: 'abaixo' };
+        if (imc < 25) return { texto: 'Peso normal', classe: 'normal' };
+        if (imc < 30) return { texto: 'Sobrepeso', classe: 'sobrepeso' };
+        return { texto: 'Obesidade', classe: 'obesidade' };
+    }
+
+    function formatarData(dataISO) {
+        const [ano, mes, dia] = dataISO.split('-');
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    function atualizarTabela() {
+        tabela.innerHTML = '';
+
+        if (registros.length === 0) {
+            mensagemVazia.style.display = 'block';
+            return;
+        }
+
+        mensagemVazia.style.display = 'none';
+
+        // Ordena do registro mais recente para o mais antigo
+        const registrosOrdenados = [...registros].sort((a, b) => new Date(b.data) - new Date(a.data));
+
+        registrosOrdenados.forEach((reg) => {
+            const classificacao = classificarIMC(reg.imc);
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td>${formatarData(reg.data)}</td>
+                <td>${reg.nome}</td>
+                <td>${reg.peso.toFixed(1)} kg</td>
+                <td>${reg.altura.toFixed(2)} m</td>
+                <td><strong>${reg.imc.toFixed(2)}</strong></td>
+                <td><span class="badge ${classificacao.classe}">${classificacao.texto}</span></td>
+                <td><button class="btn-delete" onclick="removerRegistro(${reg.id})">Excluir</button></td>
+            `;
+            tabela.appendChild(tr);
+        });
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const nome = document.getElementById('nome').value.trim();
+        const peso = parseFloat(document.getElementById('peso').value);
+        const altura = parseFloat(document.getElementById('altura').value);
+        const data = document.getElementById('data').value;
+
+        const imc = peso / (altura * altura);
+
+        const novoRegistro = {
+            id: Date.now(),
+            nome,
+            peso,
+            altura,
+            data,
+            imc
+        };
+
+        registros.push(novoRegistro);
+        localStorage.setItem('registrosIMC', JSON.stringify(registros));
+
+        atualizarTabela();
+        form.reset();
+        document.getElementById('data').valueAsDate = new Date();
+    });
+
+    function removerRegistro(id) {
+        registros = registros.filter(reg => reg.id !== id);
+        localStorage.setItem('registrosIMC', JSON.stringify(registros));
+        atualizarTabela();
+    }
+
+    // Inicializa a tabela ao carregar a página
+    atualizarTabela();
+</script>
+
+<script src="script.js"></script></body>
+</html>
