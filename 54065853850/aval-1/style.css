@@ -1,85 +1,667 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema de Estoque</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
 
-  <div class="prancheta">
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    <header class="cabecalho">
-      <div class="carimbo">
-        <span class="carimbo-titulo">ESTOQUE</span>
-        <span class="carimbo-sub">controle de mercadorias</span>
-      </div>
-      <div class="ficha-numero" id="totalItens">000 ITENS</div>
-    </header>
+:root {
+    --primary: #6558e8;
+    --primary-dark: #5042d0;
+    --background: #f6f7fc;
+    --white: #ffffff;
+    --text: #25263a;
+    --muted: #9294a8;
+    --border: #ececf3;
+}
 
-    <nav class="abas" id="abas">
-      <button class="aba ativa" data-aba="cadastrar">01 · Cadastrar</button>
-      <button class="aba" data-aba="listar">02 · Ver estoque</button>
-    </nav>
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    display: flex;
+}
 
-    <!-- ===== ABA: CADASTRAR ===== -->
-    <section class="painel ativa" id="painel-cadastrar">
-      <p class="instrucao">Preencha a ficha para registrar um novo item no estoque.</p>
+/* MENU LATERAL */
 
-      <form id="formCadastro" class="formulario" autocomplete="off">
-        <div class="campo">
-          <label for="codigo">Código</label>
-          <input type="text" id="codigo" placeholder="EX: 0042" required>
-        </div>
-        <div class="campo campo-larga">
-          <label for="descricao">Descrição</label>
-          <input type="text" id="descricao" placeholder="Nome do produto" required>
-        </div>
-        <div class="campo">
-          <label for="quantidade">Quantidade</label>
-          <input type="number" id="quantidade" min="0" placeholder="0" required>
-        </div>
-        <div class="campo">
-          <label for="valor">Valor (R$)</label>
-          <input type="number" id="valor" min="0" step="0.01" placeholder="0,00" required>
-        </div>
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    background: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    z-index: 10;
+}
 
-        <button type="submit" class="botao botao-primario">Cadastrar produto</button>
-      </form>
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 55px;
+}
 
-      <p class="aviso" id="avisoCadastro"></p>
-    </section>
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--primary);
+    color: white;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+}
 
-    <!-- ===== ABA: LISTAR / ALTERAR ===== -->
-    <section class="painel" id="painel-listar">
-      <p class="instrucao">Toque no valor ou na quantidade de um item para alterá-lo.</p>
+.logo-blue {
+    color: var(--primary);
+}
 
-      <div id="listaVazia" class="vazio">
-        <span class="vazio-selo">SEM REGISTROS</span>
-        <p>Nenhum produto cadastrado ainda. Use a aba "Cadastrar" para começar.</p>
-      </div>
+.menu-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #aaaabd;
+    letter-spacing: 1.3px;
+    margin-bottom: 18px;
+}
 
-      <div class="tabela-envoltorio" id="tabelaEnvoltorio" style="display:none;">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Descrição</th>
-              <th>Quantidade</th>
-              <th>Valor</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="corpoTabela"></tbody>
-        </table>
-      </div>
-    </section>
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
 
-  </div>
+.menu-item {
+    padding: 14px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    text-decoration: none;
+    color: #77798d;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
 
-  <script src="script.js"></script>
-</body>
-</html>
+.menu-item i {
+    font-size: 16px;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #f0efff;
+    color: var(--primary);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.avatar,
+.top-avatar {
+    background: #e9e6ff;
+    color: var(--primary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.profile strong {
+    display: block;
+    font-size: 12px;
+}
+
+.profile small {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.profile > i {
+    margin-left: auto;
+    color: var(--muted);
+}
+
+/* CONTEÚDO */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 35px 45px;
+    max-width: 1800px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.notification {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 10px;
+    color: #77798d;
+    cursor: pointer;
+}
+
+/* BANNER */
+
+.welcome {
+    background: linear-gradient(110deg, #6558e8, #8879f5);
+    border-radius: 18px;
+    padding: 35px 40px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 205px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.welcome-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    opacity: .8;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    line-height: 1.35;
+    margin: 12px 0;
+}
+
+.welcome p {
+    font-size: 12px;
+    opacity: .85;
+    margin-bottom: 20px;
+}
+
+.welcome-button {
+    background: white;
+    color: var(--primary);
+    padding: 11px 17px;
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.welcome-button:hover {
+    transform: translateY(-2px);
+}
+
+.welcome-image {
+    width: 170px;
+    height: 170px;
+    background: rgba(255,255,255,.13);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 75px;
+    color: rgba(255,255,255,.9);
+    margin-right: 50px;
+}
+
+/* CARDS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(40,40,80,.06);
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 15px;
+}
+
+.purple {
+    background: #f0edff;
+    color: #7564e8;
+}
+
+.blue {
+    background: #e9f3ff;
+    color: #3991ec;
+}
+
+.green {
+    background: #e8f9f0;
+    color: #29ae70;
+}
+
+.orange {
+    background: #fff2e7;
+    color: #f09a42;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.stat-card h2 {
+    font-size: 24px;
+    margin: 9px 0;
+    font-weight: 800;
+}
+
+.stat-card small {
+    color: #aaaabd;
+    font-size: 10px;
+}
+
+/* PAINÉIS */
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.panel-header {
+    margin-bottom: 25px;
+}
+
+.panel h3 {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.panel-header h3 i {
+    color: var(--primary);
+    margin-right: 8px;
+}
+
+.panel-header p,
+.inventory-header p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+/* FORMULÁRIO */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 17px;
+    width: 100%;
+}
+
+.form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #55566c;
+}
+
+.form-group input {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #e7e7ef;
+    border-radius: 8px;
+    padding: 0 13px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+    background: #fcfcfe;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px #6558e815;
+}
+
+.form-group input::placeholder {
+    color: #b5b5c5;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.submit-button {
+    border: none;
+    background: var(--primary);
+    color: white;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* DICAS */
+
+.tips-panel {
+    background: #faf9ff;
+    border-color: #efedff;
+}
+
+.tips-icon {
+    width: 43px;
+    height: 43px;
+    background: #eeeaff;
+    color: var(--primary);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.tips-panel h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.tips-panel p {
+    font-size: 12px;
+    color: #85869a;
+    line-height: 1.8;
+}
+
+.tip-line {
+    height: 1px;
+    background: #eae8f8;
+    margin: 22px 0;
+}
+
+.tip-item {
+    font-size: 11px;
+    color: #66677b;
+    margin: 14px 0;
+}
+
+.tip-item i {
+    color: #32b77c;
+    margin-right: 9px;
+}
+
+/* TABELA */
+
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.inventory-header h3 {
+    font-size: 16px;
+}
+
+.search-box {
+    border: 1px solid var(--border);
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #aaaabd;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    font-size: 11px;
+    font-family: inherit;
+    width: 170px;
+    background: transparent;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 650px;
+}
+
+thead {
+    background: #f8f8fc;
+}
+
+th {
+    padding: 15px 12px;
+    text-align: left;
+    font-size: 9px;
+    color: #999aaf;
+    font-weight: 700;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+}
+
+.empty {
+    height: 210px;
+    text-align: center;
+    color: #a5a5b8;
+}
+
+.empty i {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 15px;
+    color: #c5c2e8;
+}
+
+.empty strong {
+    display: block;
+    color: #64657b;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.empty span {
+    font-size: 11px;
+}
+
+.table-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    color: #aaaabd;
+    font-size: 10px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+    .main {
+        padding: 25px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 10px;
+    }
+
+    .logo {
+        justify-content: center;
+        margin-bottom: 35px;
+    }
+
+    .logo > span,
+    .menu-title,
+    .menu-item:not(.active),
+    .menu-item {
+        font-size: 0;
+    }
+
+    .menu-item {
+        justify-content: center;
+        padding: 15px 5px;
+    }
+
+    .menu-item i {
+        font-size: 18px;
+    }
+
+    .profile {
+        justify-content: center;
+    }
+
+    .profile > div:not(.avatar),
+    .profile > i {
+        display: none;
+    }
+
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 20px 12px;
+    }
+
+    .topbar h2 {
+        font-size: 19px;
+    }
+
+    .welcome {
+        padding: 25px 20px;
+    }
+
+    .welcome h1 {
+        font-size: 21px;
+    }
+
+    .welcome-image {
+        display: none;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card h2 {
+        font-size: 19px;
+    }
+
+    .stat-card p {
+        font-size: 10px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .inventory-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+}

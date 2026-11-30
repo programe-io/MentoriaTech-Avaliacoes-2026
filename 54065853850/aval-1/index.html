@@ -1,85 +1,255 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema de Estoque</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link href="style.css" rel="stylesheet"></head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPro - Controle de Estoque</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link href="style.css" rel="stylesheet"></head>
+
 <body>
 
-  <div class="prancheta">
+<div class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">
+            <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <span>Stock<span class="logo-blue">Pro</span></span>
+    </div>
 
-    <header class="cabecalho">
-      <div class="carimbo">
-        <span class="carimbo-titulo">ESTOQUE</span>
-        <span class="carimbo-sub">controle de mercadorias</span>
-      </div>
-      <div class="ficha-numero" id="totalItens">000 ITENS</div>
-    </header>
+    <p class="menu-title">MENU PRINCIPAL</p>
 
-    <nav class="abas" id="abas">
-      <button class="aba ativa" data-aba="cadastrar">01 · Cadastrar</button>
-      <button class="aba" data-aba="listar">02 · Ver estoque</button>
+    <nav>
+        <a href="#" class="menu-item active">
+            <i class="fa-solid fa-chart-pie"></i>
+            Dashboard
+        </a>
+
+        <a href="#cadastro" class="menu-item">
+            <i class="fa-solid fa-plus-circle"></i>
+            Cadastrar produto
+        </a>
+
+        <a href="#estoque" class="menu-item">
+            <i class="fa-solid fa-box"></i>
+            Meu estoque
+        </a>
+
+        <a href="#estoque" class="menu-item">
+            <i class="fa-solid fa-chart-line"></i>
+            Relatórios
+        </a>
     </nav>
 
-    <!-- ===== ABA: CADASTRAR ===== -->
-    <section class="painel ativa" id="painel-cadastrar">
-      <p class="instrucao">Preencha a ficha para registrar um novo item no estoque.</p>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">AD</div>
+            <div>
+                <strong>Administrador</strong>
+                <small>Gerenciador</small>
+            </div>
+            <i class="fa-solid fa-ellipsis"></i>
+        </div>
+    </div>
+</div>
 
-      <form id="formCadastro" class="formulario" autocomplete="off">
-        <div class="campo">
-          <label for="codigo">Código</label>
-          <input type="text" id="codigo" placeholder="EX: 0042" required>
-        </div>
-        <div class="campo campo-larga">
-          <label for="descricao">Descrição</label>
-          <input type="text" id="descricao" placeholder="Nome do produto" required>
-        </div>
-        <div class="campo">
-          <label for="quantidade">Quantidade</label>
-          <input type="number" id="quantidade" min="0" placeholder="0" required>
-        </div>
-        <div class="campo">
-          <label for="valor">Valor (R$)</label>
-          <input type="number" id="valor" min="0" step="0.01" placeholder="0,00" required>
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h2>Dashboard</h2>
+            <p>Bem-vindo ao seu painel de controle de estoque.</p>
         </div>
 
-        <button type="submit" class="botao botao-primario">Cadastrar produto</button>
-      </form>
+        <div class="top-actions">
+            <button class="notification">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+            <div class="top-avatar">AD</div>
+        </div>
+    </header>
 
-      <p class="aviso" id="avisoCadastro"></p>
+    <section class="welcome">
+        <div>
+            <span class="welcome-label">PAINEL DE CONTROLE</span>
+            <h1>Controle seu estoque<br>com mais facilidade.</h1>
+            <p>Gerencie seus produtos, quantidades e valores em um só lugar.</p>
+            <a href="#cadastro" class="welcome-button">
+                <i class="fa-solid fa-plus"></i> Novo produto
+            </a>
+        </div>
+
+        <div class="welcome-image">
+            <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
     </section>
 
-    <!-- ===== ABA: LISTAR / ALTERAR ===== -->
-    <section class="painel" id="painel-listar">
-      <p class="instrucao">Toque no valor ou na quantidade de um item para alterá-lo.</p>
+    <section class="stats">
 
-      <div id="listaVazia" class="vazio">
-        <span class="vazio-selo">SEM REGISTROS</span>
-        <p>Nenhum produto cadastrado ainda. Use a aba "Cadastrar" para começar.</p>
-      </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-box"></i>
+            </div>
+            <p>Total de produtos</p>
+            <h2>000</h2>
+            <small>Produtos cadastrados</small>
+        </div>
 
-      <div class="tabela-envoltorio" id="tabelaEnvoltorio" style="display:none;">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Descrição</th>
-              <th>Quantidade</th>
-              <th>Valor</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="corpoTabela"></tbody>
-        </table>
-      </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-cubes"></i>
+            </div>
+            <p>Itens em estoque</p>
+            <h2>000</h2>
+            <small>Unidades disponíveis</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <p>Valor em estoque</p>
+            <h2>R$ 0,00</h2>
+            <small>Valor total dos produtos</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <p>Estoque baixo</p>
+            <h2>00</h2>
+            <small>Produtos precisando de atenção</small>
+        </div>
+
     </section>
 
-  </div>
+    <section class="content-grid">
 
-  <script src="script.js"></script>
-<script src="script.js"></script></body>
+        <div class="panel register-panel" id="cadastro">
+
+            <div class="panel-header">
+                <div>
+                    <h3><i class="fa-solid fa-circle-plus"></i> Cadastrar produto</h3>
+                    <p>Preencha os dados para adicionar um item.</p>
+                </div>
+            </div>
+
+            <form>
+                <div class="form-group">
+                    <label>Código do produto</label>
+                    <input type="text" placeholder="Ex: 0042">
+                </div>
+
+                <div class="form-group">
+                    <label>Nome do produto</label>
+                    <input type="text" placeholder="Digite o nome do produto">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantidade</label>
+                        <input type="number" placeholder="0" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Valor unitário (R$)</label>
+                        <input type="number" placeholder="0,00" min="0" step="0.01">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    <i class="fa-solid fa-plus"></i>
+                    Cadastrar produto
+                </button>
+            </form>
+
+        </div>
+
+        <div class="panel tips-panel">
+            <div class="tips-icon">
+                <i class="fa-solid fa-lightbulb"></i>
+            </div>
+
+            <h3>Dica de organização</h3>
+            <p>
+                Mantenha seus produtos sempre atualizados para
+                acompanhar o movimento do seu estoque.
+            </p>
+
+            <div class="tip-line"></div>
+
+            <div class="tip-item">
+                <i class="fa-solid fa-check-circle"></i>
+                Cadastre seus produtos.
+            </div>
+
+            <div class="tip-item">
+                <i class="fa-solid fa-check-circle"></i>
+                Atualize as quantidades.
+            </div>
+
+            <div class="tip-item">
+                <i class="fa-solid fa-check-circle"></i>
+                Acompanhe os valores.
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel inventory-panel" id="estoque">
+
+        <div class="inventory-header">
+            <div>
+                <h3>Produtos cadastrados</h3>
+                <p>Visualize e acompanhe todos os itens do estoque.</p>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" placeholder="Pesquisar produto...">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CÓDIGO</th>
+                        <th>PRODUTO</th>
+                        <th>QUANTIDADE</th>
+                        <th>VALOR UNITÁRIO</th>
+                        <th>VALOR TOTAL</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty">
+                            <i class="fa-solid fa-box-open"></i>
+                            <strong>Nenhum produto cadastrado</strong>
+                            <span>Comece adicionando seu primeiro produto ao estoque.</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span>Exibindo 0 produtos</span>
+            <span>StockPro © 2026</span>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
 </html>
