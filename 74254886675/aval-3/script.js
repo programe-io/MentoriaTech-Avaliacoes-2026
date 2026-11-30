@@ -1,169 +1,100 @@
+// Selecionando os elementos
 
-// Elementos da página
-const formulario = document.getElementById("formulario");
-const listaPessoas = document.getElementById("lista-pessoas");
-const mensagem = document.getElementById("mensagem");
-const vazio = document.getElementById("vazio");
+const formulario = document.getElementById("formAnamnese");
 
-// Carrega os dados salvos no navegador
-let pessoas = JSON.parse(localStorage.getItem("pessoasIMC")) || [];
+const btnLimpar = document.getElementById("btnLimpar");
 
-// Calcula e classifica o IMC
-function calcularIMC(peso, altura) {
+const btnImprimir = document.getElementById("btnImprimir");
 
-    const imc = peso / (altura * altura);
 
-    let classificacao = "";
-    let classe = "";
+// BOTÃO LIMPAR
 
-    if (imc < 18.5) {
-        classificacao = "Baixo peso";
-        classe = "baixo";
-    } else if (imc < 25) {
-        classificacao = "Peso normal";
-        classe = "normal";
-    } else if (imc < 30) {
-        classificacao = "Sobrepeso";
-        classe = "sobrepeso";
-    } else if (imc < 35) {
-        classificacao = "Obesidade I";
-        classe = "obesidade";
-    } else if (imc < 40) {
-        classificacao = "Obesidade II";
-        classe = "obesidade";
-    } else {
-        classificacao = "Obesidade III";
-        classe = "obesidade";
+btnLimpar.addEventListener("click", function() {
+
+    const confirmar = confirm(
+        "Deseja realmente limpar todos os campos da ficha?"
+    );
+
+    if (confirmar) {
+
+        formulario.reset();
+
+        document.getElementById("anotacoes").value = "";
+
+        alert("Ficha limpa com sucesso!");
+
     }
-
-    return {
-        valor: imc.toFixed(1),
-        classificacao,
-        classe
-    };
-}
-
-// Salva os dados no navegador
-function salvarDados() {
-    localStorage.setItem("pessoasIMC", JSON.stringify(pessoas));
-}
-
-// Exibe os registros na tabela
-function mostrarPessoas() {
-
-    listaPessoas.innerHTML = "";
-
-    vazio.style.display = pessoas.length === 0 ? "block" : "none";
-
-    pessoas.forEach((pessoa) => {
-
-        const resultado = calcularIMC(
-            pessoa.peso,
-            pessoa.altura
-        );
-
-        const linha = document.createElement("tr");
-
-        const valores = [
-            pessoa.nome,
-            pessoa.idade,
-            `${pessoa.altura.toFixed(2).replace(".", ",")} m`,
-            `${pessoa.peso.toFixed(1).replace(".", ",")} kg`,
-            resultado.valor.replace(".", ",")
-        ];
-
-        valores.forEach((valor) => {
-            const td = document.createElement("td");
-            td.textContent = valor;
-            linha.appendChild(td);
-        });
-
-        // Classificação do IMC
-        const tdClassificacao = document.createElement("td");
-
-        const badge = document.createElement("span");
-        badge.className = `classificacao ${resultado.classe}`;
-        badge.textContent = resultado.classificacao;
-
-        tdClassificacao.appendChild(badge);
-        linha.appendChild(tdClassificacao);
-
-        // Botão de exclusão
-        const tdAcoes = document.createElement("td");
-
-        const botaoExcluir = document.createElement("button");
-
-        botaoExcluir.className = "btn-excluir";
-        botaoExcluir.textContent = "×";
-        botaoExcluir.title = "Excluir pessoa";
-        botaoExcluir.setAttribute(
-            "aria-label",
-            `Excluir cadastro de ${pessoa.nome}`
-        );
-
-        botaoExcluir.addEventListener("click", () => {
-            excluirPessoa(pessoa.id);
-        });
-
-        tdAcoes.appendChild(botaoExcluir);
-        linha.appendChild(tdAcoes);
-
-        listaPessoas.appendChild(linha);
-    });
-}
-
-// Cadastra uma nova pessoa
-formulario.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    const nome = document.getElementById("nome").value.trim();
-
-    const idade = Number(document.getElementById("idade").value);
-    const altura = Number(document.getElementById("altura").value);
-    const peso = Number(document.getElementById("peso").value);
-
-    if (!nome || !Number.isInteger(idade) ||
-        idade < 1 || idade > 120 ||
-        !Number.isFinite(altura) || altura < 0.5 || altura > 2.8 ||
-        !Number.isFinite(peso) || peso <= 0 || peso > 500) {
-
-        mensagem.style.color = "#fb7185";
-        mensagem.textContent = "Preencha todos os campos corretamente.";
-        return;
-    }
-
-    const novaPessoa = {
-        id: crypto.randomUUID(),
-        nome,
-        idade,
-        altura,
-        peso
-    };
-
-    pessoas.push(novaPessoa);
-
-    salvarDados();
-    mostrarPessoas();
-
-    formulario.reset();
-
-    mensagem.style.color = "#34d399";
-    mensagem.textContent = "Pessoa cadastrada com sucesso!";
 
 });
 
-// Exclui uma pessoa
-function excluirPessoa(id) {
 
-    pessoas = pessoas.filter(pessoa => pessoa.id !== id);
+// BOTÃO IMPRIMIR / SALVAR PDF
 
-    salvarDados();
-    mostrarPessoas();
+btnImprimir.addEventListener("click", function() {
 
-    mensagem.style.color = "#34d399";
-    mensagem.textContent = "Cadastro excluído com sucesso!";
-}
+    window.print();
 
-// Inicializa a tabela
-mostrarPessoas();
+});
+
+
+// MÁSCARA SIMPLES PARA TELEFONES
+
+const telefones = document.querySelectorAll(
+    'input[type="tel"]'
+);
+
+telefones.forEach(function(campo) {
+
+    campo.addEventListener("input", function() {
+
+        let numero = campo.value.replace(/\D/g, "");
+
+        if (numero.length > 11) {
+            numero = numero.slice(0, 11);
+        }
+
+        if (numero.length <= 10) {
+
+            numero = numero.replace(
+                /^(\d{2})(\d)/,
+                "($1) $2"
+            );
+
+            numero = numero.replace(
+                /(\d{4})(\d)/,
+                "$1-$2"
+            );
+
+        } else {
+
+            numero = numero.replace(
+                /^(\d{2})(\d)/,
+                "($1) $2"
+            );
+
+            numero = numero.replace(
+                /(\d{5})(\d)/,
+                "$1-$2"
+            );
+
+        }
+
+        campo.value = numero;
+
+    });
+
+});
+
+
+// CONFERIR PREENCHIMENTO
+
+formulario.addEventListener("change", function() {
+
+    console.log("Ficha de anamnese atualizada.");
+
+});
+
+
+// MENSAGEM NO CONSOLE
+
+console.log("Sistema de Anamnese carregado com sucesso!");
