@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">let pacientes = JSON.parse(localStorage.getItem('pacientes_imc')) || [];
+
+const form = document.getElementById('form-paciente');
+const lista = document.getElementById('lista-pacientes');
+const cardAtual = document.getElementById('resultado-atual');
+
+function classificarIMC(imc) {
+  if (imc &lt; 18.5) return { texto: 'Abaixo do peso', classe: 'abaixo', obs: 'Atenção à nutrição e ganho de massa saudável.' };
+  if (imc &lt; 25) return { texto: 'Peso normal', classe: 'normal', obs: 'Faixa considerada saudável pela OMS.' };
+  if (imc &lt; 30) return { texto: 'Sobrepeso', classe: 'sobrepeso', obs: 'Recomenda-se acompanhamento alimentar e exercícios.' };
+  return { texto: 'Obesidade', classe: 'obesidade', obs: 'Indicado acompanhamento médico e nutricional.' };
+}
+
+function salvarERenderizar() {
+  localStorage.setItem('pacientes_imc', JSON.stringify(pacientes));
+  renderizarTabela();
+}
+
+function renderizarTabela() {
+  lista.innerHTML = '';
+
+  pacientes.forEach((p, index) =&gt; {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      &lt;td&gt;&lt;strong&gt;${p.nome}&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt;${p.peso.toFixed(1)} kg&lt;/td&gt;
+      &lt;td&gt;${p.altura.toFixed(2)} m&lt;/td&gt;
+      &lt;td&gt;&lt;strong&gt;${p.imc.toFixed(2)}&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;span class="badge ${p.classe}"&gt;${p.classificacao}&lt;/span&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;button class="btn-excluir" onclick="removerPaciente(${index})"&gt;Excluir&lt;/button&gt;&lt;/td&gt;
+    `;
+    lista.appendChild(tr);
+  });
+}
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+
+  const nome = document.getElementById('nome').value.trim();
+  const peso = parseFloat(document.getElementById('peso').value);
+  const altura = parseFloat(document.getElementById('altura').value);
+
+  const imc = peso / (altura * altura);
+  const status = classificarIMC(imc);
+
+  const novoPaciente = {
+    nome,
+    peso,
+    altura,
+    imc,
+    classificacao: status.texto,
+    classe: status.classe
+  };
+
+  pacientes.unshift(novoPaciente); // Adiciona no topo da lista
+
+  // Exibe resumo detalhado do paciente recém-calculado
+  cardAtual.classList.remove('oculto');
+  cardAtual.innerHTML = `
+    &lt;h3&gt;Resultado de ${nome}&lt;/h3&gt;
+    &lt;p&gt;&lt;strong&gt;Peso:&lt;/strong&gt; ${peso.toFixed(1)} kg | &lt;strong&gt;Altura:&lt;/strong&gt; ${altura.toFixed(2)} m&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;IMC Calculado:&lt;/strong&gt; ${imc.toFixed(2)} — &lt;span class="badge ${status.classe}"&gt;${status.texto}&lt;/span&gt;&lt;/p&gt;
+    &lt;p&gt;&lt;em&gt;Orientação geral: ${status.obs}&lt;/em&gt;&lt;/p&gt;
+  `;
+
+  form.reset();
+  salvarERenderizar();
+});
+
+function removerPaciente(index) {
+  pacientes.splice(index, 1);
+  salvarERenderizar();
+}
+
+renderizarTabela();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
