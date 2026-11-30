@@ -1,5 +1,1 @@
-const botao = document.getElementById("botao");
-
-botao.addEventListener("click", function() {
-    alert("Você clicou no botão!");
-});
+alert("Bem-vindo ao Meu Feed! 📸");
