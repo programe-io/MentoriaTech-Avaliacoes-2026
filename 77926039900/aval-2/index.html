@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff5f7">
+  <title>My Little Feed | Rose Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="feed.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#">rose <span>diary.</span></a>
+  <span class="header-label">MY LITTLE FEED ♡</span>
+  <a class="back-link" href="index.html">Voltar ao blog</a>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <p class="eyebrow">A LITTLE CORNER OF MY WORLD</p>
+    <h1>My little <em>feed.</em></h1>
+    <p>Fotos, inspirações e pequenos momentos especiais.</p>
+    <span class="decoration">♡</span>
+  </section>
+
+  <section class="create-section">
+    <div class="create-heading">
+      <div>
+        <p class="eyebrow">SHARE YOUR MOMENTS</p>
+        <h2>Um novo registro?</h2>
+      </div>
+      <span class="heart-decoration">♥</span>
+    </div>
+
+    <form id="postForm">
+      <label class="upload-area" for="photo">
+        <span class="upload-icon">＋</span>
+        <strong>Escolha sua foto</strong>
+        <small>Toque aqui para selecionar uma imagem</small>
+        <img id="preview" alt="Prévia da imagem" hidden>
+      </label>
+
+      <input type="file" id="photo" accept="image/*" required>
+
+      <label for="caption">Sua legenda delicada</label>
+      <input type="text" id="caption" maxlength="120"
+        placeholder="Um momento especial... ♡" required>
+
+      <label for="category">Categoria</label>
+      <select id="category">
+        <option value="Moda">Moda</option>
+        <option value="Beleza">Beleza</option>
+        <option value="Lifestyle">Lifestyle</option>
+        <option value="Inspirações">Inspirações</option>
+      </select>
+
+      <button type="submit" class="publish-button">
+        Publicar no meu feed ♡
+      </button>
+    </form>
+    <p id="status" class="status" aria-live="polite"></p>
+  </section>
+
+  <section class="feed-section">
+    <div class="feed-heading">
+      <div>
+        <p class="eyebrow">MY PERSONAL COLLECTION</p>
+        <h2>Momentos favoritos</h2>
+      </div>
+      <span class="post-count" id="postCount">0 posts</span>
+    </div>
+
+    <nav class="filters" aria-label="Filtrar publicações">
+      <button class="filter active" data-filter="Todos">Todos</button>
+      <button class="filter" data-filter="Moda">Moda</button>
+      <button class="filter" data-filter="Beleza">Beleza</button>
+      <button class="filter" data-filter="Lifestyle">Lifestyle</button>
+      <button class="filter" data-filter="Inspirações">Inspirações</button>
+    </nav>
+
+    <div class="feed-grid" id="feedGrid"></div>
+
+    <p class="empty-message" id="emptyMessage" hidden>
+      Ainda não há publicações nesta categoria. Que tal adicionar uma? ♡
+    </p>
+  </section>
+
+  <footer class="footer">
+    <a class="logo" href="#">rose <span>diary.</span></a>
+    <p>Every picture tells a little story ♡</p>
+    <small>Feito com amor e delicadeza.</small>
+  </footer>
+
+</main>
+
+<script>
+const initialPosts = [
+  {
+    id: 1,
+    category: "Moda",
+    caption: "Um look para guardar na pastinha de inspirações ♡",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700",
+    likes: 12,
+    comments: []
+  },
+  {
+    id: 2,
+    category: "Beleza",
+    caption: "Pequenos momentos de autocuidado 🌷",
+    image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=700",
+    likes: 18,
+    comments: []
+  },
+  {
+    id: 3,
+    category: "Lifestyle",
+    caption: "A beleza está nos detalhes.",
+    image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700",
+    likes: 9,
+    comments: []
+  },
+  {
+    id: 4,
+    category: "Inspirações",
+    caption: "Um pouquinho de inspiração para hoje ♡",
+    image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700",
+    likes: 24,
+    comments: []
+  },
+  {
+    id: 5,
+    category: "Moda",
+    caption: "Meu estilo, minhas escolhas.",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700",
+    likes: 15,
+    comments: []
+  },
+  {
+    id: 6,
+    category: "Lifestyle",
+    caption: "Colecionando momentos felizes.",
+    image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=700",
+    likes: 21,
+    comments: []
+  }
+];
+
+let posts;
+try {
+  const saved = localStorage.getItem("roseDiaryPosts");
+  posts = saved ? JSON.parse(saved) : initialPosts;
+  if (!Array.isArray(posts)) posts = initialPosts;
+} catch {
+  posts = initialPosts;
+}
+
+let currentFilter = "Todos";
+
+const grid = document.getElementById("feedGrid");
+const form = document.getElementById("postForm");
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+const status = document.getElementById("status");
+
+function savePosts() {
+  try {
+    localStorage.setItem("roseDiaryPosts", JSON.stringify(posts));
+    return true;
+  } catch {
+    status.textContent = "Armazenamento cheio. Tente usar uma foto menor.";
+    return false;
+  }
+}
+
+function renderPosts() {
+  grid.innerHTML = "";
+
+  const filtered = posts.filter(post =>
+    currentFilter === "Todos" || post.category === currentFilter
+  );
+
+  document.getElementById("postCount").textContent =
+    posts.length + (posts.length === 1 ? " post" : " posts");
+
+  document.getElementById("emptyMessage").hidden = filtered.length > 0;
+
+  filtered.forEach(post => {
+    const card = document.createElement("article");
+    card.className = "post-card";
+
+    const image = document.createElement("img");
+    image.className = "post-image";
+    image.src = post.image;
+    image.alt = post.caption;
+    image.loading = "lazy";
+
+    const content = document.createElement("div");
+    content.className = "post-content";
+
+    const category = document.createElement("span");
+    category.className = "post-category";
+    category.textContent = post.category;
+
+    const caption = document.createElement("p");
+    caption.className = "post-caption";
+    caption.textContent = post.caption;
+
+    const actions = document.createElement("div");
+    actions.className = "post-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "action-button";
+    likeButton.type = "button";
+    likeButton.innerHTML = `♡ <span>${post.likes}</span>`;
+    likeButton.setAttribute("aria-label", "Curtir publicação");
+
+    likeButton.addEventListener("click", () => {
+      post.likes++;
+      savePosts();
+      renderPosts();
+    });
+
+    const commentButton = document.createElement("button");
+    commentButton.className = "action-button";
+    commentButton.type = "button";
+    commentButton.textContent = `♡ ${post.comments.length}`;
+    commentButton.setAttribute("aria-label", "Comentar publicação");
+
+    commentButton.addEventListener("click", () => {
+      const comment = prompt("Escreva seu comentário ♡");
+      if (comment && comment.trim()) {
+        post.comments.push(comment.trim());
+        savePosts();
+        renderPosts();
+      }
+    });
+
+    const shareButton = document.createElement("button");
+    shareButton.className = "action-button share";
+    shareButton.type = "button";
+    shareButton.textContent = "Compartilhar ↗";
+
+    shareButton.addEventListener("click", async () => {
+      const shareData = {
+        title: "Rose Diary",
+        text: post.caption,
+        url: location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(
+            post.caption + " " + location.href
+          );
+          alert("Texto copiado para compartilhar! ♡");
+        } else {
+          alert("Compartilhamento não disponível neste navegador.");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Não foi possível compartilhar agora.");
+        }
+      }
+    });
+
+    const commentList = document.createElement("div");
+    commentList.className = "comment-list";
+
+    post.comments.forEach(comment => {
+      const item = document.createElement("p");
+      item.textContent = "♡ " + comment;
+      commentList.appendChild(item);
+    });
+
+    actions.append(likeButton, commentButton, shareButton);
+    content.append(category, caption, actions, commentList);
+    card.append(image, content);
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
+
+    document.querySelectorAll(".filter").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    renderPosts();
+  });
+});
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    status.textContent = "Escolha um arquivo de imagem válido.";
+    photoInput.value = "";
+    return;
+  }
+
+  if (file.size > 3 * 1024 * 1024) {
+    status.textContent = "Escolha uma imagem de até 3 MB.";
+    photoInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = event => {
+    preview.src = event.target.result;
+    preview.hidden = false;
+    status.textContent = "";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const file = photoInput.files[0];
+  const caption = document.getElementById("caption").value.trim();
+  const category = document.getElementById("category").value;
+
+  if (!file || !caption) {
+    status.textContent = "Escolha uma foto e escreva uma legenda.";
+    return;
+  }
+
+  if (!preview.src || preview.hidden) {
+    status.textContent = "Aguarde a imagem carregar.";
+    return;
+  }
+
+  const newPost = {
+    id: Date.now(),
+    category,
+    caption,
+    image: preview.src,
+    likes: 0,
+    comments: []
+  };
+
+  posts.unshift(newPost);
+
+  if (!savePosts()) {
+    posts.shift();
+    return;
+  }
+
+  currentFilter = "Todos";
+  document.querySelectorAll(".filter").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.filter === "Todos"
+    );
+  });
+
+  form.reset();
+  preview.src = "";
+  preview.hidden = true;
+  status.textContent = "Sua publicação foi adicionada! ♡";
+
+  renderPosts();
+  document.getElementById("feedGrid").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
+
+renderPosts();
+</script>
+
+</body>
+</html>
