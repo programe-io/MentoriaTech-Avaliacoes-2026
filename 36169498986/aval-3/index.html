@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC</title>
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <main class="container">
+    <h1>Calculadora de IMC</h1>
+
+    <!-- Card de Cadastro -->
+    <section class="card">
+      <h2>Nova pessoa</h2>
+      <form id="form-imc" class="form-grid">
+        <div class="input-group">
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" placeholder="Ex: Maria Silva" required>
+        </div>
+
+        <div class="input-group">
+          <label for="idade">Idade (anos)</label>
+          <input type="number" id="idade" placeholder="Ex: 30" min="1" required>
+        </div>
+
+        <div class="input-group">
+          <label for="altura">Altura (m)</label>
+          <input type="number" id="altura" placeholder="Ex: 1.75" step="0.01" min="0.5" required>
+        </div>
+
+        <div class="input-group">
+          <label for="peso">Peso (kg)</label>
+          <input type="number" id="peso" placeholder="Ex: 70" step="0.1" min="1" required>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-salvar">Salvar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Card de Listagem -->
+    <section class="card">
+      <h2>Pessoas cadastradas</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Idade</th>
+              <th>Altura</th>
+              <th>Peso</th>
+              <th>IMC</th>
+              <th>Classificação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-pessoas">
+            <!-- Exemplo inicial como no vídeo -->
+            <tr>
+              <td>Francisco</td>
+              <td>30</td>
+              <td>1,70 m</td>
+              <td>66,0 kg</td>
+              <td>22,8</td>
+              <td>Peso normal</td>
+              <td><button class="btn-excluir" onclick="removerLinha(this)">Excluir</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('form-imc');
+    const tabela = document.getElementById('tabela-pessoas');
+
+    function classificarIMC(imc) {
+      if (imc < 18.5) return 'Abaixo do peso';
+      if (imc < 25) return 'Peso normal';
+      if (imc < 30) return 'Sobrepeso';
+      if (imc < 35) return 'Obesidade Grau I';
+      if (imc < 40) return 'Obesidade Grau II';
+      return 'Obesidade Grau III';
+    }
+
+    function removerLinha(botao) {
+      botao.closest('tr').remove();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const idade = document.getElementById('idade').value;
+      const altura = parseFloat(document.getElementById('altura').value);
+      const peso = parseFloat(document.getElementById('peso').value);
+
+      const imc = peso / (altura * altura);
+      const classificacao = classificarIMC(imc);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${nome}</td>
+        <td>${idade}</td>
+        <td>${altura.toFixed(2).replace('.', ',')} m</td>
+        <td>${peso.toFixed(1).replace('.', ',')} kg</td>
+        <td>${imc.toFixed(1).replace('.', ',')}</td>
+        <td>${classificacao}</td>
+        <td><button class="btn-excluir" onclick="removerLinha(this)">Excluir</button></td>
+      `;
+
+      tabela.appendChild(tr);
+      form.reset();
+    });
+  </script>
+</body>
+</html>
