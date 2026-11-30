@@ -1,165 +1,261 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Gerenciador de Tarefas</title>
-
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Estoque</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
+header{background:#172554;color:white;padding:22px}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0;color:#bfdbfe}
+.container{max-width:1200px;margin:auto;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0000000c}
+.stat{font-size:27px;font-weight:bold;margin-top:12px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+button{border:0;padding:11px 16px;border-radius:7px;cursor:pointer;font-weight:bold;background:#2563eb;color:white}
+button:hover{opacity:.85}
+.secondary{background:#475569}
+.danger{background:#dc2626}
+.success{background:#16a34a}
+input{padding:11px;border:1px solid #cbd5e1;border-radius:7px;width:100%;margin:6px 0 12px}
+label{font-size:13px;font-weight:bold}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+.low{color:#dc2626;font-weight:bold}
+.ok{color:#16a34a;font-weight:bold}
+.hidden{display:none}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.badge{background:#fee2e2;color:#b91c1c;padding:5px 8px;border-radius:20px}
+footer{text-align:center;color:#64748b;padding:25px}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
-
 <body>
 
-    <header>
-        <h1>✅ Gerenciador de Tarefas</h1>
-        <p>Organize suas tarefas de forma simples</p>
-    </header>
+<header>
+<h1>📦 Estoque Fácil</h1>
+<p>Sistema de gerenciamento e controle de estoque</p>
+</header>
 
-    <main>
+<div class="container">
 
-        <!-- Cadastro -->
-        <section class="card">
+<div class="stats">
+<div class="card">Total de produtos<div class="stat" id="total">0</div></div>
+<div class="card">Unidades em estoque<div class="stat" id="unidades">0</div></div>
+<div class="card">Valor do estoque<div class="stat" id="valor">R$ 0,00</div></div>
+<div class="card">Estoque baixo<div class="stat" id="baixo">0</div></div>
+</div>
 
-            <h2>Nova tarefa</h2>
+<nav>
+<button onclick="mostrar('produtos')">📦 Produtos</button>
+<button onclick="mostrar('cadastro')">➕ Cadastrar</button>
+<button onclick="mostrar('movimento')">🔄 Movimentações</button>
+<button class="secondary" onclick="exportar()">📥 Exportar CSV</button>
+</nav>
 
-            <form id="formTarefa">
+<section id="produtos" class="panel">
+<h2>Lista de produtos</h2>
+<input id="busca" placeholder="🔎 Buscar produto ou código..." oninput="listar()">
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Código</th><th>Produto</th><th>Categoria</th>
+<th>Quantidade</th><th>Preço</th><th>Status</th><th>Ações</th>
+</tr></thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+</section>
 
-                <div class="campo">
+<section id="cadastro" class="panel hidden">
+<h2 id="tituloForm">Cadastrar produto</h2>
+<form id="formProduto">
+<input type="hidden" id="editId">
+<div class="form-grid">
+<div><label>Código</label><input id="codigo" required></div>
+<div><label>Nome do produto</label><input id="nome" required></div>
+<div><label>Categoria</label><input id="categoria" required></div>
+<div><label>Quantidade</label><input id="quantidade" type="number" min="0" required></div>
+<div><label>Estoque mínimo</label><input id="minimo" type="number" min="0" value="5" required></div>
+<div><label>Preço unitário (R$)</label><input id="preco" type="number" min="0" step="0.01" required></div>
+</div>
+<button type="submit">Salvar produto</button>
+<button type="button" class="secondary" onclick="limparForm()">Cancelar</button>
+</form>
+</section>
 
-                    <label for="tarefa">
-                        Tarefa
-                    </label>
+<section id="movimento" class="panel hidden">
+<h2>Movimentação de estoque</h2>
+<form id="formMov">
+<label>Produto</label>
+<select id="produtoMov" required style="width:100%;padding:12px;margin:8px 0;border:1px solid #cbd5e1;border-radius:7px"></select>
+<div class="form-grid">
+<div><label>Tipo de movimentação</label>
+<select id="tipo" style="width:100%;padding:12px;border-radius:7px">
+<option value="entrada">Entrada</option>
+<option value="saida">Saída</option>
+</select></div>
+<div><label>Quantidade</label><input id="qtdMov" type="number" min="1" required></div>
+</div>
+<button class="success">Registrar movimentação</button>
+</form>
+<h3>Histórico</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th></tr></thead>
+<tbody id="historico"></tbody>
+</table>
+</div>
+</section>
 
-                    <input
-                        type="text"
-                        id="tarefa"
-                        placeholder="Digite uma tarefa..."
-                        required
-                    >
+</div>
+<footer>Estoque Fácil © 2026 - Controle inteligente de estoque</footer>
 
-                </div>
+<script>
+let produtos=JSON.parse(localStorage.getItem('estoque_produtos')||'[]');
+let movimentos=JSON.parse(localStorage.getItem('estoque_movimentos')||'[]');
 
-                <div class="campo">
+function salvar(){
+localStorage.setItem('estoque_produtos',JSON.stringify(produtos));
+localStorage.setItem('estoque_movimentos',JSON.stringify(movimentos));
+atualizar();
+}
 
-                    <label for="prioridade">
-                        Prioridade
-                    </label>
+function mostrar(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='movimento') atualizarSelect();
+}
 
-                    <select id="prioridade">
+function moeda(v){
+return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
 
-                        <option value="baixa">
-                            Baixa
-                        </option>
+function atualizar(){
+document.getElementById('total').textContent=produtos.length;
+document.getElementById('unidades').textContent=produtos.reduce((s,p)=>s+p.quantidade,0);
+document.getElementById('valor').textContent=moeda(produtos.reduce((s,p)=>s+p.quantidade*p.preco,0));
+document.getElementById('baixo').textContent=produtos.filter(p=>p.quantidade<=p.minimo).length;
+listar();
+atualizarSelect();
+historico();
+}
 
-                        <option value="media" selected>
-                            Média
-                        </option>
+function listar(){
+let termo=document.getElementById('busca').value.toLowerCase();
+let filtrados=produtos.filter(p=>
+p.nome.toLowerCase().includes(termo)||p.codigo.toLowerCase().includes(termo));
+document.getElementById('lista').innerHTML=filtrados.map(p=>`
+<tr>
+<td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td><td>${esc(p.categoria)}</td>
+<td>${p.quantidade}</td><td>${moeda(p.preco)}</td>
+<td>${p.quantidade<=p.minimo?'<span class="low">Estoque baixo</span>':'<span class="ok">Normal</span>'}</td>
+<td>
+<button onclick="editar('${p.id}')">Editar</button>
+<button class="danger" onclick="excluir('${p.id}')">Excluir</button>
+</td></tr>`).join('');
+}
 
-                        <option value="alta">
-                            Alta
-                        </option>
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-                    </select>
+document.getElementById('formProduto').onsubmit=e=>{
+e.preventDefault();
+let id=document.getElementById('editId').value;
+let codigo=document.getElementById('codigo').value.trim();
+if(produtos.some(p=>p.codigo.toLowerCase()===codigo.toLowerCase()&&p.id!==id)){
+alert('Este código já está cadastrado!');return;
+}
+let p={
+id:id||String(Date.now()),
+codigo,nome:document.getElementById('nome').value.trim(),
+categoria:document.getElementById('categoria').value.trim(),
+quantidade:Number(document.getElementById('quantidade').value),
+minimo:Number(document.getElementById('minimo').value),
+preco:Number(document.getElementById('preco').value)
+};
+if(id) produtos=produtos.map(x=>x.id===id?p:x);
+else produtos.push(p);
+salvar();limparForm();mostrar('produtos');
+};
 
-                </div>
+function editar(id){
+let p=produtos.find(x=>x.id===id);
+if(!p)return;
+document.getElementById('editId').value=p.id;
+document.getElementById('codigo').value=p.codigo;
+document.getElementById('nome').value=p.nome;
+document.getElementById('categoria').value=p.categoria;
+document.getElementById('quantidade').value=p.quantidade;
+document.getElementById('minimo').value=p.minimo;
+document.getElementById('preco').value=p.preco;
+document.getElementById('tituloForm').textContent='Editar produto';
+mostrar('cadastro');
+}
 
-                <button type="submit">
-                    Adicionar tarefa
-                </button>
+function limparForm(){
+document.getElementById('formProduto').reset();
+document.getElementById('editId').value='';
+document.getElementById('minimo').value=5;
+document.getElementById('tituloForm').textContent='Cadastrar produto';
+}
 
-            </form>
+function excluir(id){
+if(confirm('Deseja realmente excluir este produto?')){
+produtos=produtos.filter(p=>p.id!==id);salvar();
+}
+}
 
-        </section>
+function atualizarSelect(){
+document.getElementById('produtoMov').innerHTML=produtos.map(p=>
+`<option value="${p.id}">${esc(p.nome)} (${p.quantidade} unidades)</option>`).join('');
+}
 
+document.getElementById('formMov').onsubmit=e=>{
+e.preventDefault();
+let p=produtos.find(x=>x.id===document.getElementById('produtoMov').value);
+let qtd=Number(document.getElementById('qtdMov').value);
+let tipo=document.getElementById('tipo').value;
+if(!p||qtd<=0)return;
+if(tipo==='saida'&&qtd>p.quantidade){
+alert('Estoque insuficiente!');return;
+}
+p.quantidade+=tipo==='entrada'?qtd:-qtd;
+movimentos.unshift({
+data:new Date().toLocaleString('pt-BR'),
+nome:p.nome,tipo,qtd
+});
+salvar();e.target.reset();
+alert('Movimentação registrada!');
+};
 
-        <!-- Resumo -->
-        <section class="resumo">
+function historico(){
+document.getElementById('historico').innerHTML=movimentos.map(m=>`
+<tr><td>${esc(m.data)}</td><td>${esc(m.nome)}</td>
+<td>${m.tipo==='entrada'?'📥 Entrada':'📤 Saída'}</td>
+<td>${m.qtd}</td></tr>`).join('');
+}
 
-            <div class="resumo-card">
+function exportar(){
+let linhas=[['Código','Produto','Categoria','Quantidade','Mínimo','Preço']];
+produtos.forEach(p=>linhas.push([p.codigo,p.nome,p.categoria,p.quantidade,p.minimo,p.preco]));
+let csv='\uFEFF'+linhas.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='estoque.csv';a.click();
+URL.revokeObjectURL(a.href);
+}
 
-                <span>Total</span>
-
-                <strong id="totalTarefas">
-                    0
-                </strong>
-
-            </div>
-
-            <div class="resumo-card">
-
-                <span>Pendentes</span>
-
-                <strong id="tarefasPendentes">
-                    0
-                </strong>
-
-            </div>
-
-            <div class="resumo-card">
-
-                <span>Concluídas</span>
-
-                <strong id="tarefasConcluidas">
-                    0
-                </strong>
-
-            </div>
-
-        </section>
-
-
-        <!-- Filtros -->
-        <section class="card">
-
-            <div class="filtros">
-
-                <button
-                    class="filtro ativo"
-                    data-filtro="todas">
-                    Todas
-                </button>
-
-                <button
-                    class="filtro"
-                    data-filtro="pendentes">
-                    Pendentes
-                </button>
-
-                <button
-                    class="filtro"
-                    data-filtro="concluidas">
-                    Concluídas
-                </button>
-
-            </div>
-
-        </section>
-
-
-        <!-- Lista -->
-        <section class="card">
-
-            <h2>Minhas tarefas</h2>
-
-            <div id="listaTarefas">
-
-            </div>
-
-            <p
-                id="mensagemVazia"
-                class="mensagem-vazia">
-
-                Nenhuma tarefa cadastrada.
-
-            </p>
-
-        </section>
-
-    </main>
-
-    <script src="script.js"></script>
-
+atualizar();
+</script>
 <script src="script.js"></script></body>
 </html>

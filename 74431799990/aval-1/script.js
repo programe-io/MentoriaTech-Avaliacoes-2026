@@ -1,415 +1,421 @@
-// Array que armazena as tarefas
-let tarefas = [];
 
+// ===================================
+// SISTEMA DE CONTROLE DE ESTOQUE
+// ===================================
 
-// Identifica qual filtro está selecionado
-let filtroAtual = "todas";
+// CARREGAR DADOS
+let produtos = JSON.parse(
+    localStorage.getItem('estoque_produtos') || '[]'
+);
 
+let movimentos = JSON.parse(
+    localStorage.getItem('estoque_movimentos') || '[]'
+);
 
-// Elementos do HTML
-const form = document.getElementById("formTarefa");
 
-const campoTarefa =
-    document.getElementById("tarefa");
-
-const campoPrioridade =
-    document.getElementById("prioridade");
-
-const listaTarefas =
-    document.getElementById("listaTarefas");
-
-const mensagemVazia =
-    document.getElementById("mensagemVazia");
-
-
-// Elementos do resumo
-const totalTarefas =
-    document.getElementById("totalTarefas");
-
-const tarefasPendentes =
-    document.getElementById("tarefasPendentes");
-
-const tarefasConcluidas =
-    document.getElementById("tarefasConcluidas");
-
-
-// Botões de filtro
-const botoesFiltro =
-    document.querySelectorAll(".filtro");
-
-
-// =====================================
-// ADICIONAR TAREFA
-// =====================================
-
-form.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-
-    const texto =
-        campoTarefa.value.trim();
-
-    const prioridade =
-        campoPrioridade.value;
-
-
-    // Validação
-    if (texto.length < 3) {
-
-        alert(
-            "A tarefa deve ter pelo menos 3 caracteres."
-        );
-
-        return;
-    }
-
-
-    // Cria uma nova tarefa
-    const novaTarefa = {
-
-        id: Date.now(),
-
-        titulo: texto,
-
-        prioridade: prioridade,
-
-        concluida: false
-
-    };
-
-
-    // Adiciona ao array
-    tarefas.push(novaTarefa);
-
-
-    // Limpa o formulário
-    form.reset();
-
-
-    // Volta a prioridade para média
-    campoPrioridade.value = "media";
-
-
-    // Atualiza a tela
-    mostrarTarefas();
-
-});
-
-
-// =====================================
-// MOSTRAR TAREFAS
-// =====================================
-
-function mostrarTarefas() {
-
-    listaTarefas.innerHTML = "";
-
-
-    // Filtra as tarefas
-    let tarefasFiltradas;
-
-
-    if (filtroAtual === "pendentes") {
-
-        tarefasFiltradas =
-            tarefas.filter(
-                tarefa => !tarefa.concluida
-            );
-
-    } else if (filtroAtual === "concluidas") {
-
-        tarefasFiltradas =
-            tarefas.filter(
-                tarefa => tarefa.concluida
-            );
-
-    } else {
-
-        tarefasFiltradas = tarefas;
-
-    }
-
-
-    // Verifica se existem tarefas
-    if (tarefasFiltradas.length === 0) {
-
-        mensagemVazia.style.display =
-            "block";
-
-    } else {
-
-        mensagemVazia.style.display =
-            "none";
-    }
-
-
-    // Cria cada tarefa
-    tarefasFiltradas.forEach(function(tarefa) {
-
-        const elemento =
-            document.createElement("div");
-
-
-        elemento.classList.add("tarefa");
-
-
-        if (tarefa.concluida) {
-
-            elemento.classList.add("concluida");
-
-        }
-
-
-        elemento.innerHTML = `
-
-            <div class="info">
-
-                <input
-                    type="checkbox"
-                    class="checkbox"
-                    ${tarefa.concluida ? "checked" : ""}
-                    onchange="alternarTarefa(${tarefa.id})"
-                >
-
-                <div>
-
-                    <div class="titulo">
-                        ${tarefa.titulo}
-                    </div>
-
-                    <span
-                        class="prioridade ${tarefa.prioridade}">
-                        ${nomePrioridade(tarefa.prioridade)}
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="acoes">
-
-                <button
-                    class="btn-editar"
-                    onclick="editarTarefa(${tarefa.id})">
+// ===================================
+// SALVAR DADOS
+// ===================================
+
+function salvar() {
+    localStorage.setItem(
+        'estoque_produtos',
+        JSON.stringify(produtos)
+    );
+
+    localStorage.setItem(
+        'estoque_movimentos',
+        JSON.stringify(movimentos)
+    );
+
+    atualizar();
+}
+
+
+// ===================================
+// FORMATAÇÃO DE MOEDA
+// ===================================
+
+function moeda(valor) {
+    return Number(valor).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+
+// ===================================
+// PROTEÇÃO DE TEXTO HTML
+// ===================================
+
+function esc(valor) {
+    return String(valor).replace(/[&<>"']/g, caractere => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[caractere]));
+}
+
+
+// ===================================
+// ATUALIZAR DASHBOARD
+// ===================================
+
+function atualizar() {
+
+    document.getElementById('total').textContent =
+        produtos.length;
+
+    document.getElementById('unidades').textContent =
+        produtos.reduce((total, p) => total + p.quantidade, 0);
+
+    document.getElementById('valor').textContent =
+        moeda(produtos.reduce(
+            (total, p) => total + p.quantidade * p.preco, 0
+        ));
+
+    document.getElementById('baixo').textContent =
+        produtos.filter(p => p.quantidade <= p.minimo).length;
+
+    listar();
+    atualizarSelect();
+    historico();
+}
+
+
+// ===================================
+// LISTAR PRODUTOS
+// ===================================
+
+function listar() {
+
+    const busca = document
+        .getElementById('busca')
+        .value.toLowerCase();
+
+    const filtrados = produtos.filter(p =>
+        p.nome.toLowerCase().includes(busca) ||
+        p.codigo.toLowerCase().includes(busca)
+    );
+
+    document.getElementById('lista').innerHTML =
+        filtrados.map(p => `
+        <tr>
+            <td>${esc(p.codigo)}</td>
+            <td>${esc(p.nome)}</td>
+            <td>${esc(p.categoria)}</td>
+            <td>${p.quantidade}</td>
+            <td>${moeda(p.preco)}</td>
+
+            <td>
+                ${
+                    p.quantidade <= p.minimo
+                    ? '<span class="status-baixo">Estoque baixo</span>'
+                    : '<span class="status-ok">Normal</span>'
+                }
+            </td>
+
+            <td>
+                <button class="btn-edit"
+                    onclick="editar('${p.id}')">
                     Editar
                 </button>
 
-                <button
-                    class="btn-excluir"
-                    onclick="excluirTarefa(${tarefa.id})">
+                <button class="btn-delete"
+                    onclick="excluir('${p.id}')">
                     Excluir
                 </button>
+            </td>
+        </tr>
+        `).join('');
+}
 
-            </div>
 
-        `;
+// ===================================
+// BUSCAR PRODUTOS
+// ===================================
+
+document.getElementById('busca')
+    .addEventListener('input', listar);
 
 
-        listaTarefas.appendChild(elemento);
+// ===================================
+// CADASTRAR PRODUTO
+// ===================================
 
+document.getElementById('formProduto')
+    .addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        const id = document.getElementById('editId').value;
+
+        const codigo = document
+            .getElementById('codigo').value.trim();
+
+        // Verificar código duplicado
+        if (produtos.some(p =>
+            p.codigo.toLowerCase() === codigo.toLowerCase()
+            && p.id !== id
+        )) {
+            alert('Este código já está cadastrado!');
+            return;
+        }
+
+        const produto = {
+
+            id: id || String(Date.now()),
+
+            codigo: codigo,
+
+            nome: document
+                .getElementById('nome').value.trim(),
+
+            categoria: document
+                .getElementById('categoria').value.trim(),
+
+            quantidade: Number(
+                document.getElementById('quantidade').value
+            ),
+
+            minimo: Number(
+                document.getElementById('minimo').value
+            ),
+
+            preco: Number(
+                document.getElementById('preco').value
+            )
+        };
+
+        if (id) {
+
+            produtos = produtos.map(p =>
+                p.id === id ? produto : p
+            );
+
+        } else {
+
+            produtos.push(produto);
+
+        }
+
+        salvar();
+
+        this.reset();
+
+        document.getElementById('editId').value = '';
+
+        document.getElementById('minimo').value = 5;
+
+        alert('Produto salvo com sucesso!');
     });
 
 
-    atualizarResumo();
+// ===================================
+// EDITAR PRODUTO
+// ===================================
 
+function editar(id) {
+
+    const produto = produtos.find(p => p.id === id);
+
+    if (!produto) return;
+
+    document.getElementById('editId').value = produto.id;
+
+    document.getElementById('codigo').value = produto.codigo;
+
+    document.getElementById('nome').value = produto.nome;
+
+    document.getElementById('categoria').value =
+        produto.categoria;
+
+    document.getElementById('quantidade').value =
+        produto.quantidade;
+
+    document.getElementById('minimo').value =
+        produto.minimo;
+
+    document.getElementById('preco').value =
+        produto.preco;
+
+    document.getElementById('cadastro')
+        .scrollIntoView({ behavior: 'smooth' });
 }
 
 
-// =====================================
-// CONCLUIR TAREFA
-// =====================================
+// ===================================
+// EXCLUIR PRODUTO
+// ===================================
 
-function alternarTarefa(id) {
+function excluir(id) {
 
-    const tarefa =
-        tarefas.find(
-            tarefa => tarefa.id === id
-        );
-
-
-    if (!tarefa) {
-        return;
-    }
-
-
-    tarefa.concluida =
-        !tarefa.concluida;
-
-
-    mostrarTarefas();
-
-}
-
-
-// =====================================
-// EDITAR TAREFA
-// =====================================
-
-function editarTarefa(id) {
-
-    const tarefa =
-        tarefas.find(
-            tarefa => tarefa.id === id
-        );
-
-
-    if (!tarefa) {
-        return;
-    }
-
-
-    const novoTexto =
-        prompt(
-            "Digite o novo nome da tarefa:",
-            tarefa.titulo
-        );
-
-
-    if (novoTexto === null) {
-        return;
-    }
-
-
-    const texto =
-        novoTexto.trim();
-
-
-    if (texto.length < 3) {
-
-        alert(
-            "A tarefa deve ter pelo menos 3 caracteres."
-        );
-
-        return;
-    }
-
-
-    tarefa.titulo = texto;
-
-
-    mostrarTarefas();
-
-}
-
-
-// =====================================
-// EXCLUIR TAREFA
-// =====================================
-
-function excluirTarefa(id) {
-
-    const confirmar =
-        confirm(
-            "Deseja realmente excluir esta tarefa?"
-        );
-
-
-    if (!confirmar) {
-        return;
-    }
-
-
-    tarefas =
-        tarefas.filter(
-            tarefa => tarefa.id !== id
-        );
-
-
-    mostrarTarefas();
-
-}
-
-
-// =====================================
-// FILTROS
-// =====================================
-
-botoesFiltro.forEach(function(botao) {
-
-    botao.addEventListener(
-        "click",
-        function() {
-
-            // Remove o ativo dos botões
-            botoesFiltro.forEach(
-                botao =>
-                    botao.classList.remove("ativo")
-            );
-
-
-            // Ativa o botão selecionado
-            botao.classList.add("ativo");
-
-
-            // Atualiza o filtro
-            filtroAtual =
-                botao.dataset.filtro;
-
-
-            mostrarTarefas();
-
-        }
+    const confirmar = confirm(
+        'Deseja realmente excluir este produto?'
     );
 
-});
+    if (!confirmar) return;
 
+    produtos = produtos.filter(p => p.id !== id);
 
-// =====================================
-// ATUALIZAR RESUMO
-// =====================================
+    salvar();
 
-function atualizarResumo() {
-
-    const total =
-        tarefas.length;
-
-
-    const concluidas =
-        tarefas.filter(
-            tarefa => tarefa.concluida
-        ).length;
-
-
-    const pendentes =
-        total - concluidas;
-
-
-    totalTarefas.textContent =
-        total;
-
-
-    tarefasPendentes.textContent =
-        pendentes;
-
-
-    tarefasConcluidas.textContent =
-        concluidas;
-
+    alert('Produto excluído!');
 }
 
 
-// =====================================
-// NOME DA PRIORIDADE
-// =====================================
+// ===================================
+// ATUALIZAR SELECT
+// ===================================
 
-function nomePrioridade(prioridade) {
+function atualizarSelect() {
 
-    if (prioridade === "baixa") {
-        return "Baixa";
-    }
-
-    if (prioridade === "media") {
-        return "Média";
-    }
-
-    return "Alta";
+    document.getElementById('produtoMov').innerHTML =
+        produtos.map(p => `
+            <option value="${p.id}">
+                ${esc(p.nome)} (${p.quantidade} unidades)
+            </option>
+        `).join('');
 }
 
 
-// =====================================
-// INICIALIZAÇÃO
-// =====================================
+// ===================================
+// ENTRADA E SAÍDA DE PRODUTOS
+// ===================================
 
-mostrarTarefas();
+document.getElementById('formMov')
+    .addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        const id = document.getElementById('produtoMov').value;
+
+        const produto = produtos.find(p => p.id === id);
+
+        const quantidade = Number(
+            document.getElementById('qtdMov').value
+        );
+
+        const tipo = document.getElementById('tipo').value;
+
+        if (!produto || quantidade <= 0) {
+            alert('Selecione um produto e informe uma quantidade válida!');
+            return;
+        }
+
+        if (tipo === 'saida' && quantidade > produto.quantidade) {
+
+            alert('Estoque insuficiente!');
+
+            return;
+        }
+
+        if (tipo === 'entrada') {
+
+            produto.quantidade += quantidade;
+
+        } else {
+
+            produto.quantidade -= quantidade;
+
+        }
+
+        movimentos.unshift({
+
+            data: new Date().toLocaleString('pt-BR'),
+
+            nome: produto.nome,
+
+            tipo: tipo,
+
+            qtd: quantidade
+
+        });
+
+        salvar();
+
+        this.reset();
+
+        alert('Movimentação registrada com sucesso!');
+    });
+
+
+// ===================================
+// HISTÓRICO DE MOVIMENTAÇÕES
+// ===================================
+
+function historico() {
+
+    document.getElementById('historico').innerHTML =
+        movimentos.map(m => `
+        <tr>
+
+            <td>${esc(m.data)}</td>
+
+            <td>${esc(m.nome)}</td>
+
+            <td>
+                ${m.tipo === 'entrada' ? '📥 Entrada' : '📤 Saída'}
+            </td>
+
+            <td>${m.qtd}</td>
+
+        </tr>
+        `).join('');
+}
+
+
+// ===================================
+// EXPORTAR ESTOQUE PARA CSV
+// ===================================
+
+function exportar() {
+
+    const linhas = [
+        ['Código', 'Produto', 'Categoria', 'Quantidade', 'Mínimo', 'Preço']
+    ];
+
+    produtos.forEach(p => {
+
+        linhas.push([
+            p.codigo,
+            p.nome,
+            p.categoria,
+            p.quantidade,
+            p.minimo,
+            p.preco
+        ]);
+
+    });
+
+    const csv = '\uFEFF' + linhas
+        .map(linha =>
+            linha.map(valor =>
+                '"' + String(valor).replace(/"/g, '""') + '"'
+            ).join(';')
+        ).join('\n');
+
+    const arquivo = new Blob(
+        [csv],
+        { type: 'text/csv;charset=utf-8;' }
+    );
+
+    const link = document.createElement('a');
+
+    link.href = URL.createObjectURL(arquivo);
+
+    link.download = 'estoque.csv';
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+
+// ===================================
+// INICIAR SISTEMA
+// ===================================
+
+atualizar();
