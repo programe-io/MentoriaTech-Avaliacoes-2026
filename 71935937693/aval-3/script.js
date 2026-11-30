@@ -1,36 +1,33 @@
 
-// BOTÃO DESAFIAR RENAN
+// BOTÃO CONHEÇA O ESPORTE
 function mostrarMensagem() {
-    alert("🔥 VOCÊ ESTÁ DESAFIANDO O RENAN FF! 👑 O REI DO CAPA ESTÁ ONLINE!");
+    alert("🏈 BEM-VINDO AO MUNDO NFL! Prepare-se para conhecer a emoção do futebol americano!");
 }
 
-// BOTÃO ACEITAR DESAFIO
-function desafiar() {
-    let resposta = confirm("🎮 Você tem coragem de enfrentar o Renan no Free Fire?");
+// BOTÃO DO DESAFIO
+function desafio() {
+    let resposta = confirm("🔥 Você está preparado para entrar em campo?");
 
     if (resposta) {
-        alert("💀 BOA SORTE! Você vai precisar! RENAN FF É BRABO DEMAIS!");
+        alert("🏆 PARABÉNS! Você está pronto para jogar futebol americano!");
     } else {
-        alert("😂 Ficou com medo do Renan! O REI CONTINUA INVENCÍVEL!");
+        alert("😂 Não desista! Os grandes campeões nunca fogem do desafio!");
     }
 }
 
-// EFEITO NOS CARDS
+// INTERAÇÃO COM OS CARDS
 const cards = document.querySelectorAll(".card");
 
 cards.forEach((card) => {
     card.addEventListener("click", function() {
-        let habilidade = card.querySelector("h3").textContent;
+        let nome = card.querySelector("h3").textContent;
 
-        alert("🔥 HABILIDADE DO RENAN: " + habilidade);
+        alert("🏈 Você selecionou: " + nome);
     });
 });
 
-// MENSAGEM NO CONSOLE
-console.log("🔥 RENAN FF ESTÁ ONLINE!");
-console.log("👑 O REI DO CAPA CHEGOU!");
-console.log("🎮 NINGUÉM SEGURA O RENAN!");
-
+// MENSAGEM DE CARREGAMENTO
 window.addEventListener("load", function() {
-    console.log("Bem-vindo ao site oficial do Renan FF!");
+    console.log("🏈 MUNDO NFL CARREGADO COM SUCESSO!");
+    console.log("🔥 FORÇA, RAÇA E VITÓRIA!");
 });
