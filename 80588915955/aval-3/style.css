@@ -1,0 +1,230 @@
+// Lista de Stories disponíveis
+const storiesData = [
+    { usuario: 'Seu story', avatar: 'https://pravatar.cc', foto: 'https://unsplash.com' },
+    { usuario: 'ana.clara', avatar: 'https://pravatar.cc', foto: 'https://unsplash.com' },
+    { usuario: 'lucas_dev', avatar: 'https://pravatar.cc', foto: 'https://unsplash.com' },
+    { usuario: 'mari.viagens', avatar: 'https://pravatar.cc', foto: 'https://unsplash.com' },
+    { usuario: 'cafe.codigo', avatar: 'https://pravatar.cc', foto: 'https://unsplash.com' }
+];
+
+let posts = [];
+const feedEl = document.getElementById('feed');
+
+// 1. Carrega posts do Backend Java (GET /api/posts)
+async function carregarPostsDoServidor() {
+    try {
+        const res = await fetch('/api/posts');
+        posts = await res.json();
+    } catch (erro) {
+        // Fallback caso abra o HTML direto sem o servidor Java
+        posts = JSON.parse(localStorage.getItem('instaclone_backup')) || [];
+    }
+    renderizarFeed();
+}
+
+// 2. Renderiza os Stories e configura o Visualizador em Tela Cheia
+function inicializarStories() {
+    const barra = document.getElementById('barra-stories');
+    const modal = document.getElementById('story-modal');
+    const progress = document.getElementById('story-progress');
+    let timerStory;
+
+    storiesData.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'story';
+        div.innerHTML = `<div class="story-ring"><img src="${s.avatar}" alt="${s.usuario}"></div><span>${s.usuario}</span>`;
+        
+        div.addEventListener('click', () => {
+            document.getElementById('story-viewer-avatar').src = s.avatar;
+            document.getElementById('story-viewer-user').textContent = s.usuario;
+            document.getElementById('story-viewer-img').src = s.foto;
+            modal.classList.add('ativo');
+
+            // Animação da barra de progresso (4 segundos)
+            progress.style.transition = 'none';
+            progress.style.width = '0%';
+            setTimeout(() => {
+                progress.style.transition = 'width 4s linear';
+                progress.style.width = '100%';
+            }, 30);
+
+            clearTimeout(timerStory);
+            timerStory = setTimeout(() => modal.classList.remove('ativo'), 4050);
+        });
+
+        barra.appendChild(div);
+    });
+
+    document.getElementById('fechar-story').addEventListener('click', () => {
+        clearTimeout(timerStory);
+        modal.classList.remove('ativo');
+    });
+}
+
+// 3. Renderiza o Feed
+function renderizarFeed() {
+    feedEl.innerHTML = '';
+    posts.forEach((post, index) => {
+        const postEl = document.createElement('article');
+        postEl.className = 'post';
+
+        const comentariosHTML = (post.comentarios || [])
+            .map(c => `<p><strong>${escaparHTML(c.usuario)}</strong> ${escaparHTML(c.texto)}</p>`)
+            .join('');
+
+        postEl.innerHTML = `
+            <div class="post-header">
+                <img src="${post.avatar}" alt="${post.usuario}">
+                <strong>${escaparHTML(post.usuario)}</strong>
+            </div>
+
+            <div class="post-image-wrapper" ondblclick="curtirDuploClique(${index}, this)">
+                <img src="${post.imagem}" class="post-image" alt="Post">
+                <div class="heart-overlay">❤️</div>
+            </div>
+
+            <div class="post-actions">
+                <button class="action-btn ${post.curtido ? 'curtido' : ''}" onclick="alternarCurtida(${index})">
+                    ${post.curtido ? '❤️' : '🤍'}
+                </button>
+                <button class="action-btn" onclick="this.closest('.post').querySelector('.comment-form input').focus()">💬</button>
+                <button class="action-btn" onclick="alert('Link copiado!')">🚀</button>
+                <button class="action-btn" style="margin-left:auto;" onclick="alternarSalvar(${index})">
+                    ${post.salvo ? '🔖' : '📑'}
+                </button>
+            </div>
+
+            <div class="post-info">
+                <span class="likes-count">${post.curtidas} curtidas</span>
+                <div class="caption"><strong>${escaparHTML(post.usuario)}</strong> ${escaparHTML(post.legenda)}</div>
+                <div class="comments-list">${comentariosHTML}</div>
+            </div>
+
+            <form class="comment-form" onsubmit="adicionarComentario(event, ${index})">
+                <input type="text" placeholder="Adicione um comentário..." required>
+                <button type="submit">Publicar</button>
+            </form>
+        `;
+        feedEl.appendChild(postEl);
+    });
+}
+
+function escaparHTML(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto || '';
+    return div.innerHTML;
+}
+
+function alternarCurtida(index) {
+    posts[index].curtido = !posts[index].curtido;
+    posts[index].curtidas += posts[index].curtido ? 1 : -1;
+    renderizarFeed();
+}
+
+function curtirDuploClique(index, wrapper) {
+    const coracao = wrapper.querySelector('.heart-overlay');
+    coracao.classList.add('animar');
+    if (!posts[index].curtido) {
+        posts[index].curtido = true;
+        posts[index].curtidas += 1;
+    }
+    setTimeout(() => {
+        coracao.classList.remove('animar');
+        renderizarFeed();
+    }, 600);
+}
+
+function alternarSalvar(index) {
+    posts[index].salvo = !posts[index].salvo;
+    renderizarFeed();
+}
+
+function adicionarComentario(e, index) {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    if (input.value.trim()) {
+        posts[index].comentarios.push({ usuario: 'voce', texto: input.value.trim() });
+        renderizarFeed();
+    }
+}
+
+// 4. Upload de Foto Local (FileReader) e Envio para o Backend Java
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarStories();
+    carregarPostsDoServidor();
+
+    const btnAbrir = document.getElementById('abrir-novo-post');
+    const boxNovoPost = document.getElementById('box-novo-post');
+    const inputArquivo = document.getElementById('input-arquivo');
+    let imagemBase64 = '';
+
+    btnAbrir.addEventListener('click', () => boxNovoPost.classList.toggle('aberto'));
+
+    // Converte imagem escolhida do computador/celular para Base64
+    inputArquivo.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                imagemBase64 = reader.result;
+                document.querySelector('.file-label').childNodes[0].textContent = `✅ ${file.name} `;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('btn-publicar').addEventListener('click', async () => {
+        const usuario = document.getElementById('input-usuario').value.trim() || 'dev.pessoal';
+        const urlInput = document.getElementById('input-imagem').value.trim();
+        const imagemFinal = imagemBase64 || urlInput || 'https://picsum.photos';
+        const legenda = document.getElementById('input-legenda').value.trim();
+
+        const novoPost = {
+            usuario: usuario,
+            avatar: 'https://pravatar.cc',
+            imagem: imagemFinal,
+            legenda: legenda,
+            curtidas: 1,
+            curtido: true,
+            salvo: false,
+            comentarios: []
+        };
+
+        // Envia para o servidor Java (POST /api/posts)
+        try {
+            await fetch('/api/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(novoPost)
+            });
+        } catch (err) {
+            console.warn('Servidor Java offline, salvando apenas localmente.');
+        }
+
+        posts.unshift(novoPost);
+        localStorage.setItem('instaclone_backup', JSON.stringify(posts));
+
+        // Limpa formulário
+        imagemBase64 = '';
+        inputArquivo.value = '';
+        document.querySelector('.file-label').childNodes[0].textContent = '📁 Escolher foto do dispositivo ';
+        document.getElementById('input-imagem').value = '';
+        document.getElementById('input-legenda').value = '';
+        boxNovoPost.classList.remove('aberto');
+        renderizarFeed();
+    });
+
+    // Modo Escuro
+    const btnTema = document.getElementById('btn-tema');
+    if (localStorage.getItem('insta_tema') === 'escuro') {
+        document.body.classList.add('dark-mode');
+        btnTema.textContent = '☀️';
+    }
+
+    btnTema.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const escuro = document.body.classList.contains('dark-mode');
+        btnTema.textContent = escuro ? '☀️' : '🌙';
+        localStorage.setItem('insta_tema', escuro ? 'escuro' : 'claro');
+    });
+});
