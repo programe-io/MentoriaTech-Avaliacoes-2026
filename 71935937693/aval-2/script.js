@@ -4,12 +4,11 @@ function mostrarMensagem() {
     const mensagem = document.getElementById("mensagem");
 
     mensagem.innerHTML =
-        "🏆 Parabéns, Renan! Você é o orgulho da sala! Sua inteligência não tem limites! 🧠";
-
+        "❤️ Maikin, você é lindo, especial e único! Nunca deixe de brilhar! ✨😍";
 }
 
 // MENSAGEM NO CONSOLE
-console.log("Bem-vindo ao site do Renan!");
+console.log("Bem-vindo ao site do Maikin! ❤️");
 
 // CARREGAMENTO DO SITE
 window.addEventListener("load", function() {
