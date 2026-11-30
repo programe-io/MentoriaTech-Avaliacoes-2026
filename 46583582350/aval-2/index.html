@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BookStore | Sua Livraria Online</title>
+
+    <style>
+        /* CONFIGURAÇÕES GERAIS */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f3ef;
+            color: #222;
+        }
+
+        /* CABEÇALHO */
+
+        header {
+            background: #252525;
+            color: white;
+            padding: 20px 8%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #d9a441;
+            font-size: 28px;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        nav a:hover {
+            color: #d9a441;
+        }
+
+        /* BANNER */
+
+        .banner {
+            background: linear-gradient(135deg, #3d3027, #765b43);
+            color: white;
+
+            padding: 90px 8%;
+            text-align: center;
+        }
+
+        .banner h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .banner p {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .banner button {
+            background: #d9a441;
+            color: #222;
+
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .banner button:hover {
+            background: #f0c36b;
+        }
+
+        /* CATEGORIAS */
+
+        .categorias {
+            padding: 40px 8%;
+            text-align: center;
+        }
+
+        .categorias h2 {
+            margin-bottom: 25px;
+        }
+
+        .lista-categorias {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .lista-categorias button {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .lista-categorias button:hover {
+            background: #d9a441;
+        }
+
+        /* CATÁLOGO */
+
+        .livros {
+            padding: 50px 8%;
+        }
+
+        .livros h2 {
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 30px;
+        }
+
+        .catalogo {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        /* CARD DOS LIVROS */
+
+        .livro {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+        }
+
+        .livro:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .livro img {
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+
+        .livro h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .autor {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .preco {
+            color: #8b5e2b;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .livro button {
+            background: #252525;
+            color: white;
+            border: none;
+
+            width: 100%;
+            padding: 12px;
+
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .livro button:hover {
+            background: #8b5e2b;
+        }
+
+        /* CARRINHO */
+
+        .carrinho {
+            background: white;
+            padding: 50px 8%;
+        }
+
+        .carrinho h2 {
+            margin-bottom: 25px;
+        }
+
+        #itensCarrinho p {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        #total {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* RODAPÉ */
+
+        footer {
+            background: #252525;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        footer p {
+            margin: 8px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1024px) {
+            .catalogo {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .catalogo {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .banner h2 {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .catalogo {
+                grid-template-columns: 1fr;
+            }
+
+            .banner h2 {
+                font-size: 27px;
+            }
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+
+    <header>
+        <h1>BookStore</h1>
+
+        <nav>
+            <a href="#inicio">Início</a>
+            <a href="#categorias">Categorias</a>
+            <a href="#livros">Livros</a>
+            <a href="#carrinho">Carrinho</a>
+        </nav>
+    </header>
+
+    <!-- BANNER PRINCIPAL -->
+
+    <section class="banner" id="inicio">
+        <h2>Descubra sua próxima história</h2>
+
+        <p>
+            Os melhores livros, os melhores preços.
+            Encontre sua próxima leitura aqui.
+        </p>
+
+        <button onclick="document.getElementById('livros').scrollIntoView()">
+            Explorar livros
+        </button>
+    </section>
+
+    <!-- CATEGORIAS -->
+
+    <section class="categorias" id="categorias">
+        <h2>Explore por categoria</h2>
+
+        <div class="lista-categorias">
+            <button onclick="filtrarLivros('todos')">Todos</button>
+            <button onclick="filtrarLivros('romance')">Romance</button>
+            <button onclick="filtrarLivros('fantasia')">Fantasia</button>
+            <button onclick="filtrarLivros('terror')">Terror</button>
+            <button onclick="filtrarLivros('ficcao')">Ficção</button>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO DE LIVROS -->
+
+    <section class="livros" id="livros">
+        <h2>Nossos livros</h2>
+
+        <div class="catalogo">
+
+            <div class="livro" data-categoria="romance">
+                <img src="https://placehold.co/300x400?text=Livro+1"
+                     alt="Capa do livro">
+
+                <h3>O Pequeno Príncipe</h3>
+                <p class="autor">Antoine de Saint-Exupéry</p>
+                <p class="preco">R$ 39,90</p>
+
+                <button onclick="adicionarCarrinho('O Pequeno Príncipe', 39.90)">
+                    Adicionar ao carrinho
+                </button>
+            </div>
+
+            <div class="livro" data-categoria="fantasia">
+                <img src="https://placehold.co/300x400?text=Livro+2"
+                     alt="Capa do livro">
+
+                <h3>Harry Potter</h3>
+                <p class="autor">J. K. Rowling</p>
+                <p class="preco">R$ 49,90</p>
+
+                <button onclick="adicionarCarrinho('Harry Potter', 49.90)">
+                    Adicionar ao carrinho
+                </button>
+            </div>
+
+            <div class="livro" data-categoria="terror">
+                <img src="https://placehold.co/300x400?text=Livro+3"
+                     alt="Capa do livro">
+
+                <h3>It: A Coisa</h3>
+                <p class="autor">Stephen King</p>
+                <p class="preco">R$ 59,90</p>
+
+                <button onclick="adicionarCarrinho('It: A Coisa', 59.90)">
+                    Adicionar ao carrinho
+                </button>
+            </div>
+
+            <div class="livro" data-categoria="ficcao">
+                <img src="https://placehold.co/300x400?text=Livro+4"
+                     alt="Capa do livro">
+
+                <h3>1984</h3>
+                <p class="autor">George Orwell</p>
+                <p class="preco">R$ 34,90</p>
+
+                <button onclick="adicionarCarrinho('1984', 34.90)">
+                    Adicionar ao carrinho
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CARRINHO -->
+
+    <section class="carrinho" id="carrinho">
+        <h2>Meu carrinho</h2>
+
+        <div id="itensCarrinho">
+            <p>Seu carrinho está vazio.</p>
+        </div>
+
+        <p id="total">Total: R$ 0,00</p>
+    </section>
+
+    <!-- RODAPÉ -->
+
+    <footer>
+        <p>© 2026 BookStore - Todos os direitos reservados.</p>
+        <p>Sua próxima leitura começa aqui.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        let carrinho = [];
+
+        // FILTRAR LIVROS POR CATEGORIA
+
+        function filtrarLivros(categoria) {
+            const livros = document.querySelectorAll(".livro");
+
+            livros.forEach(livro => {
+                if (
+                    categoria === "todos" ||
+                    livro.dataset.categoria === categoria
+                ) {
+                    livro.style.display = "";
+                } else {
+                    livro.style.display = "none";
+                }
+            });
+        }
+
+        // ADICIONAR AO CARRINHO
+
+        function adicionarCarrinho(nome, preco) {
+            carrinho.push({
+                nome: nome,
+                preco: preco
+            });
+
+            atualizarCarrinho();
+        }
+
+        // REMOVER DO CARRINHO
+
+        function removerCarrinho(index) {
+            carrinho.splice(index, 1);
+            atualizarCarrinho();
+        }
+
+        // ATUALIZAR CARRINHO
+
+        function atualizarCarrinho() {
+            const itens = document.getElementById("itensCarrinho");
+            const total = document.getElementById("total");
+
+            if (carrinho.length === 0) {
+                itens.innerHTML = "<p>Seu carrinho está vazio.</p>";
+            } else {
+                itens.innerHTML = carrinho.map((livro, index) => `
+                    <p>
+                        ${livro.nome} -
+                        ${livro.preco.toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL"
+                        })}
+
+                        <button onclick="removerCarrinho(${index})">
+                            Remover
+                        </button>
+                    </p>
+                `).join("");
+            }
+
+            const valorTotal = carrinho.reduce(
+                (soma, livro) => soma + livro.preco,
+                0
+            );
+<script src="script.js"></script></body>
+</html>
+
+            total.textContent = "Total: " +
+                valorTotal.toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
+        }
+
+    </script>
+
