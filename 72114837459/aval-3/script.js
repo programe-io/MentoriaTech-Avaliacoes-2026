@@ -1,4 +1,3 @@
-
 // Selecionando os elementos
 
 const formulario = document.getElementById("formAnamnese");
