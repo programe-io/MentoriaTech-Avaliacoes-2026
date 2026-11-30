@@ -1,205 +1,190 @@
 
-// MENU RESPONSIVO
-const menuToggle = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".nav");
+// Navegação mobile
+const menuToggle = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.nav');
 
-menuToggle.addEventListener("click", () => {
-    const aberto = nav.classList.toggle("open");
-        menuToggle.setAttribute("aria-expanded", aberto);
-            menuToggle.textContent = aberto ? "✕" : "☰";
-            });
+menuToggle.addEventListener('click', () => {
+  const isOpen = nav.classList.toggle('open');
+    menuToggle.classList.toggle('active', isOpen);
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
 
-            nav.querySelectorAll("a").forEach(link => {
-                link.addEventListener("click", () => {
-                        nav.classList.remove("open");
-                                menuToggle.setAttribute("aria-expanded", "false");
-                                        menuToggle.textContent = "☰";
-                                            });
-                                            });
+      nav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            nav.classList.remove('open');
+                menuToggle.classList.remove('active');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                      });
+                      });
 
-                                            // FILTROS DA GALERIA
-                                            const filtros = document.querySelectorAll(".filter");
-                                            const desenhos = document.querySelectorAll(".gallery-card");
+                      // Cabeçalho e botão voltar ao topo
+                      const header = document.querySelector('.site-header');
+                      const backTop = document.querySelector('#back-top');
 
-                                            filtros.forEach(botao => {
-                                                botao.addEventListener("click", () => {
-                                                        filtros.forEach(item => item.classList.remove("active"));
-                                                                botao.classList.add("active");
+                      function updateScrollUI() {
+                        header.classList.toggle('scrolled', window.scrollY > 40);
+                          backTop.classList.toggle('visible', window.scrollY > 500);
+                          }
 
-                                                                        const categoria = botao.dataset.filter;
+                          window.addEventListener('scroll', updateScrollUI, {
+                            passive: true
+                            });
 
-                                                                                desenhos.forEach(desenho => {
-                                                                                            desenho.hidden =
-                                                                                                            categoria !== "todos" &&
-                                                                                                                            desenho.dataset.category !== categoria;
+                            updateScrollUI();
+
+                            backTop.addEventListener('click', () => {
+                              window.scrollTo({
+                                  top: 0,
+                                      behavior: 'smooth'
+                                        });
+                                        });
+
+                                        // Animações ao rolar a página
+                                        const revealObserver = new IntersectionObserver(entries => {
+                                          entries.forEach(entry => {
+                                              if (entry.isIntersecting) {
+                                                    entry.target.classList.add('visible');
+                                                          revealObserver.unobserve(entry.target);
+                                                              }
+                                                                });
+                                                                }, {
+                                                                  threshold: 0.12
+                                                                  });
+
+                                                                  document.querySelectorAll('.reveal').forEach(el => {
+                                                                    revealObserver.observe(el);
+                                                                    });
+
+                                                                    // Partículas luminosas no fundo
+                                                                    const emberContainer = document.querySelector('.embers');
+
+                                                                    for (let i = 0; i < 34; i++) {
+                                                                      const ember = document.createElement('span');
+
+                                                                        ember.className = 'ember';
+                                                                          ember.style.left = `${Math.random() * 100}%`;
+                                                                            ember.style.top = `${55 + Math.random() * 60}%`;
+                                                                              ember.style.animationDuration = `${7 + Math.random() * 10}s`;
+                                                                                ember.style.animationDelay = `${Math.random() * 12}s`;
+                                                                                  ember.style.opacity = `${0.25 + Math.random() * 0.65}`;
+
+                                                                                    emberContainer.appendChild(ember);
+                                                                                    }
+
+                                                                                    // Galeria com imagens ampliadas
+                                                                                    const lightbox = document.querySelector('#lightbox');
+                                                                                    const lightboxImage = lightbox.querySelector('img');
+
+                                                                                    function closeLightbox() {
+                                                                                      lightbox.classList.remove('open');
+                                                                                        lightbox.setAttribute('aria-hidden', 'true');
+                                                                                          document.body.style.overflow = '';
+                                                                                          }
+
+                                                                                          document.querySelectorAll('.gallery-item').forEach(item => {
+                                                                                            item.addEventListener('click', () => {
+                                                                                                lightboxImage.src = item.dataset.full;
+                                                                                                    lightboxImage.alt = item.querySelector('img').alt;
+
+                                                                                                        lightbox.classList.add('open');
+                                                                                                            lightbox.setAttribute('aria-hidden', 'false');
+
+                                                                                                                document.body.style.overflow = 'hidden';
+                                                                                                                  });
+                                                                                                                  });
+
+                                                                                                                  lightbox.querySelector('.lightbox-close')
+                                                                                                                    .addEventListener('click', closeLightbox);
+
+                                                                                                                    lightbox.addEventListener('click', event => {
+                                                                                                                      if (event.target === lightbox) {
+                                                                                                                          closeLightbox();
+                                                                                                                            }
+                                                                                                                            });
+
+                                                                                                                            document.addEventListener('keydown', event => {
+                                                                                                                              if (event.key === 'Escape') {
+                                                                                                                                  closeLightbox();
+                                                                                                                                    }
                                                                                                                                     });
-                                                                                                                                        });
-                                                                                                                                        });
 
-                                                                                                                                        // FRASES INSPIRADORAS
-                                                                                                                                        const frases = [
-                                                                                                                                            "A arte começa quando você se permite imaginar.",
-                                                                                                                                                "Todo artista começa com um simples traço.",
-                                                                                                                                                    "Desenhar é transformar sentimentos em imagens.",
-                                                                                                                                                        "Sua criatividade não tem limites.",
-                                                                                                                                                            "Cada desenho conta uma história."
-                                                                                                                                                            ];
+                                                                                                                                    // Paisagem sonora ambiente
+                                                                                                                                    // Som original gerado pelo navegador
+                                                                                                                                    let audioContext = null;
+                                                                                                                                    let oscillators = [];
+                                                                                                                                    let gainNodes = [];
+                                                                                                                                    let soundOn = false;
 
-                                                                                                                                                            const quoteText = document.getElementById("quote-text");
-                                                                                                                                                            const quoteAuthor = document.getElementById("quote-author");
+                                                                                                                                    const soundButton = document.querySelector('#sound-toggle');
+                                                                                                                                    const soundLabel = document.querySelector('.sound-label');
+                                                                                                                                    const soundStatus = document.querySelector('#sound-status');
+                                                                                                                                    const soundSection = document.querySelector('.sound-section');
 
-                                                                                                                                                            document.getElementById("new-quote").addEventListener("click", () => {
-                                                                                                                                                                const indice = Math.floor(Math.random() * frases.length);
-                                                                                                                                                                    quoteText.textContent = frases[indice];
-                                                                                                                                                                        quoteAuthor.textContent = "— Traço Livre";
-                                                                                                                                                                        });
+                                                                                                                                    function startAmbientSound() {
+                                                                                                                                      const AudioContextClass =
+                                                                                                                                          window.AudioContext || window.webkitAudioContext;
 
-                                                                                                                                                                        // ÁREA DE DESENHO
-                                                                                                                                                                        const canvas = document.getElementById("drawing-canvas");
-                                                                                                                                                                        const ctx = canvas.getContext("2d");
+                                                                                                                                            if (!AudioContextClass) {
+                                                                                                                                                soundStatus.textContent =
+                                                                                                                                                      'ÁUDIO NÃO SUPORTADO NESTE NAVEGADOR';
+                                                                                                                                                          return;
+                                                                                                                                                            }
 
-                                                                                                                                                                        const cor = document.getElementById("brush-color");
-                                                                                                                                                                        const tamanho = document.getElementById("brush-size");
-                                                                                                                                                                        const valorTamanho = document.getElementById("size-value");
+                                                                                                                                                              audioContext = new AudioContextClass();
 
-                                                                                                                                                                        let desenhando = false;
-                                                                                                                                                                        let borracha = false;
-                                                                                                                                                                        let ultimoPonto = null;
+                                                                                                                                                                const master = audioContext.createGain();
+                                                                                                                                                                  master.gain.value = 0.035;
+                                                                                                                                                                    master.connect(audioContext.destination);
 
-                                                                                                                                                                        function ajustarCanvas() {
-                                                                                                                                                                            const imagem = canvas.width ? canvas.toDataURL() : null;
-                                                                                                                                                                                const rect = canvas.getBoundingClientRect();
-                                                                                                                                                                                    const escala = window.devicePixelRatio || 1;
+                                                                                                                                                                      [110, 164.81, 220, 329.63].forEach((frequency, index) => {
+                                                                                                                                                                          const oscillator = audioContext.createOscillator();
+                                                                                                                                                                              const gain = audioContext.createGain();
 
-                                                                                                                                                                                        canvas.width = rect.width * escala;
-                                                                                                                                                                                            canvas.height = rect.height * escala;
+                                                                                                                                                                                  oscillator.type = index === 3 ? 'triangle' : 'sine';
+                                                                                                                                                                                      oscillator.frequency.value = frequency;
+                                                                                                                                                                                          gain.gain.value = index === 3 ? 0.12 : 0.22;
 
-                                                                                                                                                                                                ctx.setTransform(escala, 0, 0, escala, 0, 0);
-                                                                                                                                                                                                    ctx.lineCap = "round";
-                                                                                                                                                                                                        ctx.lineJoin = "round";
+                                                                                                                                                                                              oscillator.connect(gain);
+                                                                                                                                                                                                  gain.connect(master);
 
-                                                                                                                                                                                                            if (imagem) {
-                                                                                                                                                                                                                    const img = new Image();
-                                                                                                                                                                                                                            img.onload = () => ctx.drawImage(
-                                                                                                                                                                                                                                        img, 0, 0, rect.width, rect.height
-                                                                                                                                                                                                                                                );
-                                                                                                                                                                                                                                                        img.src = imagem;
-                                                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                      oscillator.start();
 
-                                                                                                                                                                                                                                                            ajustarCanvas();
+                                                                                                                                                                                                          oscillators.push(oscillator);
+                                                                                                                                                                                                              gainNodes.push(gain);
+                                                                                                                                                                                                                });
 
-                                                                                                                                                                                                                                                            let temporizador;
-                                                                                                                                                                                                                                                            window.addEventListener("resize", () => {
-                                                                                                                                                                                                                                                                clearTimeout(temporizador);
-                                                                                                                                                                                                                                                                    temporizador = setTimeout(ajustarCanvas, 150);
-                                                                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                  soundOn = true;
+                                                                                                                                                                                                                    soundLabel.textContent = 'PAUSAR AMBIENTE';
+                                                                                                                                                                                                                      soundStatus.textContent = 'PAISAGEM SONORA ATIVA';
 
-                                                                                                                                                                                                                                                                    // TAMANHO DO PINCEL
-                                                                                                                                                                                                                                                                    tamanho.addEventListener("input", () => {
-                                                                                                                                                                                                                                                                        valorTamanho.textContent = tamanho.value + " px";
-                                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                        soundSection.classList.add('sound-playing');
+                                                                                                                                                                                                                        }
 
-                                                                                                                                                                                                                                                                        // POSIÇÃO DO DESENHO
-                                                                                                                                                                                                                                                                        function posicao(evento) {
-                                                                                                                                                                                                                                                                            const rect = canvas.getBoundingClientRect();
+                                                                                                                                                                                                                        function stopAmbientSound() {
+                                                                                                                                                                                                                          if (audioContext) {
+                                                                                                                                                                                                                              audioContext.close();
+                                                                                                                                                                                                                                  audioContext = null;
+                                                                                                                                                                                                                                    }
 
-                                                                                                                                                                                                                                                                                return {
-                                                                                                                                                                                                                                                                                        x: evento.clientX - rect.left,
-                                                                                                                                                                                                                                                                                                y: evento.clientY - rect.top
-                                                                                                                                                                                                                                                                                                    };
-                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                      oscillators = [];
+                                                                                                                                                                                                                                        gainNodes = [];
+                                                                                                                                                                                                                                          soundOn = false;
 
-                                                                                                                                                                                                                                                                                                    // COMEÇAR A DESENHAR
-                                                                                                                                                                                                                                                                                                    canvas.addEventListener("pointerdown", evento => {
-                                                                                                                                                                                                                                                                                                        evento.preventDefault();
+                                                                                                                                                                                                                                            soundLabel.textContent = 'INICIAR AMBIENTE';
+                                                                                                                                                                                                                                              soundStatus.textContent = 'SOM DESATIVADO';
 
-                                                                                                                                                                                                                                                                                                            desenhando = true;
-                                                                                                                                                                                                                                                                                                                ultimoPonto = posicao(evento);
+                                                                                                                                                                                                                                                soundSection.classList.remove('sound-playing');
+                                                                                                                                                                                                                                                }
 
-                                                                                                                                                                                                                                                                                                                    canvas.setPointerCapture(evento.pointerId);
-                                                                                                                                                                                                                                                                                                                        desenhar(ultimoPonto, ultimoPonto);
-                                                                                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                                                soundButton.addEventListener('click', () => {
+                                                                                                                                                                                                                                                  if (soundOn) {
+                                                                                                                                                                                                                                                      stopAmbientSound();
+                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                            startAmbientSound();
+                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                              });
 
-                                                                                                                                                                                                                                                                                                                        // DESENHAR NA TELA
-                                                                                                                                                                                                                                                                                                                        function desenhar(inicio, fim) {
-                                                                                                                                                                                                                                                                                                                            ctx.beginPath();
-                                                                                                                                                                                                                                                                                                                                ctx.moveTo(inicio.x, inicio.y);
-                                                                                                                                                                                                                                                                                                                                    ctx.lineTo(fim.x, fim.y);
-
-                                                                                                                                                                                                                                                                                                                                        ctx.strokeStyle = borracha ? "#fcfbf8" : cor.value;
-                                                                                                                                                                                                                                                                                                                                            ctx.lineWidth = Number(tamanho.value) * (borracha ? 2.5 : 1);
-
-                                                                                                                                                                                                                                                                                                                                                ctx.stroke();
-                                                                                                                                                                                                                                                                                                                                                }
-
-                                                                                                                                                                                                                                                                                                                                                // MOVIMENTAR O PINCEL
-                                                                                                                                                                                                                                                                                                                                                canvas.addEventListener("pointermove", evento => {
-                                                                                                                                                                                                                                                                                                                                                    if (!desenhando) return;
-
-                                                                                                                                                                                                                                                                                                                                                        evento.preventDefault();
-
-                                                                                                                                                                                                                                                                                                                                                            const ponto = posicao(evento);
-                                                                                                                                                                                                                                                                                                                                                                desenhar(ultimoPonto, ponto);
-                                                                                                                                                                                                                                                                                                                                                                    ultimoPonto = ponto;
-                                                                                                                                                                                                                                                                                                                                                                    });
-
-                                                                                                                                                                                                                                                                                                                                                                    // FINALIZAR DESENHO
-                                                                                                                                                                                                                                                                                                                                                                    function pararDesenho() {
-                                                                                                                                                                                                                                                                                                                                                                        desenhando = false;
-                                                                                                                                                                                                                                                                                                                                                                            ultimoPonto = null;
-                                                                                                                                                                                                                                                                                                                                                                            }
-
-                                                                                                                                                                                                                                                                                                                                                                            canvas.addEventListener("pointerup", pararDesenho);
-                                                                                                                                                                                                                                                                                                                                                                            canvas.addEventListener("pointercancel", pararDesenho);
-
-                                                                                                                                                                                                                                                                                                                                                                            // BORRACHA
-                                                                                                                                                                                                                                                                                                                                                                            const botaoBorracha = document.getElementById("eraser");
-
-                                                                                                                                                                                                                                                                                                                                                                            botaoBorracha.addEventListener("click", () => {
-                                                                                                                                                                                                                                                                                                                                                                                borracha = !borracha;
-
-                                                                                                                                                                                                                                                                                                                                                                                    botaoBorracha.classList.toggle("selected", borracha);
-
-                                                                                                                                                                                                                                                                                                                                                                                        botaoBorracha.textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                borracha ? "Borracha ativa" : "Borracha";
-                                                                                                                                                                                                                                                                                                                                                                                                });
-
-                                                                                                                                                                                                                                                                                                                                                                                                // TROCAR COR
-                                                                                                                                                                                                                                                                                                                                                                                                cor.addEventListener("input", () => {
-                                                                                                                                                                                                                                                                                                                                                                                                    borracha = false;
-                                                                                                                                                                                                                                                                                                                                                                                                        botaoBorracha.classList.remove("selected");
-                                                                                                                                                                                                                                                                                                                                                                                                            botaoBorracha.textContent = "Borracha";
-                                                                                                                                                                                                                                                                                                                                                                                                            });
-
-                                                                                                                                                                                                                                                                                                                                                                                                            // LIMPAR DESENHO
-                                                                                                                                                                                                                                                                                                                                                                                                            document.getElementById("clear-canvas")
-                                                                                                                                                                                                                                                                                                                                                                                                            .addEventListener("click", () => {
-                                                                                                                                                                                                                                                                                                                                                                                                                const rect = canvas.getBoundingClientRect();
-                                                                                                                                                                                                                                                                                                                                                                                                                    ctx.clearRect(0, 0, rect.width, rect.height);
-                                                                                                                                                                                                                                                                                                                                                                                                                    });
-
-                                                                                                                                                                                                                                                                                                                                                                                                                    // BAIXAR DESENHO
-                                                                                                                                                                                                                                                                                                                                                                                                                    document.getElementById("save-drawing")
-                                                                                                                                                                                                                                                                                                                                                                                                                    .addEventListener("click", () => {
-                                                                                                                                                                                                                                                                                                                                                                                                                        const exportCanvas = document.createElement("canvas");
-
-                                                                                                                                                                                                                                                                                                                                                                                                                            exportCanvas.width = canvas.width;
-                                                                                                                                                                                                                                                                                                                                                                                                                                exportCanvas.height = canvas.height;
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                    const exportCtx = exportCanvas.getContext("2d");
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                        exportCtx.fillStyle = "#ffffff";
-                                                                                                                                                                                                                                                                                                                                                                                                                                            exportCtx.fillRect(
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    0, 0, exportCanvas.width, exportCanvas.height
-                                                                                                                                                                                                                                                                                                                                                                                                                                                        );
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            exportCtx.drawImage(canvas, 0, 0);
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                const link = document.createElement("a");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    link.download = "meu-desenho.png";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                        link.href = exportCanvas.toDataURL("image/png");
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            link.click();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                              // Ano automático no rodapé
+                                                                                                                                                                                                                                                              document.querySelector('#year').textContent =
+                                                                                                                                                                                                                                                                new Date().getFullYear();
+                                                                                                                                                                                                                                                                
