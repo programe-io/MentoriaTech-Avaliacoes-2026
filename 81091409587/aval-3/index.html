@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="script.js"></script>
+  <title>Instagram Clone - Aula Tailwind</title>
+  <style>
+    .bg-muted { background-color: #fafafa; }
+    .bg-card { background-color: #ffffff; }
+    .border-border { border-color: #dbdbdb; }
+    .text-muted { color: #737373; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-muted text-gray-900">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-40 bg-card border-b border-border">
+    <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+      <h1 class="font-bold text-xl tracking-tight cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Instagram</h1>
+
+      <!-- Pesquisa -->
+      <div class="hidden md:flex items-center bg-gray-100 px-3 py-1.5 rounded-lg w-64">
+        <input type="text" id="search-input" placeholder="Pesquisar" class="bg-transparent text-sm w-full focus:outline-none" />
+      </div>
+
+      <!-- Ícones -->
+      <div class="flex items-center gap-5">
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="cursor-pointer" title="Início">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+        <button onclick="openModal()" class="cursor-pointer" title="Nova Publicação">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="cursor-pointer" title="Curtidas">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <div class="p-0.5 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
+          <svg class="w-6 h-6 rounded-full bg-indigo-600 border border-white" viewBox="0 0 100 100"><circle cx="50" cy="36" r="18" fill="#fde68a"/><path d="M22 95 C22 65, 78 65, 78 95 Z" fill="#e0e7ff"/></svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Principal -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-20 md:pb-8">
+    <div class="flex justify-center gap-8">
+
+      <!-- Feed -->
+      <div class="flex-1 max-w-lg w-full">
+
+        <!-- Stories (Tamanho corrigido: w-14 h-14) -->
+        <section class="bg-card border border-border rounded-lg p-4 mb-4">
+          <div class="flex gap-4 overflow-x-auto no-scrollbar">
+            
+            <div onclick="openModal()" class="flex flex-col items-center shrink-0 cursor-pointer">
+              <div class="w-15 h-15 rounded-full bg-gray-100 border border-border flex items-center justify-center hover:bg-gray-200">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </div>
+              <span class="text-xs mt-1.5 text-muted">Você</span>
+            </div>
+
+            <div class="flex flex-col items-center shrink-0 cursor-pointer">
+              <div class="p-0.5 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
+                <svg class="w-14 h-14 rounded-full bg-blue-600 border-2 border-white" viewBox="0 0 100 100"><circle cx="50" cy="36" r="17" fill="#fed7aa"/><path d="M22 95 C22 65, 78 65, 78 95 Z" fill="#eff6ff"/></svg>
+              </div>
+              <span class="text-xs mt-1.5">Joao</span>
+            </div>
+
+            <div class="flex flex-col items-center shrink-0 cursor-pointer">
+              <div class="p-0.5 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
+                <svg class="w-14 h-14 rounded-full bg-pink-600 border-2 border-white" viewBox="0 0 100 100"><circle cx="50" cy="38" r="16" fill="#fde68a"/><path d="M22 95 C22 66, 78 66, 78 95 Z" fill="#fce7f3"/></svg>
+              </div>
+              <span class="text-xs mt-1.5">maria_dev</span>
+            </div>
+
+            <div class="flex flex-col items-center shrink-0 cursor-pointer">
+              <div class="p-0.5 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
+                <svg class="w-14 h-14 rounded-full bg-emerald-600 border-2 border-white" viewBox="0 0 100 100"><circle cx="50" cy="36" r="17" fill="#d97706"/><path d="M22 95 C22 65, 78 65, 78 95 Z" fill="#ecfdf5"/></svg>
+              </div>
+              <span class="text-xs mt-1.5">carlos_ui</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Lista de Posts -->
+        <div id="feed"></div>
+
+      </div>
+
+      <!-- Sidebar Lateral -->
+      <aside class="hidden lg:block w-80 pt-2">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <svg class="w-12 h-12 rounded-full bg-indigo-600 border border-border shrink-0" viewBox="0 0 100 100"><circle cx="50" cy="36" r="18" fill="#fde68a"/><path d="M20 95 C20 65, 80 65, 80 95 Z" fill="#e0e7ff"/></svg>
+            <div>
+              <p class="font-semibold text-sm">Danny_dev</p>
+              <p class="text-xs text-muted">Danyely</p>
+            </div>
+          </div>
+          <button class="text-xs font-semibold text-blue-500 cursor-pointer">Trocar</button>
+        </div>
+
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-xs font-semibold text-muted">Sugestões para você</span>
+          <span class="text-xs font-semibold cursor-pointer">Ver Tudo</span>
+        </div>
+
+        <div class="space-y-3 mb-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <svg class="w-9 h-9 rounded-full bg-blue-600 shrink-0" viewBox="0 0 100 100"><circle cx="50" cy="36" r="17" fill="#fed7aa"/><path d="M22 95 C22 65, 78 65, 78 95 Z" fill="#eff6ff"/></svg>
+              <div>
+                <p class="font-semibold text-xs">joao</p>
+                <p class="text-[11px] text-muted">Sugerido para você</p>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-blue-500 cursor-pointer">Seguir</button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <svg class="w-9 h-9 rounded-full bg-pink-600 shrink-0" viewBox="0 0 100 100"><circle cx="50" cy="38" r="16" fill="#fde68a"/><path d="M22 95 C22 66, 78 66, 78 95 Z" fill="#fce7f3"/></svg>
+              <div>
+                <p class="font-semibold text-xs">maria_dev</p>
+                <p class="text-[11px] text-muted">Sugerido para você</p>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-blue-500 cursor-pointer">Seguir</button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <svg class="w-9 h-9 rounded-full bg-emerald-600 shrink-0" viewBox="0 0 100 100"><circle cx="50" cy="36" r="17" fill="#d97706"/><path d="M22 95 C22 65, 78 65, 78 95 Z" fill="#ecfdf5"/></svg>
+              <div>
+                <p class="font-semibold text-xs">carlos_ui</p>
+                <p class="text-[11px] text-muted">Sugerido para você</p>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-blue-500 cursor-pointer">Seguir</button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-muted/80 leading-relaxed mb-3">Sobre • Ajuda • Imprensa • API • Carreiras • Privacidade • Termos • Localizações • Idioma</p>
+        <p class="text-[11px] text-muted/80 uppercase">© 2026 INSTAGRAM</p>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Modal Nova Publicação -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-card rounded-xl max-w-md w-full overflow-hidden shadow-xl">
+      <div class="flex justify-between items-center px-4 py-3 border-b border-border">
+        <button onclick="closeModal()" class="text-sm text-muted cursor-pointer">Cancelar</button>
+        <h2 class="font-semibold text-sm">Criar nova publicação</h2>
+        <button onclick="createPost()" class="text-sm font-semibold text-blue-500 cursor-pointer">Compartilhar</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <label class="block text-center bg-blue-50 text-blue-600 font-semibold text-xs py-2.5 rounded-lg cursor-pointer border border-blue-200">
+          Escolher foto do computador
+          <input type="file" accept="image/*" class="hidden" onchange="loadLocalImage(event)" />
+        </label>
+        <select id="preset-select" onchange="selectedArt = ART[this.value]" class="w-full bg-gray-100 px-3 py-2 rounded-lg text-sm border border-border">
+          <option value="wave1">Arte Abstrata Roxo & Azul</option>
+          <option value="wave2">Arte Sunset & Rosa</option>
+        </select>
+        <input type="text" id="post-loc" value="Parnaíba, PI" class="w-full bg-gray-100 px-3 py-2 rounded-lg text-sm border border-border" />
+        <textarea id="post-cap" rows="3" class="w-full bg-gray-100 px-3 py-2 rounded-lg text-sm border border-border resize-none">Nova publicação no Clone do Instagram! 🚀</textarea>
+      </div>
+    </div>
+  </div>
+      <!-- ... todo o seu código HTML da página fica acima ... -->
+
+    <script>
+        const ART = {
+wave1: <svg class="w-full aspect-square block" viewBox="0 0 600 600"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs><rect width="600" height="600" fill="url(#g1)"/><path d="M0 190 Q 200 290, 400 170 T 600 220 L 600 600 L 0 600 Z" fill="#f472b6" opacity="0.7"/><path d="M0 310 Q 220 210, 410 410 T 600 350 L 600 600 L 0 600 Z" fill="url(#g2)" opacity="0.95"/></svg>,
+wave2: <svg class="w-full aspect-square block" viewBox="0 0 600 600"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#be185d"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs><rect width="600" height="600" fill="url(#g3)"/><path d="M0 280 Q 250 150, 600 320 L 600 600 L 0 600 Z" fill="#fde047" opacity="0.7"/></svg>
+};
+let selectedArt = ART.wave1;
+const posts = [
+{
+id: 1,
+user: 'frajho_dev',
+loc: 'Parnaíba, PI',
+media: ART.wave1,
+likes: 1234,
+liked: false,
+saved: false,
+cap: 'Aprendendo layout responsivo com Tailwind CSS! 🚀 O segredo é começar pelo mobile e ir expandindo. #TailwindCSS #WebDev',
+time: 'HÁ 2 HORAS',
+comments: []
+},
+{
+id: 2,
+user: 'frajho_dev',
+loc: 'Parnaíba, PI',
+media: ART.wave2,
+likes: 856,
+liked: false,
+saved: false,
+cap: 'Clique no coração ou dê dois cliques na imagem para curtir ❤️',
+time: 'HÁ 4 HORAS',
+comments: []
+}
+];
+function render(filter = '') {
+const feed = document.getElementById('feed');
+feed.innerHTML = '';
+posts.filter(p => p.user.toLowerCase().includes(filter.toLowerCase()) || p.cap.toLowerCase().includes(filter.toLowerCase())).forEach(p => {
+const heart = p.liked
+? <svg class="w-6 h-6 text-red-500 fill-red-500" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+: <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>;
+const save = p.saved
+? <svg class="w-6 h-6 fill-gray-900" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+: <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>;
+const comms = p.comments.map(c => <p class="text-sm"><span class="font-semibold mr-1">frajho_dev</span>${c}</p>).join('');
+feed.innerHTML += `
+
+
+
+
+${p.user}
+${p.loc}
+•••
+${p.media}
+${heart}
+
+
+
+
+
+${save}
+${p.likes.toLocaleString('pt-BR')} curtidas
+\({p.user}</span>\){p.cap}
+${comms}
+${p.time}
+Publicar
+
+
+`;
+});
+}
+function likePost(id, onlyLike = false) {
+const p = posts.find(x => x.id === id);
+if (!p) return;
+if (onlyLike && p.liked) return;
+p.liked = !p.liked;
+p.likes += p.liked ? 1 : -1;
+render(document.getElementById('search-input').value);
+}
+function savePost(id) {
+const p = posts.find(x => x.id === id);
+if (p) { p.saved = !p.saved; render(document.getElementById('search-input').value); }
+}
+function addComment(e, id) {
+e.preventDefault();
+const input = document.getElementById(in-${id});
+if (!input.value.trim()) return;
+const p = posts.find(x => x.id === id);
+if (p) { p.comments.push(input.value.trim()); render(document.getElementById('search-input').value); }
+}
+function toggleFollow(btn) {
+btn.textContent = btn.textContent === 'Seguir' ? 'Seguindo' : 'Seguir';
+btn.classList.toggle('text-blue-500');
+btn.classList.toggle('text-gray-800');
+}
+function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+function loadLocalImage(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = ev => { selectedArt = <img src="${ev.target.result}" class="w-full aspect-square object-cover" />; };
+reader.readAsDataURL(file);
+}
+function createPost() {
+posts.unshift({
+id: Date.now(),
+user: 'frajho_dev',
+loc: document.getElementById('post-loc').value || 'Parnaíba, PI',
+media: selectedArt,
+likes: 1,
+liked: true,
+saved: false,
+cap: document.getElementById('post-cap').value,
+time: 'AGORA MESMO',
+comments: []
+});
+closeModal();
+render();
+}
+document.getElementById('search-input').addEventListener('input', e => render(e.target.value));
+render();
+    </script>
+  </body>
+</html>
+</body>
