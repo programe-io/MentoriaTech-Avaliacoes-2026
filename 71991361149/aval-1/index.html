@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">let estoque = JSON.parse(localStorage.getItem('estoque')) || [];
+
+const form = document.getElementById('form-produto');
+const lista = document.getElementById('lista-produtos');
+
+function salvarERenderizar() {
+  localStorage.setItem('estoque', JSON.stringify(estoque));
+  renderizarTabela();
+}
+
+function renderizarTabela() {
+  lista.innerHTML = '';
+
+  estoque.forEach((item, index) =&gt; {
+    const tr = document.createElement('tr');
+    if (item.quantidade &lt; 5) tr.classList.add('estoque-baixo');
+
+    tr.innerHTML = `
+      &lt;td&gt;${item.nome}&lt;/td&gt;
+      &lt;td&gt;${item.quantidade}&lt;/td&gt;
+      &lt;td&gt;R$ ${item.preco.toFixed(2)}&lt;/td&gt;
+      &lt;td&gt;R$ ${(item.quantidade * item.preco).toFixed(2)}&lt;/td&gt;
+      &lt;td&gt;
+        &lt;button onclick="alterarQtd(${index}, 1)"&gt;+1&lt;/button&gt;
+        &lt;button onclick="alterarQtd(${index}, -1)"&gt;-1&lt;/button&gt;
+        &lt;button onclick="removerItem(${index})"&gt;Excluir&lt;/button&gt;
+      &lt;/td&gt;
+    `;
+    lista.appendChild(tr);
+  });
+}
+
+form.addEventListener('submit', (e) =&gt; {
+  e.preventDefault();
+  const nome = document.getElementById('nome').value;
+  const quantidade = parseInt(document.getElementById('quantidade').value);
+  const preco = parseFloat(document.getElementById('preco').value);
+
+  estoque.push({ nome, quantidade, preco });
+  form.reset();
+  salvarERenderizar();
+});
+
+function alterarQtd(index, delta) {
+  if (estoque[index].quantidade + delta &gt;= 0) {
+    estoque[index].quantidade += delta;
+    salvarERenderizar();
+  }
+}
+
+function removerItem(index) {
+  estoque.splice(index, 1);
+  salvarERenderizar();
+}
+
+renderizarTabela();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
