@@ -1,51 +1,100 @@
+// Selecionando os elementos
 
 const formulario = document.getElementById("formAnamnese");
-const botaoCalcular = document.getElementById("calcular");
-const resultado = document.getElementById("resultado");
 
-// Cálculo do IMC
-botaoCalcular.addEventListener("click", function() {
+const btnLimpar = document.getElementById("btnLimpar");
 
-    const peso = Number(document.getElementById("peso").value);
-    const altura = Number(document.getElementById("altura").value);
+const btnImprimir = document.getElementById("btnImprimir");
 
-    if (peso <= 0 || altura <= 0) {
-        resultado.textContent = "Informe um peso e uma altura válidos.";
-        return;
+
+// BOTÃO LIMPAR
+
+btnLimpar.addEventListener("click", function() {
+
+    const confirmar = confirm(
+        "Deseja realmente limpar todos os campos da ficha?"
+    );
+
+    if (confirmar) {
+
+        formulario.reset();
+
+        document.getElementById("anotacoes").value = "";
+
+        alert("Ficha limpa com sucesso!");
+
     }
 
-    const imc = peso / (altura * altura);
-
-    resultado.textContent = "IMC calculado: " + imc.toFixed(2);
 });
 
-// Salvar ficha
-formulario.addEventListener("submit", function(event) {
 
-    event.preventDefault();
+// BOTÃO IMPRIMIR / SALVAR PDF
 
-    const paciente = {
-        nome: document.getElementById("nome").value,
-        idade: document.getElementById("idade").value,
-        telefone: document.getElementById("telefone").value,
-        nascimento: document.getElementById("nascimento").value,
-        sexo: document.getElementById("sexo").value,
-        doencas: document.getElementById("doencas").value,
-        alergias: document.getElementById("alergias").value,
-        medicamentos: document.getElementById("medicamentos").value,
-        historico: document.getElementById("historico").value,
-        peso: document.getElementById("peso").value,
-        altura: document.getElementById("altura").value,
-        observacoes: document.getElementById("observacoes").value
-    };
+btnImprimir.addEventListener("click", function() {
 
-    console.log("Ficha cadastrada:", paciente);
-
-    alert("Ficha de anamnese cadastrada com sucesso!");
+    window.print();
 
 });
 
-// Limpar resultado ao resetar
-formulario.addEventListener("reset", function() {
-    resultado.textContent = "Seu IMC aparecerá aqui.";
+
+// MÁSCARA SIMPLES PARA TELEFONES
+
+const telefones = document.querySelectorAll(
+    'input[type="tel"]'
+);
+
+telefones.forEach(function(campo) {
+
+    campo.addEventListener("input", function() {
+
+        let numero = campo.value.replace(/\D/g, "");
+
+        if (numero.length > 11) {
+            numero = numero.slice(0, 11);
+        }
+
+        if (numero.length <= 10) {
+
+            numero = numero.replace(
+                /^(\d{2})(\d)/,
+                "($1) $2"
+            );
+
+            numero = numero.replace(
+                /(\d{4})(\d)/,
+                "$1-$2"
+            );
+
+        } else {
+
+            numero = numero.replace(
+                /^(\d{2})(\d)/,
+                "($1) $2"
+            );
+
+            numero = numero.replace(
+                /(\d{5})(\d)/,
+                "$1-$2"
+            );
+
+        }
+
+        campo.value = numero;
+
+    });
+
 });
+
+
+// CONFERIR PREENCHIMENTO
+
+formulario.addEventListener("change", function() {
+
+    console.log("Ficha de anamnese atualizada.");
+
+});
+
+
+// MENSAGEM NO CONSOLE
+
+console.log("Sistema de Anamnese carregado com sucesso!");
