@@ -1,20 +1,38 @@
-// Mensagem de boas-vindas
-window.addEventListener("load", function() {
-    console.log("Bem-vindo ao meu perfil!");
-    });
+let contador = 0;
 
-    // Efeito nas habilidades
-    const habilidades = document.querySelectorAll(".tag");
+const valor = document.getElementById('valor');
+const diminuir = document.getElementById('diminuir');
+const aumentar = document.getElementById('aumentar');
+const reset = document.getElementById('reset');
+const alternarTema = document.getElementById('alternarTema');
+const corpo = document.body;
 
-    habilidades.forEach(function(tag) {
-        tag.addEventListener("click", function() {
-                alert("Você clicou em: " + tag.textContent);
-                    });
-                    });
+// Aumentar
+aumentar.addEventListener('click', function() {
+    contador++;
+        valor.textContent = contador;
+        });
 
-                    // Mensagem no rodapé
-                    const footer = document.querySelector("footer");
+        // Diminuir
+        diminuir.addEventListener('click', function() {
+            contador--;
+                valor.textContent = contador;
+                });
 
-                    footer.addEventListener("click", function() {
-                        alert("Obrigado por visitar meu perfil!");
+                // Zerar
+                reset.addEventListener('click', function() {
+                    contador = 0;
+                        valor.textContent = contador;
                         });
+
+                        // Alternar Tema
+                        alternarTema.addEventListener('click', function() {
+                            corpo.classList.toggle('escuro');
+                                
+                                    if (corpo.classList.contains('escuro')) {
+                                            alternarTema.textContent = '☀️ Modo Claro';
+                                                } else {
+                                                        alternarTema.textContent = '🌙 Modo Escuro';
+                                                            }
+                                                            });
+                                                            
