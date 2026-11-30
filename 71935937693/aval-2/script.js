@@ -1,24 +1,25 @@
 
-// BOTÃO PRINCIPAL
+// BOTÃO DE APRESENTAÇÃO
 function mostrarMensagem() {
-    alert("🔥 Bem-vindo ao Mundo dos Rebaixados! 🚗 Baixos é estilo!");
+    alert("🔥 VOCÊ ESTÁ DESAFIANDO O REI DOS GAMES! 🎮 Boa sorte, você vai precisar!");
 }
 
-// MENSAGEM NO CONSOLE
-console.log("Mundo dos Rebaixados carregado com sucesso!");
+// EFEITO NOS CARDS DOS JOGOS
+const cards = document.querySelectorAll(".card");
 
-// EFEITO NOS CARDS
-const carros = document.querySelectorAll(".card");
+cards.forEach((card) => {
+    card.addEventListener("click", function() {
+        const jogo = card.querySelector("h3").textContent;
 
-carros.forEach((carro) => {
-    carro.addEventListener("click", function() {
-        const nome = carro.querySelector("h3").textContent;
-
-        alert("Você escolheu: " + nome + " 🚗🔥");
+        alert("🎮 Você escolheu o jogo: " + jogo + "! Prepare-se para jogar!");
     });
 });
 
-// MENSAGEM DE BOAS-VINDAS
+// MENSAGEM NO CONSOLE
+console.log("🔥 GAME MASTER CARREGADO COM SUCESSO!");
+console.log("🎮 O MENINO MAIS BRABO DOS GAMES ESTÁ ONLINE!");
+
+// EFEITO DE BOAS-VINDAS
 window.addEventListener("load", function() {
-    console.log("Seja bem-vindo ao nosso site!");
+    console.log("Bem-vindo ao universo GAME MASTER!");
 });
