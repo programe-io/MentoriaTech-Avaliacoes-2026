@@ -1,67 +1,43 @@
 
-const CHAVE = "taskflow_tarefas";
+const CHAVE = "sistema_estoque";
 
-// Busca as tarefas salvas
-export function carregarTarefas() {
+export function carregarProdutos() {
   return JSON.parse(localStorage.getItem(CHAVE)) || [];
 }
 
-// Salva as tarefas
-function salvarTarefas(tarefas) {
-  localStorage.setItem(CHAVE, JSON.stringify(tarefas));
+function salvarProdutos(produtos) {
+  localStorage.setItem(CHAVE, JSON.stringify(produtos));
 }
 
-// Criar tarefa
-export function criarTarefa(dados) {
-  const tarefas = carregarTarefas();
+export function adicionarProduto(produto) {
+  const produtos = carregarProdutos();
 
-  const novaTarefa = {
+  produtos.push({
     id: crypto.randomUUID(),
-    titulo: dados.titulo,
-    descricao: dados.descricao,
-    prioridade: dados.prioridade,
-    data: dados.data,
-    concluida: false,
-    criadaEm: new Date().toISOString()
-  };
+    ...produto
+  });
 
-  tarefas.unshift(novaTarefa);
-  salvarTarefas(tarefas);
+  salvarProdutos(produtos);
 }
 
-// Editar tarefa
-export function editarTarefa(id, dados) {
-  const tarefas = carregarTarefas();
+export function atualizarProduto(id, dados) {
+  const produtos = carregarProdutos();
 
-  const atualizadas = tarefas.map(tarefa =>
-    tarefa.id === id
-      ? { ...tarefa, ...dados }
-      : tarefa
+  const atualizados = produtos.map(produto =>
+    produto.id === id
+      ? { ...produto, ...dados }
+      : produto
   );
 
-  salvarTarefas(atualizadas);
+  salvarProdutos(atualizados);
 }
 
-// Excluir tarefa
-export function excluirTarefa(id) {
-  const tarefas = carregarTarefas();
+export function excluirProduto(id) {
+  const produtos = carregarProdutos();
 
-  const atualizadas = tarefas.filter(
-    tarefa => tarefa.id !== id
+  const filtrados = produtos.filter(
+    produto => produto.id !== id
   );
 
-  salvarTarefas(atualizadas);
-}
-
-// Alternar conclusão
-export function alternarTarefa(id) {
-  const tarefas = carregarTarefas();
-
-  const atualizadas = tarefas.map(tarefa =>
-    tarefa.id === id
-      ? { ...tarefa, concluida: !tarefa.concluida }
-      : tarefa
-  );
-
-  salvarTarefas(atualizadas);
+  salvarProdutos(filtrados);
 }
