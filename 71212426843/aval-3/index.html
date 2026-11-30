@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Gastos Mensais</title>
+  <link rel="stylesheet" href="style.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div>
+        <h1>Controle de Gastos</h1>
+        <p class="subtitle">Organize receitas, despesas e metas mensais</p>
+      </div>
+
+      <div class="controls-bar">
+        <label class="field-inline">
+          <span>Mês</span>
+          <input type="month" id="monthPicker" />
+        </label>
+
+        <button type="button" class="btn btn-ghost" id="exportCsvBtn">Exportar CSV</button>
+        <button type="button" class="btn btn-ghost" id="exportJsonBtn">Backup JSON</button>
+        <label class="btn btn-ghost file-label">
+          Importar JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Resumo e Meta Mensal -->
+    <section class="summary-section" aria-label="Resumo financeiro">
+      <div class="card kpi-card">
+        <span class="kpi-label">Saldo do Mês</span>
+        <strong class="kpi-value" id="balanceValue">R$ 0,00</strong>
+        <small class="kpi-hint" id="balanceHint">Receitas menos despesas</small>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Receitas</span>
+        <strong class="kpi-value positive" id="incomeValue">R$ 0,00</strong>
+        <small class="kpi-hint" id="incomeCount">0 lançamentos</small>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Despesas</span>
+        <strong class="kpi-value negative" id="expenseValue">R$ 0,00</strong>
+        <small class="kpi-hint" id="expenseCount">0 lançamentos</small>
+      </div>
+
+      <div class="card budget-card">
+        <div class="budget-header">
+          <span class="kpi-label">Meta de Gastos do Mês</span>
+          <form id="budgetForm" class="budget-inline-form">
+            <input
+              type="number"
+              id="budgetInput"
+              step="0.01"
+              min="0"
+              placeholder="Ex: 3500.00"
+              aria-label="Definir meta de gastos"
+            />
+            <button type="submit" class="btn btn-small">Salvar</button>
+          </form>
+        </div>
+
+        <div class="progress-wrapper">
+          <div class="progress-bar" id="budgetProgressBar" style="width: 0%;"></div>
+        </div>
+
+        <div class="budget-meta">
+          <span id="budgetStatusText">Nenhuma meta definida</span>
+          <strong id="budgetPercentText">0%</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coluna Esquerda: Novo / Editar Lançamento + Gráfico -->
+    <div class="left-column">
+      <section class="card">
+        <div class="card-header">
+          <h2 id="formTitle">Novo Lançamento</h2>
+          <button type="button" class="btn btn-link hidden" id="cancelEditBtn">Cancelar edição</button>
+        </div>
+
+        <form id="transactionForm" class="tx-form">
+          <input type="hidden" id="editId" />
+
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="typeInput">Tipo</label>
+              <select id="typeInput" required>
+                <option value="expense">Despesa (-)</option>
+                <option value="income">Receita (+)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="amountInput">Valor (R$)</label>
+              <input
+                type="number"
+                id="amountInput"
+                step="0.01"
+                min="0.01"
+                placeholder="0,00"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="categoryInput">Categoria</label>
+              <select id="categoryInput" required>
+                <option value="Moradia">Moradia</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Educação">Educação</option>
+                <option value="Contas e Assinaturas">Contas e Assinaturas</option>
+                <option value="Salário / Renda">Salário / Renda</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dateInput">Data</label>
+              <input type="date" id="dateInput" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descriptionInput">Descrição</label>
+            <input
+              type="text"
+              id="descriptionInput"
+              maxlength="120"
+              placeholder="Ex: Supermercado, Aluguel, Freela..."
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width" id="submitBtn">
+            Adicionar Lançamento
+          </button>
+        </form>
+      </section>
+
+      <section class="card chart-card">
+        <div class="card-header">
+          <h2>Despesas por Categoria</h2>
+          <span class="muted" id="chartTotalLabel">R$ 0,00</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="categoryChart" width="380" height="240"></canvas>
+          <ul id="categoryLegend" class="legend-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Coluna Direita: Filtros e Lista de Lançamentos -->
+    <section class="card transactions-section">
+      <div class="card-header filters-header">
+        <h2>Lançamentos do Mês</h2>
+
+        <div class="filters-group">
+          <select id="filterType" aria-label="Filtrar por tipo">
+            <option value="all">Todos os tipos</option>
+            <option value="expense">Somente despesas</option>
+            <option value="income">Somente receitas</option>
+          </select>
+
+          <select id="filterCategory" aria-label="Filtrar por categoria">
+            <option value="all">Todas as categorias</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Contas e Assinaturas">Contas e Assinaturas</option>
+            <option value="Salário / Renda">Salário / Renda</option>
+            <option value="Outros">Outros</option>
+          </select>
+
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar descrição..."
+            aria-label="Buscar por descrição"
+          />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th class="align-right">Valor</th>
+              <th class="align-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <p>Nenhum lançamento encontrado para os filtros selecionados.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
