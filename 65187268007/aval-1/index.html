@@ -3,23 +3,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contador Interativo</title>
-    <!-- Vincula o arquivo CSS externo -->
+    <title>Yan Vieyra | Blog Dev &amp; Mentoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet"></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link href="style.css" rel="stylesheet"></head>
 <body>
-    <div class="card">
-        <h1>Meu Contador</h1>
-        <span id="contador">0</span>
-        <div class="botoes">
-            <button id="diminuir">Menos</button>
-            <button id="resetar">Zerar</button>
-            <button id="aumentar">Mais</button>
+
+    <!-- Cabeçalho -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo" onclick="resetBlog(event)">
+                <span class="logo-icon"><i class="fa-solid fa-terminal"></i></span>
+                <div>
+                    <strong>Yan Vieyra</strong>
+                    <small>.blog</small>
+                </div>
+            </a>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar artigos, tutoriais ou tags...">
+            </div>
+
+            <div class="nav-actions">
+                <button class="btn-outline" id="themeBtn" title="Alternar Tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn-primary" onclick="openNewArticleModal()">
+                    <i class="fa-solid fa-pen-nib"></i> Escrever Artigo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Hero + Artigo em Destaque -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-intro">
+                <span class="pill-badge">Desenvolvimento Web • UI/UX • Carreira Tech</span>
+                <h1>Ideias, códigos e bastidores da tecnologia por <span>Yan Vieyra</span></h1>
+                <p>Artigos práticos sobre HTML, CSS, JavaScript, arquitetura front-end e evolução na programação.</p>
+            </div>
+
+            <article class="featured-card" id="featuredArticle">
+                <!-- Preenchido via JS -->
+            </article>
+        </div>
+    </section>
+
+    <!-- Conteúdo Principal: Filtro + Grid de Artigos + Sidebar -->
+    <main class="container main-layout">
+        <div class="articles-column">
+            <!-- Categorias -->
+            <div class="category-bar" id="categoryBar">
+                <button class="cat-btn active" data-cat="Todos">Todos</button>
+                <button class="cat-btn" data-cat="Front-End">Front-End</button>
+                <button class="cat-btn" data-cat="JavaScript">JavaScript</button>
+                <button class="cat-btn" data-cat="UI/UX">UI/UX</button>
+                <button class="cat-btn" data-cat="Mentoria">Mentoria</button>
+            </div>
+
+            <!-- Lista de Artigos -->
+            <div class="articles-grid" id="articlesGrid">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+
+        <!-- Barra Lateral -->
+        <aside class="sidebar">
+            <!-- Cartão do Autor -->
+            <div class="side-card author-card">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="Yan Vieyra">
+                <h3>Yan Vieyra <i class="fa-solid fa-circle-check verified"></i></h3>
+                <span class="author-role">Desenvolvedor Front-End &amp; Criador</span>
+                <p>Compartilhando projetos reais, interfaces modernas e aprendizado contínuo em desenvolvimento web.</p>
+                <div class="author-stats">
+                    <div>
+                        <strong id="totalPostsStat">0</strong>
+                        <span>Artigos</span>
+                    </div>
+                    <div>
+                        <strong id="totalLikesStat">0</strong>
+                        <span>Curtidas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Newsletter -->
+            <div class="side-card newsletter-card">
+                <h4><i class="fa-regular fa-envelope"></i> Receba novos posts</h4>
+                <p>Cadastre seu e-mail para ser avisado quando sair tutorial novo.</p>
+                <form onsubmit="subscribeNewsletter(event)">
+                    <input type="email" id="newsletterEmail" placeholder="seuemail@exemplo.com" required>
+                    <button type="submit" class="btn-primary full">Inscrever-se</button>
+                </form>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>© 2026 <strong>Yan Vieyra Blog</strong> — Desenvolvido com HTML, CSS e JavaScript.</p>
+            <div class="social-links">
+                <a href="#" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Leitura do Artigo -->
+    <div class="modal-overlay" id="readerModal">
+        <div class="reader-box">
+            <button class="close-modal" onclick="closeReaderModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div id="readerContent"></div>
         </div>
     </div>
 
-    <!-- Vincula o arquivo JavaScript externo -->
+    <!-- Modal de Novo Artigo -->
+    <div class="modal-overlay" id="editorModal">
+        <div class="editor-box">
+            <div class="editor-header">
+                <h3><i class="fa-solid fa-pen-nib"></i> Publicar Novo Artigo</h3>
+                <button onclick="closeNewArticleModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="publishArticle(event)" class="editor-form">
+                <label>Título do Artigo</label>
+                <input type="text" id="artTitle" placeholder="Ex: Como estruturar CSS escalável em projetos reais" required>
+
+                <div class="form-row">
+                    <div>
+                        <label>Categoria</label>
+                        <select id="artCategory">
+                            <option value="Front-End">Front-End</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="UI/UX">UI/UX</option>
+                            <option value="Mentoria">Mentoria</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>URL da Capa (opcional)</label>
+                        <input type="url" id="artCover" placeholder="https://...">
+                    </div>
+                </div>
+
+                <label>Resumo curto</label>
+                <input type="text" id="artSummary" placeholder="Uma frase chamativa para o card do artigo..." required>
+
+                <label>Conteúdo completo</label>
+                <textarea id="artBody" rows="6" placeholder="Escreva o conteúdo do seu post aqui..." required></textarea>
+
+                <div class="editor-actions">
+                    <button type="button" class="btn-outline" onclick="closeNewArticleModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Publicar no Blog</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
     <script src="script.js"></script>
-<script src="script.js"></script></body>
+</body>
 </html>
