@@ -1,20 +1,10 @@
-// Mensagem de boas-vindas
-window.addEventListener("load", function() {
-    console.log("Bem-vindo ao meu perfil!");
-    });
+const botao = document.getElementById('botao');
+const mensagem = document.getElementById('mensagem');
 
-    // Efeito nas habilidades
-    const habilidades = document.querySelectorAll(".tag");
+let contador = 0;
 
-    habilidades.forEach(function(tag) {
-        tag.addEventListener("click", function() {
-                alert("Você clicou em: " + tag.textContent);
-                    });
-                    });
-
-                    // Mensagem no rodapé
-                    const footer = document.querySelector("footer");
-
-                    footer.addEventListener("click", function() {
-                        alert("Obrigado por visitar meu perfil!");
-                        });
+botao.addEventListener('click', function() {
+    contador++;
+        mensagem.textContent = `🎉 Parabéns! Você clicou ${contador} vez(es)!`;
+        });
+        
