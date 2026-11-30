@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produtos</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #333;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #1e40af;
+            margin: 25px 0 15px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            margin-top: 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .mensagem {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .atualizar {
+            background: #16a34a;
+            padding: 8px 12px;
+            margin: 0;
+        }
+
+        .atualizar:hover {
+            background: #15803d;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+    <h1>Cadastro de Produtos</h1>
+
+    <h2>Novo Produto</h2>
+
+    <form id="formProduto">
+        <label>Descrição:</label>
+        <input type="text" id="descricao"
+               placeholder="Nome do produto">
+
+        <label>Quantidade:</label>
+        <input type="number" id="quantidade"
+               placeholder="Quantidade">
+
+        <label>Valor (R$):</label>
+        <input type="number" id="valor"
+               placeholder="Valor do produto"
+               step="0.01">
+
+        <button type="submit">Cadastrar Produto</button>
+    </form>
+
+    <p class="mensagem" id="mensagem"></p>
+
+    <h2>Produtos Cadastrados</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+
+        <tbody id="listaProdutos"></tbody>
+    </table>
+
+</div>
+
+<script>
+    let produtos = [];
+
+    function validarProduto(descricao, quantidade, valor) {
+
+        if (typeof descricao !== "string" ||
+            descricao.trim().length < 5) {
+            throw new Error(
+                "Descrição deve ter, no mínimo, cinco caracteres"
+            );
+        }
+
+        if (!Number.isInteger(quantidade) || quantidade < 1) {
+            throw new Error(
+                "Quantidade deve ser maior que zero"
+            );
+        }
+
+        if (!Number.isFinite(valor) || valor < 0) {
+            throw new Error(
+                "Valor deve ser maior ou igual a zero"
+            );
+        }
+    }
+
+    function cadastrarProduto(descricao, quantidade, valor) {
+
+        validarProduto(descricao, quantidade, valor);
+
+        let novoProduto = {
+            codigo: produtos.length + 1,
+            descricao: descricao,
+            quantidade: quantidade,
+            valor: valor
+        };
+
+        produtos.push(novoProduto);
+        listarProdutos();
+    }
+
+    function listarProdutos() {
+
+        const lista = document.getElementById("listaProdutos");
+
+        lista.innerHTML = "";
+
+        produtos.forEach(produto => {
+
+            let linha = document.createElement("tr");
+
+            let codigo = document.createElement("td");
+            codigo.textContent = produto.codigo;
+
+            let descricao = document.createElement("td");
+            descricao.textContent = produto.descricao;
+
+            let quantidade = document.createElement("td");
+            quantidade.textContent = produto.quantidade;
+
+            let valor = document.createElement("td");
+            valor.textContent = produto.valor.toLocaleString(
+                "pt-BR",
+                { style: "currency", currency: "BRL" }
+            );
+
+            let acao = document.createElement("td");
+
+            let botao = document.createElement("button");
+            botao.textContent = "Atualizar";
+            botao.className = "atualizar";
+
+            botao.addEventListener("click", function() {
+                let novoValor = prompt("Digite o novo valor:");
+
+                if (novoValor === null || novoValor.trim() === "") {
+                    return;
+                }
+
+                atualizarValor(produto.codigo, Number(novoValor));
+            });
+
+            acao.appendChild(botao);
+
+            linha.append(
+                codigo,
+                descricao,
+                quantidade,
+                valor,
+                acao
+            );
+
+            lista.appendChild(linha);
+        });
+    }
+
+    function atualizarValor(codigoProduto, novoValor) {
+
+        if (!Number.isFinite(novoValor) || novoValor < 0) {
+            alert("Valor deve ser maior ou igual a zero");
+            return;
+        }
+
+        const produto = produtos.find(
+            prod => prod.codigo === codigoProduto
+        );
+
+        if (produto) {
+            produto.valor = novoValor;
+            listarProdutos();
+            alert("Valor atualizado com sucesso!");
+        } else {
+            alert("Produto não encontrado");
+        }
+    }
+
+    document.getElementById("formProduto")
+        .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const descricao =
+            document.getElementById("descricao").value;
+
+        const quantidade =
+            Number(document.getElementById("quantidade").value);
+
+        const valor =
+            Number(document.getElementById("valor").value);
+
+        const mensagem =
+            document.getElementById("mensagem");
+
+        try {
+            cadastrarProduto(descricao, quantidade, valor);
+
+            mensagem.style.color = "green";
+            mensagem.textContent = "Produto cadastrado com sucesso!";
+
+            document.getElementById("formProduto").reset();
+
+        } catch (erro) {
+
+            mensagem.style.color = "red";
+            mensagem.textContent = erro.message;
+        }
+    });
+</script>
+
+<script src="script.js"></script></body>
+</html>
