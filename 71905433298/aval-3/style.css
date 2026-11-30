@@ -1,0 +1,64 @@
+function iniciarEdicao(id) {
+const pessoa = pessoas.find((item) => item.id === id);
+if (!pessoa) return;
+
+idEmEdicao = id;
+campoNome.value = pessoa.nome;
+campoIdade.value = pessoa.idade;
+campoAltura.value = pessoa.altura;
+campoPeso.value = pessoa.peso;
+
+tituloFormulario.textContent = "Editar pessoa";
+botaoSalvar.textContent = "Salvar alterações";
+botaoCancelar.hidden = false;
+limparErro();
+renderizar();
+campoNome.focus();
+}
+
+function excluirPessoa(id) {
+pessoas = pessoas.filter((pessoa) => pessoa.id !== id);
+if (idEmEdicao === id) cancelarEdicao();
+else renderizar();
+}
+
+formulario.addEventListener("submit", (evento) => {
+evento.preventDefault();
+limparErro();
+
+const nome = campoNome.value.trim();
+const idade = Number(campoIdade.value);
+const altura = Number(campoAltura.value);
+const peso = Number(campoPeso.value);
+
+const campos = [
+[campoNome, nome.length > 0],
+[campoIdade, Number.isInteger(idade) && idade >= 1 && idade <= 120],
+[campoAltura, Number.isFinite(altura) && altura >= 0.5 && altura <= 2.5],
+[campoPeso, Number.isFinite(peso) && peso >= 2 && peso <= 500]
+];
+
+const campoInvalido = campos.find(([, valido]) => !valido);
+if (campoInvalido) {
+campoInvalido[0].classList.add("invalido");
+mostrarErro("Preencha todos os campos com valores válidos.");
+campoInvalido[0].focus();
+return;
+}
+
+const dados = { nome, idade, altura, peso };
+
+if (idEmEdicao !== null) {
+pessoas = pessoas.map((pessoa) =>
+pessoa.id === idEmEdicao ? { ...pessoa, ...dados } : pessoa
+);
+} else {
+pessoas.push({ id: proximoId++, ...dados });
+}
+
+cancelarEdicao();
+});
+
+botaoCancelar.addEventListener("click", cancelarEdicao);
+
+renderizar();
