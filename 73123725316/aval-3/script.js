@@ -1,5 +1,5 @@
 
-const formulario = document.getElementById("formIMC");
+const formulario = document.getElementById("formulario");
 
 formulario.addEventListener("submit", function(event) {
 
@@ -7,53 +7,54 @@ formulario.addEventListener("submit", function(event) {
 
     // Receber os dados
     const nome = document.getElementById("nome").value.trim();
-    const peso = Number(document.getElementById("peso").value);
-    const altura = Number(document.getElementById("altura").value);
+    const peso = parseFloat(document.getElementById("peso").value);
+    const altura = parseFloat(document.getElementById("altura").value);
 
-    // Validar os dados
+    // Verificar os campos
     if (nome.length < 2) {
-        alert("Digite um nome válido!");
+        alert("Digite o nome do paciente!");
         return;
     }
 
-    if (peso <= 0 || altura <= 0) {
-        alert("Informe valores válidos para peso e altura!");
+    if (isNaN(peso) || peso <= 0) {
+        alert("Digite um peso válido!");
+        return;
+    }
+
+    if (isNaN(altura) || altura <= 0) {
+        alert("Digite uma altura válida!");
         return;
     }
 
     // Calcular o IMC
-    const imc = peso / (altura * altura);
+    const resultadoIMC = peso / (altura * altura);
 
-    // Exibir resultado
-    document.getElementById("nomeResultado").textContent =
+    // Mostrar os resultados
+    document.getElementById("paciente").textContent =
         "Paciente: " + nome;
 
-    document.getElementById("valorIMC").textContent =
-        imc.toFixed(2);
+    document.getElementById("imc").textContent =
+        resultadoIMC.toFixed(2);
 
-    // Informações sobre o resultado
     document.getElementById("mensagem").textContent =
-        "O IMC calculado foi " + imc.toFixed(2) +
-        ". Esse índice relaciona o peso com a altura. " +
-        "Para crianças e adolescentes, a interpretação " +
-        "precisa considerar a idade e o sexo, utilizando " +
-        "curvas de crescimento. O resultado isolado não " +
-        "é suficiente para avaliar a saúde.";
-
-    // Mostrar a área de resultado
-    document.getElementById("resultado").hidden = false;
-
-    // Rolar até o resultado
-    document.getElementById("resultado").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
+        "Cálculo realizado com sucesso! O resultado do IMC é " +
+        resultadoIMC.toFixed(2) +
+        ". Para interpretar esse valor em crianças e adolescentes, " +
+        "é necessário considerar a idade e o sexo.";
 
 });
 
-// Limpar o resultado quando limpar o formulário
-formulario.addEventListener("reset", function() {
+// Botão limpar
+document.getElementById("limpar").addEventListener("click", function() {
 
-    document.getElementById("resultado").hidden = true;
+    formulario.reset();
+
+    document.getElementById("paciente").textContent =
+        "Paciente: -";
+
+    document.getElementById("imc").textContent = "0.00";
+
+    document.getElementById("mensagem").textContent =
+        "Preencha os dados para realizar o cálculo.";
 
 });
