@@ -1,150 +1,131 @@
 
-// ==============================
-// MENU PARA CELULAR
-// ==============================
+/* JAVASCRIPT - SITE CETI */
 
-const menuToggle = document.getElementById("menuToggle");
-const navigation = document.getElementById("navigation");
+document.addEventListener("DOMContentLoaded", function () {
 
-menuToggle.addEventListener("click", () => {
+  // MENU PARA CELULAR
+  const botaoMenu = document.getElementById("menuToggle");
+  const menu = document.getElementById("navMenu");
 
-    const isOpen = navigation.classList.toggle("active");
+  if (botaoMenu && menu) {
+    botaoMenu.addEventListener("click", function () {
+      menu.classList.toggle("open");
+    });
+  }
 
-    menuToggle.setAttribute("aria-expanded", isOpen);
-    menuToggle.textContent = isOpen ? "✕" : "☰";
+  // ANIMAÇÕES
+  const elementos = document.querySelectorAll(".reveal");
 
-});
-
-
-// Fechar menu depois de clicar em um link
-
-const menuLinks = document.querySelectorAll(".navigation a");
-
-menuLinks.forEach(link => {
-
-    link.addEventListener("click", () => {
-
-        navigation.classList.remove("active");
-
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.textContent = "☰";
-
+  if ("IntersectionObserver" in window) {
+    const observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.add("visible");
+          observador.unobserve(entrada.target);
+        }
+      });
     });
 
-});
-
-
-// ==============================
-// GALERIA DE FOTOGRAFIAS
-// ==============================
-
-const galleryItems = document.querySelectorAll(".gallery-item");
-
-const lightbox = document.getElementById("lightbox");
-
-const lightboxImage = document.getElementById("lightboxImage");
-
-const lightboxClose = document.getElementById("lightboxClose");
-
-
-// Abrir imagem ampliada
-
-galleryItems.forEach(item => {
-
-    item.addEventListener("click", () => {
-
-        const imagePath = item.getAttribute("data-image");
-
-        lightboxImage.src = imagePath;
-
-        lightbox.classList.add("active");
-
-        document.body.style.overflow = "hidden";
-
+    elementos.forEach(function (elemento) {
+      observador.observe(elemento);
     });
+  } else {
+    elementos.forEach(function (elemento) {
+      elemento.classList.add("visible");
+    });
+  }
 
-});
+  // BARRA DE PROGRESSO
+  const barra = document.getElementById("progressBar");
 
+  window.addEventListener("scroll", function () {
+    if (!barra) return;
 
-// Fechar imagem
+    const altura =
+      document.documentElement.scrollHeight - window.innerHeight;
 
-function closeLightbox() {
+    const progresso = altura > 0
+      ? (window.scrollY / altura) * 100
+      : 0;
 
-    lightbox.classList.remove("active");
+    barra.style.width = progresso + "%";
+  });
 
-    lightboxImage.src = "";
+  // GALERIA DE FOTOS
+  const galeria = document.querySelectorAll(".gallery-item");
+  const lightbox = document.getElementById("lightbox");
+  const imagem = document.getElementById("lightboxImage");
+  const legenda = document.getElementById("lightboxCaption");
+  const fechar = document.getElementById("lightboxClose");
+  const anterior = document.getElementById("lightboxPrev");
+  const proxima = document.getElementById("lightboxNext");
 
-    document.body.style.overflow = "";
+  let indice = 0;
 
-}
+  function mostrarFoto(numero) {
+    if (!galeria.length || !imagem) return;
 
-lightboxClose.addEventListener("click", closeLightbox);
+    indice = (numero + galeria.length) % galeria.length;
 
+    const item = galeria[indice];
+    const foto = item.querySelector("img");
 
-// Fechar clicando fora da imagem
-
-lightbox.addEventListener("click", event => {
-
-    if (event.target === lightbox) {
-        closeLightbox();
+    if (foto) {
+      imagem.src = foto.src;
+      imagem.alt = foto.alt;
     }
 
-});
+    if (legenda) {
+      legenda.textContent = item.dataset.caption || "";
+    }
+  }
 
+  galeria.forEach(function (item, numero) {
+    item.addEventListener("click", function () {
+      if (!lightbox) return;
 
-// Fechar utilizando a tecla ESC
+      mostrarFoto(numero);
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    });
+  });
 
-document.addEventListener("keydown", event => {
+  if (fechar) {
+    fechar.addEventListener("click", function () {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    });
+  }
 
-    if (event.key === "Escape") {
-        closeLightbox();
+  if (anterior) {
+    anterior.addEventListener("click", function () {
+      mostrarFoto(indice - 1);
+    });
+  }
+
+  if (proxima) {
+    proxima.addEventListener("click", function () {
+      mostrarFoto(indice + 1);
+    });
+  }
+
+  // FECHAR COM ESC
+  document.addEventListener("keydown", function (evento) {
+    if (!lightbox || !lightbox.classList.contains("open")) return;
+
+    if (evento.key === "Escape" && fechar) {
+      fechar.click();
     }
 
+    if (evento.key === "ArrowRight") {
+      mostrarFoto(indice + 1);
+    }
+
+    if (evento.key === "ArrowLeft") {
+      mostrarFoto(indice - 1);
+    }
+  });
+
 });
-
-
-// ==============================
-// ANO AUTOMÁTICO NO RODAPÉ
-// ==============================
-
-document.getElementById("currentYear").textContent =
-    new Date().getFullYear();
-
-
-// ==============================
-// ANIMAÇÃO SUAVE AO APARECER
-// ==============================
-
-const animatedElements = document.querySelectorAll(
-    ".info-card, .formation-card, .project-card, .school-grid"
-);
-
-if ("IntersectionObserver" in window) {
-
-    const observer = new IntersectionObserver((entries) => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("visible");
-
-                observer.unobserve(entry.target);
-
-            }
-
-        });
-
-    }, {
-        threshold: 0.12
-    });
-
-    animatedElements.forEach(element => {
-
-        element.classList.add("animate");
-
-        observer.observe(element);
-
-    });
-
-}
