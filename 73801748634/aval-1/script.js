@@ -1,36 +1,32 @@
+// Lista que armazena os objetos de tarefas
 let tarefas = [];
 let proximoCodigo = 1;
 
-function exibirMensagem(texto, tipo) {
-  const box = document.getElementById("mensagem");
-    box.textContent = texto;
-      box.className = `mensagem ${tipo}`;
-      }
+// Função para cadastrar nova tarefa com validações
+function cadastrarTarefa() {
+  const inputTitulo = document.getElementById("titulo");
+    const selectPrioridade = document.getElementById("prioridade");
+      const msgErro = document.getElementById("mensagem-erro");
 
-      function validarPrioridade(prioridade) {
-        return Number.isInteger(prioridade) && prioridade >= 1 && prioridade <= 3;
-        }
+        const titulo = inputTitulo.value.trim();
+          const prioridade = Number(selectPrioridade.value);
 
-        // 1. Cadastrar nova tarefa
-        function cadastrarTarefa() {
-          const inputTitulo = document.getElementById("titulo");
-            const selectPrioridade = document.getElementById("prioridade");
+            // Regra de validação 1: Título com no mínimo 5 caracteres
+              if (titulo.length < 5) {
+                  msgErro.textContent = "Erro: O título deve ter no mínimo 5 caracteres.";
+                      return;
+                        }
 
-              const titulo = inputTitulo.value.trim();
-                const prioridade = Number(selectPrioridade.value);
+                          // Regra de validação 2: Prioridade entre 1 (alta) e 3 (baixa)
+                            if (isNaN(prioridade) || prioridade < 1 || prioridade > 3) {
+                                msgErro.textContent = "Erro: A prioridade deve ser um valor entre 1 e 3.";
+                                    return;
+                                      }
 
-                  // Validação: mínimo 5 caracteres
-                    if (titulo.length < 5) {
-                        exibirMensagem("❌ Erro: O título deve ter no mínimo 5 caracteres.", "erro");
-                            return;
-                              }
+                                        // Limpa mensagem de erro caso passe nas validações
+                                          msgErro.textContent = "";
 
-                                // Validação: prioridade entre 1 e 3
-                                  if (!validarPrioridade(prioridade)) {
-                                      exibirMensagem("❌ Erro: A prioridade deve estar entre 1 e 3.", "erro");
-                                          return;
-                                            }
-
+                                            // Criação do objeto da tarefa
                                               const novaTarefa = {
                                                   codigo: proximoCodigo++,
                                                       titulo: titulo,
@@ -39,73 +35,83 @@ function exibirMensagem(texto, tipo) {
                                                                 };
 
                                                                   tarefas.push(novaTarefa);
-                                                                    inputTitulo.value = "";
-                                                                      exibirMensagem(`✅ Tarefa "${novaTarefa.titulo}" cadastrada!`, "sucesso");
-                                                                        listarTarefas();
-                                                                        }
+                                                                    inputTitulo.value = ""; // Limpa o campo
 
-                                                                        // 2. Listar tarefas na tela
-                                                                        function listarTarefas() {
-                                                                          const ul = document.getElementById("lista-tarefas");
-                                                                            const avisoVazio = document.getElementById("aviso-vazio");
-                                                                              ul.innerHTML = "";
+                                                                      listarTarefas();
+                                                                      }
 
-                                                                                if (tarefas.length === 0) {
-                                                                                    avisoVazio.style.display = "block";
-                                                                                        return;
-                                                                                          }
+                                                                      // Função para listar todas as tarefas cadastradas na tela
+                                                                      function listarTarefas() {
+                                                                        const lista = document.getElementById("lista-tarefas");
+                                                                          lista.innerHTML = "";
 
-                                                                                            avisoVazio.style.display = "none";
+                                                                            if (tarefas.length === 0) {
+                                                                                lista.innerHTML = "<li>Nenhuma tarefa cadastrada ainda.</li>";
+                                                                                    return;
+                                                                                      }
 
-                                                                                              tarefas.forEach((tarefa) => {
-                                                                                                  const li = document.createElement("li");
-                                                                                                      if (tarefa.concluida) li.classList.add("concluida");
+                                                                                        tarefas.forEach((tarefa) => {
+                                                                                            const item = document.createElement("li");
+                                                                                                const statusTexto = tarefa.concluida ? "Concluída" : "Pendente";
+                                                                                                    const classeConcluida = tarefa.concluida ? "concluida" : "";
 
-                                                                                                          li.innerHTML = `
-                                                                                                                <div class="info-tarefa">
-                                                                                                                        <span class="codigo">Código #${tarefa.codigo} • ${tarefa.concluida ? "Concluída" : "Pendente"}</span>
-                                                                                                                                <span class="titulo-tarefa"><strong>${tarefa.titulo}</strong></span>
-                                                                                                                                      </div>
+                                                                                                        item.innerHTML = `
+                                                                                                              <div class="${classeConcluida}">
+                                                                                                                      <strong>#${tarefa.codigo} - ${tarefa.titulo}</strong><br>
+                                                                                                                              Prioridade: ${tarefa.prioridade} (${descricaoPrioridade(tarefa.prioridade)}) | 
+                                                                                                                                      Status: <strong>${statusTexto}</strong>
+                                                                                                                                            </div>
+                                                                                                                                                  <div class="acoes">
+                                                                                                                                                          <button class="btn-acao" onclick="marcarComoConcluida(${tarefa.codigo})">
+                                                                                                                                                                    ${tarefa.concluida ? "Concluída ✔" : "Marcar como Concluída"}
+                                                                                                                                                                            </button>
+                                                                                                                                                                                    <button class="btn-acao" onclick="alterarPrioridade(${tarefa.codigo})">
+                                                                                                                                                                                              Alterar Prioridade
+                                                                                                                                                                                                      </button>
+                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                `;
 
-                                                                                                                                            <div class="acoes">
-                                                                                                                                                    <span class="badge prio-${tarefa.prioridade}">P${tarefa.prioridade}</span>
-                                                                                                                                                            
-                                                                                                                                                                    <select onchange="alterarPrioridade(${tarefa.codigo}, this.value)" title="Alterar prioridade">
-                                                                                                                                                                              <option value="1" ${tarefa.prioridade === 1 ? "selected" : ""}>Alta (1)</option>
-                                                                                                                                                                                        <option value="2" ${tarefa.prioridade === 2 ? "selected" : ""}>Média (2)</option>
-                                                                                                                                                                                                  <option value="3" ${tarefa.prioridade === 3 ? "selected" : ""}>Baixa (3)</option>
-                                                                                                                                                                                                          </select>
+                                                                                                                                                                                                                    lista.appendChild(item);
+                                                                                                                                                                                                                      });
+                                                                                                                                                                                                                      }
 
-                                                                                                                                                                                                                  <button class="btn-concluir" onclick="concluirTarefa(${tarefa.codigo})" ${tarefa.concluida ? "disabled" : ""}>
-                                                                                                                                                                                                                            ${tarefa.concluida ? "Feita" : "Concluir"}
-                                                                                                                                                                                                                                    </button>
-                                                                                                                                                                                                                                          </div>
-                                                                                                                                                                                                                                              `;
+                                                                                                                                                                                                                      // Função para marcar uma tarefa como concluída pelo código
+                                                                                                                                                                                                                      function marcarComoConcluida(codigo) {
+                                                                                                                                                                                                                        const tarefa = tarefas.find(t => t.codigo === codigo);
+                                                                                                                                                                                                                          if (tarefa) {
+                                                                                                                                                                                                                              tarefa.concluida = true;
+                                                                                                                                                                                                                                  listarTarefas();
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                    }
 
-                                                                                                                                                                                                                                                  ul.appendChild(li);
-                                                                                                                                                                                                                                                    });
-                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                    // Função para alterar a prioridade validando entre 1 e 3
+                                                                                                                                                                                                                                    function alterarPrioridade(codigo) {
+                                                                                                                                                                                                                                      const tarefa = tarefas.find(t => t.codigo === codigo);
+                                                                                                                                                                                                                                        if (!tarefa) return;
 
-                                                                                                                                                                                                                                                    // 3. Marcar como concluída
-                                                                                                                                                                                                                                                    function concluirTarefa(codigo) {
-                                                                                                                                                                                                                                                      const tarefa = tarefas.find((t) => t.codigo === codigo);
-                                                                                                                                                                                                                                                        if (tarefa) {
-                                                                                                                                                                                                                                                            tarefa.concluida = true;
-                                                                                                                                                                                                                                                                exibirMensagem(`✅ Tarefa #${codigo} marcada como concluída.`, "sucesso");
-                                                                                                                                                                                                                                                                    listarTarefas();
-                                                                                                                                                                                                                                                                      }
-                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                          const entrada = prompt(`Digite a nova prioridade para "${tarefa.titulo}" (1 = Alta, 2 = Média, 3 = Baixa):`);
+                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                              if (entrada === null) return; // Usuário cancelou
 
-                                                                                                                                                                                                                                                                      // 4. Alterar prioridade
-                                                                                                                                                                                                                                                                      function alterarPrioridade(codigo, novaPrioridade) {
-                                                                                                                                                                                                                                                                        const prioridadeNum = Number(novaPrioridade);
-                                                                                                                                                                                                                                                                          if (!validarPrioridade(prioridadeNum)) return;
+                                                                                                                                                                                                                                                const novaPrioridade = Number(entrada);
 
-                                                                                                                                                                                                                                                                            const tarefa = tarefas.find((t) => t.codigo === codigo);
-                                                                                                                                                                                                                                                                              if (tarefa) {
-                                                                                                                                                                                                                                                                                  tarefa.prioridade = prioridadeNum;
-                                                                                                                                                                                                                                                                                      exibirMensagem(`✅ Prioridade da tarefa #${codigo} atualizada.`, "sucesso");
-                                                                                                                                                                                                                                                                                          listarTarefas();
-                                                                                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                  // Validação da nova prioridade
+                                                                                                                                                                                                                                                    if (isNaN(novaPrioridade) || novaPrioridade < 1 || novaPrioridade > 3 || !Number.isInteger(novaPrioridade)) {
+                                                                                                                                                                                                                                                        alert("Prioridade inválida! Informe um número inteiro entre 1 (alta) e 3 (baixa).");
+                                                                                                                                                                                                                                                            return;
+                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                tarefa.prioridade = novaPrioridade;
+                                                                                                                                                                                                                                                                  listarTarefas();
+                                                                                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                                                                                  // Auxiliar para exibir o texto da prioridade
+                                                                                                                                                                                                                                                                  function descricaoPrioridade(valor) {
+                                                                                                                                                                                                                                                                    if (valor === 1) return "Alta";
+                                                                                                                                                                                                                                                                      if (valor === 2) return "Média";
+                                                                                                                                                                                                                                                                        return "Baixa";
+                                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                                        // Inicializa a listagem ao carregar
+                                                                                                                                                                                                                                                                        listarTarefas();
+                                                                                                                                                                                                                                                                        
