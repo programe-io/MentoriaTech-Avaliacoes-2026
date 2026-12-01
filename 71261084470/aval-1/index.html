@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPro - Controle de Estoque</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+    <div class="app">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">📦</div>
+                <div>
+                    <h2>Stock<span>Pro</span></h2>
+                    <small>GESTÃO INTELIGENTE</small>
+                </div>
+            </div>
+
+            <div class="menu-title">MENU PRINCIPAL</div>
+
+            <nav>
+                <a href="#inicio" class="menu-item active">
+                    <span>▦</span> Visão geral
+                </a>
+
+                <a href="#produtos" class="menu-item">
+                    <span>📦</span> Produtos
+                </a>
+
+                <a href="#cadastro" class="menu-item">
+                    <span>＋</span> Cadastrar produto
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <div class="help-icon">💡</div>
+                    <strong>Dica do dia</strong>
+                    <p>Mantenha seu estoque sempre atualizado para evitar produtos em falta.</p>
+                </div>
+
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <div>
+                        <strong>Administrador</strong>
+                        <small>Gerenciador</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Painel / Estoque</p>
+                    <h1>Visão geral</h1>
+                    <p class="subtitle">Acompanhe e gerencie seus produtos em um só lugar.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="date-box">
+                        <span>📅</span>
+                        <span id="currentDate"></span>
+                    </div>
+
+                    <button class="primary-button" onclick="scrollToForm()">
+                        ＋ Novo produto
+                    </button>
+                </div>
+            </header>
+
+            <!-- INDICADORES -->
+            <section class="stats-grid" id="inicio">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon blue">📦</div>
+                        <span class="stat-label">PRODUTOS</span>
+                    </div>
+                    <h2 id="totalProducts">0</h2>
+                    <p>Total de produtos cadastrados</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple">▤</div>
+                        <span class="stat-label">UNIDADES</span>
+                    </div>
+                    <h2 id="totalUnits">0</h2>
+                    <p>Quantidade total em estoque</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green">R$</div>
+                        <span class="stat-label">PATRIMÔNIO</span>
+                    </div>
+                    <h2 id="totalValue">R$ 0,00</h2>
+                    <p>Valor total do estoque</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon orange">⚠</div>
+                        <span class="stat-label">ESTOQUE BAIXO</span>
+                    </div>
+                    <h2 id="lowStock">0</h2>
+                    <p>Produtos com 5 unidades ou menos</p>
+                </div>
+
+            </section>
+
+            <!-- ÁREA DE CADASTRO -->
+            <section class="content-card" id="cadastro">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-tag">GERENCIAMENTO</span>
+                        <h2>Cadastrar produto</h2>
+                        <p>Adicione novos produtos ao seu estoque.</p>
+                    </div>
+
+                    <div class="heading-icon">＋</div>
+                </div>
+
+                <form id="productForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group description-field">
+                            <label for="description">Nome do produto</label>
+                            <input
+                                type="text"
+                                id="description"
+                                placeholder="Ex: Teclado mecânico"
+                                maxlength="80"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">Quantidade</label>
+                            <input
+                                type="number"
+                                id="quantity"
+                                placeholder="Ex: 20"
+                                min="0"
+                                step="1"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Preço unitário (R$)</label>
+                            <input
+                                type="number"
+                                id="price"
+                                placeholder="Ex: 150.00"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group button-field">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="primary-button submit-button" id="submitButton">
+                                ＋ Cadastrar produto
+                            </button>
+                        </div>
+
+                    </div>
+
+                </form>
+            </section>
+
+            <!-- TABELA DE PRODUTOS -->
+            <section class="content-card products-card" id="produtos">
+
+                <div class="section-heading products-heading">
+                    <div>
+                        <span class="section-tag">SEU INVENTÁRIO</span>
+                        <h2>Produtos cadastrados</h2>
+                        <p>Visualize e administre todos os seus produtos.</p>
+                    </div>
+
+                    <span class="product-counter" id="productCounter">0 produtos</span>
+                </div>
+
+                <div class="table-controls">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Pesquisar produto..."
+                        >
+                    </div>
+
+                    <select id="filterStock">
+                        <option value="all">Todos os produtos</option>
+                        <option value="available">Em estoque</option>
+                        <option value="low">Estoque baixo</option>
+                        <option value="empty">Sem estoque</option>
+                    </select>
+
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CÓDIGO</th>
+                                <th>PRODUTO</th>
+                                <th>QUANTIDADE</th>
+                                <th>PREÇO UNITÁRIO</th>
+                                <th>VALOR TOTAL</th>
+                                <th>SITUAÇÃO</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productTable">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📦</div>
+                    <h3>Nenhum produto encontrado</h3>
+                    <p>Cadastre seu primeiro produto ou altere os filtros de pesquisa.</p>
+                </div>
+
+                <div class="table-footer">
+                    <span id="tableInfo">Exibindo 0 produtos</span>
+                    <span>Dados salvos automaticamente ✓</span>
+                </div>
+
+            </section>
+
+            <footer>
+                <p>© 2026 StockPro - Sistema de Controle de Estoque</p>
+                <span>Desenvolvido para facilitar sua gestão.</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div class="modal-overlay" id="editModal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="section-tag">ATUALIZAÇÃO</span>
+                    <h2>Editar produto</h2>
+                </div>
+
+                <button class="close-button" onclick="closeModal()">✕</button>
+            </div>
+
+            <form id="editForm">
+
+                <input type="hidden" id="editId">
+
+                <div class="form-group">
+                    <label for="editDescription">Nome do produto</label>
+                    <input type="text" id="editDescription" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editQuantity">Quantidade</label>
+                    <input type="number" id="editQuantity" min="0" step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPrice">Preço unitário (R$)</label>
+                    <input type="number" id="editPrice" min="0" step="0.01" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" onclick="closeModal()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        Salvar alterações
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÕES -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
