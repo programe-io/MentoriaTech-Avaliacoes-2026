@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">
+class SistemaEstoque {
+    constructor() {
+        this.produtos = [];
+    }
+
+    cadastrar(nome, quantidade, preco) {
+        const produto = {
+            id: this.produtos.length + 1,
+            nome,
+            quantidade,
+            preco
+        };
+
+        this.produtos.push(produto);
+        console.log("Produto cadastrado com sucesso!");
+    }
+
+    listar() {
+        console.log("\n=== ESTOQUE ===");
+
+        if (this.produtos.length === 0) {
+            console.log("Estoque vazio.");
+            return;
+        }
+
+        this.produtos.forEach(produto =&gt; {
+            console.log(
+                `ID: ${produto.id} | Nome: ${produto.nome} | Quantidade: ${produto.quantidade} | Preço: R$ ${produto.preco.toFixed(2)}`
+            );
+        });
+    }
+
+    entrada(id, quantidade) {
+        const produto = this.produtos.find(p =&gt; p.id === id);
+
+        if (!produto || quantidade &lt;= 0) {
+            console.log("Produto ou quantidade inválida.");
+            return;
+        }
+
+        produto.quantidade += quantidade;
+        console.log("Entrada registrada!");
+    }
+
+    saida(id, quantidade) {
+        const produto = this.produtos.find(p =&gt; p.id === id);
+
+        if (!produto || quantidade &lt;= 0) {
+            console.log("Produto ou quantidade inválida.");
+            return;
+        }
+
+        if (produto.quantidade &lt; quantidade) {
+            console.log("Estoque insuficiente!");
+            return;
+        }
+
+        produto.quantidade -= quantidade;
+        console.log("Saída registrada!");
+    }
+
+    pesquisar(nome) {
+        const resultado = this.produtos.filter(p =&gt;
+            p.nome.toLowerCase().includes(nome.toLowerCase())
+        );
+
+        console.log("Resultado da pesquisa:", resultado);
+    }
+
+    excluir(id) {
+        const tamanho = this.produtos.length;
+
+        this.produtos = this.produtos.filter(p =&gt; p.id !== id);
+
+        if (this.produtos.length === tamanho) {
+            console.log("Produto não encontrado.");
+        } else {
+            console.log("Produto excluído!");
+        }
+    }
+
+    valorTotal() {
+        const total = this.produtos.reduce(
+            (soma, p) =&gt; soma + p.quantidade * p.preco,
+            0
+        );
+
+        console.log(`Valor total do estoque: R$ ${total.toFixed(2)}`);
+    }
+}
+
+// Criando o sistema
+const estoque = new SistemaEstoque();
+
+// Cadastrando produtos
+estoque.cadastrar("Notebook", 10, 3500);
+estoque.cadastrar("Mouse", 20, 50);
+estoque.cadastrar("Teclado", 15, 120);
+
+// Listando produtos
+estoque.listar();
+
+// Registrando entrada
+estoque.entrada(1, 5);
+
+// Registrando saída
+estoque.saida(2, 3);
+
+// Pesquisando produto
+estoque.pesquisar("Mouse");
+
+// Exibindo valor total
+estoque.valorTotal();
+
+// Excluindo produto
+estoque.excluir(3);
+
+// Listando estoque atualizado
+estoque.listar();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
