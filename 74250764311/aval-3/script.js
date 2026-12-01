@@ -1,30 +1,35 @@
+
 const formulario = document.getElementById("formAnamnese");
 
 formulario.addEventListener("submit", function(event) {
+
     event.preventDefault();
 
+    // Coletando os dados
     const nome = document.getElementById("nome").value;
-    const idade = document.getElementById("idade").value;
-    const telefone = document.getElementById("telefone").value;
     const nascimento = document.getElementById("nascimento").value;
+    const telefone = document.getElementById("telefone").value;
+    const sexo = document.getElementById("sexo").value;
     const doenca = document.getElementById("doenca").value;
     const alergia = document.getElementById("alergia").value;
-    const medicamento = document.getElementById("medicamento").value;
+    const medicamentos = document.getElementById("medicamentos").value;
     const cirurgia = document.getElementById("cirurgia").value;
-    const queixa = document.getElementById("queixa").value;
+    const atividade = document.getElementById("atividade").value;
     const observacoes = document.getElementById("observacoes").value;
 
+    // Exibindo os resultados
     document.getElementById("resultado").innerHTML = `
-        <h2>Ficha preenchida!</h2>
-        <p>Nome: ${nome}</p>
-        <p>Idade: ${idade}</p>
-        <p>Telefone: ${telefone}</p>
-        <p>Nascimento: ${nascimento}</p>
-        <p>Doença: ${doenca}</p>
-        <p>Alergia: ${alergia}</p>
-        <p>Medicamento: ${medicamento}</p>
-        <p>Cirurgia: ${cirurgia}</p>
-        <p>Queixa: ${queixa}</p>
-        <p>Observações: ${observacoes}</p>
+        <h2>Ficha cadastrada!</h2>
+
+        <p><strong>Nome:</strong> ${nome}</p>
+        <p><strong>Nascimento:</strong> ${nascimento}</p>
+        <p><strong>Telefone:</strong> ${telefone}</p>
+        <p><strong>Sexo:</strong> ${sexo}</p>
+        <p><strong>Doenças:</strong> ${doenca}</p>
+        <p><strong>Alergias:</strong> ${alergia}</p>
+        <p><strong>Medicamentos:</strong> ${medicamentos}</p>
+        <p><strong>Cirurgias:</strong> ${cirurgia}</p>
+        <p><strong>Atividades físicas:</strong> ${atividade}</p>
+        <p><strong>Observações:</strong> ${observacoes}</p>
     `;
 });
