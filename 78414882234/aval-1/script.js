@@ -1,56 +1,20 @@
-const form = document.getElementById('form-tarefa');
-const input = document.getElementById('input-tarefa');
-const lista = document.getElementById('lista-tarefas');
-const contador = document.getElementById('contador');
+// 1. Funcionalidade de Curtir nos Posts
+const botoesCurtir = document.querySelectorAll('.btn-curtir');
 
-let tarefas = [];
+botoesCurtir.forEach((botao) => {
+  let curtidas = 0;
 
-function atualizarTela() {
-  lista.innerHTML = '';
+    botao.addEventListener('click', () => {
+        curtidas++;
+            botao.textContent = `Curtir (${curtidas})`;
+              });
+              });
 
-    tarefas.forEach((tarefa, index) => {
-        const li = document.createElement('li');
-            li.className = `item-tarefa ${tarefa.concluida ? 'concluida' : ''}`;
+              // 2. Funcionalidade de Alternar Tema (Claro/Escuro)
+              const btnTema = document.getElementById('btn-tema');
 
-                const span = document.createElement('span');
-                    span.className = 'texto-tarefa';
-                        span.textContent = tarefa.texto;
-                            span.onclick = () => alternarStatus(index);
-
-                                const btnRemover = document.createElement('button');
-                                    btnRemover.className = 'btn-remover';
-                                        btnRemover.textContent = 'Excluir';
-                                            btnRemover.onclick = () => removerTarefa(index);
-
-                                                li.appendChild(span);
-                                                    li.appendChild(btnRemover);
-                                                        lista.appendChild(li);
-                                                          });
-
-                                                            const total = tarefas.length;
-                                                              contador.textContent = `${total} ${total === 1 ? 'tarefa' : 'tarefas'}`;
-                                                              }
-
-                                                              function adicionarTarefa(evento) {
-                                                                evento.preventDefault();
-                                                                  const texto = input.value.trim();
-
-                                                                    if (texto !== '') {
-                                                                        tarefas.push({ texto: texto, concluida: false });
-                                                                            input.value = '';
-                                                                                atualizarTela();
-                                                                                  }
-                                                                                  }
-
-                                                                                  function alternarStatus(index) {
-                                                                                    tarefas[index].concluida = !tarefas[index].concluida;
-                                                                                      atualizarTela();
-                                                                                      }
-
-                                                                                      function removerTarefa(index) {
-                                                                                        tarefas.splice(index, 1);
-                                                                                          atualizarTela();
-                                                                                          }
-
-                                                                                          form.addEventListener('submit', adicionarTarefa);
-                                                                                          
+              btnTema.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                });
+                ź
+        
