@@ -1,64 +1,55 @@
-// Seleciona os elementos do formulário e do feed
-const formPost = document.getElementById('form-post');
-const inputAutor = document.getElementById('autor-post');
-const inputTexto = document.getElementById('texto-post');
-const feed = document.getElementById('feed');
+document.addEventListener('DOMContentLoaded', () => {
+      const likeButtons = document.querySelectorAll('.like-btn');
+        const saveButtons = document.querySelectorAll('.save-btn');
+          const postImages = document.querySelectorAll('.post-image');
 
-// Adiciona evento ao enviar o formulário
-formPost.addEventListener('submit', function(evento) {
-  evento.preventDefault(); // Evita o recarregamento da página
+            // Função para alternar curtida
+              function toggleLike(button) {
+                  const icon = button.querySelector('i');
+                      const article = button.closest('article');
+                          const likesSpan = article.querySelector('.likes-count');
+                              let currentLikes = parseInt(likesSpan.textContent);
 
-    const autor = inputAutor.value.trim();
-      const texto = inputTexto.value.trim();
+                                  if (icon.classList.contains('bx-heart')) {
+                                        // Curtir
+                                              icon.classList.remove('bx-heart');
+                                                    icon.classList.add('bxs-heart', 'text-red-500');
+                                                          likesSpan.textContent = currentLikes + 1;
+                                                              } else {
+                                                                    // Descurtir
+                                                                          icon.classList.remove('bxs-heart', 'text-red-500');
+                                                                                icon.classList.add('bx-heart');
+                                                                                      likesSpan.textContent = currentLikes - 1;
+                                                                                          }
+                                                                                            }
 
-        if (autor === '' || texto === '') return;
+                                                                                              // Clique no ícone de coração
+                                                                                                likeButtons.forEach(btn => {
+                                                                                                    btn.addEventListener('click', () => toggleLike(btn));
+                                                                                                      });
 
-          criarPostagem(autor, texto);
+                                                                                                        // Duplo clique na imagem do post para curtir
+                                                                                                          postImages.forEach(img => {
+                                                                                                              img.addEventListener('dblclick', () => {
+                                                                                                                    const article = img.closest('article');
+                                                                                                                          const likeBtn = article.querySelector('.like-btn');
+                                                                                                                                const icon = likeBtn.querySelector('i');
+                                                                                                                                      
+                                                                                                                                            // Só curte se ainda não estiver curtido
+                                                                                                                                                  if (icon.classList.contains('bx-heart')) {
+                                                                                                                                                          toggleLike(likeBtn);
+                                                                                                                                                                }
+                                                                                                                                                                    });
+                                                                                                                                                                      });
 
-            // Limpa apenas o campo de texto para facilitar novas postagens
-              inputTexto.value = '';
-              });
-
-              // Função que monta o HTML da nova postagem e adiciona no topo do feed
-              function criarPostagem(autor, texto) {
-                const inicial = autor.charAt(0).toUpperCase();
-                  
-                    const novoPost = document.createElement('article');
-                      novoPost.classList.add('post');
-
-                        novoPost.innerHTML = `
-                            <header class="post-cabecalho">
-                                  <div class="avatar">${inicial}</div>
-                                        <div>
-                                                <h2 class="post-autor">${autor}</h2>
-                                                        <span class="post-hora">Agora mesmo</span>
-                                                              </div>
-                                                                  </header>
-                                                                      <p class="post-conteudo">${texto}</p>
-                                                                          <footer class="post-rodape">
-                                                                                <button class="btn-curtir" onclick="alternarCurtida(this)">
-                                                                                        ❤️ Curtir (<span class="contador">0</span>)
-                                                                                              </button>
-                                                                                                  </footer>
-                                                                                                    `;
-
-                                                                                                      // Insere a nova postagem antes da primeira postagem existente
-                                                                                                        feed.prepend(novoPost);
-                                                                                                        }
-
-                                                                                                        // Função para curtir e descurtir postagens
-                                                                                                        function alternarCurtida(botao) {
-                                                                                                          const spanContador = botao.querySelector('.contador');
-                                                                                                            let curtidas = parseInt(spanContador.textContent);
-
-                                                                                                              if (botao.classList.contains('curtido')) {
-                                                                                                                  botao.classList.remove('curtido');
-                                                                                                                      curtidas--;
-                                                                                                                        } else {
-                                                                                                                            botao.classList.add('curtido');
-                                                                                                                                curtidas++;
-                                                                                                                                  }
-
-                                                                                                                                    spanContador.textContent = curtidas;
-                                                                                                                                    }
-                                                                                                                                    
+                                                                                                                                                                        // Clique no ícone de salvar (bookmark)
+                                                                                                                                                                          saveButtons.forEach(btn => {
+                                                                                                                                                                              btn.addEventListener('click', () => {
+                                                                                                                                                                                    const icon = btn.querySelector('i');
+                                                                                                                                                                                          icon.classList.toggle('bx-bookmark');
+                                                                                                                                                                                                icon.classList.toggle('bxs-bookmark');
+                                                                                                                                                                                                    });
+                                                                                                                                                                                                      });
+                                                                                                                                                                                                      });
+                                                                                                                                                                                                      
+})
