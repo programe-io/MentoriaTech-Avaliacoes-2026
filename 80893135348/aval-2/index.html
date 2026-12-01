@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto Prático - Revisão JS Parte 1</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+      text-align: center;
+    }
+    .campo {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    .resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      color: #333;
+      line-height: 1.5;
+      display: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="container">
+  <h2>Simulador de Pedido</h2>
+  
+  <div class="campo">
+    <label for="cliente">Nome do Cliente:</label>
+    <input type="text" id="cliente" placeholder="Ex: Maria">
+  </div>
+
+  <div class="campo">
+    <label for="valor">Valor da Compra (R$):</label>
+    <input type="number" id="valor" placeholder="Ex: 150" step="0.01">
+  </div>
+
+  <div class="campo">
+    <label for="pagamento">Forma de Pagamento:</label>
+    <select id="pagamento">
+      <option value="pix">PIX (10% de desconto)</option>
+      <option value="credito">Cartão de Crédito (Sem desconto)</option>
+      <option value="boleto">Boleto (5% de desconto)</option>
+      <option value="outro">Outra forma</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label>
+      <input type="checkbox" id="vip" style="width: auto;"> Cliente VIP
+    </label>
+  </div>
+
+  <button onclick="calcularPedido()">Calcular Total</button>
+
+  <div id="caixaResultado" class="resultado"></div>
+</div>
+
+<script>
+  function calcularPedido() {
+    // 1. Declaração de constantes e variáveis (const e let)
+    const nomeInput = document.getElementById("cliente").value;
+    const valorCompra = Number(document.getElementById("valor").value);
+    const formaPagamento = document.getElementById("pagamento").value;
+    const isVip = document.getElementById("vip").checked;
+    const caixaResultado = document.getElementById("caixaResultado");
+
+    // 2. Validação com operadores relacionais, lógicos e NaN
+    if (nomeInput === "" || isNaN(valorCompra) || valorCompra <= 0) {
+      caixaResultado.style.display = "block";
+      caixaResultado.innerHTML = "<strong>Erro:</strong> Preencha o nome e um valor numérico válido maior que zero.";
+      return;
+    }
+
+    let percentualDesconto = 0;
+    let mensagemPagamento = "";
+
+    // 3. Estrutura switch case para verificar a forma de pagamento
+    switch (formaPagamento) {
+      case "pix":
+        percentualDesconto = 10;
+        mensagemPagamento = "PIX selecionado (10% off)";
+        break;
+      case "boleto":
+        percentualDesconto = 5;
+        mensagemPagamento = "Boleto selecionado (5% off)";
+        break;
+      case "credito":
+        percentualDesconto = 0;
+        mensagemPagamento = "Crédito selecionado (sem desconto base)";
+        break;
+      default:
+        percentualDesconto = 0;
+        mensagemPagamento = "Outra forma de pagamento";
+    }
+
+    // 4. Estrutura if / else if / else com operadores lógicos (&&)
+    let bonusVip = 0;
+    if (isVip && valorCompra >= 200) {
+      bonusVip = 15; // Bônus extra de 15% para VIPs em compras altas
+    } else if (isVip) {
+      bonusVip = 5;  // Bônus de 5% para VIPs em qualquer compra
+    } else {
+      bonusVip = 0;
+    }
+
+    // 5. Operadores aritméticos e precedência com parênteses
+    const descontoTotalPorcentagem = percentualDesconto + bonusVip;
+    const valorDesconto = (valorCompra * descontoTotalPorcentagem) / 100;
+    const valorFinal = valorCompra - valorDesconto;
+
+    // 6. Interpolação de strings com crase (`) e ${}
+    caixaResultado.style.display = "block";
+    caixaResultado.innerHTML = `
+      <strong>Resumo do Pedido de ${nomeInput}:</strong><br>
+      • Valor original: R$ ${valorCompra.toFixed(2)}<br>
+      • Pagamento: ${mensagemPagamento}<br>
+      • Desconto aplicado: ${descontoTotalPorcentagem}% (R$ ${valorDesconto.toFixed(2)})<br>
+      • <strong>Total a pagar: R$ ${valorFinal.toFixed(2)}</strong>
+    `;
+  }
+</script>
+
+</body>
+</html>
