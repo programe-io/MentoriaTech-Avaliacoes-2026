@@ -4,22 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Estoque</title>
+    <title>Gerenciamento de Tarefas</title>
 
     <style>
         body {
             font-family: Arial, sans-serif;
             background-color: #f2f2f2;
-            margin: 0;
             padding: 20px;
         }
 
         .container {
-            max-width: 700px;
+            max-width: 750px;
             margin: auto;
             background: white;
             padding: 25px;
             border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
         }
 
         h1, h2 {
@@ -27,11 +27,16 @@
             color: #333;
         }
 
-        input, button {
+        input, select, button {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             margin: 7px 0;
             box-sizing: border-box;
+            border-radius: 5px;
+        }
+
+        input, select {
+            border: 1px solid #ccc;
         }
 
         button {
@@ -39,11 +44,19 @@
             color: white;
             border: none;
             cursor: pointer;
-            border-radius: 5px;
+            font-size: 15px;
         }
 
         button:hover {
             background-color: #0056b3;
+        }
+
+        .concluir {
+            background-color: #28a745;
+        }
+
+        .concluir:hover {
+            background-color: #218838;
         }
 
         table {
@@ -62,6 +75,16 @@
             background-color: #007bff;
             color: white;
         }
+
+        .concluida {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pendente {
+            color: red;
+            font-weight: bold;
+        }
     </style>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -71,163 +94,193 @@
 
 <div class="container">
 
-    <h1>Sistema de Estoque</h1>
+    <h1>Gerenciamento de Tarefas</h1>
 
-    <h2>Cadastrar Produto</h2>
+    <h2>Cadastrar Nova Tarefa</h2>
 
-    <input type="number" id="codigo" placeholder="Código do produto">
-    <input type="text" id="descricao" placeholder="Descrição do produto">
-    <input type="number" id="quantidade" placeholder="Quantidade">
-    <input type="number" id="valor" placeholder="Valor do produto">
+    <input type="number" id="codigo" placeholder="Código da tarefa">
 
-    <button onclick="cadastrarProduto()">Cadastrar Produto</button>
+    <input type="text" id="titulo" placeholder="Título da tarefa">
 
-    <h2>Alterar Produto</h2>
+    <select id="prioridade">
+        <option value="">Selecione a prioridade</option>
+        <option value="1">1 - Alta</option>
+        <option value="2">2 - Média</option>
+        <option value="3">3 - Baixa</option>
+    </select>
 
-    <input type="number" id="codigoAlterar" placeholder="Código do produto">
+    <button onclick="cadastrarTarefa()">Cadastrar Tarefa</button>
 
-    <input type="number" id="novoValor" placeholder="Novo valor">
-    <button onclick="alterarValor()">Alterar Valor</button>
+    <h2>Alterar Prioridade</h2>
 
-    <input type="number" id="novaQuantidade" placeholder="Nova quantidade">
-    <button onclick="alterarQuantidade()">Alterar Quantidade</button>
+    <input type="number" id="codigoAlterar" placeholder="Código da tarefa">
 
-    <h2>Produtos Cadastrados</h2>
+    <select id="novaPrioridade">
+        <option value="">Selecione a nova prioridade</option>
+        <option value="1">1 - Alta</option>
+        <option value="2">2 - Média</option>
+        <option value="3">3 - Baixa</option>
+    </select>
 
-    <button onclick="listarProdutos()">Listar Produtos</button>
+    <button onclick="alterarPrioridade()">Alterar Prioridade</button>
+
+    <h2>Concluir Tarefa</h2>
+
+    <input type="number" id="codigoConcluir" placeholder="Código da tarefa">
+
+    <button class="concluir" onclick="concluirTarefa()">
+        Marcar como Concluída
+    </button>
+
+    <h2>Lista de Tarefas</h2>
+
+    <button onclick="listarTarefas()">Listar Tarefas</button>
 
     <table>
         <thead>
             <tr>
                 <th>Código</th>
-                <th>Descrição</th>
-                <th>Quantidade</th>
-                <th>Valor</th>
+                <th>Título</th>
+                <th>Prioridade</th>
+                <th>Status</th>
             </tr>
         </thead>
 
-        <tbody id="listaProdutos"></tbody>
+        <tbody id="listaTarefas"></tbody>
     </table>
 
 </div>
 
 <script>
 
-    let produtos = [];
+    let tarefas = [];
 
-    // Cadastrar produto
-    function cadastrarProduto() {
+    // Cadastrar tarefa
+    function cadastrarTarefa() {
 
         let codigo = Number(document.getElementById("codigo").value);
-        let descricao = document.getElementById("descricao").value;
-        let quantidade = Number(document.getElementById("quantidade").value);
-        let valor = Number(document.getElementById("valor").value);
+        let titulo = document.getElementById("titulo").value.trim();
+        let prioridade = Number(document.getElementById("prioridade").value);
 
-        if (!codigo || !descricao.trim() ||
-            document.getElementById("quantidade").value === "" ||
-            document.getElementById("valor").value === "" ||
-            quantidade < 0 || valor < 0) {
-            alert("Preencha todos os campos corretamente!");
+        if (!Number.isInteger(codigo) || codigo <= 0) {
+            alert("Digite um código válido!");
             return;
         }
 
-        let existe = produtos.find(p => p.codigo === codigo);
-
-        if (existe) {
+        if (tarefas.find(t => t.codigo === codigo)) {
             alert("Esse código já está cadastrado!");
             return;
         }
 
-        produtos.push({
+        if (titulo.length < 5) {
+            alert("O título deve ter no mínimo 5 caracteres!");
+            return;
+        }
+
+        if (![1, 2, 3].includes(prioridade)) {
+            alert("A prioridade deve ser 1, 2 ou 3!");
+            return;
+        }
+
+        tarefas.push({
             codigo: codigo,
-            descricao: descricao,
-            quantidade: quantidade,
-            valor: valor
+            titulo: titulo,
+            prioridade: prioridade,
+            concluida: false
         });
 
-        alert("Produto cadastrado com sucesso!");
+        alert("Tarefa cadastrada com sucesso!");
 
         document.getElementById("codigo").value = "";
-        document.getElementById("descricao").value = "";
-        document.getElementById("quantidade").value = "";
-        document.getElementById("valor").value = "";
+        document.getElementById("titulo").value = "";
+        document.getElementById("prioridade").value = "";
 
-        listarProdutos();
+        listarTarefas();
     }
 
-    // Listar produtos
-    function listarProdutos() {
+    // Listar tarefas
+    function listarTarefas() {
 
-        let tabela = document.getElementById("listaProdutos");
+        let tabela = document.getElementById("listaTarefas");
 
         tabela.innerHTML = "";
 
-        produtos.forEach(produto => {
+        tarefas.forEach(tarefa => {
+
+            let status = tarefa.concluida ? "Concluída" : "Pendente";
+
+            let classe = tarefa.concluida ? "concluida" : "pendente";
+
+            let prioridadeTexto = "";
+
+            if (tarefa.prioridade === 1) {
+                prioridadeTexto = "Alta";
+            } else if (tarefa.prioridade === 2) {
+                prioridadeTexto = "Média";
+            } else {
+                prioridadeTexto = "Baixa";
+            }
 
             tabela.innerHTML += `
                 <tr>
-                    <td>${produto.codigo}</td>
-                    <td>${produto.descricao}</td>
-                    <td>${produto.quantidade}</td>
-                    <td>R$ ${produto.valor.toFixed(2)}</td>
+                    <td>${tarefa.codigo}</td>
+                    <td>${tarefa.titulo}</td>
+                    <td>${tarefa.prioridade} - ${prioridadeTexto}</td>
+                    <td class="${classe}">${status}</td>
                 </tr>
             `;
 
         });
     }
 
-    // Alterar valor
-    function alterarValor() {
+    // Marcar tarefa como concluída
+    function concluirTarefa() {
 
-        let codigo = Number(document.getElementById("codigoAlterar").value);
-        let novoValor = document.getElementById("novoValor").value;
+        let codigo = Number(document.getElementById("codigoConcluir").value);
 
-        let produto = produtos.find(p => p.codigo === codigo);
+        let tarefa = tarefas.find(t => t.codigo === codigo);
 
-        if (!produto) {
-            alert("Produto não encontrado!");
+        if (!tarefa) {
+            alert("Tarefa não encontrada!");
             return;
         }
 
-        if (novoValor === "" || Number(novoValor) < 0) {
-            alert("Digite um valor válido!");
-            return;
-        }
+        tarefa.concluida = true;
 
-        produto.valor = Number(novoValor);
+        alert("Tarefa marcada como concluída!");
 
-        alert("Valor alterado com sucesso!");
+        document.getElementById("codigoConcluir").value = "";
 
-        document.getElementById("novoValor").value = "";
-
-        listarProdutos();
+        listarTarefas();
     }
 
-    // Alterar quantidade
-    function alterarQuantidade() {
+    // Alterar prioridade
+    function alterarPrioridade() {
 
         let codigo = Number(document.getElementById("codigoAlterar").value);
-        let novaQuantidade = document.getElementById("novaQuantidade").value;
 
-        let produto = produtos.find(p => p.codigo === codigo);
+        let prioridade = Number(document.getElementById("novaPrioridade").value);
 
-        if (!produto) {
-            alert("Produto não encontrado!");
+        let tarefa = tarefas.find(t => t.codigo === codigo);
+
+        if (!tarefa) {
+            alert("Tarefa não encontrada!");
             return;
         }
 
-        if (novaQuantidade === "" || Number(novaQuantidade) < 0) {
-            alert("Digite uma quantidade válida!");
+        if (![1, 2, 3].includes(prioridade)) {
+            alert("Escolha uma prioridade válida!");
             return;
         }
 
-        produto.quantidade = Number(novaQuantidade);
+        tarefa.prioridade = prioridade;
 
-        alert("Quantidade alterada com sucesso!");
+        alert("Prioridade alterada com sucesso!");
 
-        document.getElementById("novaQuantidade").value = "";
+        document.getElementById("codigoAlterar").value = "";
+        document.getElementById("novaPrioridade").value = "";
 
-        listarProdutos();
+        listarTarefas();
     }
 
 </script>

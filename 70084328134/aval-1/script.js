@@ -1,91 +1,142 @@
 
-let produtos = [];
+let tarefas = [];
 let opcao;
 
 do {
     opcao = Number(prompt(
-        "===== SISTEMA DE ESTOQUE =====\n" +
-        "1 - Cadastrar produto\n" +
-        "2 - Listar produtos\n" +
-        "3 - Alterar valor do produto\n" +
-        "4 - Alterar quantidade do produto\n" +
+        "===== GERENCIAMENTO DE TAREFAS =====\n\n" +
+        "1 - Cadastrar nova tarefa\n" +
+        "2 - Listar tarefas\n" +
+        "3 - Marcar tarefa como concluída\n" +
+        "4 - Alterar prioridade\n" +
         "0 - Sair\n\n" +
         "Escolha uma opção:"
     ));
 
     switch (opcao) {
 
-        case 1:
-            let codigo = Number(prompt("Digite o código do produto:"));
+        // Cadastrar tarefa
+        case 1: {
+            let codigo = Number(prompt("Digite o código da tarefa:"));
 
-            let existe = produtos.find(p => p.codigo === codigo);
+            let existe = tarefas.find(t => t.codigo === codigo);
 
-            if (existe) {
-                alert("Já existe um produto com esse código!");
+            if (!codigo || existe) {
+                alert("Código inválido ou já cadastrado!");
                 break;
             }
 
-            let descricao = prompt("Digite a descrição do produto:");
-            let quantidade = Number(prompt("Digite a quantidade:"));
-            let valor = Number(prompt("Digite o valor do produto:"));
+            let titulo = prompt("Digite o título da tarefa:");
 
-            produtos.push({
+            if (!titulo || titulo.trim().length < 5) {
+                alert("O título deve ter no mínimo 5 caracteres!");
+                break;
+            }
+
+            let prioridade = Number(prompt(
+                "Digite a prioridade:\n" +
+                "1 - Alta\n" +
+                "2 - Média\n" +
+                "3 - Baixa"
+            ));
+
+            if (![1, 2, 3].includes(prioridade)) {
+                alert("Prioridade inválida! Digite 1, 2 ou 3.");
+                break;
+            }
+
+            tarefas.push({
                 codigo: codigo,
-                descricao: descricao,
-                quantidade: quantidade,
-                valor: valor
+                titulo: titulo.trim(),
+                prioridade: prioridade,
+                concluida: false
             });
 
-            alert("Produto cadastrado com sucesso!");
+            alert("Tarefa cadastrada com sucesso!");
             break;
+        }
 
-        case 2:
-            if (produtos.length === 0) {
-                alert("Nenhum produto cadastrado!");
-            } else {
-                let lista = "===== PRODUTOS CADASTRADOS =====\n\n";
-
-                produtos.forEach(produto => {
-                    lista +=
-                        "Código: " + produto.codigo + "\n" +
-                        "Descrição: " + produto.descricao + "\n" +
-                        "Quantidade: " + produto.quantidade + "\n" +
-                        "Valor: R$ " + produto.valor.toFixed(2) + "\n\n";
-                });
-
-                alert(lista);
+        // Listar tarefas
+        case 2: {
+            if (tarefas.length === 0) {
+                alert("Nenhuma tarefa cadastrada!");
+                break;
             }
+
+            let lista = "===== LISTA DE TAREFAS =====\n\n";
+
+            tarefas.forEach(tarefa => {
+                let prioridadeTexto = "";
+
+                if (tarefa.prioridade === 1) {
+                    prioridadeTexto = "Alta";
+                } else if (tarefa.prioridade === 2) {
+                    prioridadeTexto = "Média";
+                } else {
+                    prioridadeTexto = "Baixa";
+                }
+
+                lista +=
+                    "Código: " + tarefa.codigo + "\n" +
+                    "Título: " + tarefa.titulo + "\n" +
+                    "Prioridade: " + prioridadeTexto + "\n" +
+                    "Status: " +
+                    (tarefa.concluida ? "Concluída" : "Pendente") +
+                    "\n\n";
+            });
+
+            alert(lista);
             break;
+        }
 
-        case 3:
-            let codValor = Number(prompt("Digite o código do produto:"));
+        // Marcar tarefa como concluída
+        case 3: {
+            let codigo = Number(prompt(
+                "Digite o código da tarefa que deseja concluir:"
+            ));
 
-            let produtoValor = produtos.find(p => p.codigo === codValor);
+            let tarefa = tarefas.find(t => t.codigo === codigo);
 
-            if (produtoValor) {
-                let novoValor = Number(prompt("Digite o novo valor:"));
-                produtoValor.valor = novoValor;
-
-                alert("Valor alterado com sucesso!");
+            if (tarefa) {
+                tarefa.concluida = true;
+                alert("Tarefa marcada como concluída!");
             } else {
-                alert("Produto não encontrado!");
+                alert("Tarefa não encontrada!");
             }
+
             break;
+        }
 
-        case 4:
-            let codQuantidade = Number(prompt("Digite o código do produto:"));
+        // Alterar prioridade
+        case 4: {
+            let codigo = Number(prompt(
+                "Digite o código da tarefa:"
+            ));
 
-            let produtoQuantidade = produtos.find(p => p.codigo === codQuantidade);
+            let tarefa = tarefas.find(t => t.codigo === codigo);
 
-            if (produtoQuantidade) {
-                let novaQuantidade = Number(prompt("Digite a nova quantidade:"));
-                produtoQuantidade.quantidade = novaQuantidade;
-
-                alert("Quantidade alterada com sucesso!");
-            } else {
-                alert("Produto não encontrado!");
+            if (!tarefa) {
+                alert("Tarefa não encontrada!");
+                break;
             }
+
+            let novaPrioridade = Number(prompt(
+                "Digite a nova prioridade:\n" +
+                "1 - Alta\n" +
+                "2 - Média\n" +
+                "3 - Baixa"
+            ));
+
+            if (![1, 2, 3].includes(novaPrioridade)) {
+                alert("Prioridade inválida! Digite 1, 2 ou 3.");
+                break;
+            }
+
+            tarefa.prioridade = novaPrioridade;
+
+            alert("Prioridade alterada com sucesso!");
             break;
+        }
 
         case 0:
             alert("Sistema encerrado!");
