@@ -1,109 +1,348 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Área de Entrega - Avaliações</title>
-    <link rel="stylesheet" href="style.css">
-<link href="style.css" rel="stylesheet"></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
 <body>
+  <pre><code class="language-javascript">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Gerenciador de Tarefas&lt;/title&gt;
 
-    <a href="index.html" class="voltar">Voltar para o início</a>
+&lt;style&gt;
+* {
+    box-sizing: border-box;
+}
 
-    <header>
-        <h1>Área de Entrega - Avaliações</h1>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 25px;
+}
 
-        <p>
-            Aqui você envia seus códigos para correção.
-            Revise antes de publicar e garanta que sua avaliação esteja completa.
-        </p>
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0001;
+}
 
-        <p>
-            Finalize seu trabalho, publique seu código e compartilhe sua solução
-            com o professor para ser avaliada.
-        </p>
-    </header>
+h1 {
+    text-align: center;
+    color: #2563eb;
+}
 
-    <main>
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-        <section class="editores">
+input, textarea, select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    width: 100%;
+}
 
-            <!-- EDITOR HTML -->
-            <div class="editor" id="editor-html">
-                <div class="editor-topo">
-                    <h2>HTML</h2>
-                    <button onclick="maximizar('editor-html')">
-                        Maximizar
-                    </button>
-                </div>
+button {
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+}
 
-                <textarea id="html-code"
-                    placeholder="Digite seu código HTML aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+button:hover {
+    opacity: .85;
+}
 
-            <!-- EDITOR CSS -->
-            <div class="editor" id="editor-css">
-                <div class="editor-topo">
-                    <h2>CSS</h2>
-                    <button onclick="maximizar('editor-css')">
-                        Maximizar
-                    </button>
-                </div>
+.resumo {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
 
-                <textarea id="css-code"
-                    placeholder="Digite seu código CSS aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+.card {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+}
 
-            <!-- EDITOR JAVASCRIPT -->
-            <div class="editor" id="editor-js">
-                <div class="editor-topo">
-                    <h2>JavaScript</h2>
-                    <button onclick="maximizar('editor-js')">
-                        Maximizar
-                    </button>
-                </div>
+.filtros {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
 
-                <textarea id="js-code"
-                    placeholder="Digite seu código JavaScript aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+.filtros button {
+    flex: 1;
+}
 
-        </section>
+.tarefa {
+    background: #f8fafc;
+    border-left: 5px solid #2563eb;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+}
 
-        <!-- PRÉ-VISUALIZAÇÃO -->
-        <section class="preview-section">
+.tarefa.concluida {
+    border-left-color: #16a34a;
+    opacity: .7;
+}
 
-            <div class="preview-topo">
-                <h2>Pré-visualização do Código</h2>
+.tarefa.concluida h3 {
+    text-decoration: line-through;
+}
 
-                <button onclick="atualizarPreview()">
-                    Executar código
-                </button>
-            </div>
+.tarefa h3 {
+    margin: 0 0 8px;
+}
 
-            <iframe id="preview"
-                title="Pré-visualização do código">
-            </iframe>
+.tarefa p {
+    color: #555;
+}
 
-        </section>
+.acoes {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
 
-        <!-- BOTÕES -->
-        <section class="acoes">
-            <button class="limpar" onclick="limparCodigo()">
-                Limpar códigos
-            </button>
+.concluir {
+    background: #16a34a;
+}
 
-            <button class="publicar" onclick="publicarCodigo()">
-                Publicar avaliação
-            </button>
-        </section>
+.excluir {
+    background: #dc2626;
+}
 
-    </main>
+small {
+    color: #777;
+}
 
-    <script src="script.js"></script>
+.vazio {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+}
+&lt;/style&gt;
+&lt;/head&gt;
 
-<script src="script.js"></script></body>
+&lt;body&gt;
+
+&lt;div class="container"&gt;
+
+&lt;h1&gt;📋 Gerenciador de Tarefas&lt;/h1&gt;
+
+&lt;h3&gt;Adicionar nova tarefa&lt;/h3&gt;
+
+&lt;div class="formulario"&gt;
+    &lt;input type="text" id="titulo" placeholder="Título da tarefa"&gt;
+
+    &lt;textarea id="descricao" placeholder="Descrição da tarefa"&gt;&lt;/textarea&gt;
+
+    &lt;label&gt;Data de vencimento:&lt;/label&gt;
+    &lt;input type="date" id="data"&gt;
+
+    &lt;label&gt;Prioridade:&lt;/label&gt;
+    &lt;select id="prioridade"&gt;
+        &lt;option value="Baixa"&gt;Baixa&lt;/option&gt;
+        &lt;option value="Média"&gt;Média&lt;/option&gt;
+        &lt;option value="Alta"&gt;Alta&lt;/option&gt;
+    &lt;/select&gt;
+
+    &lt;button onclick="adicionarTarefa()"&gt;+ Adicionar Tarefa&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="resumo"&gt;
+    &lt;div class="card"&gt;
+        &lt;h2 id="total"&gt;0&lt;/h2&gt;
+        &lt;span&gt;Total&lt;/span&gt;
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+        &lt;h2 id="pendentes"&gt;0&lt;/h2&gt;
+        &lt;span&gt;Pendentes&lt;/span&gt;
+    &lt;/div&gt;
+
+    &lt;div class="card"&gt;
+        &lt;h2 id="concluidas"&gt;0&lt;/h2&gt;
+        &lt;span&gt;Concluídas&lt;/span&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h3&gt;Minhas tarefas&lt;/h3&gt;
+
+&lt;input type="text" id="pesquisa"
+placeholder="🔎 Pesquisar tarefa..." oninput="listarTarefas()"&gt;
+
+&lt;div class="filtros"&gt;
+    &lt;button onclick="filtrar('Todas')"&gt;Todas&lt;/button&gt;
+    &lt;button onclick="filtrar('Pendentes')"&gt;Pendentes&lt;/button&gt;
+    &lt;button onclick="filtrar('Concluídas')"&gt;Concluídas&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div id="lista"&gt;&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+let filtroAtual = "Todas";
+
+function salvar() {
+    localStorage.setItem("tarefas", JSON.stringify(tarefas));
+}
+
+function adicionarTarefa() {
+
+    let titulo = document.getElementById("titulo").value.trim();
+    let descricao = document.getElementById("descricao").value.trim();
+    let data = document.getElementById("data").value;
+    let prioridade = document.getElementById("prioridade").value;
+
+    if (!titulo) {
+        alert("Digite o título da tarefa!");
+        return;
+    }
+
+    tarefas.push({
+        id: Date.now(),
+        titulo,
+        descricao,
+        data,
+        prioridade,
+        concluida: false
+    });
+
+    salvar();
+    listarTarefas();
+
+    document.getElementById("titulo").value = "";
+    document.getElementById("descricao").value = "";
+    document.getElementById("data").value = "";
+}
+
+function concluirTarefa(id) {
+    tarefas = tarefas.map(t =&gt; {
+        if (t.id === id) {
+            t.concluida = !t.concluida;
+        }
+        return t;
+    });
+
+    salvar();
+    listarTarefas();
+}
+
+function excluirTarefa(id) {
+    if (confirm("Deseja excluir esta tarefa?")) {
+        tarefas = tarefas.filter(t =&gt; t.id !== id);
+        salvar();
+        listarTarefas();
+    }
+}
+
+function filtrar(tipo) {
+    filtroAtual = tipo;
+    listarTarefas();
+}
+
+function listarTarefas() {
+
+    let lista = document.getElementById("lista");
+    let busca = document.getElementById("pesquisa").value.toLowerCase();
+
+    lista.innerHTML = "";
+
+    let filtradas = tarefas.filter(t =&gt; {
+
+        let correspondeBusca =
+            t.titulo.toLowerCase().includes(busca) ||
+            t.descricao.toLowerCase().includes(busca);
+
+        let correspondeFiltro =
+            filtroAtual === "Todas" ||
+            (filtroAtual === "Pendentes" &amp;&amp; !t.concluida) ||
+            (filtroAtual === "Concluídas" &amp;&amp; t.concluida);
+
+        return correspondeBusca &amp;&amp; correspondeFiltro;
+    });
+
+    if (filtradas.length === 0) {
+        lista.innerHTML = '&lt;p class="vazio"&gt;Nenhuma tarefa encontrada.&lt;/p&gt;';
+    }
+
+    filtradas.forEach(t =&gt; {
+
+        let div = document.createElement("div");
+        div.className = "tarefa" + (t.concluida ? " concluida" : "");
+
+        let titulo = document.createElement("h3");
+        titulo.textContent = t.titulo;
+
+        let descricao = document.createElement("p");
+        descricao.textContent = t.descricao || "Sem descrição";
+
+        let info = document.createElement("small");
+        info.textContent = "Prioridade: " + t.prioridade +
+            (t.data ? " | Vencimento: " + t.data : "");
+
+        let acoes = document.createElement("div");
+        acoes.className = "acoes";
+
+        let btnConcluir = document.createElement("button");
+        btnConcluir.className = "concluir";
+        btnConcluir.textContent = t.concluida ? "Reabrir" : "Concluir";
+        btnConcluir.onclick = () =&gt; concluirTarefa(t.id);
+
+        let btnExcluir = document.createElement("button");
+        btnExcluir.className = "excluir";
+        btnExcluir.textContent = "Excluir";
+        btnExcluir.onclick = () =&gt; excluirTarefa(t.id);
+
+        acoes.append(btnConcluir, btnExcluir);
+        div.append(titulo, descricao, info, acoes);
+        lista.appendChild(div);
+    });
+
+    document.getElementById("total").textContent = tarefas.length;
+
+    document.getElementById("pendentes").textContent =
+        tarefas.filter(t =&gt; !t.concluida).length;
+
+    document.getElementById("concluidas").textContent =
+        tarefas.filter(t =&gt; t.concluida).length;
+}
+
+listarTarefas();
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
 </html>
