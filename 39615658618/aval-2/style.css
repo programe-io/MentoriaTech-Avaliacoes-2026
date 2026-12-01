@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela de Pessoas</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f4f8;
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    table {
+      width: 100%;
+      max-width: 800px;
+      margin: auto;
+      border-collapse: collapse;
+      background-color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    thead {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      font-size: 16px;
+    }
+
+    td {
+      color: #444;
+    }
+
+    tbody tr:hover {
+      background-color: #eaf1ff;
+      transition: 0.3s;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      th, td {
+        padding: 10px 5px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Lista de Pessoas</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Idade</th>
+        <th>Altura</th>
+        <th>Peso</th>
+      </tr>
+    </thead>
+
+    <tbody id="tabela-pessoas"></tbody>
+  </table>
+
+  <script>
+    function gerarCodigo() {
+      return Math.random().toString(36).substring(2, 10);
+    }
+
+    let pessoas = [
+      { id: gerarCodigo(), nome: "Maria Silva", idade: 30, altura: 1.65, peso: 60 },
+      { id: gerarCodigo(), nome: "João Souza", idade: 45, altura: 1.80, peso: 95 },
+    ];
+
+    const tabelaPessoas = document.getElementById("tabela-pessoas");
+
+    function criarCelula(texto) {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      return td;
+    }
+
+    function criarLinha(pessoa) {
+      const tr = document.createElement("tr");
+      tr.dataset.id = pessoa.id;
+
+      tr.appendChild(criarCelula(pessoa.nome));
+      tr.appendChild(criarCelula(pessoa.idade));
+      tr.appendChild(criarCelula(pessoa.altura));
+      tr.appendChild(criarCelula(pessoa.peso));
+
+      return tr;
+    }
+
+    function renderizarTabela() {
+      tabelaPessoas.innerHTML = "";
+
+      pessoas.forEach((pessoa) => {
+        tabelaPessoas.appendChild(criarLinha(pessoa));
+      });
+    }
+
+    renderizarTabela();
+  </script>
+
+</body>
+</html>
