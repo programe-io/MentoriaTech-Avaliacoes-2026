@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">
+class GerenciadorTarefas {
+    constructor() {
+        this.tarefas = [];
+        this.proximoId = 1;
+    }
+
+    adicionar(descricao) {
+        const tarefa = {
+            id: this.proximoId++,
+            descricao: descricao,
+            concluida: false
+        };
+
+        this.tarefas.push(tarefa);
+        console.log("Tarefa adicionada com sucesso!");
+    }
+
+    listar() {
+        console.log("\n=== LISTA DE TAREFAS ===");
+
+        if (this.tarefas.length === 0) {
+            console.log("Nenhuma tarefa cadastrada.");
+            return;
+        }
+
+        this.tarefas.forEach(tarefa =&gt; {
+            console.log(
+                `ID: ${tarefa.id} | ${tarefa.descricao} | ${tarefa.concluida ? "Concluída" : "Pendente"}`
+            );
+        });
+    }
+
+    concluir(id) {
+        const tarefa = this.tarefas.find(t =&gt; t.id === id);
+
+        if (!tarefa) {
+            console.log("Tarefa não encontrada!");
+            return;
+        }
+
+        tarefa.concluida = true;
+        console.log("Tarefa concluída!");
+    }
+
+    excluir(id) {
+        const tamanho = this.tarefas.length;
+
+        this.tarefas = this.tarefas.filter(t =&gt; t.id !== id);
+
+        if (this.tarefas.length === tamanho) {
+            console.log("Tarefa não encontrada!");
+        } else {
+            console.log("Tarefa excluída com sucesso!");
+        }
+    }
+
+    pesquisar(descricao) {
+        const resultado = this.tarefas.filter(t =&gt;
+            t.descricao.toLowerCase().includes(descricao.toLowerCase())
+        );
+
+        console.log("\n=== RESULTADO DA PESQUISA ===");
+        console.log(resultado);
+    }
+
+    pendentes() {
+        const lista = this.tarefas.filter(t =&gt; !t.concluida);
+
+        console.log("\n=== TAREFAS PENDENTES ===");
+        console.log(lista);
+    }
+
+    concluidas() {
+        const lista = this.tarefas.filter(t =&gt; t.concluida);
+
+        console.log("\n=== TAREFAS CONCLUÍDAS ===");
+        console.log(lista);
+    }
+}
+
+// Criando o gerenciador
+const gerenciador = new GerenciadorTarefas();
+
+// Adicionando tarefas
+gerenciador.adicionar("Estudar JavaScript");
+gerenciador.adicionar("Fazer atividade");
+gerenciador.adicionar("Organizar o quarto");
+gerenciador.adicionar("Ler um livro");
+
+// Listando tarefas
+gerenciador.listar();
+
+// Concluindo uma tarefa
+gerenciador.concluir(1);
+
+// Pesquisando uma tarefa
+gerenciador.pesquisar("JavaScript");
+
+// Listando tarefas pendentes
+gerenciador.pendentes();
+
+// Listando tarefas concluídas
+gerenciador.concluidas();
+
+// Excluindo uma tarefa
+gerenciador.excluir(3);
+
+// Listagem final
+gerenciador.listar();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
