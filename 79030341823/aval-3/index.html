@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>karaveia_ • Instagram</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--fg:#262626;--mut:#737373;--line:#dbdbdb;--blue:#0095f6;--chip:#efefef}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:var(--fg)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.side{width:244px;border-right:1px solid var(--line);padding:24px 12px;position:fixed;top:0;bottom:0;display:flex;flex-direction:column;gap:4px;background:#fff}
+.logo{font-family:"Brush Script MT","Segoe Script",cursive;font-size:28px;padding:12px;margin-bottom:12px}
+.side a{display:flex;align-items:center;gap:16px;padding:12px;border-radius:8px;color:var(--fg);text-decoration:none}
+.side a:hover{background:#f2f2f2}
+.side a.on{font-weight:700}
+.side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.side .more{margin-top:auto}
+main{margin-left:244px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:935px;padding:30px 20px 60px}
+.prof{display:flex;gap:30px;margin-bottom:44px}
+.ring{width:150px;height:150px;flex:none;margin:0 40px 0 20px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.ring div{width:100%;height:100%;border-radius:50%;padding:4px;background:#fff}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:var(--chip)}
+.info{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.row h1{font-size:20px;font-weight:400;margin-right:8px}
+.btn{background:var(--chip);padding:7px 16px;border-radius:8px;font-weight:600;font-size:14px}
+.btn:hover{background:#dbdbdb}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#1877f2}
+.stats{display:flex;gap:40px;margin-bottom:20px;list-style:none}
+.bio b{display:block;font-size:14px}
+.bio p{font-size:14px;line-height:1.4}
+.bio a{color:#00376b;font-weight:600;text-decoration:none}
+.hl{display:flex;gap:30px;margin-bottom:44px;overflow-x:auto;padding:0 20px}
+.hl button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.hl img{width:77px;height:77px;border-radius:50%;object-fit:cover;border:1px solid var(--line);padding:3px;background:#fff}
+.tabs{border-top:1px solid var(--line);display:flex;justify-content:center;gap:60px}
+.tabs button{padding:16px 0;margin-top:-1px;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--mut);border-top:1px solid transparent}
+.tabs button.on{color:var(--fg);border-top-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}
+.post{position:relative;aspect-ratio:1;overflow:hidden;background:var(--chip);padding:0}
+.post img{width:100%;height:100%;object-fit:cover;display:block}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;gap:24px;font-weight:700;opacity:0}
+.post:hover .ov,.post:focus-visible .ov{opacity:1}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.open{display:flex}
+.card{background:#fff;border-radius:6px;display:flex;max-width:1000px;width:100%;max-height:90vh;overflow:hidden}
+.pic{flex:1.4;background:#000;display:flex;align-items:center;min-width:0}
+.pic img{width:100%;max-height:90vh;object-fit:contain;display:block}
+.s2{flex:1;min-width:300px;display:flex;flex-direction:column}
+.ch{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.ch img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.cb{flex:1;overflow:auto;padding:14px;font-size:14px;line-height:1.45}
+.cb p{margin-bottom:12px}
+.act{border-top:1px solid var(--line);padding:10px 14px}
+.ic{display:flex;gap:14px;margin-bottom:8px}
+.act svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.like.on svg{fill:#ed4956;stroke:#ed4956}
+.act small{color:var(--mut);font-size:11px}
+.add{display:flex;border-top:1px solid var(--line)}
+.add input{flex:1;border:0;padding:14px;font:inherit;font-size:14px;outline:0}
+.add button{color:var(--blue);font-weight:600;padding:0 14px}
+.close{position:fixed;top:14px;right:18px;color:#fff;font-size:30px;line-height:1}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:900px){.side{width:72px}.side span,.logo{display:none}main{margin-left:72px}.card{flex-direction:column;overflow:auto}.s2{min-width:0}}
+@media(max-width:640px){
+.side{top:auto;width:100%;height:50px;flex-direction:row;justify-content:space-around;padding:0;border-right:0;border-top:1px solid var(--line);z-index:10}
+.side .more{margin:0}.side a{padding:10px}main{margin-left:0}
+.prof{gap:16px}.ring{width:80px;height:80px;margin:0}.ring div{padding:2px}
+.stats{gap:20px;font-size:13px}.row h1{font-size:18px}.hl{gap:16px}.hl img{width:62px;height:62px}
+.tabs{gap:30px}.wrap{padding:16px 12px 70px}}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="side" aria-label="Principal">
+  <div class="logo">Instagram</div>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Página inicial</span></a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>Pesquisa</span></a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 2 2-5z"/></svg><span>Explorar</span></a>
+  <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Criar</span></a>
+  <a href="#" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Perfil</span></a>
+  <a href="#" class="more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Mais</span></a>
+</nav>
+
+<main>
+  <div class="wrap">
+    <header class="prof">
+      <div class="ring"><div><img id="av" alt="Foto de perfil de karaveia_" referrerpolicy="no-referrer"></div></div>
+      <div class="info">
+        <div class="row">
+          <h1>karaveia_</h1>
+          <button class="btn primary" id="follow">Seguir</button>
+          <button class="btn">Enviar mensagem</button>
+        </div>
+        <ul class="stats">
+          <li><b>4</b> publicações</li>
+          <li><b id="fl">1.248</b> seguidores</li>
+          <li><b>312</b> seguindo</li>
+        </ul>
+        <div class="bio">
+          <b>karaveia_</b>
+          <p>Música e visual 🎶<br>Novo conteúdo toda semana<br><a href="#">linktr.ee/karaveia_</a></p>
+        </div>
+      </div>
+    </header>
+
+    <div class="hl">
+      <button><img class="h" alt=""><span>Novidades</span></button>
+      <button><img class="h" alt=""><span>Shows</span></button>
+      <button><img class="h" alt=""><span>Estúdio</span></button>
+      <button><img class="h" alt=""><span>Música</span></button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="posts" role="tab">PUBLICAÇÕES</button>
+      <button data-tab="reels" role="tab">REELS</button>
+      <button data-tab="tags" role="tab">MARCADAS</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Publicação">
+  <button class="close" id="close" aria-label="Fechar">×</button>
+  <div class="card">
+    <div class="pic"><img id="mimg" alt="" referrerpolicy="no-referrer"></div>
+    <div class="s2">
+      <div class="ch"><img id="mav" alt="" referrerpolicy="no-referrer"><span>karaveia_</span></div>
+      <div class="cb" id="comments"></div>
+      <div class="act">
+        <div class="ic">
+          <button class="like" id="like" aria-label="Curtir"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></button>
+          <button aria-label="Comentar"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.5 7L3 21l2-5.5A8 8 0 1121 12z"/></svg></button>
+          <button aria-label="Compartilhar"><svg viewBox="0 0 24 24"><path d="M22 3L2 10l8 3 3 8z"/></svg></button>
+        </div>
+        <b id="lk" style="font-size:14px"></b><br><small>HÁ 2 DIAS</small>
+      </div>
+      <form class="add" id="cform"><input id="cin" placeholder="Adicione um comentário..." autocomplete="off"><button type="submit">Publicar</button></form>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMGS=[
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQY4I7gx9HqraiIOfqJ5z5h6L1R-_5EnXgFhdS5Uqet9XMIJIog_hoyhRw&s=10.jpg",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkh8DiJein9sSP5i6lCuM1Fz5RvjQ88EqjlpNk3boTEg9JbTmHjOfALOA&s=10",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgrPnDBztKAqTy-GmOnhUN7qlL9P81oez9ljrxUAGD8cMHflrGM8o6Chs&s=10",
+"https://i.scdn.co/image/ab67616d0000b273a2a2c6e68eb64c849e4ff016",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgQcFpoHJLYJIOEKjv7W6zZzI7yMIKSEtvc3xgtXkjRpQ60V35-1JR76I&s=10"
+];
+const POSTS=[
+ {img:IMGS[1],likes:482,c:[["fan.da.kara","Que foto linda! 😍"],["maria_luz","Arrasou demais 🔥"]]},
+ {img:IMGS[2],likes:731,c:[["joaopedro","Amei o clima!"],["bia.santos","Muito bom 👏"]]},
+ {img:IMGS[3],likes:1204,c:[["lucas.m","Já tá no repeat 🎧"],["ana_clara","Capa perfeita"]]},
+ {img:IMGS[4],likes:356,c:[["rafa.silva","Top demais!"]]}
+];
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('pt-BR');
+$('#av').src=IMGS[0];$('#mav').src=IMGS[0];
+document.querySelectorAll('.h').forEach((el,i)=>{el.referrerPolicy='no-referrer';el.src=IMGS[(i+1)%IMGS.length]});
+
+let cur=0;
+function render(tab){
+  const g=$('#grid');g.innerHTML='';
+  if(tab!=='posts'){g.innerHTML='<div class="empty">Nada por aqui ainda.</div>';return}
+  POSTS.forEach((p,i)=>{
+    const b=document.createElement('button');b.className='post';b.setAttribute('aria-label','Abrir publicação '+(i+1));
+    b.innerHTML='<img src="'+p.img+'" alt="" referrerpolicy="no-referrer"><div class="ov"><span>♥ '+fmt(p.likes+(p.liked?1:0))+'</span><span>💬 '+(p.c.length+1)+'</span></div>';
+    b.onclick=()=>{cur=i;paint();$('#modal').classList.add('open');$('#cin').focus()};
+    g.appendChild(b);
+  });
+}
+function paint(){
+  const p=POSTS[cur];
+  $('#mimg').src=p.img;
+  $('#lk').textContent=fmt(p.likes+(p.liked?1:0))+' curtidas';
+  $('#like').classList.toggle('on',!!p.liked);
+  const box=$('#comments');box.innerHTML='';
+  [['karaveia_','Nova vibe por aqui ✨']].concat(p.c).forEach(c=>{
+    const el=document.createElement('p');const b=document.createElement('b');
+    b.textContent=c[0];el.append(b,' '+c[1]);box.appendChild(el);
+  });
+}
+function shut(){$('#modal').classList.remove('open');render('posts')}
+$('#close').onclick=shut;
+$('#modal').onclick=e=>{if(e.target.id==='modal')shut()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('#like').onclick=()=>{POSTS[cur].liked=!POSTS[cur].liked;paint()};
+$('#cform').onsubmit=e=>{
+  e.preventDefault();const t=$('#cin').value.trim();if(!t)return;
+  POSTS[cur].c.push(['você',t]);$('#cin').value='';paint();
+};
+let following=false;
+$('#follow').onclick=function(){
+  following=!following;
+  this.textContent=following?'Seguindo':'Seguir';
+  this.classList.toggle('primary',!following);
+  $('#fl').textContent=fmt(1248+(following?1:0));
+};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');render(b.dataset.tab);
+});
+render('posts');
+</script>
+</body>
+</html>
