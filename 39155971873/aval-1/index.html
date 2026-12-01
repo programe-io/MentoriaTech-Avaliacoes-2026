@@ -9,173 +9,219 @@
 </head>
 <body>
   <pre><code class="language-javascript">
-let estoque = [];
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Sistema de Estoque&lt;/title&gt;
+&lt;style&gt;
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f5;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+h1 { text-align: center; color: #1565c0; }
+input, button {
+    padding: 12px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+input { width: 95%; }
+button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button:hover { background: #0d47a1; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+th { background: #1565c0; color: white; }
+.excluir { background: #d32f2f; }
+.entrada { background: #2e7d32; }
+.saida { background: #ef6c00; }
+.resumo {
+    background: #e3f2fd;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
 
-function cadastrarProduto() {
-    let nome = prompt("Nome do produto:");
-    let preco = Number(prompt("Preço do produto:"));
-    let quantidade = Number(prompt("Quantidade em estoque:"));
+&lt;div class="container"&gt;
+&lt;h1&gt;📦 Sistema de Estoque&lt;/h1&gt;
 
-    if (!nome || preco &lt;= 0 || quantidade &lt; 0) {
-        alert("Dados inválidos!");
-        return;
-    }
+&lt;h3&gt;Cadastrar Produto&lt;/h3&gt;
 
-    let produto = {
-        id: Date.now(),
-        nome: nome,
-        preco: preco,
-        quantidade: quantidade
-    };
+&lt;input type="text" id="nome" placeholder="Nome do produto"&gt;
+&lt;input type="number" id="quantidade" placeholder="Quantidade"&gt;
+&lt;input type="number" id="preco" placeholder="Preço (R$)" step="0.01"&gt;
 
-    estoque.push(produto);
+&lt;button onclick="cadastrar()"&gt;Cadastrar Produto&lt;/button&gt;
 
-    alert("Produto cadastrado com sucesso!");
+&lt;div class="resumo"&gt;
+    &lt;h3&gt;Resumo do Estoque&lt;/h3&gt;
+    &lt;p&gt;Produtos cadastrados: &lt;span id="total"&gt;0&lt;/span&gt;&lt;/p&gt;
+    &lt;p&gt;Quantidade total: &lt;span id="qtdTotal"&gt;0&lt;/span&gt;&lt;/p&gt;
+    &lt;p&gt;Valor total: R$ &lt;span id="valorTotal"&gt;0.00&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h3&gt;Lista de Produtos&lt;/h3&gt;
+
+&lt;input type="text" id="pesquisa" placeholder="Pesquisar produto..." oninput="listar()"&gt;
+
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Produto&lt;/th&gt;
+&lt;th&gt;Quantidade&lt;/th&gt;
+&lt;th&gt;Preço&lt;/th&gt;
+&lt;th&gt;Ações&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody id="lista"&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+let produtos = JSON.parse(localStorage.getItem("estoque")) || [];
+
+function salvar() {
+    localStorage.setItem("estoque", JSON.stringify(produtos));
 }
 
-function listarProdutos() {
-    if (estoque.length === 0) {
-        alert("Estoque vazio!");
+function cadastrar() {
+    let nome = document.getElementById("nome").value.trim();
+    let quantidade = Number(document.getElementById("quantidade").value);
+    let preco = Number(document.getElementById("preco").value);
+
+    if (!nome || document.getElementById("quantidade").value === "" ||
+        document.getElementById("preco").value === "" ||
+        quantidade &lt; 0 || preco &lt; 0) {
+        alert("Preencha os dados corretamente!");
         return;
     }
 
-    let lista = "=== LISTA DE PRODUTOS ===\n";
-
-    estoque.forEach((produto) =&gt; {
-        lista += `
-ID: ${produto.id}
-Nome: ${produto.nome}
-Preço: R$ ${produto.preco.toFixed(2)}
-Quantidade: ${produto.quantidade}
--------------------------
-`;
+    produtos.push({
+        id: Date.now(),
+        nome,
+        quantidade,
+        preco
     });
 
-    alert(lista);
+    salvar();
+    listar();
+
+    document.getElementById("nome").value = "";
+    document.getElementById("quantidade").value = "";
+    document.getElementById("preco").value = "";
 }
 
-function entradaEstoque() {
-    let id = Number(prompt("Digite o ID do produto:"));
+function entrada(id) {
+    let qtd = Number(prompt("Quantidade de entrada:"));
 
-    let produto = estoque.find(p =&gt; p.id === id);
-
-    if (!produto) {
-        alert("Produto não encontrado!");
+    if (!Number.isInteger(qtd) || qtd &lt;= 0) {
+        alert("Informe uma quantidade válida!");
         return;
     }
 
-    let quantidade = Number(prompt("Quantidade de entrada:"));
+    let produto = produtos.find(p =&gt; p.id === id);
+    produto.quantidade += qtd;
 
-    if (quantidade &lt;= 0) {
-        alert("Quantidade inválida!");
+    salvar();
+    listar();
+}
+
+function saida(id) {
+    let qtd = Number(prompt("Quantidade de saída:"));
+
+    if (!Number.isInteger(qtd) || qtd &lt;= 0) {
+        alert("Informe uma quantidade válida!");
         return;
     }
 
-    produto.quantidade += quantidade;
+    let produto = produtos.find(p =&gt; p.id === id);
 
-    alert("Entrada realizada com sucesso!");
-}
-
-function saidaEstoque() {
-    let id = Number(prompt("Digite o ID do produto:"));
-
-    let produto = estoque.find(p =&gt; p.id === id);
-
-    if (!produto) {
-        alert("Produto não encontrado!");
+    if (qtd &gt; produto.quantidade) {
+        alert("Estoque insuficiente!");
         return;
     }
 
-    let quantidade = Number(prompt("Quantidade de saída:"));
+    produto.quantidade -= qtd;
 
-    if (quantidade &lt;= 0 || quantidade &gt; produto.quantidade) {
-        alert("Quantidade inválida ou estoque insuficiente!");
-        return;
+    salvar();
+    listar();
+}
+
+function excluir(id) {
+    if (confirm("Deseja excluir este produto?")) {
+        produtos = produtos.filter(p =&gt; p.id !== id);
+        salvar();
+        listar();
     }
-
-    produto.quantidade -= quantidade;
-
-    alert("Saída realizada com sucesso!");
 }
 
-function excluirProduto() {
-    let id = Number(prompt("Digite o ID do produto:"));
+function listar() {
+    let lista = document.getElementById("lista");
+    let busca = document.getElementById("pesquisa").value.toLowerCase();
 
-    let indice = estoque.findIndex(p =&gt; p.id === id);
+    lista.innerHTML = "";
 
-    if (indice === -1) {
-        alert("Produto não encontrado!");
-        return;
-    }
+    let filtrados = produtos.filter(p =&gt;
+        p.nome.toLowerCase().includes(busca)
+    );
 
-    estoque.splice(indice, 1);
+    filtrados.forEach(p =&gt; {
+        lista.innerHTML += `
+        &lt;tr&gt;
+            &lt;td&gt;${p.nome}&lt;/td&gt;
+            &lt;td&gt;${p.quantidade}&lt;/td&gt;
+            &lt;td&gt;R$ ${p.preco.toFixed(2)}&lt;/td&gt;
+            &lt;td&gt;
+                &lt;button class="entrada" onclick="entrada(${p.id})"&gt;Entrada&lt;/button&gt;
+                &lt;button class="saida" onclick="saida(${p.id})"&gt;Saída&lt;/button&gt;
+                &lt;button class="excluir" onclick="excluir(${p.id})"&gt;Excluir&lt;/button&gt;
+            &lt;/td&gt;
+        &lt;/tr&gt;`;
+    });
 
-    alert("Produto excluído com sucesso!");
+    document.getElementById("total").textContent = produtos.length;
+
+    document.getElementById("qtdTotal").textContent =
+        produtos.reduce((s, p) =&gt; s + p.quantidade, 0);
+
+    let valor = produtos.reduce(
+        (s, p) =&gt; s + p.quantidade * p.preco, 0
+    );
+
+    document.getElementById("valorTotal").textContent = valor.toFixed(2);
 }
 
-function valorTotalEstoque() {
-    let total = estoque.reduce((soma, produto) =&gt; {
-        return soma + produto.preco * produto.quantidade;
-    }, 0);
+listar();
+&lt;/script&gt;
 
-    alert("Valor total do estoque: R$ " + total.toFixed(2));
-}
-
-function menu() {
-    let opcao;
-
-    do {
-        opcao = prompt(`
-===== SISTEMA DE ESTOQUE =====
-
-1 - Cadastrar produto
-2 - Listar produtos
-3 - Entrada de estoque
-4 - Saída de estoque
-5 - Excluir produto
-6 - Valor total do estoque
-0 - Sair
-
-Escolha uma opção:
-`);
-
-        switch (opcao) {
-            case "1":
-                cadastrarProduto();
-                break;
-
-            case "2":
-                listarProdutos();
-                break;
-
-            case "3":
-                entradaEstoque();
-                break;
-
-            case "4":
-                saidaEstoque();
-                break;
-
-            case "5":
-                excluirProduto();
-                break;
-
-            case "6":
-                valorTotalEstoque();
-                break;
-
-            case "0":
-                alert("Sistema encerrado!");
-                break;
-
-            default:
-                alert("Opção inválida!");
-        }
-
-    } while (opcao !== "0");
-}
-
-menu();
+&lt;/body&gt;
+&lt;/html&gt;
 </code></pre>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script>hljs.highlightAll();</script>
