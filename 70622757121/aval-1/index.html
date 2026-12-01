@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Produtos</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 30px;
+    color: #333;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+.subtitulo {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.menu button {
+    background: #4f46e5;
+    color: white;
+}
+
+.menu button:hover {
+    background: #3730a3;
+    transform: translateY(-2px);
+}
+
+.menu .sair {
+    background: #dc2626;
+}
+
+.menu .sair:hover {
+    background: #991b1b;
+}
+
+#area {
+    margin-top: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #4f46e5;
+}
+
+.formulario button {
+    background: #4f46e5;
+    color: white;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.formulario h2 {
+    color: #334155;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #4f46e5;
+    color: white;
+}
+
+.mensagem {
+    margin-top: 15px;
+    padding: 12px;
+    background: #ecfdf5;
+    color: #047857;
+    border-radius: 8px;
+}
+
+.erro {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        padding: 20px;
+    }
+
+    .menu {
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        font-size: 12px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📦 Controle de Produtos</h1>
+
+    <p class="subtitulo">
+        Sistema de gerenciamento de estoque
+    </p>
+
+    <div class="menu">
+
+        <button onclick="mostrarCadastro()">
+            1 - Cadastrar produto
+        </button>
+
+        <button onclick="mostrarLista()">
+            2 - Listar produtos
+        </button>
+
+        <button onclick="mostrarValor()">
+            3 - Atualizar valor
+        </button>
+
+        <button onclick="mostrarQuantidade()">
+            4 - Atualizar quantidade
+        </button>
+
+        <button onclick="mostrarRemover()">
+            5 - Remover produto
+        </button>
+
+        <button class="sair" onclick="sair()">
+            0 - Sair
+        </button>
+
+    </div>
+
+    <div id="area"></div>
+
+</div>
+
+<script>
+
+// --------------------------------
+// LISTA DE PRODUTOS
+// --------------------------------
+
+let produtos = [];
+
+// --------------------------------
+// VALIDAÇÕES
+// --------------------------------
+
+function validarDescricao(descricao) {
+
+    if (descricao.trim().length < 5) {
+        throw new Error("A descrição deve ter no mínimo 5 caracteres.");
+    }
+}
+
+function validarQuantidade(quantidade) {
+
+    if (!Number.isInteger(quantidade) || quantidade < 1) {
+        throw new Error("A quantidade deve ser maior que zero.");
+    }
+}
+
+function validarValor(valor) {
+
+    if (!Number.isFinite(valor) || valor < 0) {
+        throw new Error("O valor deve ser maior ou igual a zero.");
+    }
+}
+
+function validarCodigo(codigo) {
+
+    const produto = produtos.find(prod => prod.codigo === codigo);
+
+    if (!produto) {
+        throw new Error("Produto não encontrado.");
+    }
+
+    return produto;
+}
+
+// --------------------------------
+// FUNÇÕES PRINCIPAIS
+// --------------------------------
+
+function cadastrarProduto(descricao, quantidade, valor) {
+
+    validarDescricao(descricao);
+    validarQuantidade(quantidade);
+    validarValor(valor);
+
+    const novoProduto = {
+        codigo: produtos.length > 0
+            ? Math.max(...produtos.map(prod => prod.codigo)) + 1
+            : 1,
+
+        descricao: descricao.trim(),
+        quantidade: quantidade,
+        valor: valor
+    };
+
+    produtos.push(novoProduto);
+}
+
+function listarProdutos() {
+
+    return produtos;
+}
+
+function atualizarValor(codigo, novoValor) {
+
+    validarValor(novoValor);
+
+    const produto = validarCodigo(codigo);
+
+    produto.valor = novoValor;
+}
+
+function atualizarQuantidade(codigo, novaQuantidade) {
+
+    validarQuantidade(novaQuantidade);
+
+    const produto = validarCodigo(codigo);
+
+    produto.quantidade += novaQuantidade;
+}
+
+function removerProduto(codigo) {
+
+    validarCodigo(codigo);
+
+    produtos = produtos.filter(prod => prod.codigo !== codigo);
+}
+
+// --------------------------------
+// INTERFACE
+// --------------------------------
+
+function mostrarCadastro() {
+
+    limpar();
+
+    document.getElementById("area").innerHTML = `
+        <div class="formulario">
+
+            <h2>Cadastrar produto</h2>
+
+            <input id="descricao" placeholder="Descrição do produto">
+
+            <input id="quantidade" type="number"
+            placeholder="Quantidade">
+
+            <input id="valor" type="number" step="0.01"
+            placeholder="Valor">
+
+            <button onclick="executarCadastro()">
+                Cadastrar
+            </button>
+
+        </div>
+    `;
+}
+
+function executarCadastro() {
+
+    try {
+
+        const descricao = document.getElementById("descricao").value;
+        const quantidade = Number(document.getElementById("quantidade").value);
+        const valor = Number(document.getElementById("valor").value);
+
+        cadastrarProduto(descricao, quantidade, valor);
+
+        mostrarMensagem("Produto cadastrado com sucesso!");
+
+        mostrarCadastro();
+
+    } catch (erro) {
+
+        mostrarMensagem(erro.message, true);
+    }
+}
+
+// --------------------------------
+// LISTAR PRODUTOS
+// --------------------------------
+
+function mostrarLista() {
+
+    limpar();
+
+    const lista = listarProdutos();
+
+    if (lista.length === 0) {
+
+        mostrarMensagem("Nenhum produto cadastrado.");
+
+        return;
+    }
+
+    let tabela = `
+        <h2>Lista de produtos</h2>
+
+        <table>
+
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+            </tr>
+    `;
+
+    lista.forEach(produto => {
+
+        tabela += `
+            <tr>
+                <td>${produto.codigo}</td>
+                <td>${escaparHTML(produto.descricao)}</td>
+                <td>${produto.quantidade}</td>
+                <td>R$ ${produto.valor.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+
+    tabela += `</table>`;
+
+    document.getElementById("area").innerHTML = tabela;
+}
+
+// --------------------------------
+// ATUALIZAR VALOR
+// --------------------------------
+
+function mostrarValor() {
+
+    limpar();
+
+    document.getElementById("area").innerHTML = `
+        <div class="formulario">
+
+            <h2>Atualizar valor</h2>
+
+            <input id="codigo" type="number"
+            placeholder="Código do produto">
+
+            <input id="novoValor" type="number" step="0.01"
+            placeholder="Novo valor">
+
+            <button onclick="executarValor()">
+                Atualizar valor
+            </button>
+
+        </div>
+    `;
+}
+
+function executarValor() {
+
+    try {
+
+        const codigo = Number(document.getElementById("codigo").value);
+        const novoValor = Number(document.getElementById("novoValor").value);
+
+        atualizarValor(codigo, novoValor);
+
+        mostrarMensagem("Valor atualizado com sucesso!");
+
+    } catch (erro) {
+
+        mostrarMensagem(erro.message, true);
+    }
+}
+
+// --------------------------------
+// ATUALIZAR QUANTIDADE
+// --------------------------------
+
+function mostrarQuantidade() {
+
+    limpar();
+
+    document.getElementById("area").innerHTML = `
+        <div class="formulario">
+
+            <h2>Atualizar quantidade</h2>
+
+            <input id="codigo" type="number"
+            placeholder="Código do produto">
+
+            <input id="novaQuantidade" type="number"
+            placeholder="Quantidade a adicionar">
+
+            <button onclick="executarQuantidade()">
+                Atualizar quantidade
+            </button>
+
+        </div>
+    `;
+}
+
+function executarQuantidade() {
+
+    try {
+
+        const codigo = Number(document.getElementById("codigo").value);
+        const novaQuantidade = Number(document.getElementById("novaQuantidade").value);
+
+        atualizarQuantidade(codigo, novaQuantidade);
+
+        mostrarMensagem("Quantidade atualizada com sucesso!");
+
+    } catch (erro) {
+
+        mostrarMensagem(erro.message, true);
+    }
+}
+
+// --------------------------------
+// REMOVER PRODUTO
+// --------------------------------
+
+function mostrarRemover() {
+
+    limpar();
+
+    document.getElementById("area").innerHTML = `
+        <div class="formulario">
+
+            <h2>Remover produto</h2>
+
+            <input id="codigo" type="number"
+            placeholder="Código do produto">
+
+            <button onclick="executarRemover()">
+                Remover produto
+            </button>
+
+        </div>
+    `;
+}
+
+function executarRemover() {
+
+    try {
+
+        const codigo = Number(document.getElementById("codigo").value);
+
+        removerProduto(codigo);
+
+        mostrarMensagem("Produto removido com sucesso!");
+
+    } catch (erro) {
+
+        mostrarMensagem(erro.message, true);
+    }
+}
+
+// --------------------------------
+// AUXILIARES
+// --------------------------------
+
+function mostrarMensagem(texto, erro = false) {
+
+    const area = document.getElementById("area");
+
+    area.innerHTML = `
+        <div class="mensagem ${erro ? "erro" : ""}">
+            ${escaparHTML(texto)}
+        </div>
+    `;
+}
+
+function limpar() {
+
+    document.getElementById("area").innerHTML = "";
+}
+
+function escaparHTML(texto) {
+
+    return texto.replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
+function sair() {
+
+    document.getElementById("area").innerHTML = `
+        <div class="mensagem">
+            Programa encerrado. Obrigado por utilizar o sistema!
+        </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
