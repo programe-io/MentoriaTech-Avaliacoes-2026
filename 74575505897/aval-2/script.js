@@ -1,66 +1,122 @@
-// REVISÃO GERAL DE JAVASCRIPT
 
-// 1. Variáveis
-let nome = "Maria";
-const idade = 17;
-
-// 2. Condições
-if (idade >= 18) {
-    console.log("Maior de idade");
-} else {
-    console.log("Menor de idade");
-}
-
-// 3. Laços de repetição
-for (let i = 1; i <= 5; i++) {
-    console.log(i);
-}
-
-// 4. Funções
-function somar(a, b) {
-    return a + b;
-}
-
-console.log(somar(10, 5));
-
-// 5. Arrays
-let frutas = ["Maçã", "Banana", "Uva"];
-
-frutas.push("Laranja");
-console.log(frutas);
-
-// 6. Objetos
-let aluno = {
-    nome: "João",
-    idade: 16,
-    curso: "Informática"
-};
-
-console.log(aluno.nome);
-
-// 7. Métodos de array
-let numeros = [1, 2, 3, 4, 5];
-
-console.log(numeros.map(n => n * 2));
-console.log(numeros.filter(n => n > 2));
-console.log(numeros.find(n => n === 3));
-
-// 8. Eventos
-function mensagem() {
-    console.log("Botão clicado!");
-}
-
-// 9. Manipulação de dados
 let tarefas = [];
 
-tarefas.push("Estudar JavaScript");
-tarefas.push("Fazer exercícios");
+function adicionarTarefa() {
+    let nome = prompt("Digite o nome da tarefa:");
 
-tarefas.forEach(tarefa => {
-    console.log(tarefa);
-});
+    if (nome === null || nome.trim() === "") {
+        alert("Digite uma tarefa válida!");
+        return;
+    }
 
-// 10. Remover elemento
-tarefas.pop();
+    tarefas.push({
+        id: Date.now(),
+        nome: nome,
+        concluida: false
+    });
 
-console.log(tarefas);
+    alert("Tarefa adicionada com sucesso!");
+}
+
+function listarTarefas() {
+    if (tarefas.length === 0) {
+        alert("Nenhuma tarefa cadastrada!");
+        return;
+    }
+
+    let lista = "=== MINHAS TAREFAS ===\n";
+
+    tarefas.forEach((tarefa, index) => {
+        lista += `${index + 1} - ${tarefa.nome} | `;
+        lista += tarefa.concluida ? "Concluída\n" : "Pendente\n";
+    });
+
+    alert(lista);
+}
+
+function concluirTarefa() {
+    let numero = Number(prompt("Digite o número da tarefa:"));
+    let tarefa = tarefas[numero - 1];
+
+    if (tarefa) {
+        tarefa.concluida = !tarefa.concluida;
+        alert("Status da tarefa atualizado!");
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
+
+function editarTarefa() {
+    let numero = Number(prompt("Digite o número da tarefa:"));
+    let tarefa = tarefas[numero - 1];
+
+    if (tarefa) {
+        let novoNome = prompt("Digite o novo nome:");
+
+        if (novoNome && novoNome.trim() !== "") {
+            tarefa.nome = novoNome;
+            alert("Tarefa editada com sucesso!");
+        }
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
+
+function excluirTarefa() {
+    let numero = Number(prompt("Digite o número da tarefa:"));
+
+    if (numero >= 1 && numero <= tarefas.length) {
+        tarefas.splice(numero - 1, 1);
+        alert("Tarefa excluída!");
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
+
+function menu() {
+    let opcao;
+
+    do {
+        opcao = prompt(
+            "=== GERENCIADOR DE TAREFAS ===\n\n" +
+            "1 - Adicionar tarefa\n" +
+            "2 - Listar tarefas\n" +
+            "3 - Concluir/Retomar tarefa\n" +
+            "4 - Editar tarefa\n" +
+            "5 - Excluir tarefa\n" +
+            "0 - Sair"
+        );
+
+        switch (opcao) {
+            case "1":
+                adicionarTarefa();
+                break;
+
+            case "2":
+                listarTarefas();
+                break;
+
+            case "3":
+                concluirTarefa();
+                break;
+
+            case "4":
+                editarTarefa();
+                break;
+
+            case "5":
+                excluirTarefa();
+                break;
+
+            case "0":
+                alert("Sistema encerrado!");
+                break;
+
+            default:
+                alert("Opção inválida!");
+        }
+
+    } while (opcao !== "0");
+}
+
+menu();
