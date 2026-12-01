@@ -1,99 +1,80 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const botoes = document.querySelectorAll('button');
+const themeToggleBtn = document.getElementById('theme-toggle');
+const body = document.body;
 
-    botoes.forEach((botao) => {
-        const texto = botao.textContent.trim();
+if (themeToggleBtn) {
+  if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark-mode');
+    themeToggleBtn.textContent = '☀️ Modo Claro';
+  }
 
-        if (texto === 'Publicar') {
-            botao.addEventListener('click', () => {
-                const caixaNova = document.querySelector('.new-post');
-                const textoPost = caixaNova.querySelector('span').textContent.trim();
+  themeToggleBtn.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
 
-                const novoPost = document.createElement('article');
-                novoPost.className = 'post';
-                novoPost.innerHTML = `
-                    <div class="post-header">
-                        <div class="avatar">P</div>
-                        <div>
-                            <strong>Pedro</strong>
-                            <span>Agora mesmo</span>
-                        </div>  
-                    </div>
-                    <div class="post-text">${textoPost}</div>
-                    <div class="post-actions">
-                        <button>Curtir</button>
-                        <button>Comentar</button>
-                    </div>
-                `;
+    if (body.classList.contains('dark-mode')) {
+      themeToggleBtn.textContent = '☀️ Modo Claro';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      themeToggleBtn.textContent = '🌙 Modo Escuro';
+      localStorage.setItem('theme', 'light');
+    }
+  });
+}
 
-                caixaNova.insertAdjacentElement('afterend', novoPost);
-                ativarBotoesPost(novoPost);
-            });
-        }
-    });
+document.querySelectorAll('.like-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('liked');
+    const postFooter = btn.closest('.post-footer');
+    const countSpan = postFooter.querySelector('.likes-count');
+    let count = parseInt(countSpan.textContent);
 
-    document.querySelectorAll('.post').forEach(ativarBotoesPost);
+    if (btn.classList.contains('liked')) {
+      countSpan.textContent = count + 1;
+    } else {
+      countSpan.textContent = count - 1;
+    }
+  });
 });
 
-function ativarBotoesPost(post) {
-    const botoesPost = post.querySelectorAll('.post-actions button');
+document.querySelectorAll('.save-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('saved');
+  });
+});
 
-    botoesPost.forEach((btn) => {
-        const acao = btn.textContent.trim();
+document.querySelectorAll('.follow-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('following');
+    btn.textContent = btn.classList.contains('following') ? 'Seguindo' : 'Seguir';
+  });
+});
 
-        if (acao.includes('Curtir')) {
-            btn.addEventListener('click', () => {
-                if (btn.textContent.includes('Curtido')) {
-                    btn.textContent = 'Curtir';
-                    btn.style.backgroundColor = 'rgb(25, 97, 204)';
-                } else {
-                    btn.textContent = 'Curtido ❤️';
-                    btn.style.backgroundColor = '#00a859';
-                }
-            });
-        }
+document.querySelectorAll('.comment-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const postFooter = btn.closest('.post-footer');
+    const input = postFooter.querySelector('.comment-form input');
+    if (input) input.focus();
+  });
+});
 
-        if (acao.includes('Comentar')) {
-            btn.addEventListener('click', () => {
-                if (post.querySelector('.caixa-comentario')) return;
+document.querySelectorAll('.comment-form').forEach(form => {
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = form.querySelector('input');
+    const commentText = input.value.trim();
 
-                const box = document.createElement('div');
-                box.className = 'caixa-comentario';
-                box.style.marginTop = '12px';
-                box.style.display = 'flex';
-                box.style.gap = '8px';
+    if (commentText !== '') {
+      const commentsList = form.closest('.post-footer').querySelector('.comments-list');
+      const newComment = document.createElement('p');
+      newComment.innerHTML = `<strong>Você:</strong> ${commentText}`;
+      commentsList.appendChild(newComment);
+      input.value = '';
+    }
+  });
+});
 
-                const campo = document.createElement('input');
-                campo.type = 'text';
-                campo.placeholder = 'Escreva seu comentário...';
-                campo.style.flex = '1';
-                campo.style.padding = '8px';
-                campo.style.borderRadius = '5px';
-                campo.style.border = 'none';
-
-                const btnEnviar = document.createElement('button');
-                btnEnviar.textContent = 'Enviar';
-
-                btnEnviar.addEventListener('click', () => {
-                    if (campo.value.trim() !== '') {
-                        const item = document.createElement('div');
-                        item.style.marginTop = '10px';
-                        item.style.padding = '10px';
-                        item.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                        item.style.borderRadius = '6px';
-                        item.style.fontSize = '14px';
-                        item.innerHTML = `<strong>Pedro:</strong> ${campo.value}`;
-
-                        post.appendChild(item);
-                        box.remove();
-                    }
-                });
-
-                box.appendChild(campo);
-                box.appendChild(btnEnviar);
-                post.appendChild(box);
-                campo.focus();
-            });
-        }
-    });
-}
+document.querySelectorAll('.share-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(window.location.href);
+    alert('Link da publicação copiado!');
+  });
+});
