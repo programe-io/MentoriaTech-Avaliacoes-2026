@@ -1,167 +1,173 @@
 
 let produtos = [];
-let opcao;
 
-do {
-    opcao = Number(prompt(
-        "===== SISTEMA DE ESTOQUE =====\n\n" +
-        "1 - Cadastrar produto\n" +
-        "2 - Listar produtos\n" +
-        "3 - Consultar produto\n" +
-        "4 - Adicionar estoque\n" +
-        "5 - Retirar estoque\n" +
-        "6 - Excluir produto\n" +
-        "7 - Relatório do estoque\n" +
-        "0 - Sair\n\n" +
-        "Escolha uma opção:"
-    ));
+function cadastrarProduto() {
 
-    switch (opcao) {
+    let nome = document.getElementById("nome").value.trim();
 
-        case 1:
-            let nome = prompt("Digite o nome do produto:");
-            let codigo = Number(prompt("Digite o código do produto:"));
-            let quantidade = Number(prompt("Digite a quantidade inicial:"));
-            let preco = Number(prompt("Digite o preço do produto:"));
+    let quantidade = Number(
+        document.getElementById("quantidade").value
+    );
 
-            if (!nome || !Number.isInteger(codigo) || codigo <= 0 ||
-                !Number.isInteger(quantidade) || quantidade < 0 ||
-                isNaN(preco) || preco < 0) {
-                alert("Dados inválidos! Verifique as informações.");
-                break;
-            }
+    let preco = Number(
+        document.getElementById("preco").value
+    );
 
-            let existe = produtos.find(p => p.codigo === codigo);
+    if (nome === "" || 
+        document.getElementById("quantidade").value === "" ||
+        document.getElementById("preco").value === "") {
 
-            if (existe) {
-                alert("Já existe um produto com esse código!");
-            } else {
-                produtos.push({
-                    nome: nome,
-                    codigo: codigo,
-                    quantidade: quantidade,
-                    preco: preco
-                });
-
-                alert("Produto cadastrado com sucesso!");
-            }
-            break;
-
-        case 2:
-            if (produtos.length === 0) {
-                alert("Nenhum produto cadastrado!");
-            } else {
-                let lista = "===== LISTA DE PRODUTOS =====\n\n";
-
-                produtos.forEach(produto => {
-                    lista +=
-                        "Nome: " + produto.nome + "\n" +
-                        "Código: " + produto.codigo + "\n" +
-                        "Quantidade: " + produto.quantidade + "\n" +
-                        "Preço: R$ " + produto.preco.toFixed(2) + "\n\n";
-                });
-
-                alert(lista);
-            }
-            break;
-
-        case 3:
-            let busca = Number(prompt("Digite o código do produto:"));
-
-            let encontrado = produtos.find(p => p.codigo === busca);
-
-            if (encontrado) {
-                alert(
-                    "Produto encontrado!\n\n" +
-                    "Nome: " + encontrado.nome + "\n" +
-                    "Código: " + encontrado.codigo + "\n" +
-                    "Quantidade: " + encontrado.quantidade + "\n" +
-                    "Preço: R$ " + encontrado.preco.toFixed(2)
-                );
-            } else {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 4:
-            let codigoEntrada = Number(prompt("Código do produto:"));
-
-            let produtoEntrada = produtos.find(p => p.codigo === codigoEntrada);
-
-            if (produtoEntrada) {
-                let entrada = Number(prompt("Quantidade para adicionar:"));
-
-                if (Number.isInteger(entrada) && entrada > 0) {
-                    produtoEntrada.quantidade += entrada;
-                    alert("Estoque atualizado com sucesso!");
-                } else {
-                    alert("Quantidade inválida!");
-                }
-            } else {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 5:
-            let codigoSaida = Number(prompt("Código do produto:"));
-
-            let produtoSaida = produtos.find(p => p.codigo === codigoSaida);
-
-            if (produtoSaida) {
-                let saida = Number(prompt("Quantidade para retirar:"));
-
-                if (Number.isInteger(saida) && saida > 0) {
-                    if (saida <= produtoSaida.quantidade) {
-                        produtoSaida.quantidade -= saida;
-                        alert("Saída realizada com sucesso!");
-                    } else {
-                        alert("Estoque insuficiente!");
-                    }
-                } else {
-                    alert("Quantidade inválida!");
-                }
-            } else {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 6:
-            let codigoExcluir = Number(prompt("Código do produto para excluir:"));
-
-            let indice = produtos.findIndex(p => p.codigo === codigoExcluir);
-
-            if (indice !== -1) {
-                produtos.splice(indice, 1);
-                alert("Produto excluído com sucesso!");
-            } else {
-                alert("Produto não encontrado!");
-            }
-            break;
-
-        case 7:
-            let totalProdutos = produtos.length;
-            let totalUnidades = 0;
-            let valorTotal = 0;
-
-            produtos.forEach(produto => {
-                totalUnidades += produto.quantidade;
-                valorTotal += produto.quantidade * produto.preco;
-            });
-
-            alert(
-                "===== RELATÓRIO DO ESTOQUE =====\n\n" +
-                "Tipos de produtos: " + totalProdutos + "\n" +
-                "Total de unidades: " + totalUnidades + "\n" +
-                "Valor total do estoque: R$ " + valorTotal.toFixed(2)
-            );
-            break;
-
-        case 0:
-            alert("Sistema encerrado. Obrigado!");
-            break;
-
-        default:
-            alert("Opção inválida! Tente novamente.");
+        alert("Preencha todos os campos!");
+        return;
     }
 
-} while (opcao !== 0);
+    if (!Number.isInteger(quantidade) || quantidade < 0 ||
+        !Number.isFinite(preco) || preco < 0) {
+
+        alert("Informe uma quantidade inteira e valores válidos!");
+        return;
+    }
+
+    let produtoExistente = produtos.find(
+        produto => produto.nome.toLowerCase() === nome.toLowerCase()
+    );
+
+    if (produtoExistente) {
+        alert("Esse produto já está cadastrado!");
+        return;
+    }
+
+    let produto = {
+        nome: nome,
+        quantidade: quantidade,
+        preco: preco
+    };
+
+    produtos.push(produto);
+
+    alert("Produto cadastrado com sucesso!");
+
+    document.getElementById("nome").value = "";
+    document.getElementById("quantidade").value = "";
+    document.getElementById("preco").value = "";
+
+    mostrarProdutos();
+}
+
+function mostrarProdutos() {
+
+    let lista = document.getElementById("listaProdutos");
+
+    let pesquisa = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    lista.innerHTML = "";
+
+    produtos.forEach((produto, index) => {
+
+        if (produto.nome.toLowerCase().includes(pesquisa)) {
+
+            let linha = document.createElement("tr");
+
+            linha.innerHTML = `
+                <td>${produto.nome}</td>
+                <td>${produto.quantidade}</td>
+                <td>R$ ${produto.preco.toFixed(2)}</td>
+                <td>
+                    <button onclick="adicionarQuantidade(${index})">
+                        +
+                    </button>
+
+                    <button onclick="retirarQuantidade(${index})">
+                        -
+                    </button>
+
+                    <button class="excluir"
+                        onclick="excluirProduto(${index})">
+                        Excluir
+                    </button>
+                </td>
+            `;
+
+            lista.appendChild(linha);
+        }
+    });
+
+    atualizarResumo();
+}
+
+function adicionarQuantidade(index) {
+
+    let quantidade = Number(
+        prompt("Quantas unidades deseja adicionar?")
+    );
+
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        alert("Digite uma quantidade inteira maior que zero!");
+        return;
+    }
+
+    produtos[index].quantidade += quantidade;
+
+    mostrarProdutos();
+}
+
+function retirarQuantidade(index) {
+
+    let quantidade = Number(
+        prompt("Quantas unidades deseja retirar?")
+    );
+
+    if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        alert("Digite uma quantidade inteira maior que zero!");
+        return;
+    }
+
+    if (quantidade > produtos[index].quantidade) {
+        alert("Estoque insuficiente!");
+        return;
+    }
+
+    produtos[index].quantidade -= quantidade;
+
+    mostrarProdutos();
+}
+
+function excluirProduto(index) {
+
+    let confirmar = confirm(
+        "Deseja excluir este produto?"
+    );
+
+    if (confirmar) {
+        produtos.splice(index, 1);
+        mostrarProdutos();
+    }
+}
+
+function atualizarResumo() {
+
+    let totalProdutos = produtos.length;
+
+    let totalQuantidade = 0;
+    let valorTotal = 0;
+
+    produtos.forEach(produto => {
+
+        totalQuantidade += produto.quantidade;
+
+        valorTotal += produto.quantidade * produto.preco;
+
+    });
+
+    document.getElementById("totalProdutos").textContent =
+        totalProdutos;
+
+    document.getElementById("totalQuantidade").textContent =
+        totalQuantidade;
+
+    document.getElementById("valorTotal").textContent =
+        valorTotal.toFixed(2);
+}
+
+mostrarProdutos();
