@@ -1,63 +1,35 @@
-let contadorCodigo = 0;
 
-let tarefas = [
-    {
-        id: gerarCodigo(),
-        titulo: "Forsaken",
-        concluida: false
-    },
-    {
-        id: gerarCodigo(),
-        titulo: "Minecraft",
-        concluida: true
-    }
-];
+const formulario = document.getElementById("formAnamnese");
 
-function gerarCodigo() {
-    return ++contadorCodigo;
-}
+formulario.addEventListener("submit", function(event) {
 
-// Mapeamento dos elementos do DOM
-const formTarefa = document.getElementById("form-tarefa");
-const inputTitulo = document.getElementById("input-titulo");
-const listaTarefas = document.getElementById("lista-tarefas");
+    event.preventDefault();
 
-function render() {
-    listaTarefas.innerHTML = "";
+    // Coletando os dados
+    const nome = document.getElementById("nome").value;
+    const nascimento = document.getElementById("nascimento").value;
+    const telefone = document.getElementById("telefone").value;
+    const sexo = document.getElementById("sexo").value;
+    const doenca = document.getElementById("doenca").value;
+    const alergia = document.getElementById("alergia").value;
+    const medicamentos = document.getElementById("medicamentos").value;
+    const cirurgia = document.getElementById("cirurgia").value;
+    const atividade = document.getElementById("atividade").value;
+    const observacoes = document.getElementById("observacoes").value;
 
-    tarefas.forEach((tarefa) => {
-        const li = document.createElement("li");
+    // Exibindo os resultados
+    document.getElementById("resultado").innerHTML = `
+        <h2>Ficha cadastrada!</h2>
 
-        li.textContent = tarefa.titulo;
-
-        if (tarefa.concluida) {
-            li.classList.add("concluida");
-        }
-
-        listaTarefas.appendChild(li);
-    });
-}
-
-// Adicionar nova tarefa
-formTarefa.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const novoTitulo = inputTitulo.value.trim();
-
-    if (novoTitulo === "") return;
-
-    const novaTarefa = {
-        id: gerarCodigo(),
-        titulo: novoTitulo,
-        concluida: false
-    };
-
-    tarefas.push(novaTarefa);
-
-    inputTitulo.value = "";
-
-    render();
+        <p><strong>Nome:</strong> ${nome}</p>
+        <p><strong>Nascimento:</strong> ${nascimento}</p>
+        <p><strong>Telefone:</strong> ${telefone}</p>
+        <p><strong>Sexo:</strong> ${sexo}</p>
+        <p><strong>Doenças:</strong> ${doenca}</p>
+        <p><strong>Alergias:</strong> ${alergia}</p>
+        <p><strong>Medicamentos:</strong> ${medicamentos}</p>
+        <p><strong>Cirurgias:</strong> ${cirurgia}</p>
+        <p><strong>Atividades físicas:</strong> ${atividade}</p>
+        <p><strong>Observações:</strong> ${observacoes}</p>
+    `;
 });
-
-// Mostrar tarefas
-render();
