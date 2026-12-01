@@ -1,109 +1,183 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Área de Entrega - Avaliações</title>
-    <link rel="stylesheet" href="style.css">
-<link href="style.css" rel="stylesheet"></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
 <body>
+  <pre><code class="language-javascript">
+let estoque = [];
 
-    <a href="index.html" class="voltar">Voltar para o início</a>
+function cadastrarProduto() {
+    let nome = prompt("Nome do produto:");
+    let preco = Number(prompt("Preço do produto:"));
+    let quantidade = Number(prompt("Quantidade em estoque:"));
 
-    <header>
-        <h1>Área de Entrega - Avaliações</h1>
+    if (!nome || preco &lt;= 0 || quantidade &lt; 0) {
+        alert("Dados inválidos!");
+        return;
+    }
 
-        <p>
-            Aqui você envia seus códigos para correção.
-            Revise antes de publicar e garanta que sua avaliação esteja completa.
-        </p>
+    let produto = {
+        id: Date.now(),
+        nome: nome,
+        preco: preco,
+        quantidade: quantidade
+    };
 
-        <p>
-            Finalize seu trabalho, publique seu código e compartilhe sua solução
-            com o professor para ser avaliada.
-        </p>
-    </header>
+    estoque.push(produto);
 
-    <main>
+    alert("Produto cadastrado com sucesso!");
+}
 
-        <section class="editores">
+function listarProdutos() {
+    if (estoque.length === 0) {
+        alert("Estoque vazio!");
+        return;
+    }
 
-            <!-- EDITOR HTML -->
-            <div class="editor" id="editor-html">
-                <div class="editor-topo">
-                    <h2>HTML</h2>
-                    <button onclick="maximizar('editor-html')">
-                        Maximizar
-                    </button>
-                </div>
+    let lista = "=== LISTA DE PRODUTOS ===\n";
 
-                <textarea id="html-code"
-                    placeholder="Digite seu código HTML aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+    estoque.forEach((produto) =&gt; {
+        lista += `
+ID: ${produto.id}
+Nome: ${produto.nome}
+Preço: R$ ${produto.preco.toFixed(2)}
+Quantidade: ${produto.quantidade}
+-------------------------
+`;
+    });
 
-            <!-- EDITOR CSS -->
-            <div class="editor" id="editor-css">
-                <div class="editor-topo">
-                    <h2>CSS</h2>
-                    <button onclick="maximizar('editor-css')">
-                        Maximizar
-                    </button>
-                </div>
+    alert(lista);
+}
 
-                <textarea id="css-code"
-                    placeholder="Digite seu código CSS aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+function entradaEstoque() {
+    let id = Number(prompt("Digite o ID do produto:"));
 
-            <!-- EDITOR JAVASCRIPT -->
-            <div class="editor" id="editor-js">
-                <div class="editor-topo">
-                    <h2>JavaScript</h2>
-                    <button onclick="maximizar('editor-js')">
-                        Maximizar
-                    </button>
-                </div>
+    let produto = estoque.find(p =&gt; p.id === id);
 
-                <textarea id="js-code"
-                    placeholder="Digite seu código JavaScript aqui..."
-                    spellcheck="false"></textarea>
-            </div>
+    if (!produto) {
+        alert("Produto não encontrado!");
+        return;
+    }
 
-        </section>
+    let quantidade = Number(prompt("Quantidade de entrada:"));
 
-        <!-- PRÉ-VISUALIZAÇÃO -->
-        <section class="preview-section">
+    if (quantidade &lt;= 0) {
+        alert("Quantidade inválida!");
+        return;
+    }
 
-            <div class="preview-topo">
-                <h2>Pré-visualização do Código</h2>
+    produto.quantidade += quantidade;
 
-                <button onclick="atualizarPreview()">
-                    Executar código
-                </button>
-            </div>
+    alert("Entrada realizada com sucesso!");
+}
 
-            <iframe id="preview"
-                title="Pré-visualização do código">
-            </iframe>
+function saidaEstoque() {
+    let id = Number(prompt("Digite o ID do produto:"));
 
-        </section>
+    let produto = estoque.find(p =&gt; p.id === id);
 
-        <!-- BOTÕES -->
-        <section class="acoes">
-            <button class="limpar" onclick="limparCodigo()">
-                Limpar códigos
-            </button>
+    if (!produto) {
+        alert("Produto não encontrado!");
+        return;
+    }
 
-            <button class="publicar" onclick="publicarCodigo()">
-                Publicar avaliação
-            </button>
-        </section>
+    let quantidade = Number(prompt("Quantidade de saída:"));
 
-    </main>
+    if (quantidade &lt;= 0 || quantidade &gt; produto.quantidade) {
+        alert("Quantidade inválida ou estoque insuficiente!");
+        return;
+    }
 
-    <script src="script.js"></script>
+    produto.quantidade -= quantidade;
 
-<script src="script.js"></script></body>
+    alert("Saída realizada com sucesso!");
+}
+
+function excluirProduto() {
+    let id = Number(prompt("Digite o ID do produto:"));
+
+    let indice = estoque.findIndex(p =&gt; p.id === id);
+
+    if (indice === -1) {
+        alert("Produto não encontrado!");
+        return;
+    }
+
+    estoque.splice(indice, 1);
+
+    alert("Produto excluído com sucesso!");
+}
+
+function valorTotalEstoque() {
+    let total = estoque.reduce((soma, produto) =&gt; {
+        return soma + produto.preco * produto.quantidade;
+    }, 0);
+
+    alert("Valor total do estoque: R$ " + total.toFixed(2));
+}
+
+function menu() {
+    let opcao;
+
+    do {
+        opcao = prompt(`
+===== SISTEMA DE ESTOQUE =====
+
+1 - Cadastrar produto
+2 - Listar produtos
+3 - Entrada de estoque
+4 - Saída de estoque
+5 - Excluir produto
+6 - Valor total do estoque
+0 - Sair
+
+Escolha uma opção:
+`);
+
+        switch (opcao) {
+            case "1":
+                cadastrarProduto();
+                break;
+
+            case "2":
+                listarProdutos();
+                break;
+
+            case "3":
+                entradaEstoque();
+                break;
+
+            case "4":
+                saidaEstoque();
+                break;
+
+            case "5":
+                excluirProduto();
+                break;
+
+            case "6":
+                valorTotalEstoque();
+                break;
+
+            case "0":
+                alert("Sistema encerrado!");
+                break;
+
+            default:
+                alert("Opção inválida!");
+        }
+
+    } while (opcao !== "0");
+}
+
+menu();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
 </html>
