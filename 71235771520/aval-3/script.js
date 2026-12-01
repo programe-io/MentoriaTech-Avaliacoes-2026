@@ -18,11 +18,9 @@ function calcularIMC() {
 
     resultado.innerHTML = `
         <h3>Resultado do Paciente</h3>
-        <strong>Nome:</strong> ${nome}<br>
-        <strong>Peso:</strong> ${peso} kg<br>
-        <strong>Altura:</strong> ${altura} m<br>
-        <strong>IMC:</strong> ${imc.toFixed(2)}
-        <br><br>
-        Cálculo realizado com sucesso!
+        Nome: ${nome}<br>
+        Peso: ${peso} kg<br>
+        Altura: ${altura} m<br>
+        <strong>IMC: ${imc.toFixed(2)}</strong>
     `;
 }
