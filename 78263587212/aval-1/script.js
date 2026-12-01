@@ -1,25 +1,97 @@
-let curtidas = 0;
+css
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-const botaoCurtir = document.getElementById("like");
-const textoCurtidas = document.getElementById("likes");
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
 
-botaoCurtir.addEventListener("click", function() {
-  curtidas++;
+.container {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
 
-  textoCurtidas.textContent =
-    curtidas + (curtidas === 1 ? " curtida" : " curtidas");
+h1 {
+    color: #333;
+    text-align: center;
+    margin-bottom: 10px;
+}
 
-  botaoCurtir.textContent = "♥ Curtido";
-});
+p {
+    color: #666;
+    text-align: center;
+    margin-bottom: 20px;
+}
 
-document.getElementById("comment").addEventListener("click", function() {
-  const comentario = prompt("Digite seu comentário:");
+.entrada {
+    display: flex;
+    gap: 10px;
+}
 
-  if (comentario && comentario.trim() !== "") {
-    alert("Comentário enviado: " + comentario);
-  }
-});
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
 
-document.getElementById("share").addEventListener("click", function() {
-  alert("Obrigado por compartilhar!");
-});
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4c5fc4;
+}
+
+ul {
+    list-style: none;
+    margin-top: 20px;
+}
+
+li {
+    background: #f1f1f1;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+li.concluida span {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.remover {
+    background: #e74c3c;
+}
+
+.remover:hover {
+    background: #c0392b;
+}
+
+#mensagem {
+    margin-top: 20px;
+    font-size: 14px;
+}
