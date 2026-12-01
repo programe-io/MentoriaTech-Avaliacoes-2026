@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciamento de Tarefas</title>
+    <title>Calculadora de IMC</title>
 
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
+            background-color: #e8eef5;
             text-align: center;
             padding: 20px;
         }
@@ -17,52 +17,46 @@
         .container {
             background-color: white;
             width: 90%;
-            max-width: 600px;
-            margin: auto;
-            padding: 20px;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 25px;
             border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
-        input, select {
+        h1 {
+            color: #1d3557;
+        }
+
+        input {
             width: 90%;
-            padding: 10px;
-            margin: 8px;
+            padding: 12px;
+            margin: 10px 0;
             border: 1px solid #ccc;
             border-radius: 5px;
+            box-sizing: border-box;
         }
 
         button {
-            padding: 10px 15px;
-            margin: 5px;
             background-color: #007bff;
             color: white;
+            padding: 12px 20px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
+            margin: 10px;
         }
 
         button:hover {
             background-color: #0056b3;
         }
 
-        .tarefa {
-            background-color: #e8e8e8;
-            padding: 12px;
-            margin: 10px;
-            border-radius: 5px;
-            text-align: left;
-        }
-
-        .concluida {
-            border-left: 5px solid green;
-        }
-
-        .pendente {
-            border-left: 5px solid orange;
-        }
-
-        h1 {
-            color: #333;
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            display: none;
         }
     </style>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -73,201 +67,95 @@
 
 <div class="container">
 
-    <h1>Gerenciamento de Tarefas</h1>
+    <h1>Calculadora de IMC</h1>
 
-    <h3>Cadastrar Nova Tarefa</h3>
+    <h3>Dados do Paciente</h3>
 
-    <input type="number" id="codigo" placeholder="Código da tarefa">
+    <input type="text" id="nome" placeholder="Nome do paciente">
 
-    <input type="text" id="titulo" placeholder="Título da tarefa">
+    <input type="number" id="peso" placeholder="Peso em KG" step="0.1">
 
-    <select id="prioridade">
-        <option value="">Selecione a prioridade</option>
-        <option value="1">1 - Alta</option>
-        <option value="2">2 - Média</option>
-        <option value="3">3 - Baixa</option>
-    </select>
+    <input type="number" id="altura" placeholder="Altura em metros (ex: 1.70)" step="0.01">
 
     <br>
 
-    <button onclick="cadastrar()">Cadastrar Tarefa</button>
+    <button onclick="calcularIMC()">Calcular IMC</button>
 
-    <hr>
+    <button onclick="limpar()">Limpar</button>
 
-    <h3>Alterar Prioridade</h3>
-
-    <input type="number" id="codigoAlterar" placeholder="Código da tarefa">
-
-    <select id="novaPrioridade">
-        <option value="">Selecione a nova prioridade</option>
-        <option value="1">1 - Alta</option>
-        <option value="2">2 - Média</option>
-        <option value="3">3 - Baixa</option>
-    </select>
-
-    <button onclick="alterarPrioridade()">Alterar Prioridade</button>
-
-    <hr>
-
-    <h3>Marcar Tarefa como Concluída</h3>
-
-    <input type="number" id="codigoConcluir" placeholder="Código da tarefa">
-
-    <button onclick="concluir()">Concluir Tarefa</button>
-
-    <hr>
-
-    <h3>Lista de Tarefas</h3>
-
-    <button onclick="listar()">Listar Tarefas</button>
-
-    <div id="lista"></div>
+    <div id="resultado"></div>
 
 </div>
 
 <script>
 
-    let tarefas = [];
+    function calcularIMC() {
 
-    // CADASTRAR TAREFA
-    function cadastrar() {
+        let nome = document.getElementById("nome").value;
+        let peso = Number(document.getElementById("peso").value);
+        let altura = Number(document.getElementById("altura").value);
 
-        let codigo = Number(document.getElementById("codigo").value);
+        if (nome.trim() === "" || peso <= 0 || altura <= 0 ||
+            document.getElementById("peso").value === "" ||
+            document.getElementById("altura").value === "") {
 
-        let titulo = document.getElementById("titulo").value;
-
-        let prioridade = document.getElementById("prioridade").value;
-
-        if (!Number.isInteger(codigo) || codigo <= 0) {
-            alert("Digite um código válido!");
+            alert("Preencha todos os campos corretamente!");
             return;
         }
 
-        if (titulo.trim().length < 5) {
-            alert("O título deve ter no mínimo 5 caracteres!");
-            return;
+        // Cálculo do IMC
+        let imc = peso / (altura * altura);
+
+        // Classificação do IMC para adultos
+        let classificacao;
+
+        if (imc < 18.5) {
+            classificacao = "Abaixo do peso";
+        }
+        else if (imc < 25) {
+            classificacao = "Peso adequado";
+        }
+        else if (imc < 30) {
+            classificacao = "Sobrepeso";
+        }
+        else if (imc < 35) {
+            classificacao = "Obesidade grau I";
+        }
+        else if (imc < 40) {
+            classificacao = "Obesidade grau II";
+        }
+        else {
+            classificacao = "Obesidade grau III";
         }
 
-        if (!["1", "2", "3"].includes(prioridade)) {
-            alert("Selecione uma prioridade válida!");
-            return;
-        }
+        // Exibir resultado
+        let resultado = document.getElementById("resultado");
 
-        let existe = tarefas.find(t => t.codigo === codigo);
+        resultado.style.display = "block";
 
-        if (existe) {
-            alert("Esse código já está cadastrado!");
-            return;
-        }
+        resultado.innerHTML = `
+            <h3>Resultado do Paciente</h3>
 
-        let tarefa = {
-            codigo: codigo,
-            titulo: titulo.trim(),
-            prioridade: Number(prioridade),
-            concluida: false
-        };
+            <p><strong>Nome:</strong> ${nome}</p>
 
-        tarefas.push(tarefa);
+            <p><strong>Peso:</strong> ${peso} kg</p>
 
-        alert("Tarefa cadastrada com sucesso!");
+            <p><strong>Altura:</strong> ${altura} m</p>
 
-        document.getElementById("codigo").value = "";
-        document.getElementById("titulo").value = "";
-        document.getElementById("prioridade").value = "";
+            <p><strong>IMC:</strong> ${imc.toFixed(2)}</p>
 
-        listar();
+            <p><strong>Classificação:</strong> ${classificacao}</p>
+        `;
     }
 
-    // LISTAR TAREFAS
-    function listar() {
+    function limpar() {
 
-        let lista = document.getElementById("lista");
+        document.getElementById("nome").value = "";
+        document.getElementById("peso").value = "";
+        document.getElementById("altura").value = "";
 
-        lista.innerHTML = "";
-
-        if (tarefas.length === 0) {
-            lista.innerHTML = "<p>Nenhuma tarefa cadastrada.</p>";
-            return;
-        }
-
-        tarefas.forEach(tarefa => {
-
-            lista.innerHTML += `
-                <div class="tarefa ${tarefa.concluida ? 'concluida' : 'pendente'}">
-
-                    <strong>Código:</strong> ${tarefa.codigo}<br>
-
-                    <strong>Título:</strong> ${tarefa.titulo}<br>
-
-                    <strong>Prioridade:</strong> ${tarefa.prioridade}
-                    - ${tarefa.prioridade === 1 ? 'Alta' :
-                        tarefa.prioridade === 2 ? 'Média' : 'Baixa'}<br>
-
-                    <strong>Status:</strong>
-                    ${tarefa.concluida ? 'Concluída' : 'Pendente'}
-
-                </div>
-            `;
-
-        });
+        document.getElementById("resultado").style.display = "none";
     }
-
-    // MARCAR TAREFA COMO CONCLUÍDA
-    function concluir() {
-
-        let codigo = Number(document.getElementById("codigoConcluir").value);
-
-        let tarefa = tarefas.find(t => t.codigo === codigo);
-
-        if (!tarefa) {
-            alert("Tarefa não encontrada!");
-            return;
-        }
-
-        if (tarefa.concluida) {
-            alert("Essa tarefa já está concluída!");
-            return;
-        }
-
-        tarefa.concluida = true;
-
-        alert("Tarefa concluída com sucesso!");
-
-        document.getElementById("codigoConcluir").value = "";
-
-        listar();
-    }
-
-    // ALTERAR PRIORIDADE
-    function alterarPrioridade() {
-
-        let codigo = Number(document.getElementById("codigoAlterar").value);
-
-        let prioridade = document.getElementById("novaPrioridade").value;
-
-        let tarefa = tarefas.find(t => t.codigo === codigo);
-
-        if (!tarefa) {
-            alert("Tarefa não encontrada!");
-            return;
-        }
-
-        if (!["1", "2", "3"].includes(prioridade)) {
-            alert("Selecione uma prioridade válida!");
-            return;
-        }
-
-        tarefa.prioridade = Number(prioridade);
-
-        alert("Prioridade alterada com sucesso!");
-
-        document.getElementById("codigoAlterar").value = "";
-        document.getElementById("novaPrioridade").value = "";
-
-        listar();
-    }
-
-    listar();
 
 </script>
 
