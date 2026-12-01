@@ -1,85 +1,50 @@
 document.addEventListener('DOMContentLoaded', () => {
-      const formPost = document.getElementById('form-post');
-        const textoPost = document.getElementById('texto-post');
-          const listaPosts = document.getElementById('lista-posts');
-            const contadorCaracteres = document.getElementById('contador-caracteres');
-              const LIMITE_CARACTERES = 280;
+        const btnMenu = document.getElementById('btn-menu');
+            const btnAddStory = document.getElementById('btn-add-story');
+                const storiesContainer = document.getElementById('stories-container');
 
-                // Atualiza contador de caracteres em tempo real
-                  textoPost.addEventListener('input', () => {
-                      const restantes = LIMITE_CARACTERES - textoPost.value.length;
-                          contadorCaracteres.textContent = restantes;
-                              contadorCaracteres.style.color = restantes < 20 ? '#e0245e' : '#65676b';
-                                });
+                    // Ação simples no botão de menu do cabeçalho
+                        btnMenu.addEventListener('click', () => {
+                                alert('Menu do Clone Instagram clicado!');
+                                    });
 
-                                  // Publicar novo post
-                                    formPost.addEventListener('submit', (evento) => {
-                                        evento.preventDefault();
+                                        // Função para marcar o story como "visto" (troca o gradiente colorido por borda cinza)
+                                            function configurarCliqueStory(elemento) {
+                                                    elemento.addEventListener('click', () => {
+                                                                const bordaGradiente = elemento.querySelector('div');
+                                                                            if (bordaGradiente.classList.contains('bg-gradient-to-br')) {
+                                                                                            bordaGradiente.classList.remove('bg-gradient-to-br', 'from-pink-500', 'via-red-500', 'to-yellow-500');
+                                                                                                            bordaGradiente.classList.add('bg-gray-300');
+                                                                                                                        }
+                                                                                                                                });
+                                                                                                                                    }
 
-                                            const conteudo = textoPost.value.trim();
-                                                if (!conteudo || conteudo.length > LIMITE_CARACTERES) return;
+                                                                                                                                        // Aplica o evento nos stories já existentes
+                                                                                                                                            document.querySelectorAll('.story-item').forEach(configurarCliqueStory);
 
-                                                    const novoPost = criarElementoPost('Você', conteudo);
-                                                        listaPosts.prepend(novoPost); // Insere no topo do feed
+                                                                                                                                                // Simula a adição de um novo story ao clicar no botão "+"
+                                                                                                                                                    btnAddStory.addEventListener('click', () => {
+                                                                                                                                                            const nomeUsuario = prompt('Digite o nome para o novo story de teste:');
+                                                                                                                                                                    
+                                                                                                                                                                            if (nomeUsuario && nomeUsuario.trim() !== '') {
+                                                                                                                                                                                        const novoStory = document.createElement('div');
+                                                                                                                                                                                                    novoStory.className = 'story-item flex flex-col items-center flex-shrink-0 cursor-pointer';
+                                                                                                                                                                                                                novoStory.innerHTML = `
+                                                                                                                                                                                                                                <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-br from-pink-500 via-red-500 to-yellow-500">
+                                                                                                                                                                                                                                                    <div class="w-full h-full rounded-full bg-white p-0.5">
+                                                                                                                                                                                                                                                                            <img src="https://unsplash.com" 
+                                                                                                                                                                                                                                                                                                         alt="Foto de ${nomeUsuario}" 
+                                                                                                                                                                                                                                                                                                                                      class="w-full h-full object-cover rounded-full">
+                                                                                                                                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                                                                                                                                                                          <span class="text-xs mt-1 w-16 text-center truncate">${nomeUsuario}</span>
+                                                                                                                                                                                                                                                                                                                                                                                                      `;
 
-                                                            // Limpa o campo e reseta o contador
-                                                                textoPost.value = '';
-                                                                    contadorCaracteres.textContent = LIMITE_CARACTERES;
-                                                                      });
-
-                                                                        // Função para montar o HTML seguro de uma nova postagem
-                                                                          function criarElementoPost(autor, texto) {
-                                                                              const article = document.createElement('article');
-                                                                                  article.classList.add('post-card');
-
-                                                                                      article.innerHTML = `
-                                                                                            <header class="post-cabecalho">
-                                                                                                    <img src="https://ui-avatars.com{encodeURIComponent(autor)}&background=0D8ABC&color=fff" alt="Avatar de ${autor}" class="avatar">
-                                                                                                            <div class="post-info-autor">
-                                                                                                                      <h2>${autor}</h2>
-                                                                                                                                <time>Agora mesmo</time>
-                                                                                                                                        </div>
-                                                                                                                                              </header>
-                                                                                                                                                    <div class="post-conteudo">
-                                                                                                                                                            <p></p>
-                                                                                                                                                                  </div>
-                                                                                                                                                                        <footer class="post-rodape">
-                                                                                                                                                                                <button type="button" class="btn-interacao btn-curtir" aria-pressed="false">
-                                                                                                                                                                                          ❤️ <span class="contador-likes">0</span> Curtir
-                                                                                                                                                                                                  </button>
-                                                                                                                                                                                                          <button type="button" class="btn-interacao btn-comentar">
-                                                                                                                                                                                                                    💬 Comentar
-                                                                                                                                                                                                                            </button>
-                                                                                                                                                                                                                                  </footer>
-                                                                                                                                                                                                                                      `;
-
-                                                                                                                                                                                                                                          // Usa textContent para evitar injeção de HTML malicioso (XSS)
-                                                                                                                                                                                                                                              article.querySelector('.post-conteudo p').textContent = texto;
-
-                                                                                                                                                                                                                                                  return article;
-                                                                                                                                                                                                                                                    }
-
-                                                                                                                                                                                                                                                      // Delegação de eventos para curtir postagens (existentes e novas)
-                                                                                                                                                                                                                                                        listaPosts.addEventListener('click', (evento) => {
-                                                                                                                                                                                                                                                            const btnCurtir = evento.target.closest('.btn-curtir');
-                                                                                                                                                                                                                                                                if (!btnCurtir) return;
-
-                                                                                                                                                                                                                                                                    const spanContador = btnCurtir.querySelector('.contador-likes');
-                                                                                                                                                                                                                                                                        let likes = parseInt(spanContador.textContent, 10);
-                                                                                                                                                                                                                                                                            const jaCurtiu = btnCurtir.classList.contains('curtido');
-
-                                                                                                                                                                                                                                                                                if (jaCurtiu) {
-                                                                                                                                                                                                                                                                                      likes--;
-                                                                                                                                                                                                                                                                                            btnCurtir.classList.remove('curtido');
-                                                                                                                                                                                                                                                                                                  btnCurtir.setAttribute('aria-pressed', 'false');
-                                                                                                                                                                                                                                                                                                      } else {
-                                                                                                                                                                                                                                                                                                            likes++;
-                                                                                                                                                                                                                                                                                                                  btnCurtir.classList.add('curtido');
-                                                                                                                                                                                                                                                                                                                        btnCurtir.setAttribute('aria-pressed', 'true');
-                                                                                                                                                                                                                                                                                                                            }
-
-                                                                                                                                                                                                                                                                                                                                spanContador.textContent = likes;
-                                                                                                                                                                                                                                                                                                                                  });
-                                                                                                                                                                                                                                                                                                                                  });
-                                                                                                                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                                                                                                                                                                                                  // Insere logo após o botão de adicionar story
+                                                                                                                                                                                                                                                                                                                                                                                                                              btnAddStory.insertAdjacentElement('afterend', novoStory);
+                                                                                                                                                                                                                                                                                                                                                                                                                                          configurarCliqueStory(novoStory);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      
 })
