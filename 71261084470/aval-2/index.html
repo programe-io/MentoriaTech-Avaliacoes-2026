@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow - Gerenciador de Tarefas</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="app">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+
+            <div>
+                <h2>Task<span>Flow</span></h2>
+                <small>GESTÃO DE TAREFAS</small>
+            </div>
+        </div>
+
+        <p class="menu-title">MENU PRINCIPAL</p>
+
+        <nav class="navigation">
+
+            <a href="#dashboard" class="menu-item active">
+                <span>▦</span>
+                Visão geral
+            </a>
+
+            <a href="#cadastro" class="menu-item">
+                <span>＋</span>
+                Nova tarefa
+            </a>
+
+            <a href="#tarefas" class="menu-item">
+                <span>☷</span>
+                Minhas tarefas
+            </a>
+
+            <a href="#tarefas" class="menu-item" onclick="setQuickFilter('pending')">
+                <span>◷</span>
+                Pendentes
+            </a>
+
+            <a href="#tarefas" class="menu-item" onclick="setQuickFilter('completed')">
+                <span>✓</span>
+                Concluídas
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="tip-card">
+                <div class="tip-icon">💡</div>
+
+                <strong>Dica de produtividade</strong>
+
+                <p>
+                    Organize suas tarefas por prioridade e
+                    concentre-se primeiro no que é mais importante.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">U</div>
+
+                <div>
+                    <strong>Meu espaço</strong>
+                    <small>Administrador</small>
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="main-content">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">Painel / Gerenciador</p>
+
+                <h1>Gerenciador de tarefas</h1>
+
+                <p class="subtitle">
+                    Organize suas atividades e acompanhe seu progresso.
+                </p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div class="date-box">
+                    <span>📅</span>
+                    <span id="currentDate"></span>
+                </div>
+
+                <button class="primary-button" onclick="scrollToForm()">
+                    ＋ Nova tarefa
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- DASHBOARD -->
+
+        <section class="stats-grid" id="dashboard">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon blue">☷</div>
+                    <span class="stat-label">TOTAL</span>
+                </div>
+
+                <h2 id="totalTasks">0</h2>
+
+                <p>Tarefas cadastradas</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon orange">◷</div>
+                    <span class="stat-label">PENDENTES</span>
+                </div>
+
+                <h2 id="pendingTasks">0</h2>
+
+                <p>Tarefas em andamento</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon green">✓</div>
+                    <span class="stat-label">CONCLUÍDAS</span>
+                </div>
+
+                <h2 id="completedTasks">0</h2>
+
+                <p>Tarefas finalizadas</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon purple">⚡</div>
+                    <span class="stat-label">PRIORIDADE ALTA</span>
+                </div>
+
+                <h2 id="highPriority">0</h2>
+
+                <p>Tarefas de alta prioridade pendentes</p>
+
+            </div>
+
+        </section>
+
+        <!-- PROGRESSO -->
+
+        <section class="progress-card">
+
+            <div class="progress-info">
+
+                <div>
+                    <span class="section-tag">SEU DESEMPENHO</span>
+                    <h2>Progresso geral</h2>
+                    <p>Acompanhe a conclusão das suas atividades.</p>
+                </div>
+
+                <div class="progress-percentage" id="progressPercentage">
+                    0%
+                </div>
+
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="progress-footer">
+                <span id="progressText">Nenhuma tarefa concluída</span>
+                <span id="progressCount">0 de 0 tarefas</span>
+            </div>
+
+        </section>
+
+        <!-- CADASTRO -->
+
+        <section class="content-card" id="cadastro">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-tag">ORGANIZAÇÃO</span>
+                    <h2>Cadastrar nova tarefa</h2>
+                    <p>Adicione uma atividade à sua lista.</p>
+                </div>
+
+                <div class="heading-icon">＋</div>
+
+            </div>
+
+            <form id="taskForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group title-field">
+
+                        <label for="taskTitle">Título da tarefa</label>
+
+                        <input
+                            type="text"
+                            id="taskTitle"
+                            placeholder="Ex: Estudar JavaScript"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="taskPriority">Prioridade</label>
+
+                        <select id="taskPriority" required>
+
+                            <option value="">Selecione a prioridade</option>
+                            <option value="alta">🔴 Alta</option>
+                            <option value="media">🟡 Média</option>
+                            <option value="baixa">🟢 Baixa</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="taskDate">Prazo</label>
+
+                        <input type="date" id="taskDate">
+
+                    </div>
+
+                </div>
+
+                <div class="form-group description-group">
+
+                    <label for="taskDescription">Descrição (opcional)</label>
+
+                    <textarea
+                        id="taskDescription"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Adicione detalhes sobre esta tarefa..."
+                    ></textarea>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="reset" class="secondary-button">
+                        Limpar campos
+                    </button>
+
+                    <button type="submit" class="primary-button" id="submitButton">
+                        ＋ Cadastrar tarefa
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- LISTA DE TAREFAS -->
+
+        <section class="content-card tasks-card" id="tarefas">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-tag">SEU PLANEJAMENTO</span>
+                    <h2>Minhas tarefas</h2>
+                    <p>Gerencie suas atividades cadastradas.</p>
+                </div>
+
+                <span class="task-counter" id="taskCounter">
+                    0 tarefas
+                </span>
+
+            </div>
+
+            <!-- PESQUISA E FILTROS -->
+
+            <div class="table-controls">
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Pesquisar tarefa..."
+                    >
+                </div>
+
+                <select id="statusFilter">
+                    <option value="all">Todos os status</option>
+                    <option value="pending">Pendentes</option>
+                    <option value="completed">Concluídas</option>
+                </select>
+
+                <select id="priorityFilter">
+                    <option value="all">Todas as prioridades</option>
+                    <option value="alta">Alta prioridade</option>
+                    <option value="media">Média prioridade</option>
+                    <option value="baixa">Baixa prioridade</option>
+                </select>
+
+            </div>
+
+            <!-- TABELA -->
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>CÓDIGO</th>
+                            <th>TAREFA</th>
+                            <th>PRIORIDADE</th>
+                            <th>PRAZO</th>
+                            <th>STATUS</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="taskTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <!-- ESTADO VAZIO -->
+
+            <div class="empty-state" id="emptyState">
+
+                <div class="empty-icon">📝</div>
+
+                <h3>Nenhuma tarefa encontrada</h3>
+
+                <p>
+                    Cadastre uma nova tarefa ou altere os filtros
+                    para visualizar suas atividades.
+                </p>
+
+            </div>
+
+            <div class="table-footer">
+
+                <span id="tableInfo">Exibindo 0 tarefas</span>
+
+                <span>Salvamento automático ✓</span>
+
+            </div>
+
+        </section>
+
+        <!-- RODAPÉ -->
+
+        <footer>
+            <span>© 2026 TaskFlow - Gerenciador de Tarefas</span>
+            <span>Organize seu tempo. Alcance seus objetivos.</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- MODAL DE EDIÇÃO -->
+
+<div class="modal-overlay" id="editModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="section-tag">ATUALIZAÇÃO</span>
+                <h2>Editar tarefa</h2>
+            </div>
+
+            <button class="close-button" onclick="closeModal()">
+                ✕
+            </button>
+
+        </div>
+
+        <form id="editForm">
+
+            <input type="hidden" id="editId">
+
+            <div class="form-group">
+
+                <label for="editTitle">Título</label>
+
+                <input
+                    type="text"
+                    id="editTitle"
+                    maxlength="100"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="editDescription">Descrição</label>
+
+                <textarea
+                    id="editDescription"
+                    rows="3"
+                    maxlength="500"
+                ></textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="editPriority">Prioridade</label>
+
+                <select id="editPriority" required>
+                    <option value="alta">Alta</option>
+                    <option value="media">Média</option>
+                    <option value="baixa">Baixa</option>
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="editDate">Prazo</label>
+
+                <input type="date" id="editDate">
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    onclick="closeModal()"
+                >
+                    Cancelar
+                </button>
+
+                <button type="submit" class="primary-button">
+                    Salvar alterações
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- NOTIFICAÇÕES -->
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+
+<script src="script.js"></script></body>
+</html>
