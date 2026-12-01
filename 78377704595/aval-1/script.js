@@ -1,4 +1,3 @@
-
 function adicionarPost() {
 
     let titulo = document.getElementById("titulo").value;
@@ -13,13 +12,13 @@ function adicionarPost() {
     postagem.className = "post";
 
     let novoTitulo = document.createElement("h3");
-    novoTitulo.textContent = "🌸 " + titulo;
+    novoTitulo.textContent = "💙 " + titulo;
 
     let novoConteudo = document.createElement("p");
     novoConteudo.textContent = conteudo;
 
     let data = document.createElement("small");
-    data.textContent = "Publicado agora ✨";
+    data.textContent = "Publicado agora";
 
     postagem.appendChild(novoTitulo);
     postagem.appendChild(novoConteudo);
@@ -30,5 +29,5 @@ function adicionarPost() {
     document.getElementById("titulo").value = "";
     document.getElementById("conteudo").value = "";
 
-    alert("Postagem publicada com sucesso! 💗");
+    alert("Postagem publicada com sucesso!");
 }
