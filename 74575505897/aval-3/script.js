@@ -1,81 +1,130 @@
-let tarefas = [];
 
-function adicionarTarefa(titulo) {
-    let tarefa = {
-        id: Date.now(),
-        titulo: titulo,
-        concluida: false
+let pacientes = [];
+
+function cadastrarPaciente() {
+    let nome = prompt("Nome completo:");
+    let idade = Number(prompt("Idade:"));
+    let telefone = prompt("Telefone:");
+    let endereco = prompt("Endereço:");
+
+    let objetivo = prompt("Qual seu objetivo?");
+    let alergias = prompt("Possui alergias? Quais?");
+    let medicamentos = prompt("Utiliza medicamentos?");
+    let doencas = prompt("Possui alguma doença?");
+    let observacoes = prompt("Observações adicionais:");
+
+    if (!nome || nome.trim() === "") {
+        alert("Nome inválido!");
+        return;
+    }
+
+    let paciente = {
+        nome: nome,
+        idade: idade,
+        telefone: telefone,
+        endereco: endereco,
+        objetivo: objetivo,
+        alergias: alergias,
+        medicamentos: medicamentos,
+        doencas: doencas,
+        observacoes: observacoes
     };
 
-    tarefas.push(tarefa);
-    console.log("Tarefa adicionada!");
+    pacientes.push(paciente);
+
+    alert("Ficha de anamnese cadastrada com sucesso!");
 }
 
-function listarTarefas() {
-    console.log("\n=== GERENCIADOR DE TAREFAS ===");
+function listarPacientes() {
+    if (pacientes.length === 0) {
+        alert("Nenhum paciente cadastrado!");
+        return;
+    }
 
-    tarefas.forEach(tarefa => {
-        console.log(
-            `${tarefa.id} - ${tarefa.titulo} - ${
-                tarefa.concluida ? "Concluída" : "Pendente"
-            }`
-        );
+    let lista = "=== PACIENTES CADASTRADOS ===\n";
+
+    pacientes.forEach((p, i) => {
+        lista += `${i + 1} - ${p.nome} | ${p.idade} anos\n`;
     });
+
+    alert(lista);
 }
 
-function concluirTarefa(id) {
-    let tarefa = tarefas.find(t => t.id === id);
+function consultarPaciente() {
+    let nome = prompt("Digite o nome do paciente:");
 
-    if (tarefa) {
-        tarefa.concluida = !tarefa.concluida;
-        console.log("Tarefa atualizada!");
-    } else {
-        console.log("Tarefa não encontrada!");
-    }
-}
-
-function editarTarefa(id, novoTitulo) {
-    let tarefa = tarefas.find(t => t.id === id);
-
-    if (tarefa) {
-        tarefa.titulo = novoTitulo;
-        console.log("Tarefa editada!");
-    } else {
-        console.log("Tarefa não encontrada!");
-    }
-}
-
-function excluirTarefa(id) {
-    tarefas = tarefas.filter(t => t.id !== id);
-    console.log("Tarefa excluída!");
-}
-
-function buscarTarefa(nome) {
-    let resultado = tarefas.filter(t =>
-        t.titulo.toLowerCase().includes(nome.toLowerCase())
+    let paciente = pacientes.find(
+        p => p.nome.toLowerCase() === nome.toLowerCase()
     );
 
-    console.log("Resultado:", resultado);
+    if (paciente) {
+        alert(
+            "=== FICHA DE ANAMNESE ===\n\n" +
+            `Nome: ${paciente.nome}\n` +
+            `Idade: ${paciente.idade}\n` +
+            `Telefone: ${paciente.telefone}\n` +
+            `Endereço: ${paciente.endereco}\n` +
+            `Objetivo: ${paciente.objetivo}\n` +
+            `Alergias: ${paciente.alergias}\n` +
+            `Medicamentos: ${paciente.medicamentos}\n` +
+            `Doenças: ${paciente.doencas}\n` +
+            `Observações: ${paciente.observacoes}`
+        );
+    } else {
+        alert("Paciente não encontrado!");
+    }
 }
 
-// TESTES
+function excluirPaciente() {
+    let numero = Number(prompt("Digite o número do paciente:"));
 
-adicionarTarefa("Estudar JavaScript");
-adicionarTarefa("Fazer atividades");
-adicionarTarefa("Revisar programação");
+    if (numero >= 1 && numero <= pacientes.length) {
+        pacientes.splice(numero - 1, 1);
+        alert("Paciente excluído com sucesso!");
+    } else {
+        alert("Paciente não encontrado!");
+    }
+}
 
-listarTarefas();
+function menu() {
+    let opcao;
 
-let primeiroId = tarefas[0].id;
+    do {
+        opcao = prompt(
+            "=== FICHA DE ANAMNESE ===\n\n" +
+            "1 - Cadastrar paciente\n" +
+            "2 - Listar pacientes\n" +
+            "3 - Consultar ficha\n" +
+            "4 - Excluir paciente\n" +
+            "0 - Sair"
+        );
 
-concluirTarefa(primeiroId);
+        switch (opcao) {
+            case "1":
+                cadastrarPaciente();
+                break;
 
-editarTarefa(primeiroId, "Estudar JavaScript avançado");
+            case "2":
+                listarPacientes();
+                break;
 
-buscarTarefa("JavaScript");
+            case "3":
+                consultarPaciente();
+                break;
 
-listarTarefas();
+            case "4":
+                excluirPaciente();
+                break;
 
-excluirTarefa(tarefas[1].id);
+            case "0":
+                alert("Sistema encerrado!");
+                break;
 
-listarTarefas();
+            default:
+                alert("Opção inválida!");
+        }
+
+    } while (opcao !== "0");
+}
+
+menu();
