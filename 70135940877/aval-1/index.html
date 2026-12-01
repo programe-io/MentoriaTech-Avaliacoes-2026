@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Estoque</title>
+    <title>Gerenciamento de Tarefas</title>
 
     <style>
         body {
@@ -15,7 +15,7 @@
         }
 
         .container {
-            background: white;
+            background-color: white;
             width: 90%;
             max-width: 600px;
             margin: auto;
@@ -23,10 +23,12 @@
             border-radius: 10px;
         }
 
-        input {
+        input, select {
             width: 90%;
             padding: 10px;
             margin: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
         }
 
         button {
@@ -43,11 +45,20 @@
             background-color: #0056b3;
         }
 
-        .produto {
-            background: #e8e8e8;
-            padding: 10px;
+        .tarefa {
+            background-color: #e8e8e8;
+            padding: 12px;
             margin: 10px;
             border-radius: 5px;
+            text-align: left;
+        }
+
+        .concluida {
+            border-left: 5px solid green;
+        }
+
+        .pendente {
+            border-left: 5px solid orange;
         }
 
         h1 {
@@ -62,37 +73,53 @@
 
 <div class="container">
 
-    <h1>Sistema de Estoque</h1>
+    <h1>Gerenciamento de Tarefas</h1>
 
-    <h3>Cadastrar Produto</h3>
+    <h3>Cadastrar Nova Tarefa</h3>
 
-    <input type="number" id="codigo" placeholder="Código do produto">
-    <input type="text" id="descricao" placeholder="Descrição do produto">
-    <input type="number" id="quantidade" placeholder="Quantidade">
-    <input type="number" id="valor" placeholder="Valor do produto" step="0.01">
+    <input type="number" id="codigo" placeholder="Código da tarefa">
+
+    <input type="text" id="titulo" placeholder="Título da tarefa">
+
+    <select id="prioridade">
+        <option value="">Selecione a prioridade</option>
+        <option value="1">1 - Alta</option>
+        <option value="2">2 - Média</option>
+        <option value="3">3 - Baixa</option>
+    </select>
 
     <br>
 
-    <button onclick="cadastrar()">Cadastrar Produto</button>
-    <button onclick="listar()">Listar Produtos</button>
+    <button onclick="cadastrar()">Cadastrar Tarefa</button>
 
     <hr>
 
-    <h3>Alterar Produto</h3>
+    <h3>Alterar Prioridade</h3>
 
-    <input type="number" id="codigoAlterar" placeholder="Código do produto">
+    <input type="number" id="codigoAlterar" placeholder="Código da tarefa">
 
-    <input type="number" id="novoValor" placeholder="Novo valor" step="0.01">
+    <select id="novaPrioridade">
+        <option value="">Selecione a nova prioridade</option>
+        <option value="1">1 - Alta</option>
+        <option value="2">2 - Média</option>
+        <option value="3">3 - Baixa</option>
+    </select>
 
-    <button onclick="alterarValor()">Alterar Valor</button>
-
-    <input type="number" id="novaQuantidade" placeholder="Nova quantidade">
-
-    <button onclick="alterarQuantidade()">Alterar Quantidade</button>
+    <button onclick="alterarPrioridade()">Alterar Prioridade</button>
 
     <hr>
 
-    <h3>Produtos Cadastrados</h3>
+    <h3>Marcar Tarefa como Concluída</h3>
+
+    <input type="number" id="codigoConcluir" placeholder="Código da tarefa">
+
+    <button onclick="concluir()">Concluir Tarefa</button>
+
+    <hr>
+
+    <h3>Lista de Tarefas</h3>
+
+    <button onclick="listar()">Listar Tarefas</button>
 
     <div id="lista"></div>
 
@@ -100,129 +127,142 @@
 
 <script>
 
-    let produtos = [];
+    let tarefas = [];
 
-    // Cadastrar produto
+    // CADASTRAR TAREFA
     function cadastrar() {
 
         let codigo = Number(document.getElementById("codigo").value);
-        let descricao = document.getElementById("descricao").value;
-        let quantidade = Number(document.getElementById("quantidade").value);
-        let valor = Number(document.getElementById("valor").value);
 
-        if (!Number.isInteger(codigo) || codigo <= 0 ||
-            descricao.trim() === "" ||
-            !Number.isInteger(quantidade) || quantidade < 0 ||
-            !Number.isFinite(valor) || valor < 0 ||
-            document.getElementById("valor").value === "") {
+        let titulo = document.getElementById("titulo").value;
 
-            alert("Preencha todos os campos corretamente!");
+        let prioridade = document.getElementById("prioridade").value;
+
+        if (!Number.isInteger(codigo) || codigo <= 0) {
+            alert("Digite um código válido!");
             return;
         }
 
-        let existe = produtos.find(p => p.codigo === codigo);
+        if (titulo.trim().length < 5) {
+            alert("O título deve ter no mínimo 5 caracteres!");
+            return;
+        }
+
+        if (!["1", "2", "3"].includes(prioridade)) {
+            alert("Selecione uma prioridade válida!");
+            return;
+        }
+
+        let existe = tarefas.find(t => t.codigo === codigo);
 
         if (existe) {
             alert("Esse código já está cadastrado!");
             return;
         }
 
-        produtos.push({
+        let tarefa = {
             codigo: codigo,
-            descricao: descricao,
-            quantidade: quantidade,
-            valor: valor
-        });
+            titulo: titulo.trim(),
+            prioridade: Number(prioridade),
+            concluida: false
+        };
 
-        alert("Produto cadastrado com sucesso!");
+        tarefas.push(tarefa);
+
+        alert("Tarefa cadastrada com sucesso!");
 
         document.getElementById("codigo").value = "";
-        document.getElementById("descricao").value = "";
-        document.getElementById("quantidade").value = "";
-        document.getElementById("valor").value = "";
+        document.getElementById("titulo").value = "";
+        document.getElementById("prioridade").value = "";
 
         listar();
     }
 
-    // Listar produtos
+    // LISTAR TAREFAS
     function listar() {
 
         let lista = document.getElementById("lista");
 
         lista.innerHTML = "";
 
-        if (produtos.length === 0) {
-            lista.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+        if (tarefas.length === 0) {
+            lista.innerHTML = "<p>Nenhuma tarefa cadastrada.</p>";
             return;
         }
 
-        produtos.forEach(produto => {
+        tarefas.forEach(tarefa => {
 
             lista.innerHTML += `
-                <div class="produto">
-                    <strong>Código:</strong> ${produto.codigo}<br>
-                    <strong>Descrição:</strong> ${produto.descricao}<br>
-                    <strong>Quantidade:</strong> ${produto.quantidade}<br>
-                    <strong>Valor:</strong> R$ ${produto.valor.toFixed(2)}
+                <div class="tarefa ${tarefa.concluida ? 'concluida' : 'pendente'}">
+
+                    <strong>Código:</strong> ${tarefa.codigo}<br>
+
+                    <strong>Título:</strong> ${tarefa.titulo}<br>
+
+                    <strong>Prioridade:</strong> ${tarefa.prioridade}
+                    - ${tarefa.prioridade === 1 ? 'Alta' :
+                        tarefa.prioridade === 2 ? 'Média' : 'Baixa'}<br>
+
+                    <strong>Status:</strong>
+                    ${tarefa.concluida ? 'Concluída' : 'Pendente'}
+
                 </div>
             `;
 
         });
     }
 
-    // Alterar valor
-    function alterarValor() {
+    // MARCAR TAREFA COMO CONCLUÍDA
+    function concluir() {
 
-        let codigo = Number(document.getElementById("codigoAlterar").value);
-        let novoValor = document.getElementById("novoValor").value;
+        let codigo = Number(document.getElementById("codigoConcluir").value);
 
-        let produto = produtos.find(p => p.codigo === codigo);
+        let tarefa = tarefas.find(t => t.codigo === codigo);
 
-        if (!produto) {
-            alert("Produto não encontrado!");
+        if (!tarefa) {
+            alert("Tarefa não encontrada!");
             return;
         }
 
-        if (novoValor === "" || !Number.isFinite(Number(novoValor)) || Number(novoValor) < 0) {
-            alert("Digite um valor válido!");
+        if (tarefa.concluida) {
+            alert("Essa tarefa já está concluída!");
             return;
         }
 
-        produto.valor = Number(novoValor);
+        tarefa.concluida = true;
 
-        alert("Valor alterado com sucesso!");
+        alert("Tarefa concluída com sucesso!");
 
-        document.getElementById("novoValor").value = "";
+        document.getElementById("codigoConcluir").value = "";
 
         listar();
     }
 
-    // Alterar quantidade
-    function alterarQuantidade() {
+    // ALTERAR PRIORIDADE
+    function alterarPrioridade() {
 
         let codigo = Number(document.getElementById("codigoAlterar").value);
-        let novaQuantidade = document.getElementById("novaQuantidade").value;
 
-        let produto = produtos.find(p => p.codigo === codigo);
+        let prioridade = document.getElementById("novaPrioridade").value;
 
-        if (!produto) {
-            alert("Produto não encontrado!");
+        let tarefa = tarefas.find(t => t.codigo === codigo);
+
+        if (!tarefa) {
+            alert("Tarefa não encontrada!");
             return;
         }
 
-        if (novaQuantidade === "" ||
-            !Number.isInteger(Number(novaQuantidade)) ||
-            Number(novaQuantidade) < 0) {
-
-            alert("Digite uma quantidade válida!");
+        if (!["1", "2", "3"].includes(prioridade)) {
+            alert("Selecione uma prioridade válida!");
             return;
         }
 
-        produto.quantidade = Number(novaQuantidade);
+        tarefa.prioridade = Number(prioridade);
 
-        alert("Quantidade alterada com sucesso!");
+        alert("Prioridade alterada com sucesso!");
 
-        document.getElementById("novaQuantidade").value = "";
+        document.getElementById("codigoAlterar").value = "";
+        document.getElementById("novaPrioridade").value = "";
 
         listar();
     }
