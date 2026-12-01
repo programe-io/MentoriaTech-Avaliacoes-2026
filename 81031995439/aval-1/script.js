@@ -1,13 +1,20 @@
-function mostrarInfo() {
-  const info = document.getElementById("info");
 
-  if (info.classList.contains("show")) {
-    info.classList.remove("show");
-    info.style.display = "none";
-  } else {
-    info.style.display = "block";
-    setTimeout(() => {
-      info.classList.add("show");
-    }, 10);
-  }
+function explorar() {
+    document.getElementById("galeria").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    alert("Bem-vindo à nossa galeria de paisagens!");
 }
+
+const tema = document.getElementById("tema");
+
+tema.addEventListener("click", function() {
+    document.body.classList.toggle("escuro");
+
+    if (document.body.classList.contains("escuro")) {
+        tema.textContent = "☀️";
+    } else {
+        tema.textContent = "🌙";
+    }
+});
