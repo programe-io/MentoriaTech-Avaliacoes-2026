@@ -1,277 +1,2359 @@
-// ==========================================
-// LISTA DOS ALUNOS
-// Para adicionar ou remover alunos, edite aqui.
-// ==========================================
-
-const alunos = [
-    "ANA LORANNY SOARES DA COSTA",
-    "ANTONIO MARTINS COSTA",
-    "CARLOS EMANOEL DE SOUSA MELO",
-    "CARLOS JORDANO GOMES DOS SANTOS",
-    "DENILSON ALEXANDRE DE OLIVEIRA",
-    "DOUGLAS MACIEL PEREIRA BATISTA",
-    "ELLEN LOHANA MACHADO COUTINHO",
-    "FRANCISCO ISAEL LIMA DE OLIVEIRA",
-    "FRANCISCO PABLO SILVA DOS SANTOS",
-    "GIOVANA DE SOUSA WITCEL",
-    "GLEJSON FELIPE DOS SANTOS SANTANA",
-    "ISABELLA SOPHIA VIEIRA DE LIMA",
-    "ISAC SOARES DE ARAUJO",
-    "JOÃO GABRIEL DOS SANTOS SILVA",
-    "JORDANNA SANTANA DE MELO",
-    "LUCAS ALVES FERNANDES",
-    "LUDIMILLA PEREIRA DA PAZ SALES",
-    "MARIA FRANCIELY DOS SANTOS OLIVEIRA",
-    "MARIA GABRIELLY LIMA DA SILVA",
-    "MARIA JÚLIA ALENCAR DO NASCIMENTO",
-    "MARIA JÚLIA BARBOSA MOREIRA",
-    "MARIA MARYANA BRANDÃO SILVA",
-    "MARIA PAULA BEZERRA DE SOUSA",
-    "MARIANA ARAÚJO FERREIRA",
-    "NARA MARCELLY DA CRUZ CASTRO"
-];
-
-// ==========================================
-// DADOS E ARMAZENAMENTO
-// ==========================================
-
-let alunoAtual = null;
-
-let blogs = {};
-
-try {
-    blogs = JSON.parse(localStorage.getItem("blogsDaTurma")) || {};
-} catch (erro) {
-    blogs = {};
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-// ==========================================
-// CRIAR CARTÕES DOS ALUNOS
-// ==========================================
-
-function mostrarAlunos() {
-
-    const lista = document.getElementById("listaAlunos");
-
-    lista.innerHTML = "";
-
-    alunos.forEach(function(nome) {
-
-        const cartao = document.createElement("div");
-        cartao.className = "aluno-card";
-
-        const avatar = document.createElement("div");
-        avatar.className = "avatar";
-
-        avatar.textContent = nome
-            .split(" ")
-            .slice(0, 2)
-            .map(palavra => palavra[0])
-            .join("");
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = nome;
-
-        const link = document.createElement("span");
-        link.textContent = "Acessar blog →";
-
-        cartao.appendChild(avatar);
-        cartao.appendChild(titulo);
-        cartao.appendChild(link);
-
-        cartao.addEventListener("click", function() {
-            abrirBlog(nome);
-        });
-
-        lista.appendChild(cartao);
-    });
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
 }
 
-// ==========================================
-// ABRIR BLOG DO ALUNO
-// ==========================================
-
-function abrirBlog(nome) {
-
-    alunoAtual = nome;
-
-    document.getElementById("paginaInicial").classList.add("oculto");
-    document.getElementById("paginaAluno").classList.remove("oculto");
-
-    document.getElementById("nomeAluno").textContent = nome;
-
-    document.getElementById("avatarAluno").textContent = nome
-        .split(" ")
-        .slice(0, 2)
-        .map(palavra => palavra[0])
-        .join("");
-
-    document.getElementById("tituloPost").value = "";
-    document.getElementById("textoPost").value = "";
-
-    mostrarPublicacoes();
-    window.scrollTo(0, 0);
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
 }
 
-// ==========================================
-// VOLTAR PARA A PÁGINA INICIAL
-// ==========================================
-
-function voltarInicio() {
-
-    alunoAtual = null;
-
-    document.getElementById("paginaAluno").classList.add("oculto");
-    document.getElementById("paginaInicial").classList.remove("oculto");
-
-    window.scrollTo(0, 0);
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
 }
 
-// ==========================================
-// PUBLICAR TEXTO
-// ==========================================
+header p {
+    opacity: 0.9;
+}
 
-function publicar() {
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
 
-    const titulo = document.getElementById("tituloPost").value.trim();
-    const texto = document.getElementById("textoPost").value.trim();
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
 
-    if (!titulo || !texto) {
-        alert("Preencha o título e o conteúdo da publicação!");
-        return;
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
     }
 
-    if (!alunoAtual) return;
-
-    if (!blogs[alunoAtual]) {
-        blogs[alunoAtual] = [];
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
     }
 
-    const novaPublicacao = {
-        titulo: titulo,
-        texto: texto,
-        data: new Date().toLocaleDateString("pt-BR")
-    };
-
-    blogs[alunoAtual].unshift(novaPublicacao);
-
-    salvarBlogs();
-
-    document.getElementById("tituloPost").value = "";
-    document.getElementById("textoPost").value = "";
-
-    mostrarPublicacoes();
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-// ==========================================
-// SALVAR BLOGS NO NAVEGADOR
-// ==========================================
-
-function salvarBlogs() {
-
-    localStorage.setItem(
-        "blogsDaTurma",
-        JSON.stringify(blogs)
-    );
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
 }
 
-// ==========================================
-// MOSTRAR PUBLICAÇÕES DO ALUNO
-// ==========================================
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
 
-function mostrarPublicacoes() {
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
 
-    const lista = document.getElementById("listaPublicacoes");
+header p {
+    opacity: 0.9;
+}
 
-    lista.innerHTML = "";
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
 
-    const publicacoes = blogs[alunoAtual] || [];
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
 
-    if (publicacoes.length === 0) {
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
 
-        const mensagem = document.createElement("p");
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
 
-        mensagem.className = "vazio";
-        mensagem.textContent = "Este aluno ainda não possui publicações.";
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
 
-        lista.appendChild(mensagem);
+/* LISTA DE ALUNOS */
 
-        return;
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
     }
 
-    publicacoes.forEach(function(post, indice) {
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
 
-        const artigo = document.createElement("article");
-        artigo.className = "publicacao";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = post.titulo;
-
-        const data = document.createElement("p");
-        data.className = "data";
-        data.textContent = "Publicado em " + post.data;
-
-        const conteudo = document.createElement("p");
-        conteudo.className = "conteudo";
-        conteudo.textContent = post.texto;
-
-        const botao = document.createElement("button");
-        botao.className = "excluir";
-        botao.textContent = "Excluir publicação";
-
-        botao.addEventListener("click", function() {
-            excluirPublicacao(indice);
-        });
-
-        artigo.appendChild(titulo);
-        artigo.appendChild(data);
-        artigo.appendChild(conteudo);
-        artigo.appendChild(botao);
-
-        lista.appendChild(artigo);
-    });
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-// ==========================================
-// EXCLUIR PUBLICAÇÃO
-// ==========================================
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
 
-function excluirPublicacao(indice) {
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
 
-    if (confirm("Deseja excluir esta publicação?")) {
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
 
-        blogs[alunoAtual].splice(indice, 1);
+header p {
+    opacity: 0.9;
+}
 
-        salvarBlogs();
-        mostrarPublicacoes();
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
+    }
+}* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fa;
+    color: #263445;
+}
+
+header {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+nav {
+    background: #103b7c;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #174ea6;
+    margin-bottom: 20px;
+}
+
+.introducao {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+/* LISTA DE ALUNOS */
+
+.alunos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 40px;
+}
+
+.aluno-card {
+    background: white;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 10px #00000010;
+    transition: 0.2s;
+}
+
+.aluno-card:hover {
+    transform: translateY(-4px);
+    border-color: #174ea6;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #174ea6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.aluno-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.aluno-card span {
+    color: #174ea6;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* BLOG INDIVIDUAL */
+
+.perfil {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.voltar {
+    background: #68778a;
+    margin-bottom: 25px;
+}
+
+.voltar:hover {
+    background: #475569;
+}
+
+.perfil-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.perfil-cabecalho .avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.perfil-cabecalho h2 {
+    margin-bottom: 5px;
+}
+
+.perfil-cabecalho p {
+    color: #777;
+}
+
+/* FORMULÁRIO */
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #174ea6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #0d3678;
+}
+
+/* PUBLICAÇÕES */
+
+.publicacao {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.publicacao h3 {
+    color: #174ea6;
+    margin-bottom: 10px;
+}
+
+.publicacao .data {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.publicacao .conteudo {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.excluir {
+    background: #d93025;
+    margin-top: 18px;
+}
+
+.excluir:hover {
+    background: #a51d15;
+}
+
+.vazio {
+    text-align: center;
+    color: #777;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+footer {
+    background: #174ea6;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+    line-height: 1.8;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 27px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 13px;
+    }
+
+    .perfil-cabecalho {
+        align-items: flex-start;
     }
 }
-
-// ==========================================
-// EVENTOS DOS BOTÕES
-// ==========================================
-
-document.getElementById("botaoVoltar")
-    .addEventListener("click", voltarInicio);
-
-document.getElementById("botaoPublicar")
-    .addEventListener("click", publicar);
-
-document.getElementById("linkInicio")
-    .addEventListener("click", function(evento) {
-        evento.preventDefault();
-        voltarInicio();
-    });
-
-document.getElementById("linkAlunos")
-    .addEventListener("click", function(evento) {
-        evento.preventDefault();
-        voltarInicio();
-        document.getElementById("alunos").scrollIntoView();
-    });
-
-// ==========================================
-// INICIAR O BLOG
-// ==========================================
-
-mostrarAlunos();
