@@ -1,93 +1,150 @@
-const words = ["JAVA", "HTML", "CSS", "JS"];
-const gridSize = 10;
 
-let grid = [];
-let selected = [];
-let foundWords = [];
+// ==============================
+// MENU PARA CELULAR
+// ==============================
 
-function randomLetter() {
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    return letters[Math.floor(Math.random() * letters.length)];
+const menuToggle = document.getElementById("menuToggle");
+const navigation = document.getElementById("navigation");
+
+menuToggle.addEventListener("click", () => {
+
+    const isOpen = navigation.classList.toggle("active");
+
+    menuToggle.setAttribute("aria-expanded", isOpen);
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+
+});
+
+
+// Fechar menu depois de clicar em um link
+
+const menuLinks = document.querySelectorAll(".navigation a");
+
+menuLinks.forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        navigation.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+
+    });
+
+});
+
+
+// ==============================
+// GALERIA DE FOTOGRAFIAS
+// ==============================
+
+const galleryItems = document.querySelectorAll(".gallery-item");
+
+const lightbox = document.getElementById("lightbox");
+
+const lightboxImage = document.getElementById("lightboxImage");
+
+const lightboxClose = document.getElementById("lightboxClose");
+
+
+// Abrir imagem ampliada
+
+galleryItems.forEach(item => {
+
+    item.addEventListener("click", () => {
+
+        const imagePath = item.getAttribute("data-image");
+
+        lightboxImage.src = imagePath;
+
+        lightbox.classList.add("active");
+
+        document.body.style.overflow = "hidden";
+
+    });
+
+});
+
+
+// Fechar imagem
+
+function closeLightbox() {
+
+    lightbox.classList.remove("active");
+
+    lightboxImage.src = "";
+
+    document.body.style.overflow = "";
+
 }
 
-// cria grade vazia
-for (let i = 0; i < gridSize; i++) {
-    grid[i] = [];
-    for (let j = 0; j < gridSize; j++) {
-        grid[i][j] = randomLetter();
+lightboxClose.addEventListener("click", closeLightbox);
+
+
+// Fechar clicando fora da imagem
+
+lightbox.addEventListener("click", event => {
+
+    if (event.target === lightbox) {
+        closeLightbox();
     }
-}
 
-// coloca palavras na horizontal
-function placeWord(word, row, col) {
-    for (let i = 0; i < word.length; i++) {
-        grid[row][col + i] = word[i];
+});
+
+
+// Fechar utilizando a tecla ESC
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeLightbox();
     }
-}
 
-placeWord("JAVA", 0, 0);
-placeWord("HTML", 2, 2);
-placeWord("CSS", 4, 4);
-placeWord("JS", 6, 1);
+});
 
-const game = document.getElementById("game");
 
-function render() {
-    game.innerHTML = "";
+// ==============================
+// ANO AUTOMÁTICO NO RODAPÉ
+// ==============================
 
-    for (let i = 0; i < gridSize; i++) {
-        for (let j = 0; j < gridSize; j++) {
-            const cell = document.createElement("div");
-            cell.classList.add("cell");
-            cell.innerText = grid[i][j];
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
 
-            cell.dataset.row = i;
-            cell.dataset.col = j;
 
-            cell.addEventListener("click", () => selectCell(cell));
+// ==============================
+// ANIMAÇÃO SUAVE AO APARECER
+// ==============================
 
-            game.appendChild(cell);
-        }
-    }
-}
+const animatedElements = document.querySelectorAll(
+    ".info-card, .formation-card, .project-card, .school-grid"
+);
 
-function selectCell(cell) {
-    if (cell.classList.contains("found")) return;
+if ("IntersectionObserver" in window) {
 
-    cell.classList.toggle("selected");
+    const observer = new IntersectionObserver((entries) => {
 
-    selected.push(cell.innerText);
+        entries.forEach(entry => {
 
-    let word = selected.join("");
+            if (entry.isIntersecting) {
 
-    checkWord(word);
-}
+                entry.target.classList.add("visible");
 
-function checkWord(word) {
-    if (words.includes(word)) {
-        alert("🎉 Você encontrou: " + word);
+                observer.unobserve(entry.target);
 
-        foundWords.push(word);
+            }
 
-        document.querySelectorAll(".selected").forEach(c => {
-            c.classList.remove("selected");
-            c.classList.add("found");
         });
 
-        selected = [];
-        updateWords();
-    }
+    }, {
+        threshold: 0.12
+    });
+
+    animatedElements.forEach(element => {
+
+        element.classList.add("animate");
+
+        observer.observe(element);
+
+    });
+
 }
-
-function updateWords() {
-    const div = document.getElementById("words");
-
-    div.innerHTML =
-        "<b>Palavras:</b><br>" +
-        words.map(w =>
-            foundWords.includes(w) ? "✅ " + w : "❌ " + w
-        ).join("<br>");
-}
-
-render();
-updateWords();
