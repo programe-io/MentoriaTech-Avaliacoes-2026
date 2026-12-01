@@ -1,0 +1,66 @@
+
+function calcularIMC() {
+
+    // Receber os dados do paciente
+    let nome = document.getElementById("nome").value;
+    let peso = Number(document.getElementById("peso").value);
+    let altura = Number(document.getElementById("altura").value);
+
+    // Validar os dados
+    if (nome.trim() === "") {
+        alert("Informe o nome do paciente!");
+        return;
+    }
+
+    if (peso <= 0 || !Number.isFinite(peso)) {
+        alert("Informe um peso válido!");
+        return;
+    }
+
+    if (altura <= 0 || !Number.isFinite(altura)) {
+        alert("Informe uma altura válida!");
+        return;
+    }
+
+    // Calcular o IMC
+    let imc = peso / (altura * altura);
+
+    // Classificar o IMC
+    let classificacao;
+
+    if (imc < 18.5) {
+        classificacao = "Abaixo do peso";
+    } 
+    else if (imc < 25) {
+        classificacao = "Peso normal";
+    } 
+    else if (imc < 30) {
+        classificacao = "Sobrepeso";
+    } 
+    else if (imc < 35) {
+        classificacao = "Obesidade grau I";
+    } 
+    else if (imc < 40) {
+        classificacao = "Obesidade grau II";
+    } 
+    else {
+        classificacao = "Obesidade grau III";
+    }
+
+    // Exibir o resultado
+    document.getElementById("resultado").innerHTML = `
+        <h2>Resultado do IMC</h2>
+
+        <p><strong>Paciente:</strong> ${nome}</p>
+
+        <p><strong>Peso:</strong> ${peso} KG</p>
+
+        <p><strong>Altura:</strong> ${altura} M</p>
+
+        <p>Seu IMC é:</p>
+
+        <p class="destaque">${imc.toFixed(2)}</p>
+
+        <p><strong>Classificação:</strong> ${classificacao}</p>
+    `;
+}
