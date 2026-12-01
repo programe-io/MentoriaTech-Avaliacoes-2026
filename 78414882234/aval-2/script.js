@@ -1,56 +1,53 @@
-const form = document.getElementById('form-tarefa');
-const input = document.getElementById('input-tarefa');
-const lista = document.getElementById('lista-tarefas');
-const contador = document.getElementById('contador');
+const formPostagem = document.getElementById('form-postagem');
+const textoPostagem = document.getElementById('texto-postagem');
+const listaPostagens = document.getElementById('lista-postagens');
 
-let tarefas = [];
+// Criar nova publicação
+formPostagem.addEventListener('submit', function(evento) {
+    evento.preventDefault();
 
-function atualizarTela() {
-  lista.innerHTML = '';
+        const conteudo = textoPostagem.value.trim();
+            if (conteudo === '') return;
 
-    tarefas.forEach((tarefa, index) => {
-        const li = document.createElement('li');
-            li.className = `item-tarefa ${tarefa.concluida ? 'concluida' : ''}`;
+                const novaPostagem = document.createElement('article');
+                    novaPostagem.classList.add('postagem');
 
-                const span = document.createElement('span');
-                    span.className = 'texto-tarefa';
-                        span.textContent = tarefa.texto;
-                            span.onclick = () => alternarStatus(index);
+                        novaPostagem.innerHTML = `
+                                <header class="post-cabecalho">
+                                            <div class="avatar">VC</div>
+                                                        <div class="info-usuario">
+                                                                        <h3>Você</h3>
+                                                                                        <span class="tempo">Agora mesmo</span>
+                                                                                                    </div>
+                                                                                                            </header>
+                                                                                                                    <div class="post-conteudo">
+                                                                                                                                <p>${conteudo}</p>
+                                                                                                                                        </div>
+                                                                                                                                                <footer class="post-rodape">
+                                                                                                                                                            <button class="btn-curtir" onclick="curtirPost(this)">Curtir (<span>0</span>)</button>
+                                                                                                                                                                    </footer>
+                                                                                                                                                                        `;
 
-                                const btnRemover = document.createElement('button');
-                                    btnRemover.className = 'btn-remover';
-                                        btnRemover.textContent = 'Excluir';
-                                            btnRemover.onclick = () => removerTarefa(index);
+                                                                                                                                                                            // Adiciona a nova postagem no início do feed
+                                                                                                                                                                                listaPostagens.prepend(novaPostagem);
 
-                                                li.appendChild(span);
-                                                    li.appendChild(btnRemover);
-                                                        lista.appendChild(li);
-                                                          });
+                                                                                                                                                                                    // Limpa o campo de texto
+                                                                                                                                                                                        textoPostagem.value = '';
+                                                                                                                                                                                        });
 
-                                                            const total = tarefas.length;
-                                                              contador.textContent = `${total} ${total === 1 ? 'tarefa' : 'tarefas'}`;
-                                                              }
+                                                                                                                                                                                        // Função para curtir/descurtir
+                                                                                                                                                                                        function curtirPost(botao) {
+                                                                                                                                                                                            const spanContador = botao.querySelector('span');
+                                                                                                                                                                                                let curtidas = parseInt(spanContador.textContent);
 
-                                                              function adicionarTarefa(evento) {
-                                                                evento.preventDefault();
-                                                                  const texto = input.value.trim();
+                                                                                                                                                                                                    if (botao.classList.contains('curtido')) {
+                                                                                                                                                                                                            curtidas--;
+                                                                                                                                                                                                                    botao.classList.remove('curtido');
+                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                curtidas++;
+                                                                                                                                                                                                                                        botao.classList.add('curtido');
+                                                                                                                                                                                                                                            }
 
-                                                                    if (texto !== '') {
-                                                                        tarefas.push({ texto: texto, concluida: false });
-                                                                            input.value = '';
-                                                                                atualizarTela();
-                                                                                  }
-                                                                                  }
-
-                                                                                  function alternarStatus(index) {
-                                                                                    tarefas[index].concluida = !tarefas[index].concluida;
-                                                                                      atualizarTela();
-                                                                                      }
-
-                                                                                      function removerTarefa(index) {
-                                                                                        tarefas.splice(index, 1);
-                                                                                          atualizarTela();
-                                                                                          }
-
-                                                                                          form.addEventListener('submit', adicionarTarefa);
-                                                                                          
+                                                                                                                                                                                                                                                spanContador.textContent = curtidas;
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                
