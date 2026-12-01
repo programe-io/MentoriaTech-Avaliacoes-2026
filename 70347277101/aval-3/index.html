@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">let pessoas = [];
+let editandoId = null;
+
+const form = document.getElementById('formIMC');
+const lista = document.getElementById('listaPessoas');
+const pesquisa = document.getElementById('pesquisa');
+
+function calcularIMC(peso, altura) {
+  return peso / (altura * altura);
+  }
+
+  function classificar(imc) {
+    if (imc &lt; 18.5) return 'Abaixo do peso';
+      if (imc &lt; 25) return 'Peso normal';
+        if (imc &lt; 30) return 'Sobrepeso';
+          if (imc &lt; 35) return 'Obesidade I';
+            if (imc &lt; 40) return 'Obesidade II';
+              return 'Obesidade III';
+              }
+
+              function renderizar(filtro = '') {
+                lista.innerHTML = '';
+                  const filtradas = pessoas.filter(p =&gt; p.nome.toLowerCase().includes(filtro.toLowerCase()));
+
+                    filtradas.forEach(p =&gt; {
+                        const imc = calcularIMC(p.peso, p.altura);
+                            const tr = document.createElement('tr');
+                                tr.innerHTML = `
+                                      &lt;td&gt;${p.nome}&lt;/td&gt;
+                                            &lt;td&gt;${p.idade}&lt;/td&gt;
+                                                  &lt;td&gt;${p.peso} kg&lt;/td&gt;
+                                                        &lt;td&gt;${p.altura} m&lt;/td&gt;
+                                                              &lt;td&gt;${imc.toFixed(2)}&lt;/td&gt;
+                                                                    &lt;td&gt;${classificar(imc)}&lt;/td&gt;
+                                                                          &lt;td&gt;
+                                                                                  &lt;button class="btn-editar" onclick="editar(${p.id})"&gt;Editar&lt;/button&gt;
+                                                                                          &lt;button class="btn-excluir" onclick="excluir(${p.id})"&gt;Excluir&lt;/button&gt;
+                                                                                                &lt;/td&gt;`;
+                                                                                                    lista.appendChild(tr);
+                                                                                                      });
+
+                                                                                                        // Dashboard
+                                                                                                          document.getElementById('totalPessoas').textContent = pessoas.length;
+                                                                                                            const media = pessoas.length ? pessoas.reduce((s, p) =&gt; s + calcularIMC(p.peso, p.altura), 0) / pessoas.length : 0;
+                                                                                                              document.getElementById('imcMedio').textContent = media.toFixed(2);
+                                                                                                                document.getElementById('ultimoCadastro').textContent = pessoas.length ? pessoas[pessoas.length - 1].nome : 'Nenhum';
+                                                                                                                }
+
+                                                                                                                form.addEventListener('submit', (e) =&gt; {
+                                                                                                                  e.preventDefault();
+                                                                                                                    const dados = {
+                                                                                                                        id: editandoId || Date.now(),
+                                                                                                                            nome: document.getElementById('nome').value,
+                                                                                                                                idade: Number(document.getElementById('idade').value),
+                                                                                                                                    peso: Number(document.getElementById('peso').value),
+                                                                                                                                        altura: Number(document.getElementById('altura').value),
+                                                                                                                                          };
+
+                                                                                                                                            if (editandoId) {
+                                                                                                                                                pessoas = pessoas.map(p =&gt; p.id === editandoId ? dados : p);
+                                                                                                                                                    editandoId = null;
+                                                                                                                                                        document.getElementById('tituloFormulario').textContent = 'Cadastrar Pessoa';
+                                                                                                                                                            document.getElementById('btnCancelar').hidden = true;
+                                                                                                                                                              } else {
+                                                                                                                                                                  pessoas.push(dados);
+                                                                                                                                                                    }
+
+                                                                                                                                                                      form.reset();
+                                                                                                                                                                        renderizar();
+                                                                                                                                                                        });
+
+                                                                                                                                                                        function editar(id) {
+                                                                                                                                                                          const p = pessoas.find(x =&gt; x.id === id);
+                                                                                                                                                                            document.getElementById('nome').value = p.nome;
+                                                                                                                                                                              document.getElementById('idade').value = p.idade;
+                                                                                                                                                                                document.getElementById('peso').value = p.peso;
+                                                                                                                                                                                  document.getElementById('altura').value = p.altura;
+                                                                                                                                                                                    editandoId = id;
+                                                                                                                                                                                      document.getElementById('tituloFormulario').textContent = 'Editar Pessoa';
+                                                                                                                                                                                        document.getElementById('btnCancelar').hidden = false;
+                                                                                                                                                                                        }
+
+                                                                                                                                                                                        function excluir(id) {
+                                                                                                                                                                                          pessoas = pessoas.filter(p =&gt; p.id !== id);
+                                                                                                                                                                                            renderizar();
+                                                                                                                                                                                            }
+
+                                                                                                                                                                                            function cancelarEdicao() {
+                                                                                                                                                                                              editandoId = null;
+                                                                                                                                                                                                form.reset();
+                                                                                                                                                                                                  document.getElementById('tituloFormulario').textContent = 'Cadastrar Pessoa';
+                                                                                                                                                                                                    document.getElementById('btnCancelar').hidden = true;
+                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                    pesquisa.addEventListener('input', () =&gt; renderizar(pesquisa.value));
+                                                                                                                                                                                                    renderizar();</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
