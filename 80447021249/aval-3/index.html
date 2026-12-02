@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaClone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fafafa;color:#262626;font-family:Arial,sans-serif}
+.sidebar{position:fixed;width:235px;height:100vh;border-right:1px solid #ddd;padding:30px 22px;background:white}
+.logo{font-family:cursive;font-size:32px;margin-bottom:40px}
+.menu a{display:flex;align-items:center;gap:15px;padding:15px 8px;color:#222;text-decoration:none;border-radius:8px;font-size:16px}
+.menu a:hover{background:#f1f1f1}
+.menu strong{font-size:23px}
+main{margin-left:235px;display:flex;justify-content:center;gap:40px;padding:35px 20px}
+.content{width:470px;max-width:100%}
+.stories{display:flex;gap:17px;overflow-x:auto;background:white;border:1px solid #ddd;padding:18px;border-radius:8px;margin-bottom:22px}
+.story{text-align:center;min-width:62px;font-size:12px}
+.story img{width:58px;height:58px;border-radius:50%;object-fit:cover;padding:3px;border:2px solid #e1306c;margin-bottom:5px}
+.post{background:white;border:1px solid #ddd;border-radius:8px;margin-bottom:25px;overflow:hidden}
+.post-header{display:flex;align-items:center;gap:10px;padding:12px}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.post-header strong{font-size:14px}
+.post-header span{margin-left:auto;font-size:22px}
+.post-image{width:100%;display:block;max-height:600px;object-fit:cover}
+.actions{display:flex;gap:17px;padding:12px;font-size:26px}
+.actions button{background:none;border:0;font-size:25px;cursor:pointer}
+.actions button:hover{opacity:.6}
+.like.active{color:#ed315d}
+.post-info{padding:0 13px 15px;font-size:14px}
+.post-info p{margin-top:8px}
+.post-info input{width:100%;border:0;border-top:1px solid #eee;margin-top:12px;padding:12px 0;outline:none}
+.right{width:290px;padding-top:15px}
+.profile{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.profile img{width:45px;height:45px;border-radius:50%}
+.profile small{color:#888}
+.suggestions{color:#888;font-size:14px;margin-bottom:20px}
+.suggestion{display:flex;align-items:center;gap:10px;margin:15px 0}
+.suggestion img{width:35px;height:35px;border-radius:50%}
+.suggestion button{margin-left:auto;border:0;color:#0095f6;background:none;font-weight:bold;cursor:pointer}
+@media(max-width:950px){.right{display:none}}
+@media(max-width:650px){
+.sidebar{position:fixed;bottom:0;top:auto;width:100%;height:55px;padding:5px;background:white;border-top:1px solid #ddd;z-index:5}
+.logo{display:none}.menu{display:flex;justify-content:space-around}
+.menu a{padding:8px}.menu a span{display:none}
+main{margin:0;padding:15px 0 70px}
+.content{width:100%}
+.stories{border-radius:0;border-left:0;border-right:0}
+.post{border-left:0;border-right:0;border-radius:0}
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="logo">InstaClone</div>
+<nav class="menu">
+<a href="#"><strong>⌂</strong><span>Início</span></a>
+<a href="#"><strong>⌕</strong><span>Pesquisar</span></a>
+<a href="#"><strong>▧</strong><span>Explorar</span></a>
+<a href="#"><strong>♡</strong><span>Notificações</span></a>
+<a href="#" onclick="novaPostagem()"><strong>⊕</strong><span>Criar</span></a>
+<a href="#"><strong>◎</strong><span>Perfil</span></a>
+</nav>
+</aside>
+
+<main>
+<section class="content">
+<div class="stories" id="stories"></div>
+<div id="feed"></div>
+</section>
+
+<aside class="right">
+<div class="profile">
+<img src="https://i.pravatar.cc/100?img=12">
+<div><strong>seu_usuario</strong><br><small>Seu perfil</small></div>
+</div>
+<p class="suggestions">Sugestões para você</p>
+<div id="suggestions"></div>
+</aside>
+</main>
+
+<script>
+const pessoas = ["mariana","pedro","ana","lucas","beatriz"];
+const fotos = [
+"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700",
+"https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=700",
+"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700"
+];
+
+const stories = document.getElementById("stories");
+stories.innerHTML = ["Seu story",...pessoas].map((p,i)=>`
+<div class="story">
+<img src="https://i.pravatar.cc/100?img=${i+10}">
+<div>${p}</div>
+</div>`).join("");
+
+const feed = document.getElementById("feed");
+
+function criarPost(usuario,foto,avatar,legenda){
+const post=document.createElement("article");
+post.className="post";
+post.innerHTML=`
+<div class="post-header">
+<img class="avatar" src="${avatar}">
+<strong>${usuario}</strong><span>•••</span>
+</div>
+<img class="post-image" src="${foto}">
+<div class="actions">
+<button class="like" onclick="curtir(this)">♡</button>
+<button onclick="this.closest('.post').querySelector('input').focus()">♧</button>
+<button>➤</button>
+</div>
+<div class="post-info">
+<strong class="likes">0 curtidas</strong>
+<p><strong>${usuario}</strong> ${legenda}</p>
+<div class="comments"></div>
+<input placeholder="Adicione um comentário..." onkeydown="comentar(event,this)">
+</div>`;
+feed.prepend(post);
+}
+
+function curtir(botao){
+const ativo=botao.classList.toggle("active");
+botao.textContent=ativo?"♥":"♡";
+const contador=botao.closest(".post").querySelector(".likes");
+let n=Number(contador.dataset.n||0)+(ativo?1:-1);
+contador.dataset.n=n;
+contador.textContent=n+" curtidas";
+}
+
+function comentar(event,input){
+if(event.key==="Enter" && input.value.trim()){
+const div=input.parentElement.querySelector(".comments");
+const p=document.createElement("p");
+const strong=document.createElement("strong");
+strong.textContent="seu_usuario ";
+p.append(strong,document.createTextNode(input.value));
+div.appendChild(p);
+input.value="";
+}
+}
+
+function novaPostagem(){
+const legenda=prompt("Escreva uma legenda para sua publicação:");
+if(legenda===null)return;
+const foto=prompt("Cole o endereço de uma imagem:");
+if(foto && /^https?:\/\//i.test(foto)){
+criarPost("seu_usuario",foto,"https://i.pravatar.cc/100?img=12",legenda);
+}else if(foto){alert("Insira um endereço de imagem válido.");}
+}
+
+fotos.forEach((foto,i)=>{
+criarPost(pessoas[i],foto,
+`https://i.pravatar.cc/100?img=${i+20}`,
+"Vivendo momentos incríveis! ✨");
+});
+
+const sugestoes=document.getElementById("suggestions");
+sugestoes.innerHTML=pessoas.map((p,i)=>`
+<div class="suggestion">
+<img src="https://i.pravatar.cc/100?img=${i+30}">
+<strong>${p}</strong>
+<button onclick="seguir(this)">Seguir</button>
+</div>`).join("");
+
+function seguir(botao){
+botao.textContent=botao.textContent==="Seguir"?"Seguindo":"Seguir";
+}
+</script>
+</body>
+</html>
