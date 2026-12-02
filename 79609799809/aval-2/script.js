@@ -1,34 +1,37 @@
 /* =========================================
-   Blog Pessoal sobre Jogos - Kennedy Aragão
+   Blog Pessoal sobre Livros - Kennedy Aragão
    Arquivo: script.js
    ========================================= */
 
 const AUTOR_BLOG = "Kennedy Aragão";
 
-const posts = [
+const resenhas = [
     {
         id: 1,
-        titulo: "Vale a pena jogar RPGs de mundo aberto hoje em dia?",
-        categoria: "Análise",
+        titulo: "1984 — George Orwell",
+        categoria: "Ficção & Distopia",
+        nota: 5,
         data: "02 de Dezembro de 2026",
-        resumo: "Com mapas cada vez maiores e centenas de missões secundárias, será que os jogos de mundo aberto ainda conseguem prender nossa atenção sem se tornarem repetitivos? Confira minha opinião completa.",
-        conteudo: "Os RPGs de mundo aberto evoluíram muito em escala gráfica e liberdade, mas o excesso de marcadores no mapa pode cansar quem tem pouco tempo para jogar. Na minha experiência, os melhores títulos atuais são aqueles que valorizam a exploração orgânica e missões com impacto real na história, em vez de apenas encher linguiça."
+        resumo: "Um clássico atemporal sobre vigilância, manipulação da linguagem e resistência individual. Minha leitura e reflexões sobre por que essa obra continua tão atual.",
+        conteudo: "Reler 1984 é perceber como a construção da Novilíngua e o controle da memória coletiva funcionam de maneira assustadora. O ritmo da narrativa prende do início ao fim, e o desfecho deixa uma reflexão profunda sobre liberdade de pensamento e senso crítico."
     },
     {
         id: 2,
-        titulo: "Top 5 jogos indies que me surpreenderam este ano",
-        categoria: "Dicas & Guias",
-        data: "25 de Novembro de 2026",
-        resumo: "Nem só de grandes produções vive a indústria. Separei cinco jogos independentes com mecânicas criativas e histórias emocionantes que todo jogador deveria experimentar.",
-        conteudo: "Jogos independentes costumam ousar onde os grandes estúdios jogam no seguro. Entre roguelikes precisos, metroidvanias atmosféricos e aventuras narrativas curtas e intensas, o cenário indie continua sendo um dos lugares mais criativos para quem ama videogames."
+        titulo: "O Nome do Vento — Patrick Rothfuss",
+        categoria: "Fantasia",
+        nota: 5,
+        data: "24 de Novembro de 2026",
+        resumo: "A jornada de Kvothe contada por ele mesmo: música, magia e uma escrita poética que transforma cada capítulo em uma experiência envolvente.",
+        conteudo: "O grande destaque deste livro é a prosa elegante e a forma como a magia (Simpatia) tem regras lógicas bem definidas. A Universidade, as amizades e a busca por respostas sobre o Chandriano tornam a leitura difícil de largar."
     },
     {
         id: 3,
-        titulo: "Como montar um setup gamer equilibrado sem gastar uma fortuna",
-        categoria: "Notícias",
-        data: "18 de Novembro de 2026",
-        resumo: "Dicas práticas para escolher processador, placa de vídeo, monitor e periféricos focando em desempenho real nos jogos que você mais curte.",
-        conteudo: "Nem sempre o componente mais caro entrega a melhor experiência para o seu perfil. Defina primeiro a resolução e a taxa de quadros que você busca, priorize uma boa fonte e ventilação no gabinete e evite gastos desnecessários com estética antes do desempenho."
+        titulo: "Hábitos Atômicos — James Clear",
+        categoria: "Não Ficção",
+        nota: 4,
+        data: "15 de Novembro de 2026",
+        resumo: "Pequenas mudanças diárias que geram resultados extraordinários ao longo do tempo. Veja os principais aprendizados que apliquei na minha rotina de leitura.",
+        conteudo: "Em vez de focar apenas em metas grandes, o livro ensina a construir sistemas simples: tornar o hábito óbvio, atraente, fácil e satisfatório. Foi essencial para manter a consistência de ler todos os dias, mesmo com a rotina corrida."
     }
 ];
 
@@ -41,59 +44,68 @@ const closeModalBtn = document.getElementById("close-modal");
 
 let categoriaAtual = "Todos";
 
-function renderizarPosts() {
+function gerarEstrelas(nota) {
+    return "★".repeat(nota) + "☆".repeat(5 - nota);
+}
+
+function renderizarResenhas() {
     if (!postsContainer) return;
 
     const termoBusca = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-    const filtrados = posts.filter((post) => {
-        const bateCategoria = categoriaAtual === "Todos" || post.categoria === categoriaAtual;
+    const filtradas = resenhas.filter((livro) => {
+        const bateCategoria = categoriaAtual === "Todos" || livro.categoria === categoriaAtual;
         const bateBusca =
-            post.titulo.toLowerCase().includes(termoBusca) ||
-            post.resumo.toLowerCase().includes(termoBusca) ||
-            post.categoria.toLowerCase().includes(termoBusca);
+            livro.titulo.toLowerCase().includes(termoBusca) ||
+            livro.resumo.toLowerCase().includes(termoBusca) ||
+            livro.categoria.toLowerCase().includes(termoBusca);
         return bateCategoria && bateBusca;
     });
 
-    if (filtrados.length === 0) {
+    if (filtradas.length === 0) {
         postsContainer.innerHTML = `
             <article class="post">
-                <h3>Nenhuma postagem encontrada</h3>
-                <p>Tente outro termo de busca ou selecione outra categoria no blog de <strong>${AUTOR_BLOG}</strong>.</p>
+                <h3>Nenhuma resenha encontrada</h3>
+                <p>Não encontrei livros com esse termo na estante de <strong>${AUTOR_BLOG}</strong>. Tente outra busca ou categoria.</p>
             </article>
         `;
         return;
     }
 
-    postsContainer.innerHTML = filtrados
+    postsContainer.innerHTML = filtradas
         .map(
-            (post) => `
+            (livro) => `
         <article class="post">
-            <span class="post-tag">${post.categoria}</span>
-            <h3>${post.titulo}</h3>
-            <div class="post-meta">Por <strong>${AUTOR_BLOG}</strong> • ${post.data}</div>
-            <p>${post.resumo}</p>
-            <button type="button" class="btn btn-ler" data-id="${post.id}">Ler post completo</button>
+            <span class="post-tag">${livro.categoria}</span>
+            <h3>${livro.titulo}</h3>
+            <div class="post-meta">
+                Resenha por <strong>${AUTOR_BLOG}</strong> • ${livro.data} • 
+                <span aria-label="Nota ${livro.nota} de 5">${gerarEstrelas(livro.nota)}</span>
+            </div>
+            <p>${livro.resumo}</p>
+            <button type="button" class="btn btn-ler" data-id="${livro.id}">Ler resenha completa</button>
         </article>
     `
         )
         .join("");
 }
 
-function abrirPost(id) {
-    const post = posts.find((item) => item.id === Number(id));
-    if (!post || !modal || !modalBody) return;
+function abrirResenha(id) {
+    const livro = resenhas.find((item) => item.id === Number(id));
+    if (!livro || !modal || !modalBody) return;
 
     modalBody.innerHTML = `
-        <span class="post-tag">${post.categoria}</span>
-        <h3 style="margin: 15px 0 10px; font-size: 1.7rem;">${post.titulo}</h3>
-        <div class="post-meta">Por <strong>${AUTOR_BLOG}</strong> • ${post.data}</div>
-        <p style="color: var(--text-body); margin-top: 15px;">${post.conteudo}</p>
+        <span class="post-tag">${livro.categoria}</span>
+        <h3 style="margin: 15px 0 10px; font-size: 1.7rem;">${livro.titulo}</h3>
+        <div class="post-meta">
+            Resenha por <strong>${AUTOR_BLOG}</strong> • ${livro.data} • ${gerarEstrelas(livro.nota)}
+        </div>
+        <p style="color: var(--text-body); margin-top: 15px;">${livro.conteudo}</p>
     `;
     modal.classList.add("ativo");
 }
 
-function fecharPost() {
+function fecharResenha() {
     if (modal) {
         modal.classList.remove("ativo");
     }
@@ -104,40 +116,40 @@ filterButtons.forEach((btn) => {
         filterButtons.forEach((b) => b.classList.remove("ativo"));
         btn.classList.add("ativo");
         categoriaAtual = btn.dataset.categoria;
-        renderizarPosts();
+        renderizarResenhas();
     });
 });
 
 if (searchInput) {
-    searchInput.addEventListener("input", renderizarPosts);
+    searchInput.addEventListener("input", renderizarResenhas);
 }
 
 if (postsContainer) {
     postsContainer.addEventListener("click", (event) => {
         const botao = event.target.closest(".btn-ler");
         if (botao) {
-            abrirPost(botao.dataset.id);
+            abrirResenha(botao.dataset.id);
         }
     });
 }
 
 if (closeModalBtn) {
-    closeModalBtn.addEventListener("click", fecharPost);
+    closeModalBtn.addEventListener("click", fecharResenha);
 }
 
 if (modal) {
     modal.addEventListener("click", (event) => {
         if (event.target === modal) {
-            fecharPost();
+            fecharResenha();
         }
     });
 }
 
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-        fecharPost();
+        fecharResenha();
     }
 });
 
-// Inicializa o blog
-renderizarPosts();
+// Inicializa o blog literário
+renderizarResenhas();
