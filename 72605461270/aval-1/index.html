@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Estoque</title>
+  <link rel="stylesheet" href="style.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Sistema de Controle de Estoque</h1>
+      <p>Cadastro, movimentações auditáveis e alerta de reposição</p>
+    </div>
+    <button id="btn-reset" class="btn btn-secondary" type="button">Restaurar dados exemplo</button>
+  </header>
+
+  <main class="container">
+    <section class="summary">
+      <article class="card">
+        <span>Total de SKUs</span>
+        <strong id="total-skus">0</strong>
+      </article>
+      <article class="card">
+        <span>Unidades em estoque</span>
+        <strong id="total-unidades">0</strong>
+      </article>
+      <article class="card alert-card">
+        <span>Abaixo do mínimo</span>
+        <strong id="total-alertas">0</strong>
+      </article>
+    </section>
+
+    <div class="grid-forms">
+      <section class="panel">
+        <h2>Novo produto</h2>
+        <form id="form-produto">
+          <div class="field-row">
+            <label>
+              SKU
+              <input type="text" id="sku" placeholder="Ex: PRD-001" required />
+            </label>
+            <label>
+              Estoque mínimo
+              <input type="number" id="estoque-minimo" min="0" value="5" required />
+            </label>
+          </div>
+          <label>
+            Nome do produto
+            <input type="text" id="nome-produto" placeholder="Ex: Teclado Mecânico" required />
+          </label>
+          <label>
+            Saldo inicial
+            <input type="number" id="saldo-inicial" min="0" value="0" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Salvar produto</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Registrar movimentação</h2>
+        <form id="form-movimento">
+          <label>
+            Produto
+            <select id="mov-produto" required></select>
+          </label>
+          <div class="field-row">
+            <label>
+              Tipo
+              <select id="mov-tipo" required>
+                <option value="ENTRADA">Entrada</option>
+                <option value="SAIDA">Saída</option>
+              </select>
+            </label>
+            <label>
+              Quantidade
+              <input type="number" id="mov-qtd" min="1" value="1" required />
+            </label>
+          </div>
+          <label>
+            Motivo / Observação
+            <input type="text" id="mov-motivo" placeholder="Ex: Compra NF 1042 ou Pedido #88" required />
+          </label>
+          <p id="feedback" class="feedback" role="status"></p>
+          <button type="submit" class="btn btn-primary">Confirmar movimentação</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Saldo atual dos produtos</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Produto</th>
+              <th>Saldo atual</th>
+              <th>Mínimo</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Histórico de movimentações</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>SKU</th>
+              <th>Produto</th>
+              <th>Tipo</th>
+              <th>Qtd</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-movimentos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+<script src="script.js"></script></body>
+</html>
