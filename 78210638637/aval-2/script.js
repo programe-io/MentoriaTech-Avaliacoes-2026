@@ -1,79 +1,117 @@
 
-// ALTERNAR ENTRE MODO CLARO E ESCURO
+// SELECIONANDO OS ELEMENTOS
+const postInput = document.getElementById("postInput");
+const publishButton = document.getElementById("publishButton");
+const feed = document.getElementById("feed");
 
-const temaBtn = document.getElementById("temaBtn");
+// CRIAR NOVA PUBLICAÇÃO
+publishButton.addEventListener("click", function() {
 
-temaBtn.addEventListener("click", function() {
+    const texto = postInput.value.trim();
 
-    document.body.classList.toggle("dark");
-
-    if (document.body.classList.contains("dark")) {
-        temaBtn.innerHTML = "☀️ Modo claro";
-    } else {
-        temaBtn.innerHTML = "🌙 Modo escuro";
+    if (texto === "") {
+        alert("Digite alguma coisa antes de publicar!");
+        return;
     }
+
+    // CRIANDO O ARTICLE
+    const post = document.createElement("article");
+    post.classList.add("post");
+
+    // CRIANDO O CABEÇALHO
+    const header = document.createElement("div");
+    header.classList.add("post-header");
+
+    const avatar = document.createElement("div");
+    avatar.classList.add("avatar");
+    avatar.textContent = "J";
+
+    const userInfo = document.createElement("div");
+    userInfo.classList.add("user-info");
+
+    const nome = document.createElement("strong");
+    nome.textContent = "João Silva";
+
+    const tempo = document.createElement("span");
+    tempo.textContent = "Agora mesmo";
+
+    userInfo.append(nome, tempo);
+    header.append(avatar, userInfo);
+
+    // CRIANDO O TEXTO
+    const textoPost = document.createElement("p");
+    textoPost.classList.add("post-text");
+    textoPost.textContent = texto;
+
+    // CRIANDO OS BOTÕES
+    const actions = document.createElement("div");
+    actions.classList.add("post-actions");
+
+    const likeButton = document.createElement("button");
+    likeButton.classList.add("like-button");
+    likeButton.textContent = "Curtir ❤️";
+
+    const commentButton = document.createElement("button");
+    commentButton.classList.add("comment-button");
+    commentButton.textContent = "Comentar 💬";
+
+    actions.append(likeButton, commentButton);
+
+    // ÁREA DE COMENTÁRIOS
+    const comments = document.createElement("div");
+    comments.classList.add("comments");
+
+    // MONTANDO A PUBLICAÇÃO
+    post.append(header, textoPost, actions, comments);
+
+    // ADICIONANDO AO INÍCIO DO FEED
+    feed.prepend(post);
+
+    // LIMPANDO O CAMPO
+    postInput.value = "";
 
 });
 
+// CURTIR E COMENTAR
+feed.addEventListener("click", function(event) {
 
-// BOTÃO VOLTAR AO TOPO
+    const post = event.target.closest(".post");
 
-const topoBtn = document.getElementById("topoBtn");
+    if (!post) return;
 
-window.addEventListener("scroll", function() {
+    // CURTIR
+    if (event.target.classList.contains("like-button")) {
 
-    if (window.scrollY > 300) {
-        topoBtn.style.display = "block";
-    } else {
-        topoBtn.style.display = "none";
-    }
+        const button = event.target;
 
-});
+        button.classList.toggle("liked");
 
-topoBtn.addEventListener("click", function() {
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
-});
-
-
-// FUNÇÃO PARA VERIFICAR A RESPOSTA DO QUIZ
-
-function verificarResposta(botao, correta) {
-
-    const resultado = document.getElementById("resultado");
-
-    const botoes = document.querySelectorAll(".resposta");
-
-    // Desabilita as respostas depois da escolha
-    botoes.forEach(function(item) {
-        item.disabled = true;
-    });
-
-    if (correta) {
-
-        resultado.innerHTML = "✅ Parabéns! Você acertou!";
-        resultado.style.color = "#16a34a";
-
-        botao.style.background = "#bbf7d0";
-
-    } else {
-
-        resultado.innerHTML = "❌ Resposta incorreta! Estude novamente o conteúdo.";
-        resultado.style.color = "#dc2626";
-
-        botao.style.background = "#fecaca";
-
-        // Destaca a resposta correta
-        botoes.forEach(function(item) {
-            if (item.getAttribute("onclick").includes("true")) {
-                item.style.background = "#bbf7d0";
-            }
-        });
+        if (button.classList.contains("liked")) {
+            button.textContent = "Curtido ❤️";
+        } else {
+            button.textContent = "Curtir ❤️";
+        }
 
     }
 
-}
+    // COMENTAR
+    if (event.target.classList.contains("comment-button")) {
+
+        const comentario = prompt("Digite seu comentário:");
+
+        if (comentario && comentario.trim() !== "") {
+
+            const comments = post.querySelector(".comments");
+
+            const novoComentario = document.createElement("div");
+            novoComentario.classList.add("comment");
+
+            novoComentario.textContent = "Você: " + comentario.trim();
+
+            comments.appendChild(novoComentario);
+
+        }
+
+    }
+
+});
