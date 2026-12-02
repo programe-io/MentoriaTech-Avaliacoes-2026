@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Simão Pedro" />
+  <title>Instagram • Simão Pedro</title>
+  <link rel="stylesheet" href="style.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <!-- Clone do Instagram — Desenvolvido por Simão Pedro -->
+  <div class="app-layout">
+    <!-- Barra Lateral Esquerda (Desktop) / Inferior (Mobile) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo-text">Instagram</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.1 2 10.6v11.3h7.5v-7h5v7H22V10.6L12 2.1Z" fill="currentColor"/></svg>
+          <span>Página inicial</span>
+        </button>
+        <button class="nav-item" id="focusSearchBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Pesquisa</span>
+        </button>
+        <button class="nav-item" id="openCreateModalBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Criar</span>
+        </button>
+        <button class="nav-item" id="showSavedFilterBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>Salvos</span>
+        </button>
+        <button class="nav-item profile-nav">
+          <img src="https://picsum.photos/seed/simao-perfil/80/80" alt="Simão Pedro" />
+          <span>Simão Pedro</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Projeto por <strong>Simão Pedro</strong></p>
+      </div>
+    </aside>
+
+    <!-- Coluna Central: Stories + Feed -->
+    <main class="main-column">
+      <div class="search-bar-wrap" id="searchBarWrap" hidden>
+        <input type="search" id="searchInput" placeholder="Buscar por @usuário ou legenda..." />
+      </div>
+
+      <section class="stories-card" id="storiesBar" aria-label="Stories"></section>
+
+      <div class="filter-banner" id="filterBanner" hidden>
+        <span>Exibindo apenas publicações salvas</span>
+        <button type="button" id="clearFilterBtn">Mostrar todas</button>
+      </div>
+
+      <section class="feed-list" id="feedList" aria-label="Feed de publicações"></section>
+    </main>
+
+    <!-- Coluna Direita: Perfil de Simão Pedro + Sugestões -->
+    <aside class="right-column">
+      <div class="account-switch">
+        <img src="https://picsum.photos/seed/simao-perfil/100/100" alt="Simão Pedro" />
+        <div class="account-meta">
+          <strong>simaopedro</strong>
+          <span>Simão Pedro • Criador</span>
+        </div>
+        <button type="button" class="link-btn" id="openCreateFromRight">Publicar</button>
+      </div>
+
+      <div class="suggestions-box">
+        <div class="suggestions-header">
+          <span>Sugestões para você</span>
+          <small>Clone IG</small>
+        </div>
+        <ul class="suggestions-list" id="suggestionsList"></ul>
+      </div>
+
+      <footer class="ig-footer">
+        <p>Sobre • Ajuda • Imprensa • API • Carreiras • Privacidade • Termos</p>
+        <p class="copyright">© 2026 INSTAGRAM CLONE POR SIMÃO PEDRO</p>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Modal de Visualização de Story -->
+  <div class="modal-backdrop" id="storyModal" hidden>
+    <div class="story-viewer">
+      <div class="story-progress"><div class="story-progress-bar" id="storyProgressBar"></div></div>
+      <div class="story-viewer-header">
+        <div class="story-viewer-user">
+          <img id="storyModalAvatar" src="" alt="" />
+          <span id="storyModalUser"></span>
+          <small id="storyModalTime"></small>
+        </div>
+        <button type="button" class="icon-close" id="closeStoryModal" aria-label="Fechar story">✕</button>
+      </div>
+      <img id="storyModalImage" class="story-viewer-img" src="" alt="Story" />
+    </div>
+  </div>
+
+  <!-- Modal de Criar Nova Publicação -->
+  <div class="modal-backdrop" id="createModal" hidden>
+    <div class="create-modal">
+      <div class="create-modal-header">
+        <strong>Criar nova publicação</strong>
+        <button type="button" class="icon-close" id="closeCreateModal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="createPostForm" class="create-form">
+        <label>
+          URL da imagem (ou use uma sugestão rápida)
+          <input type="url" id="newPostImage" placeholder="https://picsum.photos/seed/nova/800/800" required />
+        </label>
+        <div class="preset-buttons">
+          <button type="button" class="chip-btn" data-img="https://picsum.photos/seed/setup-dev/800/800">Setup Dev</button>
+          <button type="button" class="chip-btn" data-img="https://picsum.photos/seed/praia-ig/800/800">Paisagem</button>
+          <button type="button" class="chip-btn" data-img="https://picsum.photos/seed/cafe-manha/800/800">Café</button>
+        </div>
+        <label>
+          Legenda
+          <textarea id="newPostCaption" rows="3" placeholder="Escreva uma legenda como Simão Pedro..."></textarea>
+        </label>
+        <button type="submit" class="primary-btn">Compartilhar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>$0
