@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f3" />
+    <meta name="description" content="Cadastro simples de pacientes com cálculo e classificação do IMC, salvo no próprio navegador." />
+    <title>Ficha de Anamnese e IMC</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Ficha Clara — início">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect x="1" y="1" width="38" height="38" rx="13" fill="currentColor" />
+              <path d="M20 10v20M10 20h20" stroke="#F5F7F3" stroke-width="3.2" stroke-linecap="round" />
+              <circle cx="29" cy="11" r="4" fill="#D9E9C8" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>ficha clara</strong>
+            <small>cuidado em cada dado</small>
+          </span>
+        </a>
+        <div class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span>Dados salvos neste dispositivo</div>
+      </header>
+
+      <main>
+        <section class="welcome" aria-labelledby="page-title">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> Ficha de acompanhamento</p>
+            <h1 id="page-title">Um cuidado mais<br /><em>completo,</em> pessoa a pessoa.</h1>
+            <p class="intro-text">Registre os dados, acompanhe o IMC e mantenha as informações organizadas em um só lugar.</p>
+          </div>
+          <aside class="overview-card" aria-label="Resumo dos registros">
+            <div class="overview-top">
+              <span class="overview-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.7a3.3 3.3 0 0 0-3.3-3.3H6.3A3.3 3.3 0 0 0 3 18.3V20M9.5 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 8h5m-2.5-2.5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="overview-label">Pessoas acompanhadas</span>
+            </div>
+            <div class="overview-value-row"><strong id="totalPessoas">0</strong><span id="textoTotal">registros</span></div>
+            <div class="overview-divider"></div>
+            <p class="overview-foot"><span class="mini-pulse" aria-hidden="true"></span><span id="resumoIMC">Adicione a primeira pessoa para começar.</span></p>
+          </aside>
+        </section>
+
+        <section class="form-card" aria-labelledby="form-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Novo registro</p>
+              <h2 id="form-title">Dados da pessoa</h2>
+            </div>
+            <span class="step-label"><span>01</span> Cadastro</span>
+          </div>
+
+          <form id="formPessoa" novalidate>
+            <div class="form-grid">
+              <div class="field field-name">
+                <label for="nome">Nome completo</label>
+                <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Ex.: Maria da Silva" required />
+              </div>
+              <div class="field">
+                <label for="idade">Idade</label>
+                <div class="input-with-unit"><input id="idade" name="idade" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="Ex.: 30" required /><span>anos</span></div>
+              </div>
+              <div class="field">
+                <label for="altura">Altura</label>
+                <div class="input-with-unit"><input id="altura" name="altura" type="text" inputmode="decimal" placeholder="Ex.: 1,70" required /><span>metros</span></div>
+              </div>
+              <div class="field">
+                <label for="peso">Peso</label>
+                <div class="input-with-unit"><input id="peso" name="peso" type="text" inputmode="decimal" placeholder="Ex.: 65,0" required /><span>kg</span></div>
+              </div>
+            </div>
+            <p id="erro" class="error-message" role="alert" hidden></p>
+            <div class="form-footer">
+              <p class="form-hint"><span aria-hidden="true">i</span> Campos obrigatórios. Use vírgula ou ponto nos valores decimais.</p>
+              <button class="primary-button" type="submit">
+                <span>Adicionar pessoa</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="records-section" aria-labelledby="records-title">
+          <div class="records-heading">
+            <div>
+              <p class="section-kicker">Visão geral</p>
+              <h2 id="records-title">Pessoas cadastradas <span id="contadorTabela" class="count-badge">0</span></h2>
+            </div>
+            <p class="records-note">O IMC é uma referência geral e não substitui avaliação profissional.</p>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll" role="region" aria-label="Tabela de pessoas cadastradas" tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Pessoa</th>
+                    <th scope="col">Idade</th>
+                    <th scope="col">Altura</th>
+                    <th scope="col">Peso</th>
+                    <th scope="col">IMC</th>
+                    <th scope="col">Classificação</th>
+                    <th scope="col"><span class="sr-only">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+              </table>
+              <div id="estadoVazio" class="empty-state">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none"><rect x="8" y="7" width="32" height="35" rx="7" stroke="currentColor" stroke-width="1.6"/><path d="M17 17h14M17 24h14M17 31h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="36" cy="35" r="8" fill="#E9F0E4" stroke="#F5F7F3" stroke-width="3"/><path d="M36 31.5v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+                <strong>Nenhum registro por enquanto</strong>
+                <span>Preencha o formulário acima para adicionar a primeira pessoa.</span>
+              </div>
+            </div>
+            <div class="table-footer"><span class="footer-dot" aria-hidden="true"></span> Os dados são mantidos localmente neste navegador.</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <span>ficha clara <span class="footer-separator">/</span> ferramenta de acompanhamento</span>
+        <span>Feito para organizar. Sempre com cuidado.</span>
+      </footer>
+      <p id="statusAcessivel" class="sr-only" aria-live="polite"></p>
+    </div>
+  <script src="script.js"></script></body>
+</html>
