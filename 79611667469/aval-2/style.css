@@ -1,0 +1,110 @@
+// Banco de dados inicial dos artigos do Ernandes
+let artigos = [
+    {
+        id: 1,
+        titulo: "Como funcionam as turbinas turbofan nos jatos modernos",
+        categoria: "Tecnologia",
+        data: "02 Dez 2026",
+        imagem: "https://unsplash.com",
+        resumo: "Entenda o princípio de ação e reação por trás dos motores que levam aeronaves a altitudes de cruzeiro com máxima eficiência.",
+        conteudo: "Os motores turbofan revolucionaram a aviação comercial e executiva. Ao combinar um grande fan frontal com um núcleo de turbina a gás, eles movimentam uma massa imensa de ar frio ao redor do núcleo quente, gerando empuxo silencioso e economizando combustível em longas distâncias."
+    },
+    {
+        id: 2,
+        titulo: "Caças de 5ª Geração: Furtividade e Supercruzeiro",
+        categoria: "Cacas",
+        data: "27 Nov 2026",
+        imagem: "https://unsplash.com",
+        resumo: "O que torna um caça praticamente invisível aos radares e capaz de voar acima de Mach 1 sem usar pós-combustão.",
+        conteudo: "A combinação de materiais compostos absorventes de radar, compartimentos internos de armas e fuselagem angular reduz drasticamente a assinatura térmica e eletromagnética. Além disso, o supercruzeiro permite manter velocidades supersônicas sem o consumo extremo de combustível dos pós-combustores."
+    },
+    {
+        id: 3,
+        titulo: "Gulfstream vs Global: O auge dos jatos executivos de longo alcance",
+        categoria: "Executivos",
+        data: "19 Nov 2026",
+        imagem: "https://unsplash.com",
+        resumo: "Uma comparação direta entre cabine pressurizada a baixa altitude, alcance intercontinental e aviônica de última geração.",
+        conteudo: "Os jatos executivos modernos conseguem ligar continentes sem escalas, voando acima de 45.000 pés para evitar turbulências e tráfego comercial. A pressurização avançada reduz a fadiga do voo, mantendo o ambiente interno equivalente a cerca de 3.000 pés de altitude."
+    }
+];
+
+const listaPosts = document.getElementById("lista-posts");
+const botoesFiltro = document.querySelectorAll(".filtro-btn");
+const formPost = document.getElementById("form-post");
+const modal = document.getElementById("modal-artigo");
+
+// Renderizar artigos na tela
+function renderizarArtigos(categoriaSelecionada = "todos") {
+    listaPosts.innerHTML = "";
+
+    const filtrados = categoriaSelecionada === "todos"
+        ? artigos
+        : artigos.filter(item => item.categoria === categoriaSelecionada);
+
+    filtrados.forEach(artigo => {
+        const card = document.createElement("article");
+        card.className = "post";
+        card.innerHTML = `
+            <img src="${artigo.imagem}" alt="${artigo.titulo}">
+            <div class="post-content">
+                <div class="post-meta">${artigo.data} • ${artigo.categoria}</div>
+                <h2>${artigo.titulo}</h2>
+                <p>${artigo.resumo}</p>
+                <button class="btn-ler" onclick="abrirModal(${artigo.id})">Ler relatório completo</button>
+            </div>
+        `;
+        listaPosts.appendChild(card);
+    });
+}
+
+// Abrir modal de leitura
+function abrirModal(id) {
+    const artigo = artigos.find(item => item.id === id);
+    if (!artigo) return;
+
+    document.getElementById("modal-meta").textContent = `${artigo.data} • ${artigo.categoria}`;
+    document.getElementById("modal-titulo").textContent = artigo.titulo;
+    document.getElementById("modal-texto").textContent = artigo.conteudo;
+    modal.style.display = "flex";
+}
+
+// Fechar modal
+document.getElementById("fechar-modal").addEventListener("click", () => {
+    modal.style.display = "none";
+});
+
+window.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+});
+
+// Eventos dos botões de filtro
+botoesFiltro.forEach(botao => {
+    botao.addEventListener("click", () => {
+        botoesFiltro.forEach(btn => btn.classList.remove("ativo"));
+        botao.classList.add("ativo");
+        renderizarArtigos(botao.dataset.categoria);
+    });
+});
+
+// Adicionar novo post pelo formulário
+formPost.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const novoArtigo = {
+        id: Date.now(),
+        titulo: document.getElementById("titulo").value,
+        categoria: document.getElementById("categoria").value,
+        data: "02 Dez 2026",
+        imagem: "https://unsplash.com",
+        resumo: document.getElementById("resumo").value,
+        conteudo: document.getElementById("conteudo").value
+    };
+
+    artigos.unshift(novoArtigo);
+    renderizarArtigos();
+    formPost.reset();
+});
+
+// Inicializar blog
+renderizarArtigos();
