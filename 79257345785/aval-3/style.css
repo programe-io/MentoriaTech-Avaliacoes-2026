@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Damas</title>
+<style>
+  body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #222; color: #fff; }
+  #tabuleiro { display: grid; grid-template-columns: repeat(8, 60px); border: 4px solid #8b5a2b; margin-top: 20px; }
+  .casa { width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; }
+  .clara { background: #f0d9b5; }
+  .escura { background: #b58863; cursor: pointer; }
+  .selecionada { background: #6a994e !important; }
+  .peca { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; font-weight: bold; }
+  .branca { background: #fff; color: #000; }
+  .preta { background: #111; color: #fff; border: 2px solid #555; }
+  .dama::after { content: "★"; font-size: 20px; color: gold; }
+</style>
+</head>
+<body>
+
+<h2>Damas (Turno: <span id="turno">Brancas</span>)</h2>
+<div id="tabuleiro"></div>
+
+<script>
+const tabEl = document.getElementById('tabuleiro');
+const turnoEl = document.getElementById('turno');
+let turno = 'branca';
+let selecionada = null;
+
+// Matriz 8x8: null = vazia, {cor, dama} = peça
+let board = Array(8).fill(null).map(() => Array(8).fill(null));
+
+function iniciar() {
+  for (let l = 0; l < 8; l++) {
+    for (let c = 0; c < 8; c++) {
+      if ((l + c) % 2 !== 0) {
+        if (l < 3) board[l][c] = { cor: 'preta', dama: false };
+        if (l > 4) board[l][c] = { cor: 'branca', dama: false };
+      }
+    }
+  }
+  desenhar();
+}
+
+function desenhar() {
+  tabEl.innerHTML = '';
+  for (let l = 0; l < 8; l++) {
+    for (let c = 0; c < 8; c++) {
+      const casa = document.createElement('div');
+      casa.className = 'casa ' + ((l + c) % 2 === 0 ? 'clara' : 'escura');
+      if (selecionada && selecionada.l === l && selecionada.c === c) {
+        casa.classList.add('selecionada');
+      }
+      const p = board[l][c];
+      if (p) {
+        const pecaEl = document.createElement('div');
+        pecaEl.className = `peca ${p.cor} ${p.dama ? 'dama' : ''}`;
+        casa.appendChild(pecaEl);
+      }
+      casa.onclick = () => clicarCasa(l, c);
+      tabEl.appendChild(casa);
+    }
+  }
+}
+
+function clicarCasa(l, c) {
+  if ((l + c) % 2 === 0) return;
+  const p = board[l][c];
+
+  if (p && p.cor === turno) {
+    selecionada = { l, c };
+    desenhar();
+    return;
+  }
+
+  if (selecionada && !p) {
+    mover(selecionada.l, selecionada.c, l, c);
+  }
+}
+
+function mover(lo, co, ld, cd) {
+  const peca = board[lo][co];
+  const dl = ld - lo;
+  const dc = cd - co;
+  const dir = peca.cor === 'branca' ? -1 : 1;
+
+  // Movimento simples
+  if (Math.abs(dl) === 1 && Math.abs(dc) === 1) {
+    if (!peca.dama && dl !== dir) return;
+    executarMovimento(lo, co, ld, cd);
+  }
+  // Captura simples (pulo de 2 casas)
+  else if (Math.abs(dl) === 2 && Math.abs(dc) === 2) {
+    const ml = lo + dl / 2;
+    const mc = co + dc / 2;
+    const meio = board[ml][mc];
+    if (meio && meio.cor !== peca.cor) {
+      board[ml][mc] = null; // Remove peça capturada
+      executarMovimento(lo, co, ld, cd);
+    }
+  }
+}
+
+function executarMovimento(lo, co, ld, cd) {
+  const peca = board[lo][co];
+  board[ld][cd] = peca;
+  board[lo][co] = null;
+
+  // Promoção a dama
+  if ((peca.cor === 'branca' && ld === 0) || (peca.cor === 'preta' && ld === 7)) {
+    peca.dama = true;
+  }
+
+  selecionada = null;
+  turno = turno === 'branca' ? 'preta' : 'branca';
+  turnoEl.textContent = turno === 'branca' ? 'Brancas' : 'Pretas';
+  desenhar();
+}
+
+iniciar();
+</script>
+</body>
+</html>
