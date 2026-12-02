@@ -1,170 +1,63 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="style.css" rel="stylesheet">
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estoque em JavaScript</title>
+  <link rel="stylesheet" href="style.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
 <body>
-  javascript
+  <main class="container">
+    <header>
+      <h1>Controle de Estoque</h1>
+      <p>Cadastro, listagem, atualização de valor e soma de quantidade</p>
+    </header>
 
-// SISTEMA DE CONTROLE DE ESTOQUE
+    <section class="card">
+      <h2>Cadastrar Produto</h2>
+      <form id="form-produto">
+        <div class="campo">
+          <label for="descricao">Descrição (mín. 5 caracteres)</label>
+          <input id="descricao" type="text" placeholder="Ex: Cadeira gamer" />
+        </div>
 
-let produtos = [];
+        <div class="campo">
+          <label for="quantidade">Quantidade inicial (maior que 0)</label>
+          <input id="quantidade" type="number" step="1" placeholder="Ex: 12" />
+        </div>
 
-// Cadastrar produto
-function cadastrarProduto(codigo, descricao, quantidade, valor) {
-    const produto = {
-        codigo: codigo,
-        descricao: descricao,
-        quantidade: quantidade,
-        valor: valor
-    };
+        <div class="campo">
+          <label for="valor">Valor unitário (maior ou igual a 0)</label>
+          <input id="valor" type="number" step="0.01" placeholder="Ex: 699" />
+        </div>
 
-    produtos.push(produto);
-    console.log("Produto cadastrado com sucesso!");
-}
+        <button type="submit">Cadastrar</button>
+      </form>
+      <p id="mensagem" class="mensagem" aria-live="polite"></p>
+    </section>
 
-// Listar produtos
-function listarProdutos() {
-    console.log("\n=== LISTA DE PRODUTOS ===");
+    <section class="card">
+      <div class="topo-lista">
+        <h2>Produtos Cadastrados</h2>
+        <span id="contador">0 produtos</span>
+      </div>
 
-    if (produtos.length === 0) {
-        console.log("Nenhum produto cadastrado.");
-        return;
-    }
-
-    produtos.forEach(produto => {
-        console.log({
-            codigo: produto.codigo,
-            descricao: produto.descricao,
-            quantidade: produto.quantidade,
-            valor: produto.valor
-        });
-    });
-}
-
-// Atualizar preço
-function atualizarValor(codigoProduto, novoValor) {
-    const produto = produtos.find(
-        p => p.codigo === codigoProduto
-    );
-
-    if (produto) {
-        produto.valor = novoValor;
-        console.log("Preço atualizado com sucesso!");
-    } else {
-        console.log("Produto não encontrado.");
-    }
-}
-
-// Atualizar quantidade
-function atualizarQuantidade(codigoProduto, novaQuantidade) {
-    const produto = produtos.find(
-        p => p.codigo === codigoProduto
-    );
-
-    if (produto) {
-        produto.quantidade = novaQuantidade;
-        console.log("Quantidade atualizada!");
-    } else {
-        console.log("Produto não encontrado.");
-    }
-}
-
-// Entrada de estoque
-function entradaEstoque(codigoProduto, quantidade) {
-    const produto = produtos.find(
-        p => p.codigo === codigoProduto
-    );
-
-    if (produto && quantidade > 0) {
-        produto.quantidade += quantidade;
-        console.log("Entrada realizada com sucesso!");
-    } else {
-        console.log("Produto não encontrado ou quantidade inválida.");
-    }
-}
-
-// Saída de estoque
-function saidaEstoque(codigoProduto, quantidade) {
-    const produto = produtos.find(
-        p => p.codigo === codigoProduto
-    );
-
-    if (produto && quantidade > 0) {
-        if (produto.quantidade >= quantidade) {
-            produto.quantidade -= quantidade;
-            console.log("Saída realizada com sucesso!");
-        } else {
-            console.log("Estoque insuficiente!");
-        }
-    } else {
-        console.log("Produto não encontrado ou quantidade inválida.");
-    }
-}
-
-// Consultar estoque baixo
-function verificarEstoque() {
-    console.log("\n=== PRODUTOS COM ESTOQUE BAIXO ===");
-
-    produtos.forEach(produto => {
-        if (produto.quantidade <= 5) {
-            console.log(produto.descricao +
-                " - Quantidade: " + produto.quantidade);
-        }
-    });
-}
-
-// Calcular valor total do estoque
-function calcularEstoque() {
-    let total = 0;
-
-    produtos.forEach(produto => {
-        total += produto.quantidade * produto.valor;
-    });
-
-    console.log("Valor total do estoque: R$ " + total.toFixed(2));
-}
-
-// EXEMPLO DE EXECUÇÃO
-
-cadastrarProduto(1, "Caderno", 12, 25.00);
-cadastrarProduto(2, "Caneta", 30, 3.50);
-cadastrarProduto(3, "Mochila", 4, 89.90);
-
-listarProdutos();
-
-atualizarValor(1, 29.90);
-
-entradaEstoque(3, 10);
-
-saidaEstoque(2, 5);
-
-verificarEstoque();
-
-calcularEstoque();
-
-listarProdutos();
-Como executar
-Entre no site Programiz Online Compiler 
-
-https://www.programiz.com/javascript/onl... 
-.
-
-Apague o código que estiver lá.
-
-Cole todo esse código.
-
-Clique em Run.
-
-Veja o resultado na área Output.
-
-Esse projeto já tem cadastro, listagem, atualização, entrada, saída e consulta de estoque.
-
-
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Qtd.</th>
+            <th>Valor</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-produtos"></tbody>
+      </table>
+    </section>
+  </main>
 
   <script src="script.js"></script>
-  
-</body>
+<script src="script.js"></script></body>
 </html>

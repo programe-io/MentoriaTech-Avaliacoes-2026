@@ -1,246 +1,174 @@
-
-// SISTEMA DE CONTROLE DE ESTOQUE
-
 let produtos = [];
+let proximoCodigo = 0;
 
-// CADASTRAR PRODUTO
-function cadastrarProduto(codigo, descricao, quantidade, valor) {
-    const produtoExistente = produtos.find(
-        p => p.codigo === codigo
-    );
+function validarProduto(descricao, quantidade, valor) {
+  if (typeof descricao !== "string" || descricao.trim().length < 5) {
+    throw new Error("Descrição deve ter, no mínimo, cinco caracteres");
+  }
 
-    if (produtoExistente) {
-        alert("Esse código já está cadastrado!");
-        return;
-    }
+  if (typeof quantidade !== "number" || Number.isNaN(quantidade) || quantidade < 1) {
+    throw new Error("Quantidade deve ser maior que zero");
+  }
 
-    const produto = {
-        codigo,
-        descricao,
-        quantidade,
-        valor
-    };
-
-    produtos.push(produto);
-
-    alert("Produto cadastrado com sucesso!");
-
-    listarProdutos();
+  if (typeof valor !== "number" || Number.isNaN(valor) || valor < 0) {
+    throw new Error("Valor deve ser maior ou igual a zero");
+  }
 }
 
-// LISTAR PRODUTOS
+function buscarProdutoPorCodigo(codigoProduto) {
+  const produto = produtos.find((prod) => prod.codigo === codigoProduto);
+
+  if (!produto) {
+    throw new Error("Produto não encontrado");
+  }
+
+  return produto;
+}
+
+function cadastrarProduto(descricao, quantidade, valor) {
+  validarProduto(descricao, quantidade, valor);
+
+  proximoCodigo += 1;
+
+  const novoProduto = {
+    codigo: proximoCodigo,
+    descricao: descricao.trim(),
+    quantidade: quantidade,
+    valor: valor
+  };
+
+  produtos.push(novoProduto);
+  return novoProduto;
+}
+
 function listarProdutos() {
-    const tabela = document.getElementById("listaProdutos");
+  return produtos;
+}
 
-    if (!tabela) return;
+function atualizarValor(codigoProduto, novoValor) {
+  if (typeof novoValor !== "number" || Number.isNaN(novoValor) || novoValor < 0) {
+    throw new Error("Valor deve ser maior ou igual a zero");
+  }
 
-    tabela.innerHTML = "";
+  const produto = buscarProdutoPorCodigo(codigoProduto);
+  produto.valor = novoValor;
+  return produto;
+}
 
-    produtos.forEach((produto, index) => {
-        tabela.innerHTML += `
-            <tr>
-                <td>${produto.codigo}</td>
-                <td>${produto.descricao}</td>
-                <td>${produto.quantidade}</td>
-                <td>R$ ${produto.valor.toFixed(2)}</td>
-                <td>
-                    <button onclick="editarProduto(${index})">
-                        Editar
-                    </button>
+function atualizarQuantidade(codigoProduto, novaQuantidade) {
+  if (typeof novaQuantidade !== "number" || Number.isNaN(novaQuantidade) || novaQuantidade < 1) {
+    throw new Error("Quantidade deve ser maior que zero");
+  }
 
-                    <button class="btn-excluir"
-                    onclick="excluirProduto(${index})">
-                        Excluir
-                    </button>
-                </td>
-            </tr>
-        `;
+  const produto = buscarProdutoPorCodigo(codigoProduto);
+  produto.quantidade = produto.quantidade + novaQuantidade;
+  return produto;
+}
+
+// --- Elementos da tela ---
+const formProduto = document.getElementById("form-produto");
+const inputDescricao = document.getElementById("descricao");
+const inputQuantidade = document.getElementById("quantidade");
+const inputValor = document.getElementById("valor");
+const tabelaProdutos = document.getElementById("tabela-produtos");
+const contadorEl = document.getElementById("contador");
+const mensagemEl = document.getElementById("mensagem");
+
+function mostrarMensagem(texto, tipo) {
+  mensagemEl.textContent = texto;
+  mensagemEl.className = `mensagem ${tipo}`;
+}
+
+function lerNumeroValido(texto) {
+  if (texto === null) return null;
+  const limpo = texto.trim();
+  if (limpo === "") return Number.NaN;
+  return Number(limpo);
+}
+
+function renderizarTabela() {
+  const lista = listarProdutos();
+  tabelaProdutos.innerHTML = "";
+  contadorEl.textContent = `${lista.length} ${lista.length === 1 ? "produto" : "produtos"}`;
+
+  for (const prod of lista) {
+    const tr = document.createElement("tr");
+
+    const tdCodigo = document.createElement("td");
+    tdCodigo.textContent = `#${prod.codigo}`;
+
+    const tdDescricao = document.createElement("td");
+    tdDescricao.textContent = prod.descricao;
+
+    const tdQuantidade = document.createElement("td");
+    tdQuantidade.textContent = String(prod.quantidade);
+
+    const tdValor = document.createElement("td");
+    tdValor.textContent = `R$ ${prod.valor.toFixed(2)}`;
+
+    const tdAcoes = document.createElement("td");
+    tdAcoes.className = "acoes";
+
+    const btnValor = document.createElement("button");
+    btnValor.type = "button";
+    btnValor.className = "btn-secundario";
+    btnValor.textContent = "Alterar valor";
+    btnValor.addEventListener("click", () => {
+      const entrada = window.prompt(`Novo valor para "${prod.descricao}" (atual: R$ ${prod.valor.toFixed(2)}):`);
+      const novoValor = lerNumeroValido(entrada);
+      if (novoValor === null) return;
+
+      try {
+        atualizarValor(prod.codigo, novoValor);
+        mostrarMensagem(`Valor do produto #${prod.codigo} atualizado.`, "sucesso");
+        renderizarTabela();
+      } catch (erro) {
+        mostrarMensagem(erro.message, "erro");
+      }
     });
 
-    atualizarResumo();
+    const btnQtd = document.createElement("button");
+    btnQtd.type = "button";
+    btnQtd.className = "btn-secundario";
+    btnQtd.textContent = "+ Quantidade";
+    btnQtd.addEventListener("click", () => {
+      const entrada = window.prompt(`Quantidade a somar em "${prod.descricao}" (atual: ${prod.quantidade}):`);
+      const novaQtd = lerNumeroValido(entrada);
+      if (novaQtd === null) return;
+
+      try {
+        atualizarQuantidade(prod.codigo, novaQtd);
+        mostrarMensagem(`Quantidade do produto #${prod.codigo} atualizada.`, "sucesso");
+        renderizarTabela();
+      } catch (erro) {
+        mostrarMensagem(erro.message, "erro");
+      }
+    });
+
+    tdAcoes.append(btnValor, btnQtd);
+    tr.append(tdCodigo, tdDescricao, tdQuantidade, tdValor, tdAcoes);
+    tabelaProdutos.appendChild(tr);
+  }
 }
 
-// EDITAR PRODUTO
-function editarProduto(index) {
-    const produto = produtos[index];
+formProduto.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-    const novaDescricao = prompt(
-        "Digite a nova descrição:",
-        produto.descricao
-    );
+  try {
+    const descricao = inputDescricao.value;
+    const quantidade = lerNumeroValido(inputQuantidade.value);
+    const valor = lerNumeroValido(inputValor.value);
 
-    if (novaDescricao === null || novaDescricao.trim() === "") {
-        return;
-    }
+    cadastrarProduto(descricao, quantidade, valor);
 
-    const novaQuantidade = Number(prompt(
-        "Digite a nova quantidade:",
-        produto.quantidade
-    ));
-
-    if (!Number.isInteger(novaQuantidade) || novaQuantidade < 0) {
-        alert("Quantidade inválida!");
-        return;
-    }
-
-    const novoValor = Number(prompt(
-        "Digite o novo preço:",
-        produto.valor
-    ));
-
-    if (!Number.isFinite(novoValor) || novoValor < 0) {
-        alert("Preço inválido!");
-        return;
-    }
-
-    produto.descricao = novaDescricao.trim();
-    produto.quantidade = novaQuantidade;
-    produto.valor = novoValor;
-
-    alert("Produto atualizado!");
-
-    listarProdutos();
-}
-
-// EXCLUIR PRODUTO
-function excluirProduto(index) {
-    const confirmar = confirm(
-        "Deseja realmente excluir este produto?"
-    );
-
-    if (confirmar) {
-        produtos.splice(index, 1);
-
-        alert("Produto excluído!");
-
-        listarProdutos();
-    }
-}
-
-// ENTRADA DE ESTOQUE
-function entradaEstoque(codigo, quantidade) {
-    const produto = produtos.find(
-        p => p.codigo === codigo
-    );
-
-    if (!produto || !Number.isInteger(quantidade) || quantidade <= 0) {
-        alert("Produto ou quantidade inválida!");
-        return;
-    }
-
-    produto.quantidade += quantidade;
-
-    listarProdutos();
-
-    alert("Entrada realizada com sucesso!");
-}
-
-// SAÍDA DE ESTOQUE
-function saidaEstoque(codigo, quantidade) {
-    const produto = produtos.find(
-        p => p.codigo === codigo
-    );
-
-    if (!produto || !Number.isInteger(quantidade) || quantidade <= 0) {
-        alert("Produto ou quantidade inválida!");
-        return;
-    }
-
-    if (produto.quantidade >= quantidade) {
-        produto.quantidade -= quantidade;
-
-        listarProdutos();
-
-        alert("Saída realizada com sucesso!");
-    } else {
-        alert("Estoque insuficiente!");
-    }
-}
-
-// ATUALIZAR RESUMO
-function atualizarResumo() {
-    const totalProdutos = produtos.length;
-
-    const valorTotal = produtos.reduce(
-        (total, p) => total + p.quantidade * p.valor,
-        0
-    );
-
-    const quantidadeTotal = produtos.reduce(
-        (total, p) => total + p.quantidade,
-        0
-    );
-
-    const totalElemento = document.getElementById("totalProdutos");
-    const valorElemento = document.getElementById("valorEstoque");
-    const quantidadeElemento = document.getElementById("quantidadeTotal");
-
-    if (totalElemento) totalElemento.textContent = totalProdutos;
-
-    if (valorElemento) {
-        valorElemento.textContent = "R$ " + valorTotal.toFixed(2);
-    }
-
-    if (quantidadeElemento) {
-        quantidadeElemento.textContent = quantidadeTotal;
-    }
-}
-
-// VERIFICAR ESTOQUE BAIXO
-function verificarEstoque() {
-    const baixos = produtos.filter(
-        p => p.quantidade <= 5
-    );
-
-    if (baixos.length === 0) {
-        alert("Todos os produtos possuem estoque suficiente!");
-        return;
-    }
-
-    const mensagem = baixos.map(
-        p => p.descricao + ": " + p.quantidade + " unidades"
-    ).join("\n");
-
-    alert("ATENÇÃO! Produtos com estoque baixo:\n\n" + mensagem);
-}
-
-// CADASTRO PELO FORMULÁRIO HTML
-document.addEventListener("DOMContentLoaded", function() {
-    const formulario = document.getElementById("formProduto");
-
-    if (formulario) {
-        formulario.addEventListener("submit", function(event) {
-            event.preventDefault();
-
-            const codigo = Number(
-                document.getElementById("codigo").value
-            );
-
-            const descricao = document.getElementById("descricao").value.trim();
-
-            const quantidade = Number(
-                document.getElementById("quantidade").value
-            );
-
-            const valor = Number(
-                document.getElementById("valor").value
-            );
-
-            if (
-                !Number.isInteger(codigo) || codigo <= 0 ||
-                descricao === "" ||
-                !Number.isInteger(quantidade) || quantidade < 0 ||
-                !Number.isFinite(valor) || valor < 0
-            ) {
-                alert("Preencha todos os campos corretamente!");
-                return;
-            }
-
-            cadastrarProduto(codigo, descricao, quantidade, valor);
-
-            formulario.reset();
-        });
-    }
-
-    listarProdutos();
+    inputDescricao.value = "";
+    inputQuantidade.value = "";
+    inputValor.value = "";
+    mostrarMensagem("Produto cadastrado com sucesso!", "sucesso");
+    renderizarTabela();
+  } catch (erro) {
+    mostrarMensagem(erro.message, "erro");
+  }
 });
+
+renderizarTabela();
