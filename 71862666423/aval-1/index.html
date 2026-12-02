@@ -8,96 +8,92 @@
   <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
 </head>
 <body>
-  <pre><code class="language-javascript">// Lista para armazenar as tarefas
-let tarefas = [];
-let proximoCodigo = 1;
+  <pre><code class="language-javascript">// Lista (array) para armazenar os produtos cadastrados
+let estoque = [];
+let opcao = "";
 
-// 1. Cadastrar uma nova tarefa
-function cadastrarTarefa(titulo, prioridade) {
-  // Regra: O título deve ter no mínimo 5 caracteres
-  if (!titulo || titulo.trim().length &lt; 5) {
-    console.log("Erro: O título deve ter no mínimo 5 caracteres.");
-    return;
+// Menu principal que roda até o usuário escolher sair ("0")
+while (opcao !== "0") {
+  opcao = prompt(
+    "=== SISTEMA DE ESTOQUE ===\n" +
+    "1 - Cadastrar novo produto\n" +
+    "2 - Listar produtos cadastrados\n" +
+    "3 - Alterar o valor de um produto\n" +
+    "4 - Alterar a quantidade de um produto\n" +
+    "0 - Sair\n\n" +
+    "Escolha uma opção:"
+  );
+
+  switch (opcao) {
+    case "1":
+      // 1. Cadastrar um novo produto
+      let codigo = prompt("Digite o código do produto:");
+      let descricao = prompt("Digite a descrição do produto:");
+      let quantidade = Number(prompt("Digite a quantidade em estoque:"));
+      let valor = Number(prompt("Digite o valor unitário (R$):"));
+
+      // Cria o objeto do produto e adiciona ao array
+      let novoProduto = {
+        codigo: codigo,
+        descricao: descricao,
+        quantidade: quantidade,
+        valor: valor
+      };
+
+      estoque.push(novoProduto);
+      alert("Produto cadastrado com sucesso!");
+      break;
+
+    case "2":
+      // 2. Listar os produtos cadastrados
+      if (estoque.length === 0) {
+        alert("Nenhum produto cadastrado no estoque.");
+      } else {
+        let lista = "=== PRODUTOS CADASTRADOS ===\n\n";
+        for (let i = 0; i &lt; estoque.length; i++) {
+          let p = estoque[i];
+          lista += `Código: ${p.codigo} | Descrição: ${p.descricao} | Qtd: ${p.quantidade} | Valor: R$ ${p.valor.toFixed(2)}\n`;
+        }
+        alert(lista);
+      }
+      break;
+
+    case "3":
+      // 3. Alterar o valor de um produto
+      let codValor = prompt("Digite o código do produto que deseja alterar o valor:");
+      let produtoValor = estoque.find(p =&gt; p.codigo === codValor);
+
+      if (produtoValor) {
+        let novoValor = Number(prompt(`Valor atual: R$ ${produtoValor.valor.toFixed(2)}\nDigite o novo valor:`));
+        produtoValor.valor = novoValor;
+        alert("Valor atualizado com sucesso!");
+      } else {
+        alert("Produto não encontrado!");
+      }
+      break;
+
+    case "4":
+      // 4. Alterar a quantidade de um produto
+      let codQtd = prompt("Digite o código do produto que deseja alterar a quantidade:");
+      let produtoQtd = estoque.find(p =&gt; p.codigo === codQtd);
+
+      if (produtoQtd) {
+        let novaQtd = Number(prompt(`Quantidade atual: ${produtoQtd.quantidade}\nDigite a nova quantidade:`));
+        produtoQtd.quantidade = novaQtd;
+        alert("Quantidade atualizada com sucesso!");
+      } else {
+        alert("Produto não encontrado!");
+      }
+      break;
+
+    case "0":
+      alert("Encerrando o sistema...");
+      break;
+
+    default:
+      alert("Opção inválida! Tente novamente.");
   }
-
-  // Regra: A prioridade deve ser um valor entre 1 (alta) e 3 (baixa)
-  if (prioridade &lt; 1 || prioridade &gt; 3 || !Number.isInteger(prioridade)) {
-    console.log("Erro: A prioridade deve ser 1 (alta), 2 (média) ou 3 (baixa).");
-    return;
-  }
-
-  const novaTarefa = {
-    codigo: proximoCodigo++,
-    titulo: titulo.trim(),
-    prioridade: prioridade,
-    concluida: false
-  };
-
-  tarefas.push(novaTarefa);
-  console.log(`Tarefa "${novaTarefa.titulo}" cadastrada com sucesso! (Código: ${novaTarefa.codigo})`);
 }
-
-// 2. Listar as tarefas cadastradas
-function listarTarefas() {
-  console.log("\n--- LISTA DE TAREFAS ---");
-  if (tarefas.length === 0) {
-    console.log("Nenhuma tarefa cadastrada.");
-    return;
-  }
-
-  tarefas.forEach(tarefa =&gt; {
-    const status = tarefa.concluida ? "Concluída" : "Pendente";
-    console.log(
-      `Código: ${tarefa.codigo} | Título: ${tarefa.titulo} | Prioridade: ${tarefa.prioridade} | Status: ${status}`
-    );
-  });
-  console.log("------------------------\n");
-}
-
-// 3. Marcar uma tarefa como concluída
-function concluirTarefa(codigo) {
-  const tarefa = tarefas.find(t =&gt; t.codigo === codigo);
-
-  if (!tarefa) {
-    console.log(`Erro: Tarefa com código ${codigo} não encontrada.`);
-    return;
-  }
-
-  tarefa.concluida = true;
-  console.log(`Tarefa "${tarefa.titulo}" marcada como concluída!`);
-}
-
-// 4. Alterar a prioridade de uma tarefa
-function alterarPrioridade(codigo, novaPrioridade) {
-  // Validação da nova prioridade
-  if (novaPrioridade &lt; 1 || novaPrioridade &gt; 3 || !Number.isInteger(novaPrioridade)) {
-    console.log("Erro: A prioridade deve ser um valor entre 1 (alta) e 3 (baixa).");
-    return;
-  }
-
-  const tarefa = tarefas.find(t =&gt; t.codigo === codigo);
-
-  if (!tarefa) {
-    console.log(`Erro: Tarefa com código ${codigo} não encontrada.`);
-    return;
-  }
-
-  tarefa.prioridade = novaPrioridade;
-  console.log(`Prioridade da tarefa "${tarefa.titulo}" alterada para ${novaPrioridade}.`);
-}
-
-// --- TESTANDO O SISTEMA ---
-cadastrarTarefa("Estudar JavaScript", 1);
-cadastrarTarefa("Ler", 2); // Deve dar erro (menos de 5 caracteres)
-cadastrarTarefa("Fazer exercícios de lógica", 2);
-cadastrarTarefa("Revisar aula", 5); // Deve dar erro (prioridade inválida)
-
-listarTarefas();
-
-concluirTarefa(1);
-alterarPrioridade(2, 1);
-
-listarTarefas();
 </code></pre>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script>hljs.highlightAll();</script>
