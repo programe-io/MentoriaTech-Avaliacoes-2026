@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">// Lista para armazenar as tarefas
+let tarefas = [];
+let proximoCodigo = 1;
+
+// 1. Cadastrar uma nova tarefa
+function cadastrarTarefa(titulo, prioridade) {
+  // Regra: O título deve ter no mínimo 5 caracteres
+  if (!titulo || titulo.trim().length &lt; 5) {
+    console.log("Erro: O título deve ter no mínimo 5 caracteres.");
+    return;
+  }
+
+  // Regra: A prioridade deve ser um valor entre 1 (alta) e 3 (baixa)
+  if (prioridade &lt; 1 || prioridade &gt; 3 || !Number.isInteger(prioridade)) {
+    console.log("Erro: A prioridade deve ser 1 (alta), 2 (média) ou 3 (baixa).");
+    return;
+  }
+
+  const novaTarefa = {
+    codigo: proximoCodigo++,
+    titulo: titulo.trim(),
+    prioridade: prioridade,
+    concluida: false
+  };
+
+  tarefas.push(novaTarefa);
+  console.log(`Tarefa "${novaTarefa.titulo}" cadastrada com sucesso! (Código: ${novaTarefa.codigo})`);
+}
+
+// 2. Listar as tarefas cadastradas
+function listarTarefas() {
+  console.log("\n--- LISTA DE TAREFAS ---");
+  if (tarefas.length === 0) {
+    console.log("Nenhuma tarefa cadastrada.");
+    return;
+  }
+
+  tarefas.forEach(tarefa =&gt; {
+    const status = tarefa.concluida ? "Concluída" : "Pendente";
+    console.log(
+      `Código: ${tarefa.codigo} | Título: ${tarefa.titulo} | Prioridade: ${tarefa.prioridade} | Status: ${status}`
+    );
+  });
+  console.log("------------------------\n");
+}
+
+// 3. Marcar uma tarefa como concluída
+function concluirTarefa(codigo) {
+  const tarefa = tarefas.find(t =&gt; t.codigo === codigo);
+
+  if (!tarefa) {
+    console.log(`Erro: Tarefa com código ${codigo} não encontrada.`);
+    return;
+  }
+
+  tarefa.concluida = true;
+  console.log(`Tarefa "${tarefa.titulo}" marcada como concluída!`);
+}
+
+// 4. Alterar a prioridade de uma tarefa
+function alterarPrioridade(codigo, novaPrioridade) {
+  // Validação da nova prioridade
+  if (novaPrioridade &lt; 1 || novaPrioridade &gt; 3 || !Number.isInteger(novaPrioridade)) {
+    console.log("Erro: A prioridade deve ser um valor entre 1 (alta) e 3 (baixa).");
+    return;
+  }
+
+  const tarefa = tarefas.find(t =&gt; t.codigo === codigo);
+
+  if (!tarefa) {
+    console.log(`Erro: Tarefa com código ${codigo} não encontrada.`);
+    return;
+  }
+
+  tarefa.prioridade = novaPrioridade;
+  console.log(`Prioridade da tarefa "${tarefa.titulo}" alterada para ${novaPrioridade}.`);
+}
+
+// --- TESTANDO O SISTEMA ---
+cadastrarTarefa("Estudar JavaScript", 1);
+cadastrarTarefa("Ler", 2); // Deve dar erro (menos de 5 caracteres)
+cadastrarTarefa("Fazer exercícios de lógica", 2);
+cadastrarTarefa("Revisar aula", 5); // Deve dar erro (prioridade inválida)
+
+listarTarefas();
+
+concluirTarefa(1);
+alterarPrioridade(2, 1);
+
+listarTarefas();
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
