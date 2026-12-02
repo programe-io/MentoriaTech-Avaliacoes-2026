@@ -1,0 +1,1 @@
+https://chatgpt.com/s/t_6b100d414748819189fec4db84c7b30c
