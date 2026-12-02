@@ -1,0 +1,139 @@
+/**
+ *  * SISTEMA DE GERENCIAMENTO DE TAREFAS (TASK MANAGER)
+  * Recursos: Classes, Filtros, Prioridades, Prazos e Relatórios.
+   */
+
+   class Tarefa {
+     constructor(id, titulo, descricao, prioridade = 'media', prazoDias = 7) {
+         this.id = id;
+             this.titulo = titulo;
+                 this.descricao = descricao;
+                     this.prioridade = prioridade.toLowerCase(); // 'baixa', 'media', 'alta'
+                         this.concluida = false;
+                             this.dataCriacao = new Date();
+                                 
+                                     // Calcula a data limite com base nos dias informados
+                                         this.dataLimite = new Date();
+                                             this.dataLimite.setDate(this.dataCriacao.getDate() + prazoDias);
+                                               }
+
+                                                 marcarComoConcluida() {
+                                                     this.concluida = true;
+                                                         this.dataConclusao = new Date();
+                                                           }
+
+                                                             alterarPrioridade(novaPrioridade) {
+                                                                 const niveisValidos = ['baixa', 'media', 'alta'];
+                                                                     if (niveisValidos.includes(novaPrioridade.toLowerCase())) {
+                                                                           this.prioridade = novaPrioridade.toLowerCase();
+                                                                               } else {
+                                                                                     console.log(`Erro: Prioridade "${novaPrioridade}" inválida.`);
+                                                                                         }
+                                                                                           }
+
+                                                                                             estaAtrasada() {
+                                                                                                 if (this.concluida) return false;
+                                                                                                     return new Date() > this.dataLimite;
+                                                                                                       }
+
+                                                                                                         obterResumo() {
+                                                                                                             const status = this.concluida ? '[✔ CONCLUÍDA]' : '[⏳ PENDENTE]';
+                                                                                                                 const alerta = this.estaAtrasada() ? ' ⚠️ ATRASADA!' : '';
+                                                                                                                     return `${status} #${this.id} - ${this.titulo} (Prioridade: ${this.prioridade.toUpperCase()})${alerta}`;
+                                                                                                                       }
+                                                                                                                       }
+
+                                                                                                                       class GerenciadorDeTarefas {
+                                                                                                                         constructor(nomeUsuario) {
+                                                                                                                             this.usuario = nomeUsuario;
+                                                                                                                                 this.tarefas = [];
+                                                                                                                                     this.contadorId = 1;
+                                                                                                                                       }
+
+                                                                                                                                         adicionarTarefa(titulo, descricao, prioridade, prazoDias) {
+                                                                                                                                             const novaTarefa = new Tarefa(
+                                                                                                                                                   this.contadorId++,
+                                                                                                                                                         titulo,
+                                                                                                                                                               descricao,
+                                                                                                                                                                     prioridade,
+                                                                                                                                                                           prazoDias
+                                                                                                                                                                               );
+                                                                                                                                                                                   this.tarefas.push(novaTarefa);
+                                                                                                                                                                                       console.log(`➕ Tarefa adicionada: "${titulo}"`);
+                                                                                                                                                                                           return novaTarefa;
+                                                                                                                                                                                             }
+
+                                                                                                                                                                                               removerTarefa(id) {
+                                                                                                                                                                                                   const indice = this.tarefas.findIndex(t => t.id === id);
+                                                                                                                                                                                                       if (indice !== -1) {
+                                                                                                                                                                                                             const removida = this.tarefas.splice(indice, 1)[0];
+                                                                                                                                                                                                                   console.log(`🗑️ Tarefa removida: "${removida.titulo}"`);
+                                                                                                                                                                                                                       } else {
+                                                                                                                                                                                                                             console.log(`❌ Tarefa com ID ${id} não encontrada.`);
+                                                                                                                                                                                                                                 }
+                                                                                                                                                                                                                                   }
+
+                                                                                                                                                                                                                                     concluirTarefa(id) {
+                                                                                                                                                                                                                                         const tarefa = this.tarefas.find(t => t.id === id);
+                                                                                                                                                                                                                                             if (tarefa) {
+                                                                                                                                                                                                                                                   tarefa.marcarComoConcluida();
+                                                                                                                                                                                                                                                         console.log(`🎉 Parabéns! Tarefa "${tarefa.titulo}" concluída.`);
+                                                                                                                                                                                                                                                             } else {
+                                                                                                                                                                                                                                                                   console.log(`❌ Tarefa com ID ${id} não encontrada.`);
+                                                                                                                                                                                                                                                                       }
+                                                                                                                                                                                                                                                                         }
+
+                                                                                                                                                                                                                                                                           filtrarPorPrioridade(prioridade) {
+                                                                                                                                                                                                                                                                               return this.tarefas.filter(t => t.prioridade === prioridade.toLowerCase());
+                                                                                                                                                                                                                                                                                 }
+
+                                                                                                                                                                                                                                                                                   listarPendentes() {
+                                                                                                                                                                                                                                                                                       return this.tarefas.filter(t => !t.concluida);
+                                                                                                                                                                                                                                                                                         }
+
+                                                                                                                                                                                                                                                                                           gerarRelatorio() {
+                                                                                                                                                                                                                                                                                               const total = this.tarefas.length;
+                                                                                                                                                                                                                                                                                                   const concluidas = this.tarefas.filter(t => t.concluida).length;
+                                                                                                                                                                                                                                                                                                       const pendentes = total - concluidas;
+                                                                                                                                                                                                                                                                                                           const percentual = total === 0 ? 0 : ((concluidas / total) * 100).toFixed(1);
+
+                                                                                                                                                                                                                                                                                                               console.log('\n=========================================');
+                                                                                                                                                                                                                                                                                                                   console.log(`📊 RELATÓRIO DE PRODUTIVIDADE: ${this.usuario.toUpperCase()}`);
+                                                                                                                                                                                                                                                                                                                       console.log('=========================================');
+                                                                                                                                                                                                                                                                                                                           console.log(`Total de Tarefas : ${total}`);
+                                                                                                                                                                                                                                                                                                                               console.log(`Concluídas       : ${concluidas} (${percentual}%)`);
+                                                                                                                                                                                                                                                                                                                                   console.log(`Pendentes        : ${pendentes}`);
+                                                                                                                                                                                                                                                                                                                                       console.log('-----------------------------------------');
+                                                                                                                                                                                                                                                                                                                                           console.log('LISTA ATUAL:');
+                                                                                                                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                                                                                                                   this.tarefas.forEach(tarefa => {
+                                                                                                                                                                                                                                                                                                                                                         console.log(tarefa.obterResumo());
+                                                                                                                                                                                                                                                                                                                                                             });
+                                                                                                                                                                                                                                                                                                                                                                 console.log('=========================================\n');
+                                                                                                                                                                                                                                                                                                                                                                   }
+                                                                                                                                                                                                                                                                                                                                                                   }
+
+                                                                                                                                                                                                                                                                                                                                                                   // ==========================================
+                                                                                                                                                                                                                                                                                                                                                                   // EXEMPLO DE USO DO SISTEMA
+                                                                                                                                                                                                                                                                                                                                                                   // ==========================================
+
+                                                                                                                                                                                                                                                                                                                                                                   const meuGerenciador = new GerenciadorDeTarefas('Desenvolvedor');
+
+                                                                                                                                                                                                                                                                                                                                                                   // Adicionando tarefas
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.adicionarTarefa('Estudar JavaScript', 'Revisar classes e métodos de array', 'alta', 2);
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.adicionarTarefa('Fazer compras', 'Comprar café, frutas e pão', 'media', 1);
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.adicionarTarefa('Organizar arquivos', 'Limpar pasta de downloads', 'baixa', 5);
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.adicionarTarefa('Entregar projeto', 'Finalizar código do aplicativo', 'alta', -1); // Prazo vencido
+
+                                                                                                                                                                                                                                                                                                                                                                   // Concluindo uma tarefa
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.concluirTarefa(2);
+
+                                                                                                                                                                                                                                                                                                                                                                   // Exibindo relatório completo
+                                                                                                                                                                                                                                                                                                                                                                   meuGerenciador.gerarRelatorio();
+
+                                                                                                                                                                                                                                                                                                                                                                   // Filtrando apenas tarefas de alta prioridade
+                                                                                                                                                                                                                                                                                                                                                                   console.log('🔥 TAREFAS DE ALTA PRIORIDADE:');
+                                                                                                                                                                                                                                                                                                                                                                   const urgentes = meuGerenciador.filtrarPorPrioridade('alta');
+                                                                                                                                                                                                                                                                                                                                                                   urgentes.forEach(t => console.log(`- ${t.titulo}`));
+                                                                                                                                                                                                                                                                                                                                                                   
+ */
