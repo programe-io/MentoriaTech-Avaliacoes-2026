@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Damas</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #2c3e50;
+    color: white;
+    margin-top: 30px;
+  }
+  #status {
+    font-size: 22px;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  #tabuleiro {
+    display: grid;
+    grid-template-columns: repeat(8, 60px);
+    grid-template-rows: repeat(8, 60px);
+    border: 5px solid #34495e;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  }
+  .casa {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .clara { background-color: #f0d9b5; }
+  .escura { background-color: #b58863; }
+  .selecionada { background-color: #7fa650 !important; }
+  .peca {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    user-select: none;
+  }
+  .branca {
+    background-color: #ffffff;
+    border: 2px solid #ccc;
+    color: #d4af37;
+  }
+  .preta {
+    background-color: #1e1e1e;
+    border: 2px solid #000;
+    color: #d4af37;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #e67e22;
+    color: white;
+    border: none;
+    border-radius: 5px;
+  }
+  button:hover { background-color: #d35400; }
+</style>
+</head>
+<body>
+
+<div id="status">Vez das Brancas</div>
+<div id="tabuleiro"></div>
+<button onclick="iniciarJogo()">Reiniciar Jogo</button>
+
+<script>
+  const tabuleiroEl = document.getElementById('tabuleiro');
+  const statusEl = document.getElementById('status');
+  
+  // 0: vazio, 1: branca, 2: preta, 3: dama branca, 4: dama preta
+  let estado = [];
+  let turno = 'branca';
+  let selecionada = null;
+
+  function iniciarJogo() {
+    estado = Array(8).fill(null).map(() => Array(8).fill(0));
+    turno = 'branca';
+    selecionada = null;
+    statusEl.textContent = 'Vez das Brancas';
+
+    for (let l = 0; l < 8; l++) {
+      for (let c = 0; c < 8; c++) {
+        if ((l + c) % 2 !== 0) {
+          if (l < 3) estado[l][c] = 2; // Pretas em cima
+          if (l > 4) estado[l][c] = 1; // Brancas embaixo
+        }
+      }
+    }
+    desenharTabuleiro();
+  }
+
+  function desenharTabuleiro() {
+    tabuleiroEl.innerHTML = '';
+    for (let l = 0; l < 8; l++) {
+      for (let c = 0; c < 8; c++) {
+        const casa = document.createElement('div');
+        casa.classList.add('casa', (l + c) % 2 === 0 ? 'clara' : 'escura');
+        
+        if (selecionada && selecionada.l === l && selecionada.c === c) {
+          casa.classList.add('selecionada');
+        }
+
+        casa.onclick = () => clicarCasa(l, c);
+
+        const valor = estado[l][c];
+        if (valor !== 0) {
+          const peca = document.createElement('div');
+          peca.classList.add('peca', (valor === 1 || valor === 3) ? 'branca' : 'preta');
+          if (valor === 3 || valor === 4) peca.textContent = '♛';
+          casa.appendChild(peca);
+        }
+        tabuleiroEl.appendChild(casa);
+      }
+    }
+  }
+
+  function clicarCasa(l, c) {
+    const valor = estado[l][c];
+
+    // Selecionar peça do turno atual
+    if ((turno === 'branca' && (valor === 1 || valor === 3)) ||
+        (turno === 'preta' && (valor === 2 || valor === 4))) {
+      selecionada = { l, c };
+      desenharTabuleiro();
+      return;
+    }
+
+    // Tentar mover para casa vazia
+    if (selecionada && valor === 0 && (l + c) % 2 !== 0) {
+      if (validarEMover(selecionada.l, selecionada.c, l, c)) {
+        selecionada = null;
+        verificarVitoria();
+        desenharTabuleiro();
+      }
+    }
+  }
+
+  function validarEMover(lOrigem, cOrigem, lDestino, cDestino) {
+    const peca = estado[lOrigem][cOrigem];
+    const isDama = peca === 3 || peca === 4;
+    const difL = lDestino - lOrigem;
+    const difC = cDestino - cOrigem;
+
+    if (Math.abs(difL) !== Math.abs(difC)) return false;
+
+    // Movimento simples (1 casa)
+    if (Math.abs(difL) === 1) {
+      if (!isDama) {
+        if (peca === 1 && difL !== -1) return false;
+        if (peca === 2 && difL !== 1) return false;
+      }
+      executarMovimento(lOrigem, cOrigem, lDestino, cDestino);
+      return true;
+    }
+
+    // Captura (2 casas)
+    if (Math.abs(difL) === 2) {
+      const lMeio = lOrigem + difL / 2;
+      const cMeio = cOrigem + difC / 2;
+      const pecaMeio = estado[lMeio][cMeio];
+
+      const inimigoBranca = turno === 'branca' && (pecaMeio === 2 || pecaMeio === 4);
+      const inimigoPreta = turno === 'preta' && (pecaMeio === 1 || pecaMeio === 3);
+
+      if (inimigoBranca || inimigoPreta) {
+        estado[lMeio][cMeio] = 0; // Remove peça capturada
+        executarMovimento(lOrigem, cOrigem, lDestino, cDestino);
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function executarMovimento(lOrigem, cOrigem, lDestino, cDestino) {
+    let peca = estado[lOrigem][cOrigem];
+    estado[lOrigem][cOrigem] = 0;
+
+    // Promoção a Dama
+    if (peca === 1 && lDestino === 0) peca = 3;
+    if (peca === 2 && lDestino === 7) peca = 4;
+
+    estado[lDestino][cDestino] = peca;
+    turno = turno === 'branca' ? 'preta' : 'branca';
+    statusEl.textContent = turno === 'branca' ? 'Vez das Brancas' : 'Vez das Pretas';
+  }
+
+  function verificarVitoria() {
+    let brancas = 0, pretas = 0;
+    for (let l = 0; l < 8; l++) {
+      for (let c = 0; c < 8; c++) {
+        if (estado[l][c] === 1 || estado[l][c] === 3) brancas++;
+        if (estado[l][c] === 2 || estado[l][c] === 4) pretas++;
+      }
+    }
+    if (brancas === 0) statusEl.textContent = 'Vitória das Pretas!';
+    if (pretas === 0) statusEl.textContent = 'Vitória das Brancas!';
+  }
+
+  iniciarJogo();
+</script>
+
+</body>
+</html>
