@@ -1,68 +1,50 @@
-// Aguarda o carregamento completo do HTML
-document.addEventListener('DOMContentLoaded', () => {
-  
-  // 1. Atualiza o ano automaticamente no rodapé
-  const spanAno = document.getElementById('ano-atual');
-  spanAno.textContent = new Date().getFullYear();
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToonFeed - Felipe Vieira</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-  // 2. Alternar Modo Claro / Modo Escuro
-  const btnTema = document.getElementById('btn-tema');
-  btnTema.addEventListener('click', () => {
-    document.body.classList.toggle('modo-escuro');
-    
-    if (document.body.classList.contains('modo-escuro')) {
-      btnTema.textContent = '☀️ Modo Claro';
-    } else {
-      btnTema.textContent = '🌙 Modo Escuro';
-    }
-  });
+  <header>
+    <div class="logo">TOONFEED!</div>
+    <div class="user-badge">
+      <div class="avatar-small">😎</div>
+      <span id="headerUserName">Felipe Vieira</span>
+    </div>
+  </header>
 
-  // 3. Sistema de Curtidas nos Posts
-  const botoesCurtir = document.querySelectorAll('.btn-curtir');
-  botoesCurtir.forEach((botao) => {
-    botao.addEventListener('click', () => {
-      const contador = botao.querySelector('.contador');
-      let curtidas = parseInt(contador.textContent);
-      curtidas++;
-      contador.textContent = curtidas;
-    });
-  });
+  <div class="container">
+    <div class="toon-card create-post">
+      <div class="create-post-header">
+        <div class="avatar-large">😎</div>
+        <div>
+          <strong id="createUserName" style="font-size: 1.2rem;">Felipe Vieira</strong>
+          <div style="font-size: 0.85rem; color: #555;">Pronto para desenhar uma ideia?</div>
+        </div>
+      </div>
 
-  // 4. Filtro por Categoria
-  const linksFiltro = document.querySelectorAll('[data-filtro]');
-  const posts = document.querySelectorAll('.post');
+      <textarea id="postText" placeholder="O que está acontecendo no seu universo animado, Felipe Vieira?"></textarea>
 
-  linksFiltro.forEach((link) => {
-    link.addEventListener('click', (evento) => {
-      evento.preventDefault();
-      const categoriaSelecionada = link.getAttribute('data-filtro');
+      <div class="post-controls">
+        <div class="mood-selector" id="moodSelector">
+          <button type="button" class="mood-btn active" data-tag="⚡ Ideia Genial">⚡</button>
+          <button type="button" class="mood-btn" data-tag="😂 Comédia">😂</button>
+          <button type="button" class="mood-btn" data-tag="🎨 Rabiscando">🎨</button>
+          <button type="button" class="mood-btn" data-tag="🚀 Aventura">🚀</button>
+        </div>
+        <button id="publishBtn" class="toon-btn">PUBLICAR! 💥</button>
+      </div>
+    </div>
 
-      posts.forEach((post) => {
-        const categoriaPost = post.getAttribute('data-categoria');
-        
-        if (categoriaSelecionada === 'todos' || categoriaSelecionada === categoriaPost) {
-          post.style.display = 'block';
-        } else {
-          post.style.display = 'none';
-        }
-      });
-    });
-  });
+    <div id="feed"></div>
+  </div>
 
-  // 5. Busca em tempo real pelo título ou conteúdo
-  const campoBusca = document.getElementById('campo-busca');
-  campoBusca.addEventListener('input', () => {
-    const termo = campoBusca.value.toLowerCase();
+  <footer></footer>
 
-    posts.forEach((post) => {
-      const textoPost = post.textContent.toLowerCase();
-      
-      if (textoPost.includes(termo)) {
-        post.style.display = 'block';
-      } else {
-        post.style.display = 'none';
-      }
-    });
-  });
-
-});
+  <!-- Importação do arquivo JavaScript separado -->
+  <script src="script.js"></script>
+</body>
+</html>
