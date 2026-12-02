@@ -17,7 +17,7 @@ function cadastrarTarefa(descricao, data, prioridade) {
     validarTarefa(descricao, data);
 
     let novaTarefa = {
-        codigo: tarefas.length + 1,
+        codigo: Date.now(),
         descricao: descricao,
         data: data,
         prioridade: prioridade,
@@ -25,6 +25,7 @@ function cadastrarTarefa(descricao, data, prioridade) {
     };
 
     tarefas.push(novaTarefa);
+
 }
 
 function listarTarefas() {
@@ -35,40 +36,71 @@ function listarTarefas() {
 
     tarefas.forEach(tarefa => {
 
-        lista.innerHTML += `
-            <div class="tarefa ${tarefa.status === 'Concluída' ? 'concluida' : ''}">
+        const elemento = document.createElement("div");
 
-                <h3>${tarefa.descricao}</h3>
+        elemento.className = "tarefa";
 
-                <p><strong>Código:</strong> ${tarefa.codigo}</p>
+        if (tarefa.status === "Concluída") {
+            elemento.classList.add("concluida");
+        }
 
-                <p><strong>Data:</strong> ${tarefa.data}</p>
+        const titulo = document.createElement("h3");
+        titulo.textContent = tarefa.descricao;
 
-                <p><strong>Prioridade:</strong> ${tarefa.prioridade}</p>
+        const codigo = document.createElement("p");
+        codigo.textContent = "Código: " + tarefa.codigo;
 
-                <p><strong>Status:</strong> ${tarefa.status}</p>
+        const data = document.createElement("p");
+        data.textContent = "Data: " + tarefa.data;
 
-                <div class="acoes">
+        const prioridade = document.createElement("p");
+        prioridade.textContent = "Prioridade: " + tarefa.prioridade;
 
-                    <button class="btn-concluir"
-                    onclick="concluirTarefa(${tarefa.codigo})">
-                        Concluir
-                    </button>
+        const status = document.createElement("p");
+        status.textContent = "Status: " + tarefa.status;
 
-                    <button class="btn-editar"
-                    onclick="editarTarefa(${tarefa.codigo})">
-                        Editar
-                    </button>
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
 
-                    <button class="btn-excluir"
-                    onclick="excluirTarefa(${tarefa.codigo})">
-                        Excluir
-                    </button>
+        const btnConcluir = document.createElement("button");
+        btnConcluir.textContent = "Concluir";
+        btnConcluir.className = "btn-concluir";
 
-                </div>
-            </div>
-        `;
+        btnConcluir.onclick = function() {
+            concluirTarefa(tarefa.codigo);
+        };
+
+        const btnEditar = document.createElement("button");
+        btnEditar.textContent = "Editar";
+        btnEditar.className = "btn-editar";
+
+        btnEditar.onclick = function() {
+            editarTarefa(tarefa.codigo);
+        };
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.textContent = "Excluir";
+        btnExcluir.className = "btn-excluir";
+
+        btnExcluir.onclick = function() {
+            excluirTarefa(tarefa.codigo);
+        };
+
+        acoes.appendChild(btnConcluir);
+        acoes.appendChild(btnEditar);
+        acoes.appendChild(btnExcluir);
+
+        elemento.appendChild(titulo);
+        elemento.appendChild(codigo);
+        elemento.appendChild(data);
+        elemento.appendChild(prioridade);
+        elemento.appendChild(status);
+        elemento.appendChild(acoes);
+
+        lista.appendChild(elemento);
+
     });
+
 }
 
 function concluirTarefa(codigoTarefa) {
@@ -97,39 +129,40 @@ function editarTarefa(codigoTarefa) {
         if (novaDescricao === null) return;
 
         try {
-            validarTarefa(novaDescricao, tarefa.data);
 
-            tarefa.descricao = novaDescricao;
+            validarTarefa(novaDescricao.trim(), tarefa.data);
+
+            tarefa.descricao = novaDescricao.trim();
 
             listarTarefas();
 
         } catch (erro) {
+
             alert(erro.message);
+
         }
     }
 }
 
 function excluirTarefa(codigoTarefa) {
 
-    const tarefa = tarefas.find(
-        tar => tar.codigo === codigoTarefa
+    tarefas = tarefas.filter(
+        tar => tar.codigo !== codigoTarefa
     );
-
-    if (tarefa) {
-        tarefas = tarefas.filter(
-            tar => tar.codigo !== codigoTarefa
-        );
-    }
 
     listarTarefas();
 }
+
+// CADASTRAR TAREFA
 
 document.getElementById("formTarefa").addEventListener("submit", function(event) {
 
     event.preventDefault();
 
-    const descricao = document.getElementById("descricao").value;
+    const descricao = document.getElementById("descricao").value.trim();
+
     const data = document.getElementById("data").value;
+
     const prioridade = document.getElementById("prioridade").value;
 
     try {
@@ -140,9 +173,12 @@ document.getElementById("formTarefa").addEventListener("submit", function(event)
 
         document.getElementById("formTarefa").reset();
 
+        alert("Tarefa cadastrada com sucesso!");
+
     } catch (erro) {
 
         alert(erro.message);
 
     }
+
 });
