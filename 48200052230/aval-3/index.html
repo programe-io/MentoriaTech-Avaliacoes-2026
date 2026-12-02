@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaStore | Loja Virtual Moderna</title>
+    <!-- Carregando Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            indigo: '#4F46E5',
+                            emerald: '#10B981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Notificação Toast Flutuante (Substitui alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Cabeçalho Fixo (Header) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                
+                <!-- Logotipo NovaStore -->
+                <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                        Nova<span class="text-indigo-600">Store</span>
+                    </span>
+                </a>
+
+                <!-- Barra de Busca Desktop -->
+                <div class="hidden md:flex flex-1 max-w-lg mx-6">
+                    <div class="relative w-full">
+                        <input 
+                            type="text" 
+                            id="search-input-desktop"
+                            oninput="handleSearch(this.value)"
+                            placeholder="Buscar produtos, marcas ou categorias..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-slate-100 border border-transparent rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                        >
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <button id="clear-search-desktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botão do Carrinho de Compras -->
+                <div class="flex items-center gap-3">
+                    <button 
+                        onclick="toggleCartDrawer(true)" 
+                        aria-label="Abrir carrinho de compras"
+                        class="relative flex items-center gap-2.5 bg-slate-900 hover:bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+                    >
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Carrinho</span>
+                        <span id="cart-badge" class="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full min-w-[22px] text-center transition-transform">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Busca Mobile -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <input 
+                        type="text" 
+                        id="search-input-mobile"
+                        oninput="handleSearch(this.value)"
+                        placeholder="O que você está procurando?" 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                    >
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Categorias -->
+        <nav class="border-t border-slate-100 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="category-filters" class="flex items-center gap-2 py-3 overflow-x-auto no-scrollbar">
+                    <!-- Botões de categoria renderizados via JS -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- Banner Promocional -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-xl mb-10">
+            <!-- Elementos decorativos de fundo -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-500/30 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-12">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Ofertas Exclusivas da Semana
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                        Tecnologia e Estilo para transformar o seu dia.
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+                        Aproveite até <span class="text-emerald-400 font-bold">30% OFF</span> em produtos selecionados e frete grátis nas compras acima de R$ 299,00 para todo o Brasil.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <a href="#produtos-section" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3.5 rounded-xl transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5">
+                            Explorar Catálogo
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="filterByCategory('Eletrônicos')" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3.5 rounded-xl backdrop-blur-sm transition-all">
+                            Ver Eletrônicos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Destaque Visual do Banner -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-transform duration-300">
+                        <img 
+                            src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" 
+                            alt="Headphone Bluetooth Premium" 
+                            onerror="this.src='https://placehold.co/600x400/1e293b/10b981?text=NovaStore+Audio'"
+                            class="w-full h-48 sm:h-56 object-cover rounded-xl mb-4 shadow-md"
+                        >
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-medium text-emerald-300">Destaque NovaStore</span>
+                                <h3 class="font-bold text-white text-lg">Headphone Studio Pro</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 line-through block">R$ 899,90</span>
+                                <span class="text-lg font-extrabold text-emerald-400">R$ 649,90</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cabeçalho da Seção de Produtos -->
+        <section id="produtos-section" class="scroll-mt-36">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 id="section-title" class="text-2xl font-bold text-slate-900">Todos os Produtos</h2>
+                    <p id="products-count" class="text-sm text-slate-500 mt-0.5">Carregando catálogo...</p>
+                </div>
+
+                <!-- Ordenação -->
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <label for="sort-select" class="text-sm text-slate-500 font-medium">Ordenar por:</label>
+                    <select 
+                        id="sort-select" 
+                        onchange="handleSort(this.value)"
+                        class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none cursor-pointer"
+                    >
+                        <option value="featured">Destaques</option>
+                        <option value="price-asc">Menor Preço</option>
+                        <option value="price-desc">Maior Preço</option>
+                        <option value="rating">Melhor Avaliação</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid de Produtos -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Cards inseridos dinamicamente via JavaScript -->
+            </div>
+
+            <!-- Estado Vazio (Quando busca não encontra nada) -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="search-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Nenhum produto encontrado</h3>
+                <p class="text-slate-500 text-sm max-w-md mx-auto mt-1 mb-5">
+                    Não encontramos itens correspondentes ao seu filtro ou termo de busca. Tente outras palavras-chave.
+                </p>
+                <button onclick="resetFilters()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
+                    Limpar Filtros
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé (Footer) -->
+    <footer class="bg-white border-t border-slate-200 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-2 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xl font-extrabold text-slate-900">Nova<span class="text-indigo-600">Store</span></span>
+                    </div>
+                    <p class="text-slate-500 text-sm max-w-sm leading-relaxed">
+                        Sua loja virtual completa com curadoria de produtos de tecnologia, moda, acessórios e casa com entrega rápida e segura.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-3">Categorias</h4>
+                    <ul class="space-y-2 text-sm text-slate-500">
+                        <li><button onclick="filterByCategory('Eletrônicos')" class="hover:text-indigo-600 transition-colors">Eletrônicos</button></li>
+                        <li><button onclick="filterByCategory('Roupas')" class="hover:text-indigo-600 transition-colors">Roupas</button></li>
+                        <li><button onclick="filterByCategory('Acessórios')" class="hover:text-indigo-600 transition-colors">Acessórios</button></li>
+                        <li><button onclick="filterByCategory('Casa')" class="hover:text-indigo-600 transition-colors">Casa & Decoração</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-3">Segurança & Pagamento</h4>
+                    <div class="flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                        <span class="px-2.5 py-1 bg-slate-100 rounded-lg">PIX Instantâneo</span>
+                        <span class="px-2.5 py-1 bg-slate-100 rounded-lg">Cartão até 12x</span>
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Compra Segura
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-100 mt-8 pt-6 text-center text-xs text-slate-400">
+                &copy; 2026 NovaStore Comércio Digital Ltda. Todos os direitos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Backdrop do Carrinho Lateral -->
+    <div 
+        id="cart-backdrop" 
+        onclick="toggleCartDrawer(false)" 
+        class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"
+    ></div>
+
+    <!-- Gaveta Lateral (Drawer) do Carrinho de Compras -->
+    <aside 
+        id="cart-drawer" 
+        class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+        aria-label="Carrinho de Compras"
+    >
+        <!-- Cabeçalho do Drawer -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Seu Carrinho</h2>
+                    <p id="drawer-items-count" class="text-xs text-slate-500">0 itens selecionados</p>
+                </div>
+            </div>
+            <button 
+                onclick="toggleCartDrawer(false)" 
+                class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                aria-label="Fechar carrinho"
+            >
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Barra de Progresso de Frete Grátis -->
+        <div id="free-shipping-bar" class="bg-indigo-50/70 px-6 py-3 border-b border-indigo-100">
+            <p id="free-shipping-text" class="text-xs font-medium text-indigo-900 mb-1.5">
+                Faltam <span class="font-bold">R$ 299,00</span> para ganhar Frete Grátis!
+            </p>
+            <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+                <div id="free-shipping-progress" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Lista de Itens do Carrinho -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Itens renderizados via JS -->
+        </div>
+
+        <!-- Rodapé do Carrinho: Frete, Subtotal e Checkout -->
+        <div id="cart-footer" class="border-t border-slate-200 bg-slate-50 p-6 space-y-4">
+            
+            <!-- Simulador de Frete -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80">
+                <label for="cep-input" class="block text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+                    <i data-lucide="truck" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    Calcular Frete e Prazo
+                </label>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="cep-input" 
+                        maxlength="9"
+                        oninput="maskCEP(this)"
+                        placeholder="00000-000" 
+                        class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 outline-none"
+                    >
+                    <button 
+                        onclick="calculateShipping()" 
+                        class="px-4 py-2 bg-slate-800 hover:bg-indigo-600 text-white text-xs font-semibold rounded-xl transition-colors"
+                    >
+                        Calcular
+                    </button>
+                </div>
+                <div id="shipping-result" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-xs flex items-center justify-between text-slate-600">
+                    <span id="shipping-label">Entrega Expressa (2 a 4 dias úteis)</span>
+                    <span id="shipping-cost-display" class="font-bold text-slate-900">R$ 0,00</span>
+                </div>
+            </div>
+
+            <!-- Resumo de Valores -->
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-500">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between text-slate-500">
+                    <span>Frete</span>
+                    <span id="cart-shipping-summary">A calcular</span>
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Total</span>
+                    <span id="cart-total" class="text-indigo-600">R$ 0,00</span>
+                </div>
+            </div>
+
+            <!-- Botão Finalizar Compra -->
+            <button 
+                onclick="checkoutOrder()" 
+                class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+            >
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                Finalizar Compra
+            </button>
+        </div>
+    </aside>
+
+    <!-- Modal de Confirmação de Compra -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all scale-95 opacity-0" id="checkout-modal-content">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="party-popper" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Pedido Confirmado!</h3>
+            <p class="text-slate-500 text-sm leading-relaxed mb-5">
+                Obrigado por comprar na <strong class="text-slate-800">NovaStore</strong>! Seu pedido <span id="order-number" class="font-mono font-bold text-indigo-600">#NS-8492</span> foi recebido e já está em preparação.
+            </p>
+            <div class="bg-slate-50 rounded-2xl p-4 mb-6 text-left text-xs space-y-1.5 border border-slate-100">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Status:</span>
+                    <span class="font-semibold text-emerald-600">Pagamento Aprovado</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Total Pago:</span>
+                    <span id="modal-total-paid" class="font-bold text-slate-900">R$ 0,00</span>
+                </div>
+            </div>
+            <button 
+                onclick="closeCheckoutModal()" 
+                class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors"
+            >
+                Continuar Comprando
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript da Aplicação -->
+    <script>
+        /**
+         * Catálogo de Produtos da NovaStore
+         * Inclui imagens verificadas do Unsplash e fallbacks automáticos
+         */
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: "Headphone Bluetooth Studio Pro",
+                category: "Eletrônicos",
+                price: 649.90,
+                oldPrice: 899.90,
+                rating: 4.9,
+                reviews: 128,
+                badge: "Mais Vendido",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                name: "Smartwatch FitPulse Series 8",
+                category: "Eletrônicos",
+                price: 489.00,
+                oldPrice: 599.00,
+                rating: 4.7,
+                reviews: 94,
+                badge: "-18%",
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                name: "Jaqueta Corta-Vento Urban Tech",
+                category: "Roupas",
+                price: 259.90,
+                oldPrice: null,
+                rating: 4.8,
+                reviews: 63,
+                badge: "Novo",
+                image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                name: "Tênis Casual Minimalist White",
+                category: "Roupas",
+                price: 319.90,
+                oldPrice: 389.90,
+                rating: 4.6,
+                reviews: 112,
+                badge: null,
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                name: "Mochila Executiva Impermeável",
+                category: "Acessórios",
+                price: 199.90,
+                oldPrice: 249.90,
+                rating: 4.9,
+                reviews: 215,
+                badge: "Top Avaliado",
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                name: "Óculos de Sol Polarizado Classic",
+                category: "Acessórios",
+                price: 179.00,
+                oldPrice: null,
+                rating: 4.5,
+                reviews: 47,
+                badge: null,
+                image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7,
+                name: "Luminária de Mesa Nórdica LED",
+                category: "Casa",
+                price: 149.90,
+                oldPrice: 189.90,
+                rating: 4.8,
+                reviews: 81,
+                badge: "Oferta",
+                image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 8,
+                name: "Cafeteira Prensa Francesa Inox",
+                category: "Casa",
+                price: 129.90,
+                oldPrice: null,
+                rating: 4.9,
+                reviews: 156,
+                badge: null,
+                image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 9,
+                name: "Teclado Mecânico Compacto RGB",
+                category: "Eletrônicos",
+                price: 379.90,
+                oldPrice: 449.90,
+                rating: 4.8,
+                reviews: 74,
+                badge: null,
+                image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 10,
+                name: "Camiseta Algodão Pima Premium",
+                category: "Roupas",
+                price: 99.90,
+                oldPrice: null,
+                rating: 4.7,
+                reviews: 190,
+                badge: "Essencial",
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 11,
+                name: "Relógio Analógico Couro Legítimo",
+                category: "Acessórios",
+                price: 429.00,
+                oldPrice: 520.00,
+                rating: 4.9,
+                reviews: 52,
+                badge: null,
+                image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 12,
+                name: "Kit Vasos Cerâmica Minimalista",
+                category: "Casa",
+                price: 119.90,
+                oldPrice: 159.90,
+                rating: 4.6,
+                reviews: 39,
+                badge: "-25%",
+                image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        const CATEGORIES = ["Todos", "Eletrônicos", "Roupas", "Acessórios", "Casa"];
+        const FREE_SHIPPING_THRESHOLD = 299.00;
+
+        // Estado da Aplicação
+        let state = {
+            selectedCategory: "Todos",
+            searchQuery: "",
+            sortBy: "featured",
+            cart: [], // { productId, quantity }
+            shippingCost: null, // null = não calculado, 0 = grátis, number = valor
+            shippingCep: ""
+        };
+
+        // Formatador de Moeda Brasileira (BRL)
+        const formatBRL = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        // Inicialização ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCartFromStorage();
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+            lucide.createIcons();
+        });
+
+        // Persistência simples no LocalStorage com try/catch
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem('novastore_cart', JSON.stringify(state.cart));
+            } catch (e) {
+                console.warn('Não foi possível salvar o carrinho localmente.', e);
+            }
+        }
+
+        function loadCartFromStorage() {
+            try {
+                const saved = localStorage.getItem('novastore_cart');
+                if (saved) {
+                    state.cart = JSON.parse(saved);
+                }
+            } catch (e) {
+                state.cart = [];
+            }
+        }
+
+        // Renderiza botões de filtro por categoria
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = CATEGORIES.map(category => {
+                const isActive = state.selectedCategory === category;
+                const activeClasses = isActive
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900';
+                
+                return `
+                    <button 
+                        onclick="filterByCategory('${category}')"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${activeClasses}"
+                    >
+                        ${category}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Filtra por categoria
+        function filterByCategory(category) {
+            state.selectedCategory = category;
+            renderCategories();
+            renderProducts();
+            document.getElementById('section-title').textContent = 
+                category === 'Todos' ? 'Todos os Produtos' : `Categoria: ${category}`;
+        }
+
+        // Busca por texto
+        function handleSearch(query) {
+            state.searchQuery = query.trim().toLowerCase();
+            
+            // Sincroniza inputs desktop e mobile
+            const desktopInput = document.getElementById('search-input-desktop');
+            const mobileInput = document.getElementById('search-input-mobile');
+            const clearBtn = document.getElementById('clear-search-desktop');
+            
+            if (desktopInput && desktopInput.value !== query) desktopInput.value = query;
+            if (mobileInput && mobileInput.value !== query) mobileInput.value = query;
+            
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', query.length === 0);
+            }
+
+            renderProducts();
+        }
+
+        function clearSearch() {
+            handleSearch('');
+        }
+
+        function resetFilters() {
+            state.selectedCategory = "Todos";
+            state.sortBy = "featured";
+            document.getElementById('sort-select').value = "featured";
+            clearSearch();
+            renderCategories();
+            renderProducts();
+            document.getElementById('section-title').textContent = 'Todos os Produtos';
+        }
+
+        // Ordenação
+        function handleSort(sortValue) {
+            state.sortBy = sortValue;
+            renderProducts();
+        }
+
+        // Gera estrelas SVG de avaliação
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                const fillClass = i <= fullStars ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200';
+                starsHtml += `<i data-lucide="star" class="w-3.5 h-3.5 ${fillClass}"></i>`;
+            }
+            return starsHtml;
+        }
+
+        // Renderiza o Grid de Produtos
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('products-count');
+
+            // 1. Filtragem
+            let filtered = PRODUCTS.filter(product => {
+                const matchesCategory = state.selectedCategory === "Todos" || product.category === state.selectedCategory;
+                const matchesSearch = product.name.toLowerCase().includes(state.searchQuery) || 
+                                      product.category.toLowerCase().includes(state.searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            // 2. Ordenação
+            if (state.sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            }
+
+            // Atualiza contador
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+
+            // Estado vazio
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            // Renderiza cards
+            grid.innerHTML = filtered.map(product => `
+                <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                    <!-- Imagem do Produto -->
+                    <div class="relative aspect-4/3 bg-slate-100 overflow-hidden">
+                        <img 
+                            src="${product.image}" 
+                            alt="${product.name}"
+                            loading="lazy"
+                            onerror="this.src='https://placehold.co/600x450/f1f5f9/4f46e5?text=${encodeURIComponent(product.name)}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        ${product.badge ? `
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm">
+                                ${product.badge}
+                            </span>
+                        ` : ''}
+                    </div>
+
+                    <!-- Detalhes -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">
+                                ${product.category}
+                            </span>
+                            <h3 class="font-bold text-slate-900 text-base mt-1 line-clamp-2 group-hover:text-indigo-600 transition-colors">
+                                ${product.name}
+                            </h3>
+
+                            <!-- Avaliação -->
+                            <div class="flex items-center gap-1.5 mt-2">
+                                <div class="flex items-center">
+                                    ${renderStars(product.rating)}
+                                </div>
+                                <span class="text-xs font-semibold text-slate-700">${product.rating.toFixed(1)}</span>
+                                <span class="text-xs text-slate-400">(${product.reviews})</span>
+                            </div>
+                        </div>
+
+                        <!-- Preço e Botão -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="mb-3">
+                                ${product.oldPrice ? `
+                                    <span class="text-xs text-slate-400 line-through block">${formatBRL(product.oldPrice)}</span>
+                                ` : '<span class="text-xs text-transparent block select-none">-</span>'}
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-xl font-extrabold text-slate-900">${formatBRL(product.price)}</span>
+                                    <span class="text-xs text-emerald-600 font-medium">à vista</span>
+                                </div>
+                            </div>
+
+                            <button 
+                                onclick="addToCart(${product.id})"
+                                class="w-full py-2.5 px-4 bg-slate-900 hover:bg-indigo-600 active:scale-95 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-all shadow-xs"
+                            >
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                Adicionar ao Carrinho
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Adiciona produto ao carrinho
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = state.cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                state.cart.push({ productId, quantity: 1 });
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+            showToast(`"${product.name}" adicionado ao carrinho!`);
+
+            // Animação no badge do carrinho
+            const badge = document.getElementById('cart-badge');
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+        }
+
+        // Altera quantidade no carrinho
+        function updateQuantity(productId, delta) {
+            const itemIndex = state.cart.findIndex(item => item.productId === productId);
+            if (itemIndex === -1) return;
+
+            state.cart[itemIndex].quantity += delta;
+
+            if (state.cart[itemIndex].quantity <= 0) {
+                state.cart.splice(itemIndex, 1);
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+        }
+
+        // Remove item completamente
+        function removeFromCart(productId) {
+            state.cart = state.cart.filter(item => item.productId !== productId);
+            saveCartToStorage();
+            updateCartUI();
+        }
+
+        // Atualiza toda a interface do carrinho
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const drawerCount = document.getElementById('drawer-items-count');
+            const cartFooter = document.getElementById('cart-footer');
+
+            const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = state.cart.reduce((sum, item) => {
+                const product = PRODUCTS.find(p => p.id === item.productId);
+                return sum + (product ? product.price * item.quantity : 0);
+            }, 0);
+
+            badge.textContent = totalItems;
+            drawerCount.textContent = `${totalItems} ${totalItems === 1 ? 'item selecionado' : 'itens selecionados'}`;
+
+            // Atualiza barra de Frete Grátis
+            updateFreeShippingProgress(subtotal);
+
+            // Se carrinho vazio
+            if (state.cart.length === 0) {
+                cartFooter.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Seu carrinho está vazio</h3>
+                        <p class="text-xs text-slate-500 max-w-xs mt-1 mb-6">
+                            Explore nosso catálogo e adicione seus produtos favoritos para continuar.
+                        </p>
+                        <button 
+                            onclick="toggleCartDrawer(false)" 
+                            class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors"
+                        >
+                            Ver Produtos
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            cartFooter.classList.remove('hidden');
+
+            // Renderiza itens do carrinho
+            container.innerHTML = state.cart.map(item => {
+                const product = PRODUCTS.find(p => p.id === item.productId);
+                if (!product) return '';
+
+                return `
+                    <div class="flex gap-3.5 bg-white p-3 rounded-2xl border border-slate-100 shadow-2xs">
+                        <img 
+                            src="${product.image}" 
+                            alt="${product.name}"
+                            onerror="this.src='https://placehold.co/150x150/f1f5f9/4f46e5?text=Item'"
+                            class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0"
+                        >
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="text-sm font-bold text-slate-900 truncate">${product.name}</h4>
+                                <button 
+                                    onclick="removeFromCart(${product.id})" 
+                                    class="text-slate-400 hover:text-rose-500 p-1 transition-colors"
+                                    aria-label="Remover item"
+                                >
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <span class="text-xs text-slate-400">${product.category}</span>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-sm font-extrabold text-indigo-600">
+                                    ${formatBRL(product.price * item.quantity)}
+                                </span>
+                                <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
+                                    <button 
+                                        onclick="updateQuantity(${product.id}, -1)" 
+                                        class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white text-slate-700 font-bold transition-colors"
+                                        aria-label="Diminuir quantidade"
+                                    >
+                                        -
+                                    </button>
+                                    <span class="w-7 text-center text-xs font-bold text-slate-900">${item.quantity}</span>
+                                    <button 
+                                        onclick="updateQuantity(${product.id}, 1)" 
+                                        class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white text-slate-700 font-bold transition-colors"
+                                        aria-label="Aumentar quantidade"
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Cálculo de Totais e Frete
+            let effectiveShipping = 0;
+            const shippingSummaryEl = document.getElementById('cart-shipping-summary');
+            const shippingResultDiv = document.getElementById('shipping-result');
+            const shippingCostDisplay = document.getElementById('shipping-cost-display');
+
+            if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+                effectiveShipping = 0;
+                shippingSummaryEl.innerHTML = '<span class="text-emerald-600 font-bold">Grátis</span>';
+                if (state.shippingCost !== null) {
+                    shippingCostDisplay.innerHTML = '<span class="text-emerald-600">Grátis</span>';
+                }
+            } else if (state.shippingCost !== null) {
+                effectiveShipping = state.shippingCost;
+                shippingSummaryEl.textContent = formatBRL(effectiveShipping);
+                shippingCostDisplay.textContent = formatBRL(effectiveShipping);
+            } else {
+                effectiveShipping = 0;
+                shippingSummaryEl.textContent = 'A calcular';
+            }
+
+            const total = subtotal + effectiveShipping;
+            document.getElementById('cart-subtotal').textContent = formatBRL(subtotal);
+            document.getElementById('cart-total').textContent = formatBRL(total);
+
+            lucide.createIcons();
+        }
+
+        // Atualiza barra de progresso para Frete Grátis
+        function updateFreeShippingProgress(subtotal) {
+            const textEl = document.getElementById('free-shipping-text');
+            const progressEl = document.getElementById('free-shipping-progress');
+
+            if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+                textEl.innerHTML = '🎉 Parabéns! Você ganhou <span class="font-bold text-emerald-700">Frete Grátis</span>!';
+                progressEl.style.width = '100%';
+            } else {
+                const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
+                const percentage = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+                textEl.innerHTML = `Faltam <span class="font-bold">${formatBRL(remaining)}</span> para ganhar Frete Grátis!`;
+                progressEl.style.width = `${percentage}%`;
+            }
+        }
+
+        // Máscara de CEP
+        function maskCEP(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length > 5) {
+                value = value.replace(/^(\d{5})(\d)/, '$1-$2');
+            }
+            input.value = value;
+        }
+
+        // Simulação de cálculo de frete
+        function calculateShipping() {
+            const cepInput = document.getElementById('cep-input');
+            const cepDigits = cepInput.value.replace(/\D/g, '');
+
+            if (cepDigits.length !== 8) {
+                showToast('Digite um CEP válido com 8 números.', 'error');
+                cepInput.focus();
+                return;
+            }
+
+            // Simula valor baseado no primeiro dígito do CEP
+            const firstDigit = parseInt(cepDigits[0], 10);
+            const simulatedPrice = 14.90 + (firstDigit * 2.5);
+            
+            state.shippingCost = simulatedPrice;
+            state.shippingCep = cepInput.value;
+
+            const resultBox = document.getElementById('shipping-result');
+            const labelEl = document.getElementById('shipping-label');
+            
+            labelEl.textContent = `Entrega Expressa para ${cepInput.value} (2-4 dias)`;
+            resultBox.classList.remove('hidden');
+
+            updateCartUI();
+            showToast('Frete calculado com sucesso!');
+        }
+
+        // Abre / Fecha gaveta lateral do carrinho
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                // Pequeno delay para disparar transição CSS
+                requestAnimationFrame(() => {
+                    backdrop.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                });
+                document.body.style.overflow = 'hidden';
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Finaliza a compra e exibe modal de confirmação
+        function checkoutOrder() {
+            if (state.cart.length === 0) return;
+
+            const totalText = document.getElementById('cart-total').textContent;
+            const randomOrder = '#NS-' + Math.floor(1000 + Math.random() * 9000);
+
+            document.getElementById('order-number').textContent = randomOrder;
+            document.getElementById('modal-total-paid').textContent = totalText;
+
+            // Fecha drawer e abre modal
+            toggleCartDrawer(false);
+
+            const modal = document.getElementById('checkout-modal');
+            const modalContent = document.getElementById('checkout-modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            requestAnimationFrame(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            });
+
+            // Limpa o carrinho após finalizar
+            state.cart = [];
+            state.shippingCost = null;
+            saveCartToStorage();
+            updateCartUI();
+            lucide.createIcons();
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            const modalContent = document.getElementById('checkout-modal-content');
+
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        // Sistema de Notificações Toast (Sem usar alert())
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle';
+            const iconColor = type === 'error' ? 'text-white' : 'text-emerald-400';
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+  <script src="script.js"></script>
+  
+</body>
+</html>
