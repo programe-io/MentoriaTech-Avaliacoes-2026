@@ -1,61 +1,62 @@
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-const scoreEl = document.getElementById("score");
+let numeroSecreto = gerarNumero();
+let tentativas = 0;
 
-const player = { x: 180, y: 350, width: 40, height: 20, speed: 6 };
-const block = { x: Math.random() * 360, y: -20, width: 40, height: 20, speed: 3 };
-const keys = {};
-let score = 0;
-let gameOver = false;
+const inputPalpite = document.getElementById("palpite");
+const btnChutar = document.getElementById("btnChutar");
+const btnReiniciar = document.getElementById("btnReiniciar");
+const dicaEl = document.getElementById("dica");
+const tentativasEl = document.getElementById("tentativas");
 
-window.addEventListener("keydown", (e) => (keys[e.key] = true));
-window.addEventListener("keyup", (e) => (keys[e.key] = false));
-
-function update() {
-  if (gameOver) return;
-
-  if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
-  if (keys["ArrowRight"] && player.x + player.width < canvas.width) {
-    player.x += player.speed;
-  }
-
-  block.y += block.speed;
-  if (block.y > canvas.height) {
-    block.y = -20;
-    block.x = Math.random() * (canvas.width - block.width);
-    score += 1;
-    scoreEl.textContent = score;
-    block.speed += 0.2;
-  }
-
-  const hit =
-    player.x < block.x + block.width &&
-    player.x + player.width > block.x &&
-    player.y < block.y + block.height &&
-    player.y + player.height > block.y;
-
-  if (hit) gameOver = true;
+function gerarNumero() {
+  return Math.floor(Math.random() * 100) + 1;
 }
 
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#22c55e";
-  ctx.fillRect(player.x, player.y, player.width, player.height);
+function verificarPalpite() {
+  const palpite = Number(inputPalpite.value);
 
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(block.x, block.y, block.width, block.height);
-
-  if (gameOver) {
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "24px Arial";
-    ctx.fillText("Game Over", 135, 200);
+  if (!palpite || palpite < 1 || palpite > 100) {
+    dicaEl.textContent = "Digite um número válido entre 1 e 100.";
+    return;
   }
+
+  tentativas++;
+  tentativasEl.textContent = `Tentativas: ${tentativas}`;
+
+  if (palpite === numeroSecreto) {
+    dicaEl.textContent = `Acertou! O número era ${numeroSecreto}.`;
+    encerrarJogo();
+  } else if (palpite < numeroSecreto) {
+    dicaEl.textContent = "O número secreto é MAIOR.";
+  } else {
+    dicaEl.textContent = "O número secreto é MENOR.";
+  }
+
+  inputPalpite.value = "";
+  inputPalpite.focus();
 }
 
-function loop() {
-  update();
-  draw();
-  requestAnimationFrame(loop);
+function encerrarJogo() {
+  inputPalpite.disabled = true;
+  btnChutar.disabled = true;
+  btnReiniciar.classList.remove("oculto");
 }
 
-loop();
+function reiniciarJogo() {
+  numeroSecreto = gerarNumero();
+  tentativas = 0;
+  inputPalpite.disabled = false;
+  btnChutar.disabled = false;
+  inputPalpite.value = "";
+  dicaEl.textContent = "Faça sua primeira tentativa!";
+  tentativasEl.textContent = "Tentativas: 0";
+  btnReiniciar.classList.add("oculto");
+  inputPalpite.focus();
+}
+
+btnChutar.addEventListener("click", verificarPalpite);
+btnReiniciar.addEventListener("click", reiniciarJogo);
+inputPalpite.addEventListener("keydown", (evento) => {
+  if (evento.key === "Enter" && !btnChutar.disabled) {
+    verificarPalpite();
+  }
+});
