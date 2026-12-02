@@ -1,97 +1,38 @@
-css
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+document.addEventListener("DOMContentLoaded", () => {
+  const filterContainer = document.getElementById("category-filters");
+  const buttons = document.querySelectorAll(".filter-btn");
+  const posts = document.querySelectorAll(".post-card");
+  const activeFilterBadge = document.getElementById("active-filter");
+  const yearSpan = document.getElementById("year");
 
-body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
+  // Atualiza o ano do rodapé se necessário
+  if (yearSpan) {
+    yearSpan.textContent = new Date().getFullYear();
+  }
 
-.container {
-    background: white;
-    width: 100%;
-    max-width: 450px;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-}
+  // Filtra os posts ao clicar em uma categoria
+  filterContainer?.addEventListener("click", (event) => {
+    const button = event.target.closest(".filter-btn");
+    if (!button) return;
 
-h1 {
-    color: #333;
-    text-align: center;
-    margin-bottom: 10px;
-}
+    const selectedCategory = button.dataset.category;
 
-p {
-    color: #666;
-    text-align: center;
-    margin-bottom: 20px;
-}
+    // Atualiza estado visual dos botões
+    buttons.forEach((btn) => btn.classList.remove("active"));
+    button.classList.add("active");
 
-.entrada {
-    display: flex;
-    gap: 10px;
-}
+    // Atualiza o indicador da categoria ativa
+    if (activeFilterBadge) {
+      activeFilterBadge.textContent = `Categoria: ${selectedCategory}`;
+    }
 
-input {
-    flex: 1;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-}
+    // Exibe ou oculta os posts conforme a categoria
+    posts.forEach((post) => {
+      const postCategory = post.dataset.category;
+      const shouldShow =
+        selectedCategory === "Todas" || postCategory === selectedCategory;
 
-button {
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    background: #667eea;
-    color: white;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #4c5fc4;
-}
-
-ul {
-    list-style: none;
-    margin-top: 20px;
-}
-
-li {
-    background: #f1f1f1;
-    padding: 12px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-li.concluida span {
-    text-decoration: line-through;
-    color: gray;
-}
-
-.remover {
-    background: #e74c3c;
-}
-
-.remover:hover {
-    background: #c0392b;
-}
-
-#mensagem {
-    margin-top: 20px;
-    font-size: 14px;
-}
+      post.style.display = shouldShow ? "block" : "none";
+    });
+  });
+});
