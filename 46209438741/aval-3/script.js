@@ -1,111 +1,88 @@
-const catalog = [
-  { id: 1, name: "Fone Bluetooth", category: "eletronicos", price: 199.9, oldPrice: 249.9 },
-  { id: 2, name: "Mochila Urbana", category: "acessorios", price: 149.0, oldPrice: null },
-  { id: 3, name: "Luminária de Mesa", category: "casa", price: 89.5, oldPrice: 110.0 },
-  { id: 4, name: "Teclado Mecânico", category: "eletronicos", price: 289.0, oldPrice: 340.0 },
-  { id: 5, name: "Garrafa Térmica", category: "casa", price: 74.9, oldPrice: null },
-  { id: 6, name: "Carteira Slim", category: "acessorios", price: 59.0, oldPrice: null }
+const products = [
+  { id: 1, name: "Fone Bluetooth Pro", category: "Eletrônicos", price: 249.90 },
+  { id: 2, name: "Mochila para Notebook", category: "Acessórios", price: 179.00 },
+  { id: 3, name: "Luminária de Mesa LED", category: "Casa", price: 119.50 },
+  { id: 4, name: "Teclado Mecânico Compacto", category: "Eletrônicos", price: 329.00 },
+  { id: 5, name: "Garrafa Térmica 750ml", category: "Casa", price: 89.90 },
+  { id: 6, name: "Carteira Slim em Couro", category: "Acessórios", price: 74.00 }
 ];
 
-const CART_STORAGE_KEY = "loja_virtual_cart_v2";
-let cartState = readCart();
+const STORAGE_KEY = "loja_virtual_cart_v1";
 
-const dom = {
-  grid: document.getElementById("productGrid"),
-  search: document.getElementById("searchInput"),
-  category: document.getElementById("categoryFilter"),
-  overlay: document.getElementById("cartDrawer"),
-  openBtn: document.getElementById("openCartBtn"),
-  closeBtn: document.getElementById("closeCartBtn"),
-  itemsList: document.getElementById("cartItems"),
-  badgeCount: document.getElementById("cartCount"),
-  totalPrice: document.getElementById("cartTotal"),
-  checkoutBtn: document.getElementById("checkoutBtn")
+let state = {
+  category: "Todos",
+  search: "",
+  cart: loadCart()
 };
 
-function formatPrice(value) {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
-}
-
-function readCart() {
+function loadCart() {
   try {
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
   }
 }
 
-function writeCart() {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartState));
-  } catch {
-    // Sem acesso ao localStorage
-  }
+function saveCart() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cart));
 }
 
-function filterCatalog() {
-  const term = dom.search ? dom.search.value.trim().toLowerCase() : "";
-  const category = dom.category ? dom.category.value : "all";
-
-  return catalog.filter((item) => {
-    const nameMatch = item.name.toLowerCase().includes(term);
-    const categoryMatch = category === "all" || item.category === category;
-    return nameMatch && categoryMatch;
+function formatBRL(value) {
+  return value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
   });
 }
 
-function calcDiscount(price, oldPrice) {
-  if (!oldPrice || oldPrice <= price) return 0;
-  return Math.round(((oldPrice - price) / oldPrice) * 100);
+function getFilteredProducts() {
+  return products.filter((product) => {
+    const matchesCategory =
+      state.category === "Todos" || product.category === state.category;
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(state.search.trim().toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 }
 
-function renderCatalog() {
-  if (!dom.grid) return;
+function renderProducts() {
+  const grid = document.getElementById("productsGrid");
+  if (!grid) return;
 
-  const items = filterCatalog();
-  if (!items.length) {
-    dom.grid.innerHTML = `<p class="empty-msg">Nenhum produto encontrado.</p>`;
+  const list = getFilteredProducts();
+  if (list.length === 0) {
+    grid.innerHTML = "<p>Nenhum produto encontrado.</p>";
     return;
   }
 
-  dom.grid.innerHTML = items
-    .map((product) => {
-      const discount = calcDiscount(product.price, product.oldPrice);
-      return `
-        <article class="card" data-product-id="${product.id}">
-          <div class="card-media">
-            ${discount > 0 ? `<span class="card-tag">-${discount}%</span>` : ""}
-          </div>
-          <div class="card-content">
-            <span class="card-category">${product.category}</span>
-            <h3 class="card-title">${product.name}</h3>
-            <div class="card-pricing">
-              <span class="price-current">${formatPrice(product.price)}</span>
-              ${product.oldPrice ? `<span class="price-previous">${formatPrice(product.oldPrice)}</span>` : ""}
-            </div>
-            <button type="button" class="add-to-cart" data-action="add" data-id="${product.id}">
-              Adicionar ao carrinho
-            </button>
-          </div>
-        </article>
-      `;
-    })
+  grid.innerHTML = list
+    .map(
+      (product) => `
+      <article class="product-card" data-id="${product.id}">
+        <div class="product-body">
+          <span class="product-tag">${product.category}</span>
+          <h3 class="product-title">${product.name}</h3>
+          <p class="product-price">${formatBRL(product.price)}</p>
+          <button class="btn btn-dark" data-action="add" data-id="${product.id}">
+            Adicionar ao carrinho
+          </button>
+        </div>
+      </article>
+    `
+    )
     .join("");
 }
 
-function addItem(id) {
-  const product = catalog.find((p) => p.id === id);
+function addToCart(productId) {
+  const product = products.find((p) => p.id === productId);
   if (!product) return;
 
-  const current = cartState.find((entry) => entry.id === id);
-  if (current) {
-    current.qty += 1;
+  const existing = state.cart.find((item) => item.id === productId);
+  if (existing) {
+    existing.qty += 1;
   } else {
-    cartState.push({
+    state.cart.push({
       id: product.id,
       name: product.name,
       price: product.price,
@@ -113,118 +90,65 @@ function addItem(id) {
     });
   }
 
-  writeCart();
+  saveCart();
   renderCart();
 }
 
-function updateItemQty(id, delta) {
-  const index = cartState.findIndex((entry) => entry.id === id);
-  if (index === -1) return;
+function updateQty(productId, delta) {
+  const item = state.cart.find((i) => i.id === productId);
+  if (!item) return;
 
-  cartState[index].qty += delta;
-  if (cartState[index].qty <= 0) {
-    cartState.splice(index, 1);
+  item.qty += delta;
+  if (item.qty <= 0) {
+    state.cart = state.cart.filter((i) => i.id !== productId);
   }
 
-  writeCart();
+  saveCart();
   renderCart();
 }
 
-function deleteItem(id) {
-  cartState = cartState.filter((entry) => entry.id !== id);
-  writeCart();
+function clearCart() {
+  state.cart = [];
+  saveCart();
   renderCart();
 }
 
-function getSummary() {
-  return cartState.reduce(
-    (acc, entry) => {
-      acc.count += entry.qty;
-      acc.total += entry.price * entry.qty;
+function getCartTotals() {
+  return state.cart.reduce(
+    (acc, item) => {
+      acc.count += item.qty;
+      acc.subtotal += item.price * item.qty;
       return acc;
     },
-    { count: 0, total: 0 }
+    { count: 0, subtotal: 0 }
   );
 }
 
 function renderCart() {
-  const summary = getSummary();
+  const listEl = document.getElementById("cartItems");
+  const countEl = document.getElementById("cartCount");
+  const totalEl = document.getElementById("cartTotal");
 
-  if (dom.badgeCount) dom.badgeCount.textContent = String(summary.count);
-  if (dom.totalPrice) dom.totalPrice.textContent = formatPrice(summary.total);
-  if (!dom.itemsList) return;
+  const { count, subtotal } = getCartTotals();
 
-  if (!cartState.length) {
-    dom.itemsList.innerHTML = `<p class="empty-msg">Seu carrinho está vazio.</p>`;
+  if (countEl) countEl.textContent = String(count);
+  if (totalEl) totalEl.textContent = formatBRL(subtotal);
+
+  if (!listEl) return;
+
+  if (state.cart.length === 0) {
+    listEl.innerHTML = "<p>Seu carrinho está vazio.</p>";
     return;
   }
 
-  dom.itemsList.innerHTML = cartState
+  listEl.innerHTML = state.cart
     .map(
-      (entry) => `
-      <div class="cart-row" data-product-id="${entry.id}">
+      (item) => `
+      <div class="cart-row">
         <div>
-          <div class="cart-row-name">${entry.name}</div>
-          <div class="cart-row-sub">${formatPrice(entry.price)} cada</div>
+          <strong>${item.name}</strong>
+          <div><small>${formatBRL(item.price)} cada</small></div>
         </div>
-        <div class="stepper">
-          <button type="button" class="stepper-btn" data-action="dec" data-id="${entry.id}">-</button>
-          <span>${entry.qty}</span>
-          <button type="button" class="stepper-btn" data-action="inc" data-id="${entry.id}">+</button>
-          <button type="button" class="remove-item" data-action="remove" data-id="${entry.id}">Remover</button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function setDrawerState(isOpen) {
-  if (!dom.overlay) return;
-  dom.overlay.classList.toggle("open", Boolean(isOpen));
-  dom.overlay.setAttribute("aria-hidden", String(!isOpen));
-}
-
-function checkout() {
-  if (!cartState.length) return;
-  cartState = [];
-  writeCart();
-  renderCart();
-  setDrawerState(false);
-}
-
-function registerListeners() {
-  dom.grid?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-action='add']");
-    if (!btn) return;
-    addItem(Number(btn.dataset.id));
-  });
-
-  dom.itemsList?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-action]");
-    if (!btn) return;
-
-    const id = Number(btn.dataset.id);
-    const action = btn.dataset.action;
-
-    if (action === "inc") updateItemQty(id, 1);
-    if (action === "dec") updateItemQty(id, -1);
-    if (action === "remove") deleteItem(id);
-  });
-
-  dom.search?.addEventListener("input", renderCatalog);
-  dom.category?.addEventListener("change", renderCatalog);
-  dom.openBtn?.addEventListener("click", () => setDrawerState(true));
-  dom.closeBtn?.addEventListener("click", () => setDrawerState(false));
-  dom.checkoutBtn?.addEventListener("click", checkout);
-
-  dom.overlay?.addEventListener("click", (e) => {
-    if (e.target === dom.overlay) {
-      setDrawerState(false);
-    }
-  });
-}
-
-registerListeners();
-renderCatalog();
-renderCart();
+        <div class="qty-box">
+          <button class="qty-btn" data-action="dec" data-id="${item.id}">-</button>
+          <span>${item.qty}</span>

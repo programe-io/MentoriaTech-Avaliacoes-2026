@@ -4,50 +4,447 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Loja Virtual</title>
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+    }
+
+    header {
+      background-color: #111827;
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .cart-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .cart-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background-color: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background-color: #e5e7eb;
+    }
+
+    .category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #059669;
+      margin-bottom: 12px;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #111827;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .add-btn:hover {
+      background-color: #374151;
+    }
+
+    /* Modal do Carrinho */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: flex-end;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .cart-drawer {
+      width: 100%;
+      max-width: 380px;
+      background-color: #ffffff;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      margin: 16px 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .cart-footer {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 14px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .checkout-btn:hover {
+      background-color: #047857;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
 <body>
-  <header class="store-header">
-    <div class="header-inner">
-      <a href="#" class="brand">Loja Virtual</a>
-      <div class="toolbar">
-        <input type="search" id="searchInput" class="search-input" placeholder="Buscar produto..." aria-label="Buscar produto" />
-        <select id="categoryFilter" class="category-select" aria-label="Filtrar por categoria">
-          <option value="all">Todas as categorias</option>
-          <option value="eletronicos">Eletrônicos</option>
-          <option value="acessorios">Acessórios</option>
-          <option value="casa">Casa</option>
-        </select>
-        <button type="button" id="openCartBtn" class="btn-cart">
-          Carrinho <span id="cartCount" class="cart-badge">0</span>
-        </button>
-      </div>
-    </div>
+  <header>
+    <div class="logo">Minha Loja</div>
+    <button class="cart-btn" id="openCartBtn">
+      Carrinho (<span id="cartCount">0</span>)
+    </button>
   </header>
 
-  <main class="store-main">
-    <h1 class="section-title">Produtos</h1>
-    <section id="productGrid" class="products-grid" aria-live="polite"></section>
+  <main class="container">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-category="Todos">Todos</button>
+      <button class="filter-btn" data-category="Eletrônicos">Eletrônicos</button>
+      <button class="filter-btn" data-category="Acessórios">Acessórios</button>
+      <button class="filter-btn" data-category="Casa">Casa</button>
+    </div>
+
+    <section class="products-grid" id="productsGrid"></section>
   </main>
 
-  <aside id="cartDrawer" class="cart-backdrop" aria-hidden="true">
-    <div class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-      <div class="cart-header">
-        <h2 id="cartTitle">Seu Carrinho</h2>
-        <button type="button" id="closeCartBtn" class="btn-close" aria-label="Fechar carrinho">&times;</button>
+  <div class="modal-overlay" id="cartModal">
+    <aside class="cart-drawer">
+      <div>
+        <div class="cart-header">
+          <h2>Seu Carrinho</h2>
+          <button class="close-btn" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
       </div>
-      <div id="cartItems" class="cart-items"></div>
+
       <div class="cart-footer">
-        <div class="cart-total-row">
-          <span>Total</span>
+        <div class="total-row">
+          <span>Total:</span>
           <span id="cartTotal">R$ 0,00</span>
         </div>
-        <button type="button" id="checkoutBtn" class="btn-checkout">Finalizar Compra</button>
+        <button class="checkout-btn" id="checkoutBtn">Finalizar Compra</button>
       </div>
-    </div>
-  </aside>
+    </aside>
+  </div>
 
-  <script src="app.js"></script>
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Fone Bluetooth Pro",
+        category: "Eletrônicos",
+        price: 249.90,
+        image: "https://via.placeholder.com/300x180?text=Fone+Bluetooth"
+      },
+      {
+        id: 2,
+        name: "Mochila para Notebook",
+        category: "Acessórios",
+        price: 179.00,
+        image: "https://via.placeholder.com/300x180?text=Mochila"
+      },
+      {
+        id: 3,
+        name: "Luminária de Mesa LED",
+        category: "Casa",
+        price: 119.50,
+        image: "https://via.placeholder.com/300x180?text=Luminaria+LED"
+      },
+      {
+        id: 4,
+        name: "Teclado Mecânico Compacto",
+        category: "Eletrônicos",
+        price: 329.00,
+        image: "https://via.placeholder.com/300x180?text=Teclado+Mecanico"
+      },
+      {
+        id: 5,
+        name: "Garrafa Térmica 750ml",
+        category: "Casa",
+        price: 89.90,
+        image: "https://via.placeholder.com/300x180?text=Garrafa+Termica"
+      },
+      {
+        id: 6,
+        name: "Carteira Slim em Couro",
+        category: "Acessórios",
+        price: 74.00,
+        image: "https://via.placeholder.com/300x180?text=Carteira+Slim"
+      }
+    ];
+
+    let cart = [];
+    let currentCategory = "Todos";
+
+    const productsGrid = document.getElementById("productsGrid");
+    const filters = document.getElementById("filters");
+    const cartModal = document.getElementById("cartModal");
+    const openCartBtn = document.getElementById("openCartBtn");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function renderProducts() {
+      const filtered = currentCategory === "Todos"
+        ? products
+        : products.filter((p) => p.category === currentCategory);
+
+      productsGrid.innerHTML = filtered.map((product) => `
+        <article class="card">
+          <div>
+            <img src="${product.image}" alt="${product.name}" />
+            <div class="category">${product.category}</div>
+            <h3 class="title">${product.name}</h3>
+          </div>
+          <div>
+            <div class="price">${formatBRL(product.price)}</div>
+            <button class="add-btn" onclick="addToCart(${product.id})">
+              Adicionar ao carrinho
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(productId) {
+      const product = products.find((p) => p.id === productId);
+      const existing = cart.find((item) => item.id === productId);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      updateCartUI();
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find((i) => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((i) => i.id !== productId);
+      }
+
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+      cartCountEl.textContent = totalItems;
+      cartTotalEl.textContent = formatBRL(totalPrice);
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = "<p>Seu carrinho está vazio.</p>";
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart.map((item) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong><br />
+            <small>${formatBRL(item.price)} un.</small>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    filters.addEventListener("click", (e) => {
+      if (!e.target.matches(".filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach((btn) => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      currentCategory = e.target.dataset.category;
+      renderProducts();
+    });
+
+    openCartBtn.addEventListener("click", () => cartModal.classList.add("open"));
+    closeCartBtn.addEventListener("click", () => cartModal.classList.remove("open"));
+    cartModal.addEventListener("click", (e) => {
+      if (e.target === cartModal) cartModal.classList.remove("open");
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) {
+        alert("Adicione pelo menos um produto antes de finalizar.");
+        return;
+      }
+      alert("Pedido realizado com sucesso!");
+      cart = [];
+      updateCartUI();
+      cartModal.classList.remove("open");
+    });
+
+    renderProducts();
+    updateCartUI();
+  </script>
 <script src="script.js"></script></body>
 </html>
