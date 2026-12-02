@@ -1,93 +1,96 @@
-const form = document.getElementById('form-produto');
-const listaProdutos = document.getElementById('lista-produtos');
-const totalItensEl = document.getElementById('total-itens');
-const valorTotalEl = document.getElementById('valor-total');
+const taskInput = document.getElementById('task-input');
+const prioritySelect = document.getElementById('priority-select');
+const addBtn = document.getElementById('add-btn');
+const taskList = document.getElementById('task-list');
+const taskCounter = document.getElementById('task-counter');
+const clearCompletedBtn = document.getElementById('clear-completed');
+const filterBtns = document.querySelectorAll('.filter-btn');
 
-// Carrega produtos salvos ou inicia com alguns exemplos
-let estoque = JSON.parse(localStorage.getItem('estoqueCosmeticos')) || [
-  { id: 1, nome: 'Hidratante Facial Ácido Hialurônico', categoria: 'Skincare', quantidade: 15, preco: 59.90 },
-  { id: 2, nome: 'Batom Matte Vermelho Intenso', categoria: 'Maquiagem', quantidade: 4, preco: 34.50 },
-  { id: 3, nome: 'Shampoo Reconstrutor 300ml', categoria: 'Cabelos', quantidade: 10, preco: 45.00 }
-];
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+let currentFilter = 'todas';
 
-function salvarDados() {
-  localStorage.setItem('estoqueCosmeticos', JSON.stringify(estoque));
+function saveTasks() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
 }
 
-function formatarMoeda(valor) {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
+function renderTasks() {
+  taskList.innerHTML = '';
 
-function atualizarResumo() {
-  const totalItens = estoque.reduce((soma, item) => soma + item.quantidade, 0);
-  const valorTotal = estoque.reduce((soma, item) => soma + (item.quantidade * item.preco), 0);
-
-  totalItensEl.textContent = totalItens;
-  valorTotalEl.textContent = formatarMoeda(valorTotal);
-}
-
-function renderizarTabela() {
-  listaProdutos.innerHTML = '';
-
-  estoque.forEach((produto) => {
-    const tr = document.createElement('tr');
-    const alertaEstoque = produto.quantidade <= 5 ? 'baixo-estoque' : '';
-
-    tr.innerHTML = `
-      <td>${produto.nome}</td>
-      <td>${produto.categoria}</td>
-      <td>${formatarMoeda(produto.preco)}</td>
-      <td class="${alertaEstoque}">${produto.quantidade} un.</td>
-      <td class="acoes">
-        <button class="btn-mais" onclick="alterarQuantidade(${produto.id}, 1)" title="Entrada">+</button>
-        <button class="btn-menos" onclick="alterarQuantidade(${produto.id}, -1)" title="Saída">-</button>
-        <button class="btn-excluir" onclick="removerProduto(${produto.id})" title="Excluir">Excluir</button>
-      </td>
-    `;
-    listaProdutos.appendChild(tr);
+  const filteredTasks = tasks.filter(task => {
+    if (currentFilter === 'pendentes') return !task.completed;
+    if (currentFilter === 'concluidas') return task.completed;
+    return true;
   });
 
-  atualizarResumo();
-  salvarDados();
+  filteredTasks.forEach(task => {
+    const li = document.createElement('li');
+    li.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+    li.innerHTML = `
+      <div class="task-content" onclick="toggleTask(${task.id})">
+        <input type="checkbox" ${task.completed ? 'checked' : ''}>
+        <span class="task-text">${task.text}</span>
+        <span class="badge ${task.priority}">${task.priority}</span>
+      </div>
+      <button class="delete-btn" onclick="deleteTask(${task.id})" title="Excluir">✕</button>
+    `;
+
+    taskList.appendChild(li);
+  });
+
+  const pendingCount = tasks.filter(t => !t.completed).length;
+  taskCounter.textContent = `${pendingCount} tarefa${pendingCount !== 1 ? 's' : ''} pendente${pendingCount !== 1 ? 's' : ''}`;
 }
 
-form.addEventListener('submit', function(evento) {
-  evento.preventDefault();
+function addTask() {
+  const text = taskInput.value.trim();
+  if (text === '') return;
 
-  const nome = document.getElementById('nome').value.trim();
-  const categoria = document.getElementById('categoria').value;
-  const quantidade = parseInt(document.getElementById('quantidade').value);
-  const preco = parseFloat(document.getElementById('preco').value);
-
-  const novoProduto = {
+  const newTask = {
     id: Date.now(),
-    nome,
-    categoria,
-    quantidade,
-    preco
+    text: text,
+    priority: prioritySelect.value,
+    completed: false
   };
 
-  estoque.push(novoProduto);
-  form.reset();
-  renderizarTabela();
+  tasks.push(newTask);
+  taskInput.value = '';
+  saveTasks();
+  renderTasks();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    task.id === id ? { ...task, completed: !task.completed } : task
+  );
+  saveTasks();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks();
+  renderTasks();
+}
+
+clearCompletedBtn.addEventListener('click', () => {
+  tasks = tasks.filter(task => !task.completed);
+  saveTasks();
+  renderTasks();
 });
 
-function alterarQuantidade(id, delta) {
-  const produto = estoque.find(item => item.id === id);
-  if (produto) {
-    produto.quantidade += delta;
-    if (produto.quantidade <= 0) {
-      removerProduto(id);
-      return;
-    }
-    renderizarTabela();
-  }
-}
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTasks();
+  });
+});
 
-function removerProduto(id) {
-  estoque = estoque.filter(item => item.id !== id);
-  renderizarTabela();
-}
+addBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') addTask();
+});
 
-// Inicializa a tabela na tela
-renderizarTabela();
+renderTasks();
