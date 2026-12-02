@@ -1,21 +1,67 @@
 
-function converter() {
+// Sistema de curtidas
+const botoesCurtir = document.querySelectorAll(".curtir");
 
-    let celsius = document.getElementById("celsius").value;
+botoesCurtir.forEach(botao => {
+    botao.addEventListener("click", () => {
 
-    if (celsius === "") {
-        alert("Digite uma temperatura!");
-        return;
-    }
+        const post = botao.closest(".post");
+        const likes = post.querySelector(".likes");
 
-    celsius = Number(celsius);
+        let quantidade = parseInt(
+            likes.textContent.match(/\d+/)[0]
+        );
 
-    let fahrenheit = (celsius * 9/5) + 32;
-    let kelvin = celsius + 273.15;
+        if (botao.classList.contains("ativo")) {
+            quantidade--;
+            botao.classList.remove("ativo");
+            botao.textContent = "♡";
+        } else {
+            quantidade++;
+            botao.classList.add("ativo");
+            botao.textContent = "♥";
+        }
 
-    document.getElementById("fahrenheit").innerHTML =
-        "Fahrenheit: " + fahrenheit.toFixed(2) + " °F";
+        likes.textContent = quantidade + " curtidas";
+    });
+});
 
-    document.getElementById("kelvin").innerHTML =
-        "Kelvin: " + kelvin.toFixed(2) + " K";
-}
+// Sistema de comentários
+const botoesPublicar = document.querySelectorAll(".publicar");
+
+botoesPublicar.forEach(botao => {
+    botao.addEventListener("click", () => {
+
+        const post = botao.closest(".post");
+        const input = post.querySelector("input");
+        const comentarios = post.querySelector(".comentarios");
+
+        const texto = input.value.trim();
+
+        if (texto !== "") {
+            const novoComentario = document.createElement("p");
+
+            const usuario = document.createElement("strong");
+            usuario.textContent = "Você: ";
+
+            novoComentario.appendChild(usuario);
+            novoComentario.appendChild(
+                document.createTextNode(texto)
+            );
+
+            comentarios.appendChild(novoComentario);
+
+            input.value = "";
+        }
+    });
+});
+
+// Enter para publicar comentário
+document.querySelectorAll(".campo-comentario input")
+.forEach(input => {
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            input.parentElement.querySelector(".publicar").click();
+        }
+    });
+});
