@@ -1,32 +1,159 @@
-1
-/* ==========================================
-   URBAN SHOES - JAVASCRIPT COMPLETO
-   ========================================== */
 
+const produtos = [
+    {
+        id: 1,
+        nome: "Samsung Galaxy S24",
+        marca: "Samsung",
+        preco: 3299.90,
+        imagem: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+        id: 2,
+        nome: "Samsung Galaxy A55",
+        marca: "Samsung",
+        preco: 1899.90,
+        imagem: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+        id: 3,
+        nome: "Samsung Galaxy S24 Ultra",
+        marca: "Samsung",
+        preco: 5499.90,
+        imagem: "https://images.unsplash.com/photo-1610945264803-c22b62d2a7b3?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+        id: 4,
+        nome: "iPhone 15",
+        marca: "Apple",
+        preco: 4299.90,
+        imagem: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+        id: 5,
+        nome: "iPhone 14",
+        marca: "Apple",
+        preco: 3499.90,
+        imagem: "https://images.unsplash.com/photo-1678652197831-2d180705cd2c?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+        id: 6,
+        nome: "iPhone 15 Pro",
+        marca: "Apple",
+        preco: 5999.90,
+        imagem: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80"
+    }
+];
 
-/* ==========================================
-   1. FILTRAR PRODUTOS POR CATEGORIA
-   ========================================== */
+let carrinho = [];
 
-function filtrarCategoria(categoria) {
-    const produtos = document.querySelectorAll(".produto");
+// FORMATAÇÃO DE PREÇOS
 
-    produtos.forEach(produto => {
-        if (
-            categoria === "todos" ||
-            produto.dataset.categoria === categoria
-        ) {
-            produto.style.display = "";
-        } else {
-            produto.style.display = "none";
-        }
+function formatarPreco(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
     });
 }
 
+// CRIAR A LOJA
 
-/* ==========================================
-   2. PESQUISAR PRODUTOS
-   ========================================== */
+document.body.innerHTML = `
+    <header>
+        <h1>📱 TechStore</h1>
+        <p>Samsung e Apple em um só lugar!</p>
+    </header>
+
+    <section>
+        <h2>Nossos celulares</h2>
+
+        <button onclick="filtrarProdutos('Todos')">
+            Todos
+        </button>
+
+        <button onclick="filtrarProdutos('Samsung')">
+            Samsung
+        </button>
+
+        <button onclick="filtrarProdutos('Apple')">
+            Apple
+        </button>
+
+        <input
+            type="text"
+            id="pesquisa"
+            placeholder="Pesquisar celular..."
+            oninput="pesquisarProdutos()"
+        >
+
+        <div id="produtos"></div>
+    </section>
+
+    <section>
+        <h2>🛒 Meu carrinho</h2>
+
+        <div id="carrinho"></div>
+
+        <h3 id="total">Total: R$ 0,00</h3>
+
+        <button onclick="finalizarCompra()">
+            Finalizar compra
+        </button>
+    </section>
+
+    <footer>
+        <p>TechStore © 2026</p>
+        <p>Sua loja de tecnologia!</p>
+    </footer>
+`;
+
+// MOSTRAR PRODUTOS
+
+function mostrarProdutos(lista = produtos) {
+    const container = document.getElementById("produtos");
+
+    container.innerHTML = "";
+
+    lista.forEach(produto => {
+        const item = document.createElement("div");
+
+        item.innerHTML = `
+            <img
+                src="${produto.imagem}"
+                alt="${produto.nome}"
+                width="200"
+            >
+
+            <h3>${produto.nome}</h3>
+
+            <p>${produto.marca}</p>
+
+            <h3>${formatarPreco(produto.preco)}</h3>
+
+            <button onclick="adicionarCarrinho(${produto.id})">
+                Comprar
+            </button>
+        `;
+
+        container.appendChild(item);
+    });
+}
+
+// FILTRAR POR MARCA
+
+function filtrarProdutos(marca) {
+    if (marca === "Todos") {
+        mostrarProdutos();
+        return;
+    }
+
+    const filtrados = produtos.filter(produto =>
+        produto.marca === marca
+    );
+
+    mostrarProdutos(filtrados);
+}
+
+// PESQUISAR CELULARES
 
 function pesquisarProdutos() {
     const pesquisa = document
@@ -34,171 +161,94 @@ function pesquisarProdutos() {
         .value
         .toLowerCase();
 
-    const produtos = document.querySelectorAll(".produto");
-
-    produtos.forEach(produto => {
-        const nome = produto
-            .querySelector("h3")
-            .textContent
-            .toLowerCase();
-
-        produto.style.display = nome.includes(pesquisa)
-            ? ""
-            : "none";
-    });
-}
-
-
-/* ==========================================
-   3. SISTEMA DE FAVORITOS
-   ========================================== */
-
-function favoritar(botao) {
-    const produto = botao.closest(".produto");
-
-    if (produto.classList.contains("favoritado")) {
-        produto.classList.remove("favoritado");
-
-        botao.textContent = "♡ Favoritar";
-    } else {
-        produto.classList.add("favoritado");
-
-        botao.textContent = "♥ Favoritado";
-    }
-}
-
-
-/* ==========================================
-   4. ORDENAR PRODUTOS POR PREÇO
-   ========================================== */
-
-function ordenarProdutos() {
-    const catalogo = document.querySelector(".catalogo");
-
-    const produtos = Array.from(
-        catalogo.querySelectorAll(".produto")
+    const encontrados = produtos.filter(produto =>
+        produto.nome.toLowerCase().includes(pesquisa)
     );
 
-    const ordem = document.getElementById("ordenacao").value;
-
-    produtos.sort((a, b) => {
-        const precoA = Number(a.dataset.preco);
-        const precoB = Number(b.dataset.preco);
-
-        if (ordem === "menor") {
-            return precoA - precoB;
-        }
-
-        if (ordem === "maior") {
-            return precoB - precoA;
-        }
-
-        return 0;
-    });
-
-    produtos.forEach(produto => {
-        catalogo.appendChild(produto);
-    });
+    mostrarProdutos(encontrados);
 }
 
+// ADICIONAR AO CARRINHO
 
-/* ==========================================
-   5. ABAS DE INFORMAÇÕES DOS PRODUTOS
-   ========================================== */
+function adicionarCarrinho(id) {
+    const produto = produtos.find(item => item.id === id);
 
-function abrirAba(aba) {
-    const conteudos = document.querySelectorAll(".conteudo-aba");
-
-    conteudos.forEach(conteudo => {
-        conteudo.style.display = "none";
-    });
-
-    const selecionada = document.getElementById(aba);
-
-    if (selecionada) {
-        selecionada.style.display = "block";
-    }
-}
-
-
-/* ==========================================
-   6. CARRINHO DE COMPRAS
-   ========================================== */
-
-let carrinho = [];
-
-
-function adicionarCarrinho(nome, preco) {
-    carrinho.push({
-        nome: nome,
-        preco: Number(preco)
-    });
+    carrinho.push(produto);
 
     atualizarCarrinho();
+
+    alert(produto.nome + " adicionado ao carrinho!");
 }
 
-
-function removerCarrinho(index) {
-    carrinho.splice(index, 1);
-
-    atualizarCarrinho();
-}
-
+// ATUALIZAR CARRINHO
 
 function atualizarCarrinho() {
-    const itens = document.getElementById("itensCarrinho");
-    const quantidade = document.getElementById("quantidade");
-    const total = document.getElementById("total");
+    const container = document.getElementById("carrinho");
 
-    quantidade.textContent = carrinho.length;
+    container.innerHTML = "";
+
+    let total = 0;
 
     if (carrinho.length === 0) {
-        itens.innerHTML = "<p>Seu carrinho está vazio.</p>";
-    } else {
-        itens.innerHTML = carrinho.map((produto, index) => `
+        container.innerHTML = "Seu carrinho está vazio.";
+    }
+
+    carrinho.forEach((produto, indice) => {
+        total += produto.preco;
+
+        const item = document.createElement("div");
+
+        item.innerHTML = `
             <p>
                 ${produto.nome} -
-                ${produto.preco.toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL"
-                })}
+                ${formatarPreco(produto.preco)}
 
-                <button onclick="removerCarrinho(${index})">
+                <button onclick="removerCarrinho(${indice})">
                     Remover
                 </button>
             </p>
-        `).join("");
-    }
+        `;
 
-    const valorTotal = carrinho.reduce(
-        (soma, produto) => soma + produto.preco,
-        0
-    );
+        container.appendChild(item);
+    });
 
-    total.textContent = "Total: " +
-        valorTotal.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
+    document.getElementById("total").textContent =
+        "Total: " + formatarPreco(total);
 }
 
+// REMOVER DO CARRINHO
 
-/* ==========================================
-   7. INICIALIZAÇÃO DO SITE
-   ========================================== */
+function removerCarrinho(indice) {
+    carrinho.splice(indice, 1);
 
-document.addEventListener("DOMContentLoaded", function() {
-
-    // Inicializa o carrinho
     atualizarCarrinho();
+}
 
-    // Abre a primeira aba de informações, se existir
-    const primeiraAba = document.querySelector(".conteudo-aba");
+// FINALIZAR COMPRA
 
-    if (primeiraAba) {
-        primeiraAba.style.display = "block";
+function finalizarCompra() {
+    if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio!");
+        return;
     }
 
-});
+    let total = 0;
 
-$0
+    let mensagem = "RESUMO DA COMPRA:\n\n";
+
+    carrinho.forEach(produto => {
+        mensagem += produto.nome + " - " +
+            formatarPreco(produto.preco) + "\n";
+
+        total += produto.preco;
+    });
+
+    mensagem += "\nTotal: " + formatarPreco(total);
+
+    alert(mensagem);
+}
+
+// INICIAR A LOJA
+
+mostrarProdutos();
+atualizarCarrinho();
