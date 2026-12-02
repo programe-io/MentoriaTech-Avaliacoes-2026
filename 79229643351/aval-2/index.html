@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crônicas de Alexandria | Blog Pessoal The Walking Dead</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --verde-musgo: #2b3328;
+      --verde-floresta: #1b2119;
+      --vermelho-sangue: #8a1c1c;
+      --vermelho-hover: #691212;
+      --ferrugem: #b35929;
+      --papel-envelhecido: #ece7dc;
+      --card-fundo: #f9f7f2;
+      --texto-escuro: #1f211e;
+      --texto-suave: #5a5e56;
+      --branco: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Source Serif 4', serif;
+      background-color: var(--papel-envelhecido);
+      color: var(--texto-escuro);
+      line-height: 1.7;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: linear-gradient(135deg, var(--verde-floresta) 0%, var(--verde-musgo) 100%);
+      color: var(--branco);
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      border-bottom: 5px solid var(--vermelho-sangue);
+    }
+
+    header h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.7rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #e2dcd0;
+      text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    header p {
+      margin-top: 0.6rem;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #b7c0b2;
+    }
+
+    /* Barra de Navegação */
+    nav {
+      background-color: var(--vermelho-sangue);
+      padding: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--branco);
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #ffd166;
+    }
+
+    /* Layout Principal */
+    .container {
+      max-width: 1120px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2.5rem;
+    }
+
+    /* Postagens do Blog */
+    .post {
+      background-color: var(--card-fundo);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border-radius: 6px;
+      border-left: 6px solid var(--verde-musgo);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .post-tag {
+      display: inline-block;
+      background-color: var(--verde-floresta);
+      color: #e2dcd0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.75rem;
+      border-radius: 3px;
+      margin-bottom: 0.85rem;
+    }
+
+    .post h2 {
+      font-family: 'Oswald', sans-serif;
+      color: var(--verde-floresta);
+      font-size: 1.65rem;
+      margin-bottom: 0.45rem;
+      line-height: 1.3;
+    }
+
+    .post-meta {
+      font-size: 0.85rem;
+      color: var(--texto-suave);
+      margin-bottom: 1.2rem;
+    }
+
+    .post p {
+      margin-bottom: 1.3rem;
+    }
+
+    .btn-ler {
+      display: inline-block;
+      background-color: var(--vermelho-sangue);
+      color: var(--branco);
+      text-decoration: none;
+      padding: 0.55rem 1.25rem;
+      border-radius: 4px;
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-ler:hover {
+      background-color: var(--vermelho-hover);
+    }
+
+    /* Barra Lateral */
+    aside .widget {
+      background-color: var(--card-fundo);
+      padding: 1.6rem;
+      margin-bottom: 2rem;
+      border-radius: 6px;
+      border-top: 4px solid var(--ferrugem);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    aside h3 {
+      font-family: 'Oswald', sans-serif;
+      color: var(--verde-floresta);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #d5cfc2;
+    }
+
+    .ficha-sobrevivente {
+      background-color: #e4dfd3;
+      border: 1px solid var(--verde-musgo);
+      padding: 0.9rem;
+      border-radius: 5px;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .lista-comunidades {
+      list-style: none;
+    }
+
+    .lista-comunidades li {
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed #c8c1b2;
+      font-size: 0.95rem;
+    }
+
+    .lista-comunidades li:last-child {
+      border-bottom: none;
+    }
+
+    /* Rodapé */
+    footer {
+      background-color: var(--verde-floresta);
+      color: #b7c0b2;
+      text-align: center;
+      padding: 2rem 1rem;
+      margin-top: 3rem;
+      font-size: 0.9rem;
+      border-top: 4px solid var(--vermelho-sangue);
+    }
+
+    footer span {
+      color: #e2dcd0;
+      font-weight: bold;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <header>
+    <h1>🧟 Crônicas de Alexandria</h1>
+    <p>Diário de um sobrevivente: análises da série, HQs e spin-offs de The Walking Dead</p>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="#inicio">Início</a></li>
+      <li><a href="#temporadas">Temporadas</a></li>
+      <li><a href="#hqs">HQs vs Série</a></li>
+      <li><a href="#sobre">Sobre o Sobrevivente</a></li>
+    </ul>
+  </nav>
+
+  <main class="container" id="inicio">
+    <!-- Coluna Principal -->
+    <section id="temporadas">
+      <article class="post">
+        <span class="post-tag">Análise de Arco</span>
+        <h2>A Prisão vs. Alexandria: qual foi o melhor refúgio do grupo de Rick Grimes?</h2>
+        <div class="post-meta">Publicado em 2 de Dezembro de 2026 • Registro #42</div>
+        <p>
+          Enquanto a prisão representou a primeira tentativa real de reconstruir uma sociedade agrícola antes da chegada do Governador, Alexandria trouxe muros de aço e o choque entre sobreviventes endurecidos e pessoas intocadas pelo apocalipse.
+        </p>
+        <a href="#" class="btn-ler">Ler registro completo</a>
+      </article>
+
+      <article class="post" id="hqs">
+        <span class="post-tag">HQs vs Série</span>
+        <h2>As maiores diferenças entre os quadrinhos de Robert Kirkman e a série da AMC</h2>
+        <div class="post-meta">Publicado em 24 de Novembro de 2026 • Registro #41</div>
+        <p>
+          A criação de Daryl Dixon, o destino de Andrea e o desfecho da Guerra Total contra Negan e os Salvadores: comparamos os caminhos distintos que cada mídia escolheu seguir.
+        </p>
+        <a href="#" class="btn-ler">Ler registro completo</a>
+      </article>
+
+      <article class="post">
+        <span class="post-tag">Personagens</span>
+        <h2>A evolução de Carol Peletier: de vítima silenciosa a estrategista implacável</h2>
+        <div class="post-meta">Publicado em 15 de Novembro de 2026 • Registro #40</div>
+        <p>
+          Poucos personagens na televisão passaram por uma transformação tão profunda quanto Carol. Relembramos seus momentos decisivos no Terminus, no Reino e diante dos Sussurradores.
+        </p>
+        <a href="#" class="btn-ler">Ler registro completo</a>
+      </article>
+    </section>
+
+    <!-- Barra Lateral -->
+    <aside id="sobre">
+      <div class="widget">
+        <h3>Sobre o Sobrevivente</h3>
+        <p>
+          Olá! Este é o meu blog pessoal dedicado ao universo de The Walking Dead. Aqui registro críticas de episódios, teorias sobre os spin-offs e comparações com as HQs.
+        </p>
+        <div class="ficha-sobrevivente">
+          <strong>Comunidade:</strong> Zona Segura de Alexandria 🧱<br>
+          <strong>Arma favorita:</strong> Besta / Katana<br>
+          <strong>Temporada favorita:</strong> 4ª e 5ª Temporadas
+        </div>
+      </div>
+
+      <div class="widget">
+        <h3>Comunidades Marcantes</h3>
+        <ul class="lista-comunidades">
+          <li>🌲 Acampamento de Atlanta</li>
+          <li>🚜 Fazenda da Família Greene</li>
+          <li>⛓️ Prisão de West Georgia</li>
+          <li>🏘️ Zona Segura de Alexandria</li>
+          <li>🌾 Hilltop</li>
+          <li>👑 O Reino</li>
+          <li>🦇 Santuário (Salvadores)</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>© 2026 <span>Crônicas de Alexandria</span> • "Nós somos os que sobrevivem."</p>
+  </footer>
+
+<script src="script.js"></script></body>
+</html>
