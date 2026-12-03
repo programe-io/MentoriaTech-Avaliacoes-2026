@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Feed</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            color: #222;
+        }
+
+        header {
+            background: #1877f2;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 25px auto;
+            padding: 10px;
+        }
+
+        .perfil, .criar-post, .post {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #0001;
+        }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1877f2;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .criar-post textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            resize: none;
+            margin: 12px 0;
+        }
+
+        button {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d5dc1;
+        }
+
+        .post-topo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .post p {
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .post img {
+            width: 100%;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+        }
+
+        .acoes button {
+            background: transparent;
+            color: #555;
+            padding: 8px;
+        }
+
+        .acoes button:hover {
+            color: #1877f2;
+        }
+
+        .curtido {
+            color: #e0245e !important;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <header>🌐 Social Feed</header>
+
+    <main class="container">
+
+        <section class="perfil">
+            <div class="avatar">DV</div>
+            <div>
+                <h3>Meu Perfil</h3>
+                <p>Bem-vindo à minha rede social!</p>
+            </div>
+        </section>
+
+        <section class="criar-post">
+            <h3>Criar publicação</h3>
+
+            <textarea id="textoPost"
+                placeholder="O que você está pensando?"
+                rows="3"></textarea>
+
+            <button onclick="publicar()">
+                Publicar
+            </button>
+        </section>
+
+        <section id="feed">
+
+            <article class="post">
+                <div class="post-topo">
+                    <div class="avatar">MA</div>
+                    <div>
+                        <h3>Maria Alves</h3>
+                        <small>Há 10 minutos</small>
+                    </div>
+                </div>
+
+                <p>
+                    Que dia maravilhoso! Aproveitando cada
+                    momento e sendo feliz! ❤️
+                </p>
+
+                <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800"
+                     alt="Paisagem bonita">
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ❤️ Curtir <span>12</span>
+                    </button>
+                    <button onclick="comentar()">
+                        💬 Comentar
+                    </button>
+                </div>
+            </article>
+
+            <article class="post">
+                <div class="post-topo">
+                    <div class="avatar">JP</div>
+                    <div>
+                        <h3>João Pedro</h3>
+                        <small>Há 30 minutos</small>
+                    </div>
+                </div>
+
+                <p>
+                    Nunca deixe de acreditar nos seus sonhos!
+                    Cada dia é uma nova oportunidade. ✨
+                </p>
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ❤️ Curtir <span>8</span>
+                    </button>
+                    <button onclick="comentar()">
+                        💬 Comentar
+                    </button>
+                </div>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 Social Feed - Minha Rede Social
+    </footer>
+
+    <script>
+        function publicar() {
+            const texto = document.getElementById("textoPost");
+            const feed = document.getElementById("feed");
+
+            if (texto.value.trim() === "") {
+                alert("Digite algo antes de publicar!");
+                return;
+            }
+
+            const post = document.createElement("article");
+            post.className = "post";
+
+            post.innerHTML = `
+                <div class="post-topo">
+                    <div class="avatar">DV</div>
+                    <div>
+                        <h3>Meu Perfil</h3>
+                        <small>Agora mesmo</small>
+                    </div>
+                </div>
+
+                <p>${textoSeguro(texto.value)}</p>
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ❤️ Curtir <span>0</span>
+                    </button>
+                    <button onclick="comentar()">
+                        💬 Comentar
+                    </button>
+                </div>
+            `;
+
+            feed.prepend(post);
+            texto.value = "";
+        }
+
+        function textoSeguro(texto) {
+            const elemento = document.createElement("div");
+            elemento.textContent = texto;
+            return elemento.innerHTML.replace(/\n/g, "<br>");
+        }
+
+        function curtir(botao) {
+            const numero = botao.querySelector("span");
+            const ativo = botao.classList.toggle("curtido");
+
+            numero.textContent = Number(numero.textContent) +
+                (ativo ? 1 : -1);
+        }
+
+        function comentar() {
+            const comentario = prompt("Digite seu comentário:");
+
+            if (comentario && comentario.trim() !== "") {
+                alert("Comentário enviado!");
+            }
+        }
+    </script>
+
+<script src="script.js"></script></body>
+</html>
