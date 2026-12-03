@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockFlow — Gerenciamento de Estoque</title>
+  <link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand">
+        <div class="logo">SF</div>
+        <div>
+          <h1>StockFlow</h1>
+          <span>Controle de Inventário</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-reset" class="btn btn-outline" title="Restaurar dados iniciais">Restaurar Demo</button>
+        <button id="btn-export" class="btn btn-outline">Exportar CSV</button>
+        <button id="btn-new-product" class="btn btn-primary">+ Novo Produto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total de Produtos (SKUs)</span>
+        <strong id="kpi-skus" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Unidades em Estoque</span>
+        <strong id="kpi-units" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Valor Total do Estoque</span>
+        <strong id="kpi-total-value" class="kpi-value">R$ 0,00</strong>
+      </div>
+      <div id="kpi-alert-card" class="kpi-card kpi-alert clickable" title="Clique para filtrar itens em alerta">
+        <span class="kpi-label">Alerta de Reposição</span>
+        <strong id="kpi-alerts" class="kpi-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Filtros e Busca -->
+    <section class="toolbar card">
+      <input type="text" id="search-input" placeholder="Buscar por nome ou SKU...">
+      <select id="filter-category">
+        <option value="all">Todas as Categorias</option>
+        <option value="Eletrônicos">Eletrônicos</option>
+        <option value="Periféricos">Periféricos</option>
+        <option value="Escritório">Escritório</option>
+        <option value="Cabos e Acessórios">Cabos e Acessórios</option>
+      </select>
+      <select id="filter-status">
+        <option value="all">Todos os Status</option>
+        <option value="ok">Normal</option>
+        <option value="low">Estoque Baixo</option>
+        <option value="out">Esgotado</option>
+      </select>
+      <button id="btn-clear-filters" class="btn btn-ghost">Limpar Filtros</button>
+    </section>
+
+    <!-- Tabela de Produtos -->
+    <section class="card table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Preço Unit.</th>
+            <th>Qtd. Atual</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="product-table-body">
+          <!-- Renderizado via JS -->
+        </tbody>
+      </table>
+      <div id="empty-state" class="empty-state hidden">
+        Nenhum produto encontrado com os filtros atuais.
+      </div>
+    </section>
+
+    <!-- Histórico de Movimentações -->
+    <section class="card history-section">
+      <div class="section-header">
+        <h2>Histórico de Movimentações Recentes</h2>
+        <span class="badge-neutral">Últimas 50 operações</span>
+      </div>
+      <ul id="history-list" class="history-list">
+        <!-- Renderizado via JS -->
+      </ul>
+    </section>
+  </main>
+
+  <!-- Modal Cadastro / Edição -->
+  <div id="product-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="product-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-product-title">Novo Produto</h3>
+        <button class="close-btn" data-close="product-modal">&times;</button>
+      </div>
+      <form id="product-form">
+        <input type="hidden" id="prod-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="prod-sku">Código SKU *</label>
+            <input type="text" id="prod-sku" required placeholder="Ex: TEC-001">
+          </div>
+          <div class="form-group">
+            <label for="prod-category">Categoria *</label>
+            <select id="prod-category" required>
+              <option value="Eletrônicos">Eletrônicos</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Escritório">Escritório</option>
+              <option value="Cabos e Acessórios">Cabos e Acessórios</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="prod-name">Nome do Produto *</label>
+            <input type="text" id="prod-name" required placeholder="Ex: Teclado Mecânico RGB">
+          </div>
+          <div class="form-group">
+            <label for="prod-price">Preço Unitário (R$) *</label>
+            <input type="number" id="prod-price" step="0.01" min="0" required placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="prod-qty">Quantidade Inicial *</label>
+            <input type="number" id="prod-qty" min="0" required placeholder="0">
+          </div>
+          <div class="form-group full">
+            <label for="prod-min">Estoque Mínimo (Alerta) *</label>
+            <input type="number" id="prod-min" min="0" value="5" required>
+          </div>
+        </div>
+        <p id="form-error" class="error-msg hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="product-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Movimentação em Lote -->
+  <div id="move-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="move-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Registrar Movimentação</h3>
+        <button class="close-btn" data-close="move-modal">&times;</button>
+      </div>
+      <form id="move-form">
+        <input type="hidden" id="move-prod-id">
+        <p id="move-prod-label" class="move-subtitle"></p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="move-type">Tipo de Operação</label>
+            <select id="move-type">
+              <option value="in">Entrada (+)</option>
+              <option value="out">Saída (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="move-qty">Quantidade</label>
+            <input type="number" id="move-qty" min="1" value="1" required>
+          </div>
+          <div class="form-group full">
+            <label for="move-note">Observação (Opcional)</label>
+            <input type="text" id="move-note" placeholder="Ex: Reposição fornecedor, Venda #104...">
+          </div>
+        </div>
+        <p id="move-error" class="error-msg hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="move-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
