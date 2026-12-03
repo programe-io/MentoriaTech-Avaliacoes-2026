@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Uma rede social para compartilhar momentos.">
+    <title>Instagram - Clone</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header class="topbar">
+        <a href="#" class="brand">Instagram</a>
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="search" id="searchInput" placeholder="Pesquisar">
+        </div>
+
+        <div class="top-actions">
+            <button class="icon-button" data-action="theme" title="Alternar tema">☼</button>
+            <button class="icon-button" data-action="notifications" title="Notificações">♡</button>
+            <button class="top-avatar" data-view="profile" title="Meu perfil">
+                <img src="https://i.pravatar.cc/100?img=12" alt="Meu perfil">
+            </button>
+        </div>
+    </header>
+
+    <!-- ESTRUTURA PRINCIPAL -->
+    <div class="app-shell">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">Instagram</div>
+
+            <nav class="navigation">
+
+                <button class="nav-item active" data-view="home">
+                    <span class="nav-icon">⌂</span>
+                    <span class="nav-label">Página inicial</span>
+                </button>
+
+                <button class="nav-item" data-view="explore">
+                    <span class="nav-icon">⌕</span>
+                    <span class="nav-label">Explorar</span>
+                </button>
+
+                <button class="nav-item" data-view="saved">
+                    <span class="nav-icon">♧</span>
+                    <span class="nav-label">Salvos</span>
+                </button>
+
+                <button class="nav-item" data-action="notifications">
+                    <span class="nav-icon">♡</span>
+                    <span class="nav-label">Notificações</span>
+                </button>
+
+                <button class="nav-item" data-action="create">
+                    <span class="nav-icon">＋</span>
+                    <span class="nav-label">Criar publicação</span>
+                </button>
+
+                <button class="nav-item" data-view="profile">
+                    <span class="nav-icon">◉</span>
+                    <span class="nav-label">Perfil</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Instagram Clone</p>
+                <small>Projeto desenvolvido com HTML, CSS e JavaScript.</small>
+            </div>
+
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+
+            <div class="page-title">
+                <h1 id="pageTitle">Página inicial</h1>
+                <span>Compartilhe seus momentos.</span>
+            </div>
+
+            <div class="content-grid">
+
+                <!-- COLUNA DO FEED -->
+                <section class="feed-column">
+
+                    <!-- STORIES -->
+                    <section class="stories-card">
+                        <div class="section-heading">
+                            <h2>Stories</h2>
+                            <span>Ver todos</span>
+                        </div>
+
+                        <div class="stories-list" id="stories"></div>
+                    </section>
+
+                    <!-- CAIXA DE NOVA PUBLICAÇÃO -->
+                    <div class="quick-post">
+                        <img src="https://i.pravatar.cc/100?img=12" alt="Seu perfil">
+
+                        <button data-action="create">
+                            O que você está pensando?
+                        </button>
+
+                        <button class="quick-post-button" data-action="create">
+                            ＋
+                        </button>
+                    </div>
+
+                    <!-- PUBLICAÇÕES -->
+                    <section class="feed" id="feed">
+                        <!-- As publicações serão criadas pelo JavaScript -->
+                    </section>
+
+                </section>
+
+                <!-- COLUNA DIREITA -->
+                <aside class="right-column">
+
+                    <div class="account-card">
+                        <img src="https://i.pravatar.cc/100?img=12" alt="Seu perfil">
+
+                        <div class="account-info">
+                            <strong>seuusuario</strong>
+                            <span>Seu Nome</span>
+                        </div>
+
+                        <button class="text-button" data-view="profile">Perfil</button>
+                    </div>
+
+                    <div class="suggestions">
+
+                        <div class="suggestion-heading">
+                            <strong>Sugestões para você</strong>
+                            <span>Ver tudo</span>
+                        </div>
+
+                        <div id="suggestionList"></div>
+
+                    </div>
+
+                    <div class="footer-info">
+                        <p>
+                            Sobre · Ajuda · Imprensa · API · Carreiras ·
+                            Privacidade · Termos
+                        </p>
+
+                        <p>© 2026 INSTAGRAM CLONE</p>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- JANELA DE CRIAÇÃO DE PUBLICAÇÃO -->
+    <dialog id="createDialog" class="modal">
+
+        <div class="modal-header">
+            <button class="close-button" data-action="close-create">×</button>
+            <h2>Criar nova publicação</h2>
+            <button class="share-button" id="publishButton" form="postForm">Compartilhar</button>
+        </div>
+
+        <form id="postForm">
+
+            <div class="upload-area">
+
+                <div class="upload-icon">▧</div>
+
+                <h3>Compartilhe uma foto</h3>
+                <p>Escolha uma imagem do seu dispositivo.</p>
+
+                <label for="imageInput" class="select-image-button">
+                    Selecionar imagem
+                </label>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/*"
+                    hidden
+                >
+
+                <img id="imagePreview" class="image-preview" alt="Prévia da imagem" hidden>
+
+            </div>
+
+            <textarea
+                id="captionInput"
+                placeholder="Escreva uma legenda..."
+                maxlength="500"
+                required
+            ></textarea>
+
+            <div class="character-count">
+                <span id="characterCount">0</span>/500
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- VISUALIZADOR DE STORIES -->
+    <dialog id="storyDialog" class="story-modal">
+
+        <button class="story-close" data-action="close-story">×</button>
+
+        <div class="story-viewer">
+            <img id="storyImage" src="" alt="Story">
+            <div class="story-user" id="storyUser"></div>
+        </div>
+
+    </dialog>
+
+    <!-- MENSAGEM DE NOTIFICAÇÃO -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+
+<script src="script.js"></script></body>
+</html>
