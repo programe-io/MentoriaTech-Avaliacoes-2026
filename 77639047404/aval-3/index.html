@@ -2,136 +2,191 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Instagram Clone</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intragam Admin</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f5f9;color:#242438}
+header{height:65px;background:#fff;display:flex;align-items:center;
+justify-content:space-between;padding:0 25px;border-bottom:1px solid #ddd}
+.logo{font-size:27px;font-weight:bold;color:#d62976}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{width:235px;background:#fff;padding:25px 15px;border-right:1px solid #ddd}
+aside h3{color:#d62976;margin:5px 12px 30px}
+.menu{display:block;width:100%;text-align:left;padding:14px;
+border:0;background:white;border-radius:8px;cursor:pointer;font-size:15px}
+.menu:hover,.menu.active{background:#ffe8f1;color:#d62976}
+main{padding:28px;flex:1;min-width:0}
+h2{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 9px #00000008}
+.card small{color:#777}
+.number{font-size:27px;font-weight:bold;margin-top:12px}
+.panel{background:white;padding:22px;border-radius:12px;margin-top:22px}
+button.primary{background:#d62976;color:white;border:0;border-radius:7px;padding:11px 17px;cursor:pointer}
+input,textarea{padding:11px;border:1px solid #ddd;border-radius:7px;width:100%;margin:7px 0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}
+td button{cursor:pointer;border:0;background:#ffe8f1;color:#d62976;padding:7px;border-radius:5px}
+.post{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee}
+.post img{width:55px;height:55px;object-fit:cover;border-radius:8px}
+.hidden{display:none}
+@media(max-width:850px){
+.cards{grid-template-columns:repeat(2,1fr)}
+aside{width:65px;padding:15px 5px}
+aside h3{font-size:0}
+.menu{font-size:0;text-align:center}
+.menu:before{content:"●";font-size:18px}
+main{padding:15px}
 }
-
-body {
-    background: #fafafa;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-}
-
-.container {
-    width: 350px;
-    text-align: center;
-}
-
-.login-box {
-    background: white;
-    border: 1px solid #ddd;
-    padding: 40px 35px;
-}
-
-.logo {
-    font-family: cursive;
-    font-size: 42px;
-    margin-bottom: 30px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    margin-bottom: 8px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: #fafafa;
-}
-
-button {
-    width: 100%;
-    padding: 11px;
-    margin-top: 10px;
-    background: #0095f6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #1877f2;
-}
-
-.or {
-    margin: 25px 0;
-    color: #888;
-}
-
-.facebook {
-    color: #385185;
-    font-weight: bold;
-}
-
-.forgot {
-    margin-top: 20px;
-    font-size: 12px;
-}
-
-.signup {
-    background: white;
-    border: 1px solid #ddd;
-    margin-top: 10px;
-    padding: 22px;
-    font-size: 14px;
-}
-
-.signup a {
-    color: #0095f6;
-    text-decoration: none;
-    font-weight: bold;
+@media(max-width:500px){
+.cards{grid-template-columns:1fr 1fr;gap:8px}
+.card{padding:12px}
+table{font-size:12px}
+td,th{padding:8px}
 }
 </style>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
-
 <body>
 
-<div class="container">
+<header>
+<div class="logo">Intragam</div>
+<strong>⚙ Painel Administrativo</strong>
+<span>👤 Administrador</span>
+</header>
 
-    <div class="login-box">
-        <h1 class="logo">Instagram</h1>
+<div class="layout">
+<aside>
+<h3>INTRAGAM</h3>
+<button class="menu active" onclick="show('dashboard',this)">📊 Dashboard</button>
+<button class="menu" onclick="show('posts',this)">📷 Publicações</button>
+<button class="menu" onclick="show('users',this)">👥 Usuários</button>
+<button class="menu" onclick="show('comments',this)">💬 Comentários</button>
+<button class="menu" onclick="show('create',this)">➕ Nova publicação</button>
+</aside>
 
-        <form onsubmit="event.preventDefault(); alert('Demonstração: login não conectado.');">
-            <input type="text"
-                   placeholder="Nome de usuário"
-                   required>
+<main>
 
-            <input type="password"
-                   placeholder="Senha"
-                   required>
+<section id="dashboard">
+<h2>Dashboard</h2>
+<p>Visão geral da plataforma</p>
+<div class="cards">
+<div class="card"><small>Usuários</small><div class="number" id="userCount">1.250</div></div>
+<div class="card"><small>Publicações</small><div class="number" id="postCount">348</div></div>
+<div class="card"><small>Curtidas</small><div class="number">8.420</div></div>
+<div class="card"><small>Comentários</small><div class="number">1.820</div></div>
+</div>
+<div class="panel">
+<h3>Atividade recente</h3>
+<p>🟢 Sistema funcionando</p>
+<p>📷 Novas publicações no feed</p>
+<p>👥 Comunidade ativa</p>
+</div>
+</section>
 
-            <button type="submit">Entrar</button>
-        </form>
+<section id="posts" class="hidden">
+<h2>Gerenciar publicações</h2>
+<div class="panel">
+<table>
+<thead><tr><th>Publicação</th><th>Autor</th><th>Ação</th></tr></thead>
+<tbody id="postTable"></tbody>
+</table>
+</div>
+</section>
 
-        <div class="or">OU</div>
+<section id="users" class="hidden">
+<h2>Gerenciar usuários</h2>
+<div class="panel">
+<table>
+<thead><tr><th>Usuário</th><th>Status</th><th>Ação</th></tr></thead>
+<tbody id="userTable"></tbody>
+</table>
+</div>
+</section>
 
-        <div class="facebook">
-            Entrar com Facebook
-        </div>
+<section id="comments" class="hidden">
+<h2>Moderação de comentários</h2>
+<div class="panel" id="commentList">
+<p>Ótimo conteúdo! ❤️ <button onclick="this.parentElement.remove()">Excluir</button></p>
+<p>Adorei essa foto! <button onclick="this.parentElement.remove()">Excluir</button></p>
+<p>Muito legal! <button onclick="this.parentElement.remove()">Excluir</button></p>
+</div>
+</section>
 
-        <p class="forgot">
-            Esqueceu a senha?
-        </p>
-    </div>
+<section id="create" class="hidden">
+<h2>Criar publicação</h2>
+<div class="panel">
+<label>Nome do usuário</label>
+<input id="author" placeholder="Ex: maria">
+<label>Descrição</label>
+<textarea id="description" placeholder="Escreva uma legenda..."></textarea>
+<label>URL da imagem</label>
+<input id="imageUrl" placeholder="https://...">
+<button class="primary" onclick="createPost()">Publicar</button>
+</div>
+</section>
 
-    <div class="signup">
-        Não tem uma conta?
-        <a href="#">Cadastre-se</a>
-    </div>
-
+</main>
 </div>
 
+<script>
+let posts=[
+{author:"maria",description:"Meu dia especial ❤️",image:"https://picsum.photos/id/1011/300"},
+{author:"joao",description:"Natureza maravilhosa 🌿",image:"https://picsum.photos/id/1015/300"},
+{author:"ana",description:"Momentos inesquecíveis",image:"https://picsum.photos/id/1025/300"}
+];
+
+let users=[
+{name:"maria",status:"Ativo"},
+{name:"joao",status:"Ativo"},
+{name:"ana",status:"Ativo"},
+{name:"pedro",status:"Ativo"}
+];
+
+function show(id,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll(".menu").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+}
+
+function render(){
+document.getElementById("postCount").textContent=posts.length;
+document.getElementById("userCount").textContent=users.length;
+document.getElementById("postTable").innerHTML=posts.map((p,i)=>`
+<tr><td>${p.description}</td><td>${p.author}</td>
+<td><button onclick="deletePost(${i})">Excluir</button></td></tr>`).join("");
+
+document.getElementById("userTable").innerHTML=users.map((u,i)=>`
+<tr><td>${u.name}</td><td>${u.status}</td>
+<td><button onclick="toggleUser(${i})">${u.status==="Ativo"?"Bloquear":"Ativar"}</button></td></tr>`).join("");
+}
+
+function createPost(){
+const author=document.getElementById("author").value.trim();
+const description=document.getElementById("description").value.trim();
+const image=document.getElementById("imageUrl").value.trim();
+if(!author||!description||!image){alert("Preencha todos os campos!");return;}
+try{if(new URL(image).protocol!=="https:"&&new URL(image).protocol!=="http:")throw 0;}
+catch{alert("Informe uma URL de imagem válida.");return;}
+posts.unshift({author,description,image});
+render();
+alert("Publicação criada!");
+document.getElementById("author").value="";
+document.getElementById("description").value="";
+document.getElementById("imageUrl").value="";
+}
+
+function deletePost(i){
+if(confirm("Excluir esta publicação?")){posts.splice(i,1);render();}
+}
+function toggleUser(i){
+users[i].status=users[i].status==="Ativo"?"Bloqueado":"Ativo";
+render();
+}
+render();
+</script>
 <script src="script.js"></script></body>
 </html>
