@@ -128,4 +128,34 @@ function cancelar() {
     $("btn-cancelar").hidden = true;
     erro.hidden = true;
     erro.textContent = "";
-    r…
+    render();
+}
+
+form.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const dados = {
+        nome: nome.value.trim(),
+        idade: Number(idade.value),
+        altura: Number(altura.value),
+        peso: Number(peso.value)
+    };
+
+    const mensagem = validar(dados);
+    if (mensagem) {
+        erro.textContent = mensagem;
+        erro.hidden = false;
+        return;
+    }
+
+    if (editando === null) pessoas.push({ id: proximoId++, ...dados });
+    else pessoas = pessoas.map(p => p.id === editando ? { ...p, ...dados } : p);
+
+    salvar();
+    cancelar();
+    nome.focus();
+});
+
+$("btn-cancelar").addEventListener("click", cancelar);
+
+render();
