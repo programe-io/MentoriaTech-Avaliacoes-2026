@@ -1,0 +1,303 @@
+
+/* ==================================================
+   ESTILO - CALCULADORA DE IMC
+   ================================================== */
+
+:root {
+    --cor-fundo: #f1f5f9;
+    --cor-card: #ffffff;
+    --cor-texto: #263445;
+    --cor-secundaria: #718096;
+    --cor-borda: #dce3eb;
+
+    --cor-principal: #087f8c;
+    --cor-principal-hover: #066570;
+    --cor-erro: #dc3545;
+
+    --arredondamento: 12px;
+    --sombra-card: 0 4px 15px rgba(0, 0, 0, 0.07);
+
+    /* Cores do resultado do IMC */
+    --imc-baixo: #3182ce;
+    --imc-normal: #159b68;
+    --imc-sobrepeso: #d69e2e;
+    --imc-obesidade: #dc3545;
+}
+
+/* Modo escuro */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --cor-fundo: #111827;
+        --cor-card: #1f2937;
+        --cor-texto: #f1f5f9;
+        --cor-secundaria: #a0aec0;
+        --cor-borda: #374151;
+
+        --cor-principal: #20b8a8;
+        --cor-principal-hover: #15998d;
+        --cor-erro: #ff7070;
+
+        --sombra-card: 0 4px 15px rgba(0, 0, 0, 0.25);
+
+        --imc-baixo: #63b3ed;
+        --imc-normal: #48bb78;
+        --imc-sobrepeso: #ecc94b;
+        --imc-obesidade: #fc8181;
+    }
+}
+
+/* Configuração geral */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Corpo da página */
+body {
+    margin: 0;
+    padding: 45px 16px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+/* Área principal */
+main {
+    max-width: 900px;
+    margin: auto;
+}
+
+/* Títulos */
+h1 {
+    margin: 0 0 25px;
+    font-size: 2rem;
+    color: var(--cor-principal);
+}
+
+h2 {
+    margin: 0 0 18px;
+    font-size: 1.2rem;
+}
+
+/* Cartões */
+.card {
+    margin-bottom: 25px;
+    padding: 25px;
+    background: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento);
+    box-shadow: var(--sombra-card);
+}
+
+/* Formulário */
+form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 15px;
+    align-items: end;
+}
+
+/* Campos de preenchimento */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    background: var(--cor-card);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    font: inherit;
+}
+
+input::placeholder {
+    color: var(--cor-secundaria);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-principal) 20%, transparent);
+}
+
+input.invalido {
+    border-color: var(--cor-erro);
+}
+
+/* Botões do formulário */
+.botoes {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: var(--cor-principal);
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: var(--cor-principal-hover);
+}
+
+button:focus-visible {
+    outline: 3px solid var(--cor-principal);
+    outline-offset: 3px;
+}
+
+button.secundario {
+    background: transparent;
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+}
+
+button.secundario:hover {
+    background: var(--cor-fundo);
+}
+
+/* Mensagens de erro */
+#mensagem-erro,
+#erro {
+    margin-top: 15px;
+    color: var(--cor-erro);
+    font-size: 14px;
+}
+
+/* Tabela */
+.tabela-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 13px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+th {
+    color: var(--cor-secundaria);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pessoa em edição */
+tr.em-edicao {
+    background: color-mix(in srgb, var(--cor-principal) 12%, transparent);
+}
+
+td.vazio {
+    padding: 30px;
+    text-align: center;
+    color: var(--cor-secundaria);
+}
+
+/* Classificações do IMC */
+.selo {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.selo.abaixo {
+    color: var(--imc-baixo);
+    background: color-mix(in srgb, var(--imc-baixo) 15%, transparent);
+}
+
+.selo.normal {
+    color: var(--imc-normal);
+    background: color-mix(in srgb, var(--imc-normal) 15%, transparent);
+}
+
+.selo.sobrepeso {
+    color: var(--imc-sobrepeso);
+    background: color-mix(in srgb, var(--imc-sobrepeso) 15%, transparent);
+}
+
+.selo.obesidade {
+    color: var(--imc-obesidade);
+    background: color-mix(in srgb, var(--imc-obesidade) 15%, transparent);
+}
+
+/* Botões de ações da tabela */
+td.acoes {
+    display: flex;
+    gap: 7px;
+}
+
+td.acoes button {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--cor-principal);
+    border: 1px solid var(--cor-principal);
+}
+
+td.acoes button:hover {
+    background: var(--cor-principal);
+    color: white;
+}
+
+td.acoes button.remover {
+    color: var(--cor-erro);
+    border-color: var(--cor-erro);
+}
+
+td.acoes button.remover:hover {
+    background: var(--cor-erro);
+    color: white;
+}
+
+/* Adaptação para celulares */
+@media (max-width: 640px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .campo-nome {
+        grid-column: 1 / -1;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
