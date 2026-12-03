@@ -1,3 +1,4 @@
+
 // Mensagem de boas-vindas
 function boasVindas() {
     alert("Olá! Seja bem-vindo ao meu site!");
@@ -29,3 +30,4 @@ function contarCliques() {
 
     document.getElementById("contador").textContent =
         "Cliques: " + contador;
+}
