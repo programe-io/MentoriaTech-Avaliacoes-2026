@@ -1,135 +1,161 @@
 
-// CONFIGURAÇÕES
+// ================================
+// MOTOSPORT - JAVASCRIPT
+// ================================
+
+// Carrinho de compras
 let carrinho = [];
 
-// COMPRAR PELO WHATSAPP
-function comprar(moto) {
-    let telefone = "5511999999999";
-
-    let mensagem = `Olá! Tenho interesse na moto ${moto}. Gostaria de mais informações!`;
-
-    let link = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-
-    window.open(link, "_blank");
-}
-
-// PESQUISAR MOTOS
-function pesquisarMoto() {
-    let pesquisa = document
-        .getElementById("pesquisa")
-        .value.toLowerCase();
-
-    let motos = document.querySelectorAll(".card");
-
-    motos.forEach(moto => {
-        let nome = moto.querySelector("h3")
-            .textContent.toLowerCase();
-
-        if (nome.includes(pesquisa)) {
-            moto.style.display = "block";
-        } else {
-            moto.style.display = "none";
-        }
+// Formatar valores em reais
+function formatarPreco(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
     });
 }
 
-// ADICIONAR AO CARRINHO
-function adicionarCarrinho(nome, preco) {
-    let produto = {
-        nome: nome,
-        preco: preco
-    };
+// Adicionar moto ao carrinho
+function comprar(nome, preco) {
 
-    carrinho.push(produto);
+    const motoExistente = carrinho.find(
+        moto => moto.nome === nome
+    );
+
+    if (motoExistente) {
+        motoExistente.quantidade++;
+    } else {
+        carrinho.push({
+            nome: nome,
+            preco: preco,
+            quantidade: 1
+        });
+    }
 
     atualizarCarrinho();
 
-    alert(nome + " foi adicionado ao carrinho!");
+    alert(nome + " foi adicionada ao carrinho!");
 }
 
-// ATUALIZAR CARRINHO
+// Atualizar carrinho
 function atualizarCarrinho() {
-    let quantidade = document.getElementById("quantidade");
 
-    let total = document.getElementById("total");
+    const quantidade = carrinho.reduce(
+        (total, moto) => total + moto.quantidade, 0
+    );
 
-    let lista = document.getElementById("listaCarrinho");
+    const total = carrinho.reduce(
+        (soma, moto) => soma + moto.preco * moto.quantidade, 0
+    );
 
-    if (quantidade) {
-        quantidade.textContent = carrinho.length;
+    document.getElementById("carrinho").innerText =
+        "🛒 Carrinho: " + quantidade;
+
+    const elementoTotal = document.getElementById("total");
+
+    if (elementoTotal) {
+        elementoTotal.innerText = formatarPreco(total);
     }
 
-    if (total) {
-        let valorTotal = carrinho.reduce(
-            (soma, item) => soma + item.preco, 0
-        );
-
-        total.textContent = valorTotal.toLocaleString(
-            "pt-BR",
-            {
-                style: "currency",
-                currency: "BRL"
-            }
-        );
-    }
-
-    if (lista) {
-        lista.innerHTML = "";
-
-        carrinho.forEach((item, index) => {
-            let produto = document.createElement("p");
-
-            produto.textContent =
-                `${item.nome} - ${item.preco.toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL"
-                })}`;
-
-            let remover = document.createElement("button");
-
-            remover.textContent = "Remover";
-
-            remover.onclick = () => removerCarrinho(index);
-
-            lista.appendChild(produto);
-            lista.appendChild(remover);
-        });
-    }
+    mostrarProdutos();
 }
 
-// REMOVER DO CARRINHO
-function removerCarrinho(index) {
+// Mostrar produtos do carrinho
+function mostrarProdutos() {
+
+    const lista = document.getElementById("lista-carrinho");
+
+    if (!lista) return;
+
+    lista.innerHTML = "";
+
+    if (carrinho.length === 0) {
+        lista.innerHTML = "<p>Seu carrinho está vazio.</p>";
+        return;
+    }
+
+    carrinho.forEach((moto, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "item-carrinho";
+
+        item.innerHTML = `
+            <h3>${moto.nome}</h3>
+            <p>Quantidade: ${moto.quantidade}</p>
+            <p>Preço: ${formatarPreco(moto.preco)}</p>
+            <p>Subtotal: ${formatarPreco(
+                moto.preco * moto.quantidade
+            )}</p>
+            <button onclick="removerMoto(${index})">
+                Remover
+            </button>
+        `;
+
+        lista.appendChild(item);
+    });
+}
+
+// Remover moto do carrinho
+function removerMoto(index) {
+
     carrinho.splice(index, 1);
 
     atualizarCarrinho();
 }
 
-// FINALIZAR COMPRA
-function finalizarCompra() {
+// Limpar carrinho
+function limparCarrinho() {
+
     if (carrinho.length === 0) {
-        alert("Seu carrinho está vazio!");
+        alert("O carrinho já está vazio!");
         return;
     }
 
-    let mensagem = "Olá! Quero comprar:\n";
+    if (confirm("Deseja limpar o carrinho?")) {
+        carrinho = [];
+        atualizarCarrinho();
+    }
+}
 
-    carrinho.forEach(item => {
-        mensagem += `- ${item.nome}\n`;
+// Finalizar compra pelo WhatsApp
+function finalizarCompra() {
+
+    if (carrinho.length === 0) {
+        alert("Adicione uma moto ao carrinho primeiro!");
+        return;
+    }
+
+    let mensagem = "Olá! Quero fazer um pedido na MotoSport:\n\n";
+
+    let total = 0;
+
+    carrinho.forEach(moto => {
+
+        const subtotal = moto.preco * moto.quantidade;
+
+        mensagem +=
+            moto.nome +
+            " - Quantidade: " + moto.quantidade +
+            " - " + formatarPreco(subtotal) + "\n";
+
+        total += subtotal;
     });
 
-    let total = carrinho.reduce(
-        (soma, item) => soma + item.preco, 0
-    );
+    mensagem += "\nTOTAL: " + formatarPreco(total);
 
-    mensagem += `\nTotal: ${total.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    })}`;
+    mensagem += "\n\nGostaria de mais informações sobre o pedido!";
 
-    let telefone = "5511999999999";
+    // SUBSTITUA PELO SEU NÚMERO
+    const telefone = "5511999999999";
 
-    window.open(
-        `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`,
-        "_blank"
-    );
+    const link =
+        "https://wa.me/" + telefone +
+        "?text=" + encodeURIComponent(mensagem);
+
+    window.open(link, "_blank");
 }
+
+// Mensagem de boas-vindas
+window.addEventListener("load", function() {
+    console.log("MotoSport carregada com sucesso!");
+});
