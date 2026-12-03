@@ -1,202 +1,133 @@
 
-// ELEMENTOS PRINCIPAIS
-const postForm = document.getElementById("postForm");
-const postText = document.getElementById("postText");
-const imageUrl = document.getElementById("imageUrl");
-const feed = document.getElementById("feed");
+const formulario = document.getElementById("postForm");
 
-// CRIAR NOVA PUBLICAÇÃO
-postForm.addEventListener("submit", function(event) {
+formulario.addEventListener("submit", function(event) {
 
     event.preventDefault();
 
-    const texto = postText.value.trim();
-    const imagem = imageUrl.value.trim();
+    const texto = document.getElementById("postText").value.trim();
+    const imagem = document.getElementById("postImage").value.trim();
 
     if (texto === "") {
         alert("Digite alguma coisa antes de publicar!");
         return;
     }
 
-    // CRIAR ARTICLE
+    // CRIAR POSTAGEM
     const post = document.createElement("article");
     post.className = "post";
 
     // CABEÇALHO
-    const header = document.createElement("div");
-    header.className = "post-header";
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "post-header";
 
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.textContent = "U";
-
-    const userInfo = document.createElement("div");
-    userInfo.className = "user-info";
-
-    const nome = document.createElement("strong");
-    nome.textContent = "Usuário";
-
-    const horario = document.createElement("span");
-    horario.textContent = "Agora mesmo";
-
-    userInfo.append(nome, horario);
-    header.append(avatar, userInfo);
+    cabecalho.innerHTML = `
+        <div class="user">
+            <div class="avatar">L</div>
+            <div class="user-info">
+                <strong>Lucas Oliveira</strong>
+                <span>Agora mesmo</span>
+            </div>
+        </div>
+    `;
 
     // TEXTO
-    const conteudo = document.createElement("div");
-    conteudo.className = "post-text";
-
     const paragrafo = document.createElement("p");
+    paragrafo.className = "post-text";
     paragrafo.textContent = texto;
 
-    conteudo.appendChild(paragrafo);
-
-    post.append(header, conteudo);
+    post.appendChild(cabecalho);
+    post.appendChild(paragrafo);
 
     // IMAGEM OPCIONAL
     if (imagem !== "") {
 
-        const foto = document.createElement("img");
+        try {
+            const endereco = new URL(imagem);
 
-        foto.className = "post-image";
-        foto.src = imagem;
-        foto.alt = "Imagem da publicação";
-        foto.loading = "lazy";
+            if (!["http:", "https:"].includes(endereco.protocol)) {
+                alert("Informe um endereço de imagem válido.");
+                return;
+            }
 
-        foto.addEventListener("error", function() {
-            foto.remove();
-        });
+            const foto = document.createElement("img");
+            foto.className = "post-image";
+            foto.src = endereco.href;
+            foto.alt = "Imagem da publicação";
+            post.appendChild(foto);
 
-        post.appendChild(foto);
+        } catch {
+            alert("O endereço da imagem é inválido.");
+            return;
+        }
     }
 
     // BOTÕES
-    const actions = document.createElement("div");
-    actions.className = "post-actions";
+    const acoes = document.createElement("div");
+    acoes.className = "post-actions";
 
-    const likeButton = document.createElement("button");
-    likeButton.className = "like-button";
-    likeButton.innerHTML = '♡ Curtir <span class="like-count">0</span>';
+    acoes.innerHTML = `
+        <button class="like-button" onclick="curtir(this)">
+            ❤️ Curtir <span>0</span>
+        </button>
 
-    const commentButton = document.createElement("button");
-    commentButton.className = "comment-toggle";
-    commentButton.textContent = "💬 Comentar";
+        <button onclick="comentar(this)">
+            💬 Comentar
+        </button>
+    `;
 
-    actions.append(likeButton, commentButton);
+    post.appendChild(acoes);
 
     // ÁREA DE COMENTÁRIOS
-    const comments = document.createElement("div");
-    comments.className = "comments";
+    const comentarios = document.createElement("div");
+    comentarios.className = "comments";
 
-    const commentList = document.createElement("div");
-    commentList.className = "comment-list";
+    post.appendChild(comentarios);
 
-    const commentForm = document.createElement("form");
-    commentForm.className = "comment-form";
+    // ADICIONAR NO INÍCIO DO FEED
+    document.getElementById("posts").prepend(post);
 
-    const commentInput = document.createElement("input");
-    commentInput.type = "text";
-    commentInput.placeholder = "Escreva um comentário...";
-    commentInput.required = true;
-
-    const sendButton = document.createElement("button");
-    sendButton.type = "submit";
-    sendButton.textContent = "Enviar";
-
-    commentForm.append(commentInput, sendButton);
-
-    comments.append(commentList, commentForm);
-
-    post.append(actions, comments);
-
-    // ADICIONAR AO FEED
-    feed.insertBefore(post, feed.children[1]);
-
-    // LIMPAR FORMULÁRIO
-    postText.value = "";
-    imageUrl.value = "";
+    // LIMPAR CAMPOS
+    formulario.reset();
 
     alert("Publicação realizada com sucesso!");
 
 });
 
-// INTERAÇÕES DO FEED
-feed.addEventListener("click", function(event) {
 
-    // CURTIR PUBLICAÇÃO
-    const likeButton = event.target.closest(".like-button");
+// FUNÇÃO CURTIR
+function curtir(botao) {
 
-    if (likeButton) {
+    const contador = botao.querySelector("span");
 
-        const contador = likeButton.querySelector(".like-count");
+    let quantidade = Number(contador.textContent);
 
-        let quantidade = Number(contador.textContent);
+    quantidade++;
 
-        if (likeButton.classList.contains("liked")) {
+    contador.textContent = quantidade;
 
-            quantidade--;
+}
 
-            likeButton.classList.remove("liked");
-            likeButton.innerHTML =
-                '♡ Curtir <span class="like-count">' +
-                quantidade + '</span>';
 
-        } else {
+// FUNÇÃO COMENTAR
+function comentar(botao) {
 
-            quantidade++;
+    const post = botao.closest(".post");
 
-            likeButton.classList.add("liked");
-            likeButton.innerHTML =
-                '♥ Curtir <span class="like-count">' +
-                quantidade + '</span>';
-        }
-    }
+    const areaComentarios = post.querySelector(".comments");
 
-    // ABRIR OU FECHAR COMENTÁRIOS
-    const commentButton = event.target.closest(".comment-toggle");
+    const comentario = prompt("Digite seu comentário:");
 
-    if (commentButton) {
-
-        const post = commentButton.closest(".post");
-        const comments = post.querySelector(".comments");
-
-        comments.classList.toggle("open");
-
-    }
-
-});
-
-// ENVIAR COMENTÁRIOS
-feed.addEventListener("submit", function(event) {
-
-    if (!event.target.matches(".comment-form")) {
+    if (comentario === null || comentario.trim() === "") {
         return;
     }
 
-    event.preventDefault();
+    const novoComentario = document.createElement("div");
 
-    const formulario = event.target;
-    const campo = formulario.querySelector("input");
+    novoComentario.className = "comment";
 
-    const texto = campo.value.trim();
+    novoComentario.textContent = "Você: " + comentario;
 
-    if (texto === "") {
-        return;
-    }
+    areaComentarios.appendChild(novoComentario);
 
-    const post = formulario.closest(".post");
-    const lista = post.querySelector(".comment-list");
-
-    const comentario = document.createElement("div");
-    comentario.className = "comment";
-
-    comentario.textContent = "Você: " + texto;
-
-    lista.appendChild(comentario);
-
-    campo.value = "";
-
-});
-
-// MENSAGEM INICIAL
-console.log("Mini Feed Social carregado com sucesso!");
+}
