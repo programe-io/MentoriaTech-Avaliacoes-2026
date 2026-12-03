@@ -1280,7 +1280,326 @@ function fecharModal(id) {
     document.getElementById(id)?.classList.remove("is-open");
 }
 
+const SUPABASE_URL = "https://xtblakcghvbgwkymalec.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IGLnQeoPcrcg5F_ASzSyPw_6rW8a0BX";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+window.CaderninhoNuvem = {
+    cliente: supabaseClient,
+    usuarioId: null,
+    suspenso: false,
+    temporizador: null,
+
+    escreverLocal: AppStore.write.bind(AppStore),
+
+    dadosLocais() {
+    return {
+        documentos: AppStore.read("bloco_documentos", []),
+        pastas: AppStore.read("bloco_pastas", []),
+        temas: AppStore.read("bloco_temas", []),
+        preferencias: {
+            temaAtivo: AppStore.read("bloco_tema_ativo", null),
+            temaEscolhido: AppStore.read("bloco_tema_escolhido", false),
+            visualNeutro: AppStore.read("bloco_visual_neutro_v2", false)
+        }
+    };
+},
+
+    atualizarBotao() {
+        const botao = document.getElementById("abrirConta");
+        const sair = document.getElementById("sairConta");
+
+        if (!botao) return;
+
+        if (this.usuarioId) {
+            botao.textContent = "☁ Minha conta";
+            sair.hidden = false;
+        } else {
+            botao.textContent = "☁ Entrar / Criar conta";
+            sair.hidden = true;
+        }
+    },
+
+    mensagem(texto, erro = false) {
+        const campo = document.getElementById("mensagemConta");
+
+        if (!campo) return;
+
+        campo.textContent = texto;
+        campo.style.color = erro ? "#D64F65" : "var(--accent-color)";
+    },
+
+    agendar() {
+        if (!this.usuarioId || this.suspenso) return;
+
+        clearTimeout(this.temporizador);
+
+        this.temporizador = setTimeout(() => {
+            this.salvarNuvem();
+        }, 1200);
+    },
+
+    async salvarNuvem() {
+        if (!this.usuarioId || this.suspenso) return;
+
+        const dados = this.dadosLocais();
+
+        const { error } = await this.cliente
+            .from("caderninho_dados")
+            .upsert({
+                user_id: this.usuarioId,
+                documentos: dados.documentos,
+                pastas: dados.pastas,
+                temas: dados.temas,
+                preferencias: dados.preferencias,
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "user_id"
+            });
+
+        if (error) {
+            console.error("Erro na sincronização:", error);
+            document.getElementById("statusSalvamento").textContent =
+                "Erro ao sincronizar";
+            return;
+        }
+
+        document.getElementById("statusSalvamento").textContent =
+            "Salvo na nuvem ☁";
+    },
+
+    async carregarNuvem(id) {
+        this.suspenso = true;
+
+        try {
+            const { data, error } = await this.cliente
+                .from("caderninho_dados")
+                .select("*")
+                .eq("user_id", id)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (data) {
+                this.escreverLocal("bloco_documentos", data.documentos || []);
+                this.escreverLocal("bloco_pastas", data.pastas || []);
+                this.escreverLocal("bloco_temas", data.temas || []);
+
+                const preferencias = data.preferencias || {};
+
+                this.escreverLocal(
+                    "bloco_tema_ativo",
+                    preferencias.temaAtivo || null
+                );
+
+                this.escreverLocal(
+                    "bloco_tema_escolhido",
+                    preferencias.temaEscolhido || false
+                );
+
+                this.escreverLocal(
+                    "bloco_visual_neutro_v2",
+                    preferencias.visualNeutro ?? true
+                );
+
+                Documentos.atual = null;
+
+                Temas.iniciar();
+                Documentos.renderizarLista();
+
+                const ativo = AppStore.read("bloco_documento_ativo", null);
+
+                if (ativo && Documentos.listar().some(doc => doc.id === ativo)) {
+                    Documentos.abrir(ativo);
+                } else {
+                    AppStore.write("bloco_documento_ativo", null);
+                    Documentos.voltarBiblioteca();
+                }
+            } else {
+    this.suspenso = false;
+    await this.salvarNuvem();
+    this.suspenso = true;
+}
+            document.getElementById("statusSalvamento").textContent =
+                "Sincronizado ☁";
+
+        } catch (erro) {
+            console.error(erro);
+            this.mensagem(
+                "Não foi possível carregar seus dados. Tente novamente.",
+                true
+            );
+        } finally {
+            this.suspenso = false;
+        }
+    },
+
+    async processarSessao(sessao) {
+        const id = sessao?.user?.id || null;
+
+        if (id === this.usuarioId) return;
+
+        this.usuarioId = id;
+        this.atualizarBotao();
+
+        if (id) {
+            await this.carregarNuvem(id);
+            this.mensagem("Conta conectada com sucesso! ♡");
+        } else {
+            document.getElementById("statusSalvamento").textContent =
+                "Salvo neste dispositivo";
+        }
+    },
+
+    async entrar() {
+        const email = document.getElementById("emailConta").value.trim();
+        const senha = document.getElementById("senhaConta").value;
+
+        if (!email || !senha) {
+            return this.mensagem("Preencha o e-mail e a senha.", true);
+        }
+
+        this.mensagem("Entrando...");
+
+        const { error } = await this.cliente.auth.signInWithPassword({
+            email,
+            password: senha
+        });
+
+        if (error) {
+            this.mensagem("Não foi possível entrar. Confira os dados.", true);
+            console.error(error);
+        }
+    },
+
+    async criar() {
+        const email = document.getElementById("emailConta").value.trim();
+        const senha = document.getElementById("senhaConta").value;
+
+        if (!email || !senha) {
+            return this.mensagem("Preencha o e-mail e a senha.", true);
+        }
+
+        if (senha.length < 6) {
+            return this.mensagem("A senha precisa ter pelo menos 6 caracteres.", true);
+        }
+
+        this.mensagem("Criando sua conta...");
+
+        const { data, error } = await this.cliente.auth.signUp({
+            email,
+            password: senha
+        });
+
+        if (error) {
+            this.mensagem("Não foi possível criar a conta.", true);
+            console.error(error);
+            return;
+        }
+
+        if (!data.session) {
+            this.mensagem(
+                "Conta criada! Confira seu e-mail para confirmar o cadastro."
+            );
+        } else {
+            this.mensagem("Conta criada com sucesso! ♡");
+        }
+    },
+
+    async recuperar() {
+        const email = document.getElementById("emailConta").value.trim();
+
+        if (!email) {
+            return this.mensagem("Digite seu e-mail primeiro.", true);
+        }
+
+        const { error } = await this.cliente.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+        });
+
+        if (error) {
+            this.mensagem("Não foi possível enviar o e-mail.", true);
+            console.error(error);
+            return;
+        }
+
+        this.mensagem("Confira sua caixa de entrada para redefinir a senha!");
+    },
+
+    async sair() {
+        const { error } = await this.cliente.auth.signOut();
+
+        if (error) {
+            this.mensagem("Não foi possível sair da conta.", true);
+            console.error(error);
+            return;
+        }
+
+        this.mensagem("Você saiu da conta.");
+    },
+
+    iniciar() {
+        const gravar = AppStore.write.bind(AppStore);
+
+        AppStore.write = (chave, valor) => {
+            const resultado = gravar(chave, valor);
+
+            if ([
+                "bloco_documentos",
+                "bloco_pastas",
+                "bloco_temas",
+                "bloco_tema_ativo",
+                "bloco_tema_escolhido",
+                "bloco_visual_neutro_v2"
+            ].includes(chave)) {
+                this.agendar();
+            }
+
+            return resultado;
+        };
+
+        document.getElementById("abrirConta")
+            .addEventListener("click", () => {
+                this.mensagem("");
+                abrirModal("modalConta");
+            });
+
+        document.getElementById("entrarConta")
+            .addEventListener("click", () => this.entrar());
+
+        document.getElementById("criarConta")
+            .addEventListener("click", () => this.criar());
+
+        document.getElementById("recuperarSenha")
+            .addEventListener("click", () => this.recuperar());
+
+        document.getElementById("sairConta")
+            .addEventListener("click", () => this.sair());
+
+        this.cliente.auth.onAuthStateChange((evento, sessao) => {
+            setTimeout(() => this.processarSessao(sessao), 0);
+        });
+
+        this.cliente.auth.getSession().then(({ data, error }) => {
+            if (error) {
+                console.error(error);
+                return;
+            }
+
+            this.processarSessao(data.session);
+        });
+
+        this.atualizarBotao();
+    }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
+
+     CaderninhoNuvem.iniciar();
 
     Personalizacao.iniciar();
     Temas.iniciar();
