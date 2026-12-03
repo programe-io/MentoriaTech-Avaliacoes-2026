@@ -1,99 +1,93 @@
 const tarefas = [];
 let codigo = 0;
 
-// validar dados
+// Validar dados
 function validar(titulo, prioridade) {
     if (titulo.trim().length < 5) {
-        throw new Error("O titulo deve ter no minimo 5 caeacteres");
+        throw new Erro("O titulo deve ter no mínimo 5 caracteres!");
     }
 
-    if (prioridade < 1 || prioridades > 3 ||
-        !Number.isinteger(prioridade)) {
-        throw new Error ("prioridade deve ser de 1 a 3!"){
+    if (prioridade < 1 || prioridade > 3  ||
+        !Number.isInteger(prioridade)) {
+        throw new Error("Prioridade deve ser de 1 a 3!");
+        }
+}  
 
-  }
+// Cadastrar tarefa
+function cadastrar(titulo, prioridade) {
+    validar(titulo, prioridade);
 
-  // cadastrar tarefa 
-  function cadastrar(TITULO, PRIORIDADE) {
-      Validar(titulo, prioridade);
-  
-      const tarefa = {
+    const tarefa = {
         codigo: ++codigo,
         titulo: titulo.trim(),
         prioridade,
         status: true
-      };
+    };
 
-      tarefas.push(tarefa);
-      console.log("tarefa cadastrar com sucesso!")
-  
-      tarefas.push(tarefa):
+    tarefas.push(tarefas);
+    console.log("Tarefas cadastra com sucesso!");
 
-      console.log("tarefa cadastrada com sucesso!");
 
-      return tarefa;
-  }
-
-  // Listar tarefas
-  function listar() {
-      if (tarefas.length === 0) {
-        console.log("Nenhuma tarefa cadasstrar!");
+//Listar tarefas
+function litar() {
+    if (tarefas.length === 0) {
+        console.log("Nenhuma tarefa cadastrada!");
         return;
-      }
-
-      tarefa.forEach(t => {
-        console.log(
-             'codigo: ${t.codigo} | titulo: ${t.titulo} |
-             prioridade: ${t.prioridade} |
-             status: ${t.status ? "Em anadamento" : "concluindo"}'
-        );
-     });
-     
-  }
-
- // Buscar tarefas
- function buscar(codigo) {
-    const tarefa = tarefas.find(t => t.codigo === codigo);
-
-    if(!tarefa) {
-        throw new Error("tarefa nao encontrada!");
     }
-    
-    return tarefa;
- }
-  
-// concluir tarefa
+
+    tarefas.forEach(t => {
+        console.log(
+           Codigo: ${t.codigo} |
+           Titulo: ${t.titulo} |
+           Prioriddade: ${t.Prioridade} |
+           Status: ${t.status ? "Em andamento" : "Concluída"}
+        );
+   });
+}
+
+// Buscar taresfas 
+function buscar(codigo) {
+    const tarefas = tarefas.find(t => t.codigo === codigo);
+
+    if (!tarefa) {
+        throw new Erro("Tarefa não encontrada!");
+    }
+
+    return tarefas;
+}
+
+//Concluir tarefa
 function concluir(codigo) {
     const tarefa = buscar(codigo);
 
-    if (!tarefa.status) {
-        throw new Error("tarefa ja concluida!");
+    if (!tarefas.status) {
+        throw new Error("Tarefa já concluida!");
     }
- 
-    tarefas.status = false;
-    
-    console.log("tarefa concluida!")
+
+    tarefa.status = false;
+
+    console.log("Tarefa concluida!");
 }
 
 // Alterar prioridade
 function Alterar (codigo, prioridade){
-    const tarefa = buscar(codigo);
+    const Tarefa = buscar (codigo);
 
-    validar(tarefa.titulo, prioridade);
-    tarefa.proridade = prioridade;
+    validar(tarefas.titulo,prioridade);
+    Tarefas.prioridade = prioridade;
 
-    console.log("prioridade alterada!");
+    console.log("Prioridade alterada !")
 }
 
 // Menu principal
 async function Menu() {
-    const r1 = require("readline").createinterface({
+    const rl = require("readline").createInterface({
         input: process.stdin,
         output: process.stdout
     });
 
-    const perguntar = mensagem => new promise(resolve =>
-    r1.question(mensagem, resolve)
+    const perguntar = mensagem => new Promise(resolve =>
+    rl.question(mensagem,resolve)
     );
 
     let opcao;
@@ -101,17 +95,14 @@ async function Menu() {
 
 do {
     console.log(
-
     ===== GERENCIADOR DE TAREFAS =====
 
-    1 - Cadastrar Tarefas
+    1 - Casdastrar Tarefas
     2 - Listar Tarefas
     3 - Concluir Tarefas
-    4 - Alterar Prioridade
-    0 - StaticRange
+    4 - Alterar Prioridades 
+    0 -
 
     );
-    
-}
 
-
+    opcao = await perguntar("Escolha")
