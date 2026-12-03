@@ -1,0 +1,1 @@
+JavaScript é uma linguagem de programação usada principalmente para criar interatividade, lógica e comportamento dinâmico em páginas web e aplicações. Enquanto o HTML estrutura o conteúdo e o CSS define o visual, o JavaScript faz a página reagir a ações do usuário (como cliques, digitação, envios de formulário e rolagem) e atualizar informações em tempo real.
