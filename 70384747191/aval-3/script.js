@@ -1,94 +1,147 @@
-// PROJETO: GERENCIADOR DE TAREFAS
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de IMC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-let tarefas = [];
-let proximoCodigo = 0;
+    <header class="header">
+        <div class="container">
+            <h1> Controle de IMC</h1>
+            <p>Sistema de cadastro e acompanhamento do Índice de Massa Corporal</p>
+        </div>
+    </header>
 
-// 1. VALIDAR OS DADOS DA TAREFA
-function validarDadosDaTarefa(titulo, prioridade) {
-    if (titulo.length < 5) {
-        throw new Error("O título deve ter no mínimo 5 caracteres.");
-    }
+    <main class="container">
 
-    if (prioridade < 1 || prioridade > 3) {
-        throw new Error("A prioridade deve estar entre 1 e 3.");
-    }
-}
+        <!-- INDICADORES -->
+        <section class="dashboard">
 
-// 2. CADASTRAR UMA TAREFA
-function cadastrarTarefa(titulo, prioridade) {
-    validarDadosDaTarefa(titulo, prioridade);
+            <div class="card indicador">
+                <h3>Pessoas cadastradas</h3>
+                <p id="totalPessoas">0</p>
+            </div>
 
-    proximoCodigo++;
+            <div class="card indicador">
+                <h3>IMC médio</h3>
+                <p id="imcMedio">0.00</p>
+            </div>
 
-    const novaTarefa = {
-        codigo: proximoCodigo,
-        titulo: titulo,
-        prioridade: prioridade,
-        status: true
-    };
+            <div class="card indicador">
+                <h3>Último cadastro</h3>
+                <p id="ultimoCadastro">Nenhum</p>
+            </div>
 
-    tarefas.push(novaTarefa);
+        </section>
 
-    console.log("Tarefa cadastrada com sucesso!");
-}
+        <!-- FORMULÁRIO -->
+        <section class="card">
 
-// 3. LISTAR AS TAREFAS
-function listarTarefas() {
-    return tarefas;
-}
+            <h2 id="tituloFormulario">Cadastrar Pessoa</h2>
 
-// 4. BUSCAR TAREFA PELO CÓDIGO
-function buscarTarefa(codigo) {
-    const tarefa = tarefas.find(
-        (item) => item.codigo === codigo
-    );
+            <form id="formIMC">
 
-    if (!tarefa) {
-        throw new Error("Código da tarefa não encontrado.");
-    }
+                <input type="hidden" id="idPessoa">
 
-    return tarefa;
-}
+                <div class="form-grid">
 
-// 5. CONCLUIR UMA TAREFA
-function concluirTarefa(codigo) {
-    const tarefa = buscarTarefa(codigo);
+                    <div class="campo">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome"
+                               placeholder="Digite o nome"
+                               required>
+                    </div>
 
-    if (tarefa.status === false) {
-        throw new Error("Esta tarefa já foi concluída.");
-    }
+                    <div class="campo">
+                        <label for="idade">Idade</label>
+                        <input type="number" id="idade"
+                               placeholder="Digite a idade"
+                               min="1" max="120"
+                               required>
+                    </div>
 
-    tarefa.status = false;
+                    <div class="campo">
+                        <label for="peso">Peso (kg)</label>
+                        <input type="number" id="peso"
+                               placeholder="Ex: 75.5"
+                               min="1" step="0.1"
+                               required>
+                    </div>
 
-    console.log("Tarefa concluída com sucesso!");
-}
+                    <div class="campo">
+                        <label for="altura">Altura (m)</label>
+                        <input type="number" id="altura"
+                               placeholder="Ex: 1.75"
+                               min="0.5" max="2.5"
+                               step="0.01"
+                               required>
+                    </div>
 
-// 6. ALTERAR A PRIORIDADE
-function alterarPrioridade(codigo, novaPrioridade) {
-    const tarefa = buscarTarefa(codigo);
+                </div>
 
-    validarDadosDaTarefa(
-        tarefa.titulo,
-        novaPrioridade
-    );
+                <div class="botoes-form">
 
-    tarefa.prioridade = novaPrioridade;
+                    <button type="submit" id="btnSalvar">
+                        Salvar Cadastro
+                    </button>
 
-    console.log("Prioridade alterada com sucesso!");
-}
+                    <button type="button" id="btnCancelar"
+                            class="btn-cancelar"
+                            onclick="cancelarEdicao()"
+                            hidden>
+                        Cancelar
+                    </button>
 
-// 7. TESTANDO O PROJETO
+                </div>
 
-cadastrarTarefa("Estudar JavaScript", 1);
-cadastrarTarefa("Fazer atividade", 2);
-cadastrarTarefa("Organizar materiais", 3);
+            </form>
 
-console.log("LISTA DE TAREFAS:");
-console.log(listarTarefas());
+        </section>
 
-concluirTarefa(1);
+        <!-- PESQUISA -->
+        <section class="card pesquisa">
 
-alterarPrioridade(2, 1);
+            <h2>Registros cadastrados</h2>
 
-console.log("LISTA ATUALIZADA:");
-console.log(listarTarefas());
+            <input type="text" id="pesquisa"
+                   placeholder=" Pesquisar por nome...">
+
+        </section>
+
+        <!-- TABELA -->
+        <section class="card tabela-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Idade</th>
+                        <th>Peso</th>
+                        <th>Altura</th>
+                        <th>IMC</th>
+                        <th>Classificação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaPessoas">
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Projeto Prático CRUD de IMC | HTML, CSS e JavaScript</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
