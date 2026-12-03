@@ -1,13 +1,13 @@
-
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class CalculadoraIMC {
 
-    static Scanner entrada = new Scanner(System.in);
-    static ArrayList<Pessoa> pessoas = new ArrayList<>();
+    private static final Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8);
+    private static final ArrayList<Pessoa> pessoas = new ArrayList<>();
 
-    // Classe para armazenar os dados das pessoas
+    // Classe Pessoa
     static class Pessoa {
         String nome;
         int idade;
@@ -26,7 +26,7 @@ public class CalculadoraIMC {
             return peso / (altura * altura);
         }
 
-        // Classificar IMC
+        // Classificar resultado
         String classificarIMC() {
             double imc = calcularIMC();
 
@@ -42,73 +42,69 @@ public class CalculadoraIMC {
         }
     }
 
-    // Cadastrar uma nova pessoa
-    static void cadastrarPessoa() {
-        System.out.println("\n=== CADASTRAR PESSOA ===");
+    // Cadastrar pessoa
+    private static void cadastrarPessoa() {
+        System.out.println("\n=== CADASTRO DE PESSOA ===");
 
-        System.out.print("Nome: ");
-        String nome = entrada.nextLine().trim();
+        String nome;
+        while (true) {
+            System.out.print("Nome: ");
+            nome = entrada.nextLine().trim();
 
-        if (nome.isEmpty()) {
-            System.out.println("Erro: informe um nome válido!");
-            return;
+            if (nome.isEmpty() || !nome.matches("[\\p{L} ]+")) {
+                System.out.println("Erro: digite um nome válido (apenas letras)!");
+            } else {
+                break;
+            }
         }
 
         int idade = lerInteiro("Idade: ", 1, 120);
-
         double altura = lerDecimal("Altura (m): ", 0.5, 2.5);
-
         double peso = lerDecimal("Peso (kg): ", 2, 500);
 
-        Pessoa pessoa = new Pessoa(nome, idade, altura, peso);
-
-        pessoas.add(pessoa);
-
-        System.out.println("\nPessoa cadastrada com sucesso!");
+        pessoas.add(new Pessoa(nome, idade, altura, peso));
+        System.out.println("\nCadastro realizado com sucesso!");
     }
 
-    // Validar números inteiros
-    static int lerInteiro(String mensagem, int minimo, int maximo) {
+    // Ler números inteiros
+    private static int lerInteiro(String mensagem, int minimo, int maximo) {
         while (true) {
             try {
                 System.out.print(mensagem);
-                int valor = Integer.parseInt(entrada.nextLine());
+                int valor = Integer.parseInt(entrada.nextLine().trim());
 
                 if (valor >= minimo && valor <= maximo) {
                     return valor;
                 }
 
-                System.out.println("Valor fora do limite permitido.");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Digite um número inteiro válido!");
+                System.out.println("Erro: digite um valor entre " + minimo + " e " + maximo + ".");
+            } catch (NumberFormatException erro) {
+                System.out.println("Erro: digite apenas números inteiros!");
             }
         }
     }
 
-    // Validar números decimais
-    static double lerDecimal(String mensagem, double minimo, double maximo) {
+    // Ler números decimais
+    private static double lerDecimal(String mensagem, double minimo, double maximo) {
         while (true) {
             try {
                 System.out.print(mensagem);
-
-                String texto = entrada.nextLine().replace(",", ".");
+                String texto = entrada.nextLine().trim().replace(",", ".");
                 double valor = Double.parseDouble(texto);
 
                 if (Double.isFinite(valor) && valor >= minimo && valor <= maximo) {
                     return valor;
                 }
 
-                System.out.println("Valor fora do limite permitido.");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Digite um número válido!");
+                System.out.println("Erro: digite um valor entre " + minimo + " e " + maximo + ".");
+            } catch (NumberFormatException erro) {
+                System.out.println("Erro: digite um número válido!");
             }
         }
     }
 
-    // Mostrar pessoas cadastradas
-    static void listarPessoas() {
+    // Listar pessoas
+    private static void listarPessoas() {
         System.out.println("\n=== PESSOAS CADASTRADAS ===");
 
         if (pessoas.isEmpty()) {
@@ -119,7 +115,7 @@ public class CalculadoraIMC {
         for (int i = 0; i < pessoas.size(); i++) {
             Pessoa pessoa = pessoas.get(i);
 
-            System.out.println("\nPessoa " + (i + 1));
+            System.out.println("\nCadastro " + (i + 1));
             System.out.println("Nome: " + pessoa.nome);
             System.out.println("Idade: " + pessoa.idade + " anos");
             System.out.printf("Altura: %.2f m%n", pessoa.altura);
@@ -129,29 +125,23 @@ public class CalculadoraIMC {
         }
     }
 
-    // Excluir cadastro
-    static void excluirPessoa() {
+    // Excluir pessoa
+    private static void excluirPessoa() {
         if (pessoas.isEmpty()) {
-            System.out.println("\nNão existem cadastros para excluir.");
+            System.out.println("\nNão existem pessoas cadastradas.");
             return;
         }
 
         listarPessoas();
 
-        int numero = lerInteiro(
-            "\nDigite o número da pessoa que deseja excluir: ",
-            1,
-            pessoas.size()
-        );
-
+        int numero = lerInteiro("\nDigite o número do cadastro para excluir: ", 1, pessoas.size());
         pessoas.remove(numero - 1);
 
-        System.out.println("Cadastro removido com sucesso!");
+        System.out.println("\nCadastro excluído com sucesso!");
     }
 
     // Menu principal
     public static void main(String[] args) {
-
         int opcao;
 
         do {
@@ -167,25 +157,14 @@ public class CalculadoraIMC {
             opcao = lerInteiro("Escolha uma opção: ", 0, 3);
 
             switch (opcao) {
-
-                case 1:
-                    cadastrarPessoa();
-                    break;
-
-                case 2:
-                    listarPessoas();
-                    break;
-
-                case 3:
-                    excluirPessoa();
-                    break;
-
-                case 0:
-                    System.out.println("\nPrograma encerrado!");
-                    break;
+                case 1 -> cadastrarPessoa();
+                case 2 -> listarPessoas();
+                case 3 -> excluirPessoa();
+                case 0 -> System.out.println("\nPrograma encerrado!");
+                default -> System.out.println("Opção inválida!");
             }
-
-        } while (opcao != 0);
+        } 
+        while (opcao != 0);
 
         entrada.close();
     }

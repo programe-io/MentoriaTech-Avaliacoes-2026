@@ -1,88 +1,164 @@
-
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de IMC</title>
     <link rel="stylesheet" href="style.css">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet"></head>
-
+</head>
 <body>
-    <main>
-        <h1>Calculadora de IMC</h1>
+    <div class="container">
+        <header>
+            <h1>Calculadora de IMC</h1>
+            <p>Cadastro, cálculo e classificação de Índice de Massa Corporal</p>
+        </header>
 
-        <!-- Formulário de cadastro -->
+        <!-- Formulário de Cadastro -->
         <section class="card">
-            <h2 id="titulo-cadastro">Cadastrar pessoa</h2>
-
+            <h2>Cadastrar Pessoa</h2>
             <form id="form-cadastro" novalidate>
-
-                <div class="campo campo-nome">
-                    <label for="nome-pessoa">Nome</label>
-                    <input type="text" id="nome-pessoa" maxlength="50"
-                        placeholder="Ex.: Maria Silva">
-                </div>
-
                 <div class="campo">
-                    <label for="idade-pessoa">Idade (anos)</label>
-                    <input type="number" id="idade-pessoa" min="1"
-                        max="120" step="1" placeholder="Ex.: 30">
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" placeholder="Ex: Maria Silva" required>
                 </div>
 
-                <div class="campo">
-                    <label for="altura-pessoa">Altura (m)</label>
-                    <input type="number" id="altura-pessoa" min="0.5"
-                        max="2.5" step="0.01" placeholder="Ex.: 1.75">
+                <div class="linha-campos">
+                    <div class="campo">
+                        <label for="idade">Idade (anos):</label>
+                        <input type="number" id="idade" min="1" max="120" placeholder="1 a 120" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="altura">Altura (m):</label>
+                        <input type="text" id="altura" placeholder="Ex: 1,75" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="peso">Peso (kg):</label>
+                        <input type="text" id="peso" placeholder="Ex: 70,5" required>
+                    </div>
                 </div>
 
-                <div class="campo">
-                    <label for="peso-pessoa">Peso (kg)</label>
-                    <input type="number" id="peso-pessoa" min="2"
-                        max="500" step="0.1" placeholder="Ex.: 70">
-                </div>
+                <p id="mensagem-feedback" class="mensagem"></p>
 
-                <div class="botoes">
-                    <button type="submit" id="botao-salvar">
-                        Cadastrar
-                    </button>
-
-                    <button type="button" id="botao-cancelar"
-                        class="secundario" hidden>
-                        Cancelar
-                    </button>
-                </div>
+                <button type="submit" class="btn-principal">Cadastrar Pessoa</button>
             </form>
-
-            <p id="mensagem-erro" role="alert" hidden></p>
         </section>
 
-        <!-- Tabela de pessoas cadastradas -->
+        <!-- Listagem de Pessoas -->
         <section class="card">
-            <h2>Lista de pessoas cadastradas</h2>
-
-            <div class="tabela-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Idade</th>
-                            <th>Altura</th>
-                            <th>Peso</th>
-                            <th>IMC</th>
-                            <th>Classificação</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="lista-pessoas">
-                    </tbody>
-                </table>
+            <h2>Pessoas Cadastradas</h2>
+            <div id="lista-pessoas" class="lista">
+                <p class="vazio">Nenhuma pessoa cadastrada.</p>
             </div>
         </section>
-    </main>
+    </div>
 
-    <script src="app.js"></script>
-<script src="script.js"></script></body>
+    <script>
+        const pessoas = [];
+
+        const form = document.getElementById("form-cadastro");
+        const listaEl = document.getElementById("lista-pessoas");
+        const mensagemEl = document.getElementById("mensagem-feedback");
+
+        function calcularIMC(peso, altura) {
+            return peso / (altura * altura);
+        }
+
+        function classificarIMC(imc) {
+            if (imc < 18.5) return { texto: "Abaixo do peso", classe: "abaixo" };
+            if (imc < 25) return { texto: "Peso normal", classe: "normal" };
+            if (imc < 30) return { texto: "Sobrepeso", classe: "sobrepeso" };
+            return { texto: "Obesidade", classe: "obesidade" };
+        }
+
+        function exibirMensagem(texto, tipo) {
+            mensagemEl.textContent = texto;
+            mensagemEl.className = "mensagem " + tipo;
+        }
+
+        function renderizarLista() {
+            if (pessoas.length === 0) {
+                listaEl.innerHTML = '<p class="vazio">Nenhuma pessoa cadastrada.</p>';
+                return;
+            }
+
+            listaEl.innerHTML = pessoas.map((pessoa, index) => {
+                const imc = calcularIMC(pessoa.peso, pessoa.altura);
+                const classificacao = classificarIMC(imc);
+
+                return `
+                    <div class="item-pessoa">
+                        <div class="info-pessoa">
+                            <h3>Cadastro ${index + 1} — ${pessoa.nome}</h3>
+                            <p>
+                                <strong>Idade:</strong> ${pessoa.idade} anos |
+                                <strong>Altura:</strong> ${pessoa.altura.toFixed(2).replace(".", ",")} m |
+                                <strong>Peso:</strong> ${pessoa.peso.toFixed(1).replace(".", ",")} kg
+                            </p>
+                            <p class="resultado-imc">
+                                <strong>IMC:</strong> ${imc.toFixed(2).replace(".", ",")}
+                                <span class="badge ${classificacao.classe}">${classificacao.texto}</span>
+                            </p>
+                        </div>
+                        <button type="button" class="btn-excluir" onclick="excluirPessoa(${index})">
+                            Excluir
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function excluirPessoa(indice) {
+            pessoas.splice(indice, 1);
+            renderizarLista();
+            exibirMensagem("Cadastro excluído com sucesso!", "sucesso");
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const nome = document.getElementById("nome").value.trim().replace(/\s+/g, " ");
+            const idadeTexto = document.getElementById("idade").value.trim();
+            const alturaTexto = document.getElementById("altura").value.trim().replace(",", ".");
+            const pesoTexto = document.getElementById("peso").value.trim().replace(",", ".");
+
+            if (!nome || !/^[\p{L} ]+$/u.test(nome)) {
+                exibirMensagem("Erro: digite um nome válido (apenas letras)!", "erro");
+                return;
+            }
+
+            const idade = Number(idadeTexto);
+            if (!Number.isInteger(idade) || idade < 1 || idade > 120) {
+                exibirMensagem("Erro: digite uma idade inteira entre 1 e 120.", "erro");
+                return;
+            }
+
+            const altura = parseFloat(alturaTexto);
+            if (!Number.isFinite(altura) || altura < 0.5 || altura > 2.5) {
+                exibirMensagem("Erro: digite uma altura válida entre 0,5 e 2,5 m.", "erro");
+                return;
+            }
+
+            const peso = parseFloat(pesoTexto);
+            if (!Number.isFinite(peso) || peso < 2 || peso > 500) {
+                exibirMensagem("Erro: digite um peso válido entre 2 e 500 kg.", "erro");
+                return;
+            }
+
+            pessoas.push({ nome, idade, altura, peso });
+            form.reset();
+            renderizarLista
+  <script src="script.js"></script>
+  
+</body>
 </html>
