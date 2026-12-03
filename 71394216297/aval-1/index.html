@@ -1,4 +1,5 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -6,158 +7,78 @@
     <title>Cadastro de Produtos</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
         body {
-            background: #f1f5f9;
-            color: #1e293b;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
             padding: 30px;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        header h1 {
-            color: #2563eb;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            color: #64748b;
-        }
-
         .container {
-            max-width: 1000px;
+            max-width: 700px;
             margin: auto;
-        }
-
-        .card {
             background: white;
             padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ccc;
         }
 
-        h2 {
-            margin-bottom: 20px;
-            color: #334155;
-        }
-
-        form {
-            display: grid;
-            gap: 15px;
-        }
-
-        label {
-            font-weight: bold;
+        h1, h2 {
+            text-align: center;
+            color: #333;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            margin-top: 6px;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #2563eb;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
         }
 
         button {
-            padding: 12px;
+            padding: 10px 15px;
+            margin: 5px 0;
             border: none;
-            border-radius: 8px;
-            background: #2563eb;
+            border-radius: 5px;
+            background: #007bff;
             color: white;
-            font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
         }
 
         button:hover {
-            background: #1d4ed8;
+            background: #0056b3;
         }
 
-        .btn-atualizar {
-            background: #059669;
+        .atualizar {
+            background: #28a745;
         }
 
-        .btn-atualizar:hover {
-            background: #047857;
-        }
-
-        .mensagem {
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        .erro {
-            color: #dc2626;
-        }
-
-        .sucesso {
-            color: #059669;
-        }
-
-        .tabela-container {
-            overflow-x: auto;
+        .atualizar:hover {
+            background: #1e7e34;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            margin-top: 20px;
         }
 
         th, td {
-            padding: 14px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
         }
 
         th {
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: #007bff;
+            color: white;
         }
 
-        .vazio {
-            text-align: center;
-            color: #64748b;
-            padding: 25px;
-        }
-
-        .atualizacao {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 15px;
-            align-items: end;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 15px;
-            }
-
-            .card {
-                padding: 18px;
-            }
-
-            .atualizacao {
-                grid-template-columns: 1fr;
-            }
-
-            th, td {
-                padding: 10px;
-            }
+        .mensagem {
+            margin-top: 10px;
+            color: #d00;
         }
     </style>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -166,253 +87,203 @@
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <header>
-            <h1>Cadastro de Produtos</h1>
-            <p>Gerencie seus produtos de forma simples.</p>
-        </header>
+    <h1>Cadastro de Produtos</h1>
 
-        <section class="card">
-            <h2>Novo Produto</h2>
+    <h2>Novo Produto</h2>
 
-            <form id="formProduto">
-                <div>
-                    <label for="descricao">Descrição</label>
-                    <input
-                        type="text"
-                        id="descricao"
-                        placeholder="Nome do produto"
-                    >
-                </div>
+    <input type="text" id="descricao"
+        placeholder="Descrição do produto">
 
-                <div>
-                    <label for="quantidade">Quantidade</label>
-                    <input
-                        type="number"
-                        id="quantidade"
-                        placeholder="Quantidade"
-                        min="1"
-                    >
-                </div>
+    <input type="number" id="quantidade"
+        placeholder="Quantidade" min="1">
 
-                <div>
-                    <label for="valor">Valor (R$)</label>
-                    <input
-                        type="number"
-                        id="valor"
-                        placeholder="0.00"
-                        min="0"
-                        step="0.01"
-                    >
-                </div>
+    <input type="number" id="valor"
+        placeholder="Valor" min="0" step="0.01">
 
-                <button type="submit">Cadastrar Produto</button>
-            </form>
+    <button onclick="cadastrarProduto()">
+        Cadastrar Produto
+    </button>
 
-            <div id="mensagemCadastro" class="mensagem"></div>
-        </section>
+    <p id="mensagem" class="mensagem"></p>
 
-        <section class="card">
-            <h2>Produtos Cadastrados</h2>
+    <h2>Produtos Cadastrados</h2>
 
-            <div class="tabela-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Descrição</th>
-                            <th>Quantidade</th>
-                            <th>Valor</th>
-                        </tr>
-                    </thead>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
 
-                    <tbody id="listaProdutos">
-                        <tr>
-                            <td colspan="4" class="vazio">
-                                Nenhum produto cadastrado.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        <tbody id="listaProdutos"></tbody>
+    </table>
 
-        <section class="card">
-            <h2>Atualizar Valor</h2>
+    <h2>Atualizar Valor</h2>
 
-            <div class="atualizacao">
-                <div>
-                    <label for="codigoAtualizar">Código do Produto</label>
-                    <input
-                        type="number"
-                        id="codigoAtualizar"
-                        placeholder="Código"
-                        min="1"
-                    >
-                </div>
+    <input type="number" id="codigoProduto"
+        placeholder="Código do produto" min="1">
 
-                <div>
-                    <label for="novoValor">Novo Valor (R$)</label>
-                    <input
-                        type="number"
-                        id="novoValor"
-                        placeholder="0.00"
-                        min="0"
-                        step="0.01"
-                    >
-                </div>
+    <input type="number" id="novoValor"
+        placeholder="Novo valor" min="0" step="0.01">
 
-                <button
-                    class="btn-atualizar"
-                    onclick="executarAtualizacao()"
-                >
-                    Atualizar
-                </button>
-            </div>
+    <button class="atualizar" onclick="atualizarValor()">
+        Atualizar Valor
+    </button>
 
-            <div id="mensagemAtualizacao" class="mensagem"></div>
-        </section>
+</div>
 
-    </div>
+<script>
 
-    <script>
-        let produtos = [];
+let produtos = [];
 
-        function validarProduto(descricao, quantidade, valor) {
-            if (typeof descricao !== "string" || descricao.length < 5) {
-                throw new Error("Descrição deve ter, no mínimo, cinco caracteres");
-            }
+function validarProduto(descricao, quantidade, valor) {
 
-            if (quantidade < 1) {
-                throw new Error("Quantidade deve ser maior que zero");
-            }
+    if (typeof descricao !== "string" ||
+        descricao.trim().length < 5) {
+        throw new Error(
+            "Descrição deve ter, no mínimo, cinco caracteres"
+        );
+    }
 
-            if (valor < 0) {
-                throw new Error("Valor deve ser maior ou igual a zero");
-            }
-        }
+    if (!Number.isInteger(quantidade) || quantidade < 1) {
+        throw new Error(
+            "Quantidade deve ser maior que zero"
+        );
+    }
 
-        function cadastrarProduto(descricao, quantidade, valor) {
-            validarProduto(descricao, quantidade, valor);
+    if (!Number.isFinite(valor) || valor < 0) {
+        throw new Error(
+            "Valor deve ser maior ou igual a zero"
+        );
+    }
+}
 
-            let novoProduto = {
-                codigo: produtos.length + 1,
-                descricao: descricao,
-                quantidade: quantidade,
-                valor: valor
-            };
+function cadastrarProduto() {
 
-            produtos.push(novoProduto);
-        }
+    try {
+        let descricao =
+            document.getElementById("descricao").value;
 
-        function listarProdutos() {
-            console.log(produtos);
-        }
+        let quantidade =
+            Number(document.getElementById("quantidade").value);
 
-        function atualizarValor(codigoProduto, novoValor) {
-            if (novoValor < 0) {
-                throw new Error("Valor deve ser maior ou igual a zero");
-            }
+        let valor =
+            Number(document.getElementById("valor").value);
 
-            const produto = produtos.find(
-                (prod) => prod.codigo === codigoProduto
-            );
+        validarProduto(descricao, quantidade, valor);
 
-            if (produto) {
-                produto.valor = novoValor;
-            } else {
-                throw new Error("Produto não encontrado");
-            }
-        }
+        let novoProduto = {
+            codigo: produtos.length + 1,
+            descricao: descricao.trim(),
+            quantidade: quantidade,
+            valor: valor
+        };
 
-        const form = document.getElementById("formProduto");
+        produtos.push(novoProduto);
 
-        form.addEventListener("submit", function(event) {
-            event.preventDefault();
+        listarProdutos();
 
-            const descricao = document.getElementById("descricao").value.trim();
-            const quantidade = Number(document.getElementById("quantidade").value);
-            const valor = Number(document.getElementById("valor").value);
+        document.getElementById("descricao").value = "";
+        document.getElementById("quantidade").value = "";
+        document.getElementById("valor").value = "";
 
-            const mensagem = document.getElementById("mensagemCadastro");
+        mostrarMensagem("Produto cadastrado com sucesso!", true);
 
-            try {
-                cadastrarProduto(descricao, quantidade, valor);
-                listarProdutos();
-                renderizarProdutos();
+    } catch (erro) {
+        mostrarMensagem(erro.message, false);
+    }
+}
 
-                mensagem.textContent = "Produto cadastrado com sucesso!";
-                mensagem.className = "mensagem sucesso";
+function listarProdutos() {
 
-                form.reset();
+    let tabela = document.getElementById("listaProdutos");
 
-            } catch (erro) {
-                mensagem.textContent = erro.message;
-                mensagem.className = "mensagem erro";
-            }
+    tabela.innerHTML = "";
+
+    produtos.forEach(function(produto) {
+
+        let linha = document.createElement("tr");
+
+        [
+            produto.codigo,
+            produto.descricao,
+            produto.quantidade,
+            produto.valor.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            })
+        ].forEach(function(valor) {
+
+            let coluna = document.createElement("td");
+            coluna.textContent = valor;
+            linha.appendChild(coluna);
+
         });
 
-        function renderizarProdutos() {
-            const lista = document.getElementById("listaProdutos");
+        tabela.appendChild(linha);
+    });
+}
 
-            lista.innerHTML = "";
+function atualizarValor() {
 
-            if (produtos.length === 0) {
-                lista.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="vazio">
-                            Nenhum produto cadastrado.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+    try {
+        let codigoProduto =
+            Number(document.getElementById("codigoProduto").value);
 
-            produtos.forEach(function(produto) {
-                const linha = document.createElement("tr");
+        let novoValor =
+            Number(document.getElementById("novoValor").value);
 
-                linha.innerHTML = `
-                    <td>${produto.codigo}</td>
-                    <td>${produto.descricao}</td>
-                    <td>${produto.quantidade}</td>
-                    <td>${produto.valor.toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL"
-                    })}</td>
-                `;
-
-                lista.appendChild(linha);
-            });
+        if (!Number.isInteger(codigoProduto) ||
+            codigoProduto < 1) {
+            throw new Error("Código do produto inválido");
         }
 
-        function executarAtualizacao() {
-            const codigo = Number(
-                document.getElementById("codigoAtualizar").value
+        if (!Number.isFinite(novoValor) || novoValor < 0) {
+            throw new Error(
+                "Valor deve ser maior ou igual a zero"
             );
-
-            const novoValor = Number(
-                document.getElementById("novoValor").value
-            );
-
-            const mensagem = document.getElementById("mensagemAtualizacao");
-
-            try {
-                atualizarValor(codigo, novoValor);
-                renderizarProdutos();
-
-                mensagem.textContent = "Valor atualizado com sucesso!";
-                mensagem.className = "mensagem sucesso";
-
-                document.getElementById("codigoAtualizar").value = "";
-                document.getElementById("novoValor").value = "";
-
-            } catch (erro) {
-                mensagem.textContent = erro.message;
-                mensagem.className = "mensagem erro";
-            }
         }
-    </script>
+
+        const produto = produtos.find(
+            (prod) => prod.codigo === codigoProduto
+        );
+
+        if (produto) {
+
+            produto.valor = novoValor;
+
+            listarProdutos();
+
+            mostrarMensagem(
+                "Valor atualizado com sucesso!", true
+            );
+
+            document.getElementById("codigoProduto").value = "";
+            document.getElementById("novoValor").value = "";
+
+        } else {
+            throw new Error("Produto não encontrado");
+        }
+
+    } catch (erro) {
+        mostrarMensagem(erro.message, false);
+    }
+}
+
+function mostrarMensagem(texto, sucesso) {
+
+    let mensagem = document.getElementById("mensagem");
+
+    mensagem.textContent = texto;
+    mensagem.style.color = sucesso ? "green" : "red";
+}
+
+</script>
 
 <script src="script.js"></script></body>
 </html>
