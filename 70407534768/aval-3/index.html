@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Agenda Estudantil</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f8;
+    color: #333;
+    min-height: 100vh;
+}
+
+header {
+    background: linear-gradient(135deg, #6546c9, #8870ed);
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: 0.9;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.card h2 {
+    color: #6546c9;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.formulario h2 {
+    color: #6546c9;
+    margin-bottom: 20px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #6546c9;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #49319c;
+}
+
+.lista {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.lista h2 {
+    color: #6546c9;
+    margin-bottom: 20px;
+}
+
+.atividade {
+    border-left: 5px solid #6546c9;
+    background: #f8f7ff;
+    padding: 17px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.atividade h3 {
+    margin-bottom: 10px;
+}
+
+.atividade p {
+    margin-bottom: 7px;
+    color: #666;
+}
+
+.acoes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.concluir {
+    background: #219653;
+}
+
+.excluir {
+    background: #e74c3c;
+}
+
+.concluida {
+    opacity: 0.6;
+    border-left-color: #219653;
+}
+
+.concluida h3 {
+    text-decoration: line-through;
+}
+
+.filtros {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filtros button {
+    background: #e8e3fa;
+    color: #6546c9;
+}
+
+.filtros button.ativo {
+    background: #6546c9;
+    color: white;
+}
+
+.vazio {
+    text-align: center;
+    color: #888;
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+@media(max-width: 600px) {
+    .resumo {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        margin-top: 15px;
+    }
+
+    .formulario, .lista {
+        padding: 18px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <h1>📚 Minha Agenda Estudantil</h1>
+    <p>Organize suas matérias, atividades e tarefas escolares!</p>
+</header>
+
+<div class="container">
+
+    <div class="resumo">
+
+        <div class="card">
+            <h2 id="total">0</h2>
+            <p>Total de atividades</p>
+        </div>
+
+        <div class="card">
+            <h2 id="pendentes">0</h2>
+            <p>Atividades pendentes</p>
+        </div>
+
+        <div class="card">
+            <h2 id="concluidas">0</h2>
+            <p>Atividades concluídas</p>
+        </div>
+
+    </div>
+
+    <div class="formulario">
+
+        <h2>➕ Adicionar atividade</h2>
+
+        <form id="formAtividade">
+
+            <input
+                type="text"
+                id="titulo"
+                placeholder="Nome da atividade"
+                required
+            >
+
+            <select id="materia" required>
+                <option value="">Selecione a matéria</option>
+                <option>Matemática</option>
+                <option>Português</option>
+                <option>História</option>
+                <option>Geografia</option>
+                <option>Ciências</option>
+                <option>Biologia</option>
+                <option>Física</option>
+                <option>Química</option>
+                <option>Inglês</option>
+                <option>Informática</option>
+                <option>Outra</option>
+            </select>
+
+            <input
+                type="date"
+                id="data"
+                required
+            >
+
+            <textarea
+                id="descricao"
+                placeholder="Descrição da atividade..."
+            ></textarea>
+
+            <button type="submit">
+                Salvar atividade
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="lista">
+
+        <h2>📋 Minhas atividades</h2>
+
+        <div class="filtros">
+            <button class="ativo" onclick="filtrar('todas', this)">
+                Todas
+            </button>
+
+            <button onclick="filtrar('pendentes', this)">
+                Pendentes
+            </button>
+
+            <button onclick="filtrar('concluidas', this)">
+                Concluídas
+            </button>
+        </div>
+
+        <div id="listaAtividades">
+            <p class="vazio">Nenhuma atividade cadastrada.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>Minha Agenda Estudantil © 2026</p>
+    <p>Organização é o primeiro passo para o sucesso!</p>
+</footer>
+
+<script>
+
+let atividades = JSON.parse(
+    localStorage.getItem("minhasAtividades")
+) || [];
+
+let filtroAtual = "todas";
+
+const formulario = document.getElementById("formAtividade");
+
+formulario.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const atividade = {
+        id: Date.now(),
+        titulo: document.getElementById("titulo").value,
+        materia: document.getElementById("materia").value,
+        data: document.getElementById("data").value,
+        descricao: document.getElementById("descricao").value,
+        concluida: false
+    };
+
+    atividades.push(atividade);
+
+    salvar();
+
+    formulario.reset();
+
+    mostrarAtividades();
+
+});
+
+function salvar() {
+
+    localStorage.setItem(
+        "minhasAtividades",
+        JSON.stringify(atividades)
+    );
+
+}
+
+function mostrarAtividades() {
+
+    const lista = document.getElementById("listaAtividades");
+
+    lista.innerHTML = "";
+
+    let filtradas = atividades;
+
+    if (filtroAtual === "pendentes") {
+        filtradas = atividades.filter(a => !a.concluida);
+    }
+
+    if (filtroAtual === "concluidas") {
+        filtradas = atividades.filter(a => a.concluida);
+    }
+
+    if (filtradas.length === 0) {
+
+        lista.innerHTML =
+            '<p class="vazio">Nenhuma atividade encontrada.</p>';
+
+    }
+
+    filtradas.sort((a, b) => a.data.localeCompare(b.data));
+
+    filtradas.forEach(atividade => {
+
+        const elemento = document.createElement("div");
+
+        elemento.className = "atividade";
+
+        if (atividade.concluida) {
+            elemento.classList.add("concluida");
+        }
+
+        const dataFormatada = atividade.data
+            ? atividade.data.split("-").reverse().join("/")
+            : "Sem data";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = atividade.titulo;
+
+        const materia = document.createElement("p");
+        materia.textContent = "📖 Matéria: " + atividade.materia;
+
+        const data = document.createElement("p");
+        data.textContent = "📅 Entrega: " + dataFormatada;
+
+        const descricao = document.createElement("p");
+        descricao.textContent = "📝 " + atividade.descricao;
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+
+        const botaoConcluir = document.createElement("button");
+        botaoConcluir.className = "concluir";
+        botaoConcluir.textContent = atividade.concluida
+            ? "Desfazer conclusão"
+            : "Concluir";
+
+        botaoConcluir.onclick = () => {
+            atividade.concluida = !atividade.concluida;
+            salvar();
+            mostrarAtividades();
+        };
+
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.className = "excluir";
+        botaoExcluir.textContent = "Excluir";
+
+        botaoExcluir.onclick = () => {
+            atividades = atividades.filter(
+                a => a.id !== atividade.id
+            );
+
+            salvar();
+            mostrarAtividades();
+        };
+
+        acoes.appendChild(botaoConcluir);
+        acoes.appendChild(botaoExcluir);
+
+        elemento.appendChild(titulo);
+        elemento.appendChild(materia);
+        elemento.appendChild(data);
+        elemento.appendChild(descricao);
+        elemento.appendChild(acoes);
+
+        lista.appendChild(elemento);
+
+    });
+
+    atualizarResumo();
+
+}
+
+function atualizarResumo() {
+
+    document.getElementById("total").textContent =
+        atividades.length;
+
+    document.getElementById("pendentes").textContent =
+        atividades.filter(a => !a.concluida).length;
+
+    document.getElementById("concluidas").textContent =
+        atividades.filter(a => a.concluida).length;
+
+}
+
+function filtrar(tipo, botao) {
+
+    filtroAtual = tipo;
+
+    document.querySelectorAll(".filtros button").forEach(b => {
+        b.classList.remove("ativo");
+    });
+
+    botao.classList.add("ativo");
+
+    mostrarAtividades();
+
+}
+
+mostrarAtividades();
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
