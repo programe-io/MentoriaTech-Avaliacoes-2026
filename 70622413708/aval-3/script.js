@@ -1,147 +1,95 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de IMC</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+// PROJETO CRUD E CONTROLE DE ESTOQUE
 
-    <header class="header">
-        <div class="container">
-            <h1>⚖️ Controle de IMC</h1>
-            <p>Sistema de cadastro e acompanhamento do Índice de Massa Corporal</p>
-        </div>
-    </header>
+// Lista de produtos
+let produtos = [];
 
-    <main class="container">
+// 1. Função para validar os dados
+function validarProduto(descricao, quantidade, valor) {
+    if (descricao.length < 5) {
+        throw new Error("Descrição deve ter no mínimo cinco caracteres");
+    \}
 
-        <!-- INDICADORES -->
-        <section class="dashboard">
+    if (quantidade < 1) {
+        throw new Error("Quantidade deve ser maior que zero");
+    \}
 
-            <div class="card indicador">
-                <h3>Pessoas cadastradas</h3>
-                <p id="totalPessoas">0</p>
-            </div>
+    if (valor < 0) {
+        throw new Error("Valor deve ser maior ou igual a zero");
+    \}
+\}
 
-            <div class="card indicador">
-                <h3>IMC médio</h3>
-                <p id="imcMedio">0.00</p>
-            </div>
+// 2. Função para cadastrar produto
+function cadastrarProduto(descricao, quantidade, valor) {
+    validarProduto(descricao, quantidade, valor);
 
-            <div class="card indicador">
-                <h3>Último cadastro</h3>
-                <p id="ultimoCadastro">Nenhum</p>
-            </div>
+    let novoProduto = {
+        codigo: produtos.length + 1,
+        descricao: descricao,
+        quantidade: quantidade,
+        valor: valor
+    \};
 
-        </section>
+    produtos.push(novoProduto);
 
-        <!-- FORMULÁRIO -->
-        <section class="card">
+    console.log("Produto cadastrado com sucesso!");
+\}
 
-            <h2 id="tituloFormulario">Cadastrar Pessoa</h2>
+// 3. Função para listar produtos
+function listarProdutos() {
+    console.log("LISTA DE PRODUTOS:");
+    console.log(produtos);
+\}
 
-            <form id="formIMC">
+// 4. Função para atualizar o valor
+function atualizarValor(codigoProduto, novoValor) {
+    if (novoValor < 0) {
+        throw new Error("Valor deve ser maior ou igual a zero");
+    \}
 
-                <input type="hidden" id="idPessoa">
+    const produto = produtos.find(
+        (prod) => prod.codigo === codigoProduto
+    );
 
-                <div class="form-grid">
+    if (produto) {
+        produto.valor = novoValor;
+        console.log("Valor atualizado com sucesso!");
+    \} else {
+        throw new Error("Produto não encontrado");
+    \}
+\}
 
-                    <div class="campo">
-                        <label for="nome">Nome completo</label>
-                        <input type="text" id="nome"
-                               placeholder="Digite o nome"
-                               required>
-                    </div>
+// 5. Função para atualizar a quantidade
+function atualizarQuantidade(codigoProduto, novaQuantidade) {
+    if (novaQuantidade < 1) {
+        throw new Error("Quantidade deve ser maior que zero");
+    \}
 
-                    <div class="campo">
-                        <label for="idade">Idade</label>
-                        <input type="number" id="idade"
-                               placeholder="Digite a idade"
-                               min="1" max="120"
-                               required>
-                    </div>
+    const produto = produtos.find(
+        (prod) => prod.codigo === codigoProduto
+    );
 
-                    <div class="campo">
-                        <label for="peso">Peso (kg)</label>
-                        <input type="number" id="peso"
-                               placeholder="Ex: 75.5"
-                               min="1" step="0.1"
-                               required>
-                    </div>
+    if (produto) {
+        produto.quantidade =
+            produto.quantidade + novaQuantidade;
 
-                    <div class="campo">
-                        <label for="altura">Altura (m)</label>
-                        <input type="number" id="altura"
-                               placeholder="Ex: 1.75"
-                               min="0.5" max="2.5"
-                               step="0.01"
-                               required>
-                    </div>
+        console.log("Quantidade atualizada com sucesso!");
+    \} else {
+        throw new Error("Produto não encontrado");
+    \}
+\}
 
-                </div>
+// 6. TESTANDO O PROJETO
 
-                <div class="botoes-form">
+cadastrarProduto("Cadeira gamer", 12, 699);
+cadastrarProduto("Mouse Logitech", 38, 99);
 
-                    <button type="submit" id="btnSalvar">
-                        💾 Salvar Cadastro
-                    </button>
+listarProdutos();
 
-                    <button type="button" id="btnCancelar"
-                            class="btn-cancelar"
-                            onclick="cancelarEdicao()"
-                            hidden>
-                        Cancelar
-                    </button>
+// Alterar valor do produto de código 2
+atualizarValor(2, 97);
 
-                </div>
+// Adicionar 3 unidades ao produto de código 1
+atualizarQuantidade(1, 3);
 
-            </form>
-
-        </section>
-
-        <!-- PESQUISA -->
-        <section class="card pesquisa">
-
-            <h2>Registros cadastrados</h2>
-
-            <input type="text" id="pesquisa"
-                   placeholder="🔎 Pesquisar por nome...">
-
-        </section>
-
-        <!-- TABELA -->
-        <section class="card tabela-container">
-
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>Nome</th>
-                        <th>Idade</th>
-                        <th>Peso</th>
-                        <th>Altura</th>
-                        <th>IMC</th>
-                        <th>Classificação</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody id="listaPessoas">
-                </tbody>
-
-            </table>
-
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Projeto Prático CRUD de IMC | HTML, CSS e JavaScript</p>
-    </footer>
-
-    <script src="script.js"></script>
-
-</body>
-</html>$0
+// Mostrar produtos atualizados
+listarProdutos();$0
