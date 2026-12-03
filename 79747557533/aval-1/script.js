@@ -1,21 +1,19 @@
 
-// Mensagem de boas-vindas
-window.onload = function() {
-    alert("Bem-vindo ao Meu Blog!");
-    };
+// Mensagem no console
+console.log("Bem-vindo ao Meu Blog!");
 
-    // Função para mostrar uma mensagem
-    function mostrarMensagem() {
-        alert("Obrigado por visitar meu blog!");
-        }
+// Selecionando todos os links do menu
+const links = document.querySelectorAll("nav a");
 
-        // Função para alterar a cor do fundo
-        function alterarCor() {
-            document.body.style.backgroundColor = "#e6e0ff";
-            }
+// Adicionando interação aos links
+links.forEach(function(link) {
+    link.addEventListener("click", function() {
+            console.log("Você clicou em: " + link.textContent);
+                });
+                });
 
-            // Função para voltar à cor original
-            function voltarCor() {
-                document.body.style.backgroundColor = "#f4f4f4";
-                }
-                
+                // Mensagem de boas-vindas
+                window.addEventListener("load", function() {
+                    console.log("O blog foi carregado com sucesso!");
+                    });
+                    
