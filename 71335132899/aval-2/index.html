@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniFeed</title>
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <!-- Cabeçalho -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="#" class="logo">MiniFeed</a>
+      <nav class="nav-links">
+        <a href="#">Inicio</a>
+        <a href="#">Perfil</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="container">
+
+    <!-- Caixa de Criar Publicação (usuário logado: Leonardo) -->
+    <section class="card create-post">
+      <div class="avatar">L</div>
+      <div class="create-post-info">
+        <strong>Leonardo</strong>
+        <input type="text" id="postInput" placeholder="O que voce esta pensando?">
+      </div>
+      <button type="button" class="btn" id="publishBtn">Publicar</button>
+    </section>
+
+    <!-- Lista de Postagens (Feed) -->
+    <div id="feed">
+
+      <!-- Postagem da Sophia -->
+      <article class="card post">
+        <div class="post-header">
+          <div class="avatar">S</div>
+          <div class="post-user-info">
+            <strong>Sophia</strong>
+            <span>Há 10 minutos</span>
+          </div>
+        </div>
+
+        <p class="post-text">
+          Que jogo! Remo 0 x 3 Corinthians no Mangueirão, vitória pela 38ª rodada do Brasileirão!
+        </p>
+
+        <div class="post-image">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzglGSZ78EykZzsi32mYS5gn4JHOnl8Y3zLYpskev29w&s=10" alt="Arte da vitória do Corinthians sobre o Remo por 3 a 0">
+        </div>
+
+        <div class="post-actions">
+          <button type="button" class="btn like-btn" data-likes="0">Curtir</button>
+          <button type="button" class="btn comment-toggle-btn">Comentar</button>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment-form">
+            <input type="text" class="comment-input" placeholder="Escreva um comentário...">
+            <button type="button" class="btn send-comment-btn">Enviar</button>
+          </div>
+          <div class="comment-list">
+            <div class="comment-item"><strong>Walter:</strong> Resultado perfeito!</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Postagem do Ricardo -->
+      <article class="card post">
+        <div class="post-header">
+          <div class="avatar">R</div>
+          <div class="post-user-info">
+            <strong>Ricardo</strong>
+            <span>Há 1 hora</span>
+          </div>
+        </div>
+
+        <p class="post-text">
+          Dia de premiação com troféu na mão!
+        </p>
+
+        <div class="post-image">
+          <img src="https://cdn.meutimao.com.br/_upload/noticia/2024/12/09/rodrigo-garro-e-yuri-alberto-querem-ganhar-tudo-4d941w.jpg" alt="Dois homens de terno sorrindo, cada um segurando um troféu em formato de bola">
+        </div>
+
+        <div class="post-actions">
+          <button type="button" class="btn like-btn" data-likes="0">Curtir</button>
+          <button type="button" class="btn comment-toggle-btn">Comentar</button>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment-form">
+            <input type="text" class="comment-input" placeholder="Escreva um comentário...">
+            <button type="button" class="btn send-comment-btn">Enviar</button>
+          </div>
+          <div class="comment-list"></div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+      <p>MiniFeed - Todos os Direitos Reservados - 2026</p>
+    </footer>
+
+  </main>
+
+  <script>
+    const postInput = document.getElementById('postInput');
+    const publishBtn = document.getElementById('publishBtn');
+    const feed = document.getElementById('feed');
+
+    const USUARIO = 'Leonardo';
+    const INICIAL = USUARIO.charAt(0).toUpperCase();
+
+    // Função para evitar injeção de HTML no texto digitado
+    function escapeHTML(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    // Função para criar nova postagem
+    function criarPostagem() {
+      const texto = postInput.value.trim();
+      if (!texto) {
+        alert('Digite algo antes de publicar!');
+        return;
+      }
+
+      const novoPost = document.createElement('article');
+      novoPost.className = 'card post';
+      novoPost.innerHTML = `
+        <div class="post-header">
+          <div class="avatar">${INICIAL}</div>
+          <div class="post-user-info">
+            <strong>${USUARIO}</strong>
+            <span>Agora mesmo</span>
+          </div>
+        </div>
+
+        <p class="post-text">${escapeHTML(texto)}</p>
+
+        <div class="post-actions">
+          <button type="button" class="btn like-btn" data-likes="0">Curtir</button>
+          <button type="button" class="btn comment-toggle-btn">Comentar</button>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment-form">
+            <input type="text" class="comment-input" placeholder="Escreva um comentário...">
+            <button type="button" class="btn send-comment-btn">Enviar</button>
+          </div>
+          <div class="comment-list"></div>
+        </div>
+      `;
+
+      // Adiciona o novo post no topo do feed
+      feed.prepend(novoPost);
+      postInput.value = '';
+    }
+
+    // Clique no botão Publicar
+    publishBtn.addEventListener('click', criarPostagem);
+
+    // Pressionar Enter no campo de publicação
+    postInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        criarPostagem();
+      }
+    });
+
+    // Delegação de eventos para Curtir e Comentar em qualquer post (antigo ou novo)
+    feed.addEventListener('click', function (e) {
+      // Botão Curtir
+      if (e.target.classList.contains('like-btn')) {
+        const btn = e.target;
+        let likes = parseInt(btn.getAttribute('data-likes'), 10);
+
+        if (btn.classList.contains('liked')) {
+          likes--;
+          btn.classList.remove('liked');
+          btn.textContent = likes > 0 ? `Curtir (${likes})` : 'Curtir';
+        } else {
+          likes++;
+          btn.classList.add('liked');
+          btn.textContent = `Curtido (${likes})`;
+        }
+
+        btn.setAttribute('data-likes', likes);
+      }
+
+      // Botão Comentar (abre/fecha caixa de comentários)
+      if (e.target.classList.contains('comment-toggle-btn')) {
+        const post = e.target.closest('.post');
+        const commentsSection = post.querySelector('.comments-section');
+        commentsSection.classList.toggle('open');
+      }
+
+      // Botão Enviar Comentário
+      if (e.target.classList.contains('send-comment-btn')) {
+        const post = e.target.closest('.post');
+        const input = post.querySelector('.comment-input');
+        const commentList = post.querySelector('.comment-list');
+        const comentarioTexto = input.value.trim();
+
+        if (!comentarioTexto) return;
+
+        const item = document.createElement('div');
+        item.className = 'comment-item';
+        item.innerHTML = `<strong>${USUARIO}:</strong> ${escapeHTML(comentarioTexto)}`;
+
+        commentList.appendChild(item);
+        input.value = '';
+      }
+    });
+
+    // Enviar comentário ao pressionar Enter
+    feed.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter' && e.target.classList.contains('comment-input')) {
+        const post = e.target.closest('.post');
+        post.querySelector('.send-comment-btn').click();
+      }
+    });
+  </script>
+
+</body>
+</html>
