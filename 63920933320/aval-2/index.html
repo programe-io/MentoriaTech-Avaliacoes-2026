@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestãoTarefas - Controle de Atividades</title>
+    <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">GT</div>
+                <h1>GestãoTarefas</h1>
+            </div>
+            <span id="data-atual" class="data-badge"></span>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Indicadores -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Total de Tarefas</span>
+                <strong id="kpi-total" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-pendente">
+                <span class="kpi-label">Em Aberto</span>
+                <strong id="kpi-andamento" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-concluido">
+                <span class="kpi-label">Concluídas</span>
+                <strong id="kpi-concluidas" class="kpi-value">0</strong>
+            </div>
+        </section>
+
+        <!-- Área Principal -->
+        <div class="main-layout">
+            
+            <!-- Formulário Lateral -->
+            <aside class="card form-card">
+                <h2>Nova Tarefa</h2>
+                <form id="form-tarefa" onsubmit="adicionarTarefa(event)">
+                    <div class="input-group">
+                        <label for="titulo">O que precisa ser feito?</label>
+                        <input type="text" id="titulo" placeholder="Ex: Conferir estoque da loja" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="responsavel">Responsável</label>
+                        <input type="text" id="responsavel" placeholder="Ex: João Pedro" required>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="prioridade">Prioridade</label>
+                            <select id="prioridade">
+                                <option value="Alta">Alta</option>
+                                <option value="Média" selected>Média</option>
+                                <option value="Baixa">Baixa</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="prazo">Data Limite</label>
+                            <input type="date" id="prazo" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Salvar Tarefa</button>
+                </form>
+            </aside>
+
+            <!-- Lista de Tarefas -->
+            <section class="card list-card">
+                <div class="list-top">
+                    <h2>Atividades da Equipe</h2>
+                    <div class="filter-bar">
+                        <button type="button" class="filter-btn active" onclick="filtrarTarefas('todas', this)">Todas</button>
+                        <button type="button" class="filter-btn" onclick="filtrarTarefas('Pendente', this)">Pendentes</button>
+                        <button type="button" class="filter-btn" onclick="filtrarTarefas('Em Andamento', this)">Fazendo</button>
+                        <button type="button" class="filter-btn" onclick="filtrarTarefas('Concluída', this)">Feitas</button>
+                    </div>
+                </div>
+
+                <div id="lista-tarefas" class="task-list">
+                    <!-- Tarefas entram aqui -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const hoje = new Date();
+        document.getElementById('data-atual').innerText = hoje.toLocaleDateString('pt-BR', { 
+            day: '2-digit', month: 'short', year: 'numeric' 
+        });
+        document.getElementById('prazo').valueAsDate = hoje;
+
+        let filtroAtual = 'todas';
+
+        let tarefas = [
+            { id: 1, titulo: "Conferência de entrada de mercadorias", responsavel: "Mariana Costa", prioridade: "Alta", prazo: "2026-12-04", status: "Em Andamento" },
+            { id: 2, titulo: "Atualizar planilha de fornecedores", responsavel: "Lucas Mendes", prioridade: "Média", prazo: "2026-12-05", status: "Pendente" },
+            { id: 3, titulo: "Fechamento do relatório semanal", responsavel: "Ana Paula", prioridade: "Baixa", prazo: "2026-12-03", status: "Concluída" }
+        ];
+
+        function renderizarTarefas() {
+            const lista = document.getElementById('lista-tarefas');
+            lista.innerHTML = '';
+
+            document.getElementById('kpi-total').innerText = tarefas.length;
+            document.getElementById('kpi-andamento').innerText = tarefas.filter(t => t.status !== 'Concluída').length;
+            document.getElementById('kpi-concluidas').innerText = tarefas.filter(t => t.status === 'Concluída').length;
+
+            const filtradas = filtroAtual === 'todas' 
+                ? tarefas 
+                : tarefas.filter(t => t.status === filtroAtual);
+
+            if (filtradas.length === 0) {
+                lista.innerHTML = '<div class="empty-state">Nenhuma tarefa encontrada nessa aba.</div>';
+                return;
+            }
+
+            filtradas.forEach(t => {
+                const dataBr = t.prazo.split('-').reverse().join('/');
+                const feitaClass = t.status === 'Concluída' ? 'is-done' : '';
+                const prioClass = t.prioridade === 'Alta' ? 'tag-alta' : (t.prioridade === 'Baixa' ? 'tag-baixa' : 'tag-media');
+
+                const item = document.createElement('div');
+                item.className = `task-row ${feitaClass}`;
+                item.innerHTML = `
+                    <div class="task-details">
+                        <div class="task-meta">
+                            <span class="tag ${prioClass}">${t.prioridade}</span>
+                            <span class="task-date">Prazo: ${dataBr}</span>
+                        </div>
+                        <h3 class="task-title">${t.titulo}</h3>
+                        <span class="task-owner">Responsável: ${t.responsavel}</span>
+                    </div>
+
+                    <div class="task-controls">
+                        <select class="status-dropdown" onchange="alterarStatus(${t.id}, this.value)">
+                            <option value="Pendente" ${t.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                            <option value="Em Andamento" ${t.status === 'Em Andamento' ? 'selected' : ''}>Em Andamento</option>
+                            <option value="Concluída" ${t.status === 'Concluída' ? 'selected' : ''}>Concluída</option>
+                        </select>
+                        <button type="button" class="btn-delete" onclick="removerTarefa(${t.id})">Excluir</button>
+                    </div>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function adicionarTarefa(e) {
+            e.preventDefault();
+            tarefas.unshift({
+                id: Date.now(),
+                titulo: document.getElementById('titulo').value,
+                responsavel: document.getElementById('responsavel').value,
+                prioridade: document.getElementById('prioridade').value,
+                prazo: document.getElementById('prazo').value,
+                status: 'Pendente'
+            });
+            document.getElementById('form-tarefa').reset();
+            document.getElementById('prazo').valueAsDate = new Date();
+            renderizarTarefas();
+        }
+
+        function alterarStatus(id, status) {
+            const item = tarefas.find(t => t.id === id);
+            if (item) {
+                item.status = status;
+                renderizarTarefas();
+            }
+        }
+
+        function removerTarefa(id) {
+            tarefas = tarefas.filter(t => t.id !== id);
+            renderizarTarefas();
+        }
+
+        function filtrarTarefas(status, btn) {
+            filtroAtual = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderizarTarefas();
+        }
+
+        renderizarTarefas();
+    </script>
+</body>
+</html>
