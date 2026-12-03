@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialFeed</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    color: #222;
+}
+
+header {
+    background: #fff;
+    padding: 16px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px #0001;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    color: #1877f2;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+header input {
+    padding: 11px 16px;
+    border: none;
+    background: #f0f2f5;
+    border-radius: 20px;
+    width: 250px;
+    outline: none;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    display: grid;
+    grid-template-columns: 250px 1fr 230px;
+    gap: 25px;
+    padding: 0 15px;
+}
+
+.sidebar, .rightbar {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    height: fit-content;
+}
+
+.profile {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.menu p {
+    padding: 13px 5px;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.menu p:hover {
+    background: #f0f2f5;
+}
+
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.create-post, .post {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+.create-post textarea {
+    width: 100%;
+    border: none;
+    resize: none;
+    outline: none;
+    padding: 12px;
+    background: #f0f2f5;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #1877f2;
+    color: white;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.post-header img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-header small {
+    color: #777;
+}
+
+.post p {
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.post-image {
+    width: 100%;
+    border-radius: 10px;
+    max-height: 450px;
+    object-fit: cover;
+}
+
+.actions {
+    display: flex;
+    gap: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+}
+
+.actions button {
+    background: transparent;
+    color: #555;
+    margin: 0;
+    padding: 5px;
+}
+
+.actions button:hover {
+    color: #1877f2;
+}
+
+.comments {
+    margin-top: 12px;
+    display: none;
+}
+
+.comments input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+}
+
+.comment-list {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+@media(max-width: 850px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar, .rightbar {
+        display: none;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    header input {
+        width: 150px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="logo">SocialFeed</div>
+    <input type="text" placeholder="Pesquisar...">
+    <div>🔔 👤</div>
+</header>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <div class="profile">
+            <img class="avatar"
+            src="https://i.pravatar.cc/150?img=12">
+            <h3>João Silva</h3>
+            <small>@joaosilva</small>
+        </div>
+
+        <div class="menu">
+            <p>🏠 Início</p>
+            <p>👥 Amigos</p>
+            <p>💬 Mensagens</p>
+            <p>🔔 Notificações</p>
+            <p>⚙️ Configurações</p>
+        </div>
+    </aside>
+
+    <main class="feed">
+
+        <div class="create-post">
+            <h3>Criar publicação</h3>
+            <br>
+            <textarea id="postText"
+            placeholder="O que você está pensando?"
+            rows="3"></textarea>
+
+            <button onclick="createPost()">Publicar</button>
+        </div>
+
+        <div id="posts">
+
+            <article class="post">
+                <div class="post-header">
+                    <img src="https://i.pravatar.cc/150?img=12">
+                    <div>
+                        <strong>João Silva</strong><br>
+                        <small>Há 10 minutos</small>
+                    </div>
+                </div>
+
+                <p>Olá pessoal! Aproveitando um lindo dia! ☀️</p>
+
+                <img class="post-image"
+                src="https://picsum.photos/id/1015/800/500">
+
+                <div class="actions">
+                    <button onclick="likePost(this)">❤️ Curtir <span>0</span></button>
+                    <button onclick="toggleComments(this)">💬 Comentar</button>
+                    <button onclick="sharePost()">↗ Compartilhar</button>
+                </div>
+
+                <div class="comments">
+                    <input placeholder="Escreva um comentário..."
+                    onkeydown="addComment(event, this)">
+                    <div class="comment-list"></div>
+                </div>
+            </article>
+
+            <article class="post">
+                <div class="post-header">
+                    <img src="https://i.pravatar.cc/150?img=32">
+                    <div>
+                        <strong>Maria Oliveira</strong><br>
+                        <small>Há 1 hora</small>
+                    </div>
+                </div>
+
+                <p>Um pouco de natureza para alegrar o dia! 🌿</p>
+
+                <img class="post-image"
+                src="https://picsum.photos/id/1018/800/500">
+
+                <div class="actions">
+                    <button onclick="likePost(this)">❤️ Curtir <span>0</span></button>
+                    <button onclick="toggleComments(this)">💬 Comentar</button>
+                    <button onclick="sharePost()">↗ Compartilhar</button>
+                </div>
+
+                <div class="comments">
+                    <input placeholder="Escreva um comentário..."
+                    onkeydown="addComment(event, this)">
+                    <div class="comment-list"></div>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <aside class="rightbar">
+        <h3>Sugestões</h3>
+        <br>
+        <p>👤 Pedro Santos</p>
+        <button>Adicionar</button>
+        <br><br>
+        <p>👤 Ana Costa</p>
+        <button>Adicionar</button>
+    </aside>
+
+</div>
+
+<script>
+function likePost(button) {
+    let count = button.querySelector("span");
+    let liked = button.dataset.liked === "true";
+
+    let total = Number(count.textContent);
+
+    count.textContent = liked ? total - 1 : total + 1;
+    button.dataset.liked = !liked;
+
+    button.style.color = liked ? "#555" : "#e0245e";
+}
+
+function toggleComments(button) {
+    let comments = button.closest(".post")
+        .querySelector(".comments");
+
+    comments.style.display =
+        comments.style.display === "block" ? "none" : "block";
+}
+
+function addComment(event, input) {
+    if (event.key === "Enter" && input.value.trim()) {
+        let list = input.nextElementSibling;
+        let comment = document.createElement("p");
+
+        comment.textContent = "💬 " + input.value;
+        list.appendChild(comment);
+
+        input.value = "";
+    }
+}
+
+function createPost() {
+    let text = document.getElementById("postText");
+    let content = text.value.trim();
+
+    if (!content) {
+        alert("Escreva algo antes de publicar!");
+        return;
+    }
+
+    let post = document.createElement("article");
+    post.className = "post";
+
+    post.innerHTML = `
+        <div class="post-header">
+            <img src="https://i.pravatar.cc/150?img=12">
+            <div>
+                <strong>João Silva</strong><br>
+                <small>Agora</small>
+            </div>
+        </div>
+
+        <p></p>
+
+        <div class="actions">
+            <button onclick="likePost(this)">
+                ❤️ Curtir <span>0</span>
+            </button>
+            <button onclick="toggleComments(this)">
+                💬 Comentar
+            </button>
+            <button onclick="sharePost()">
+                ↗ Compartilhar
+            </button>
+        </div>
+
+        <div class="comments">
+            <input placeholder="Escreva um comentário..."
+            onkeydown="addComment(event, this)">
+            <div class="comment-list"></div>
+        </div>
+    `;
+
+    post.querySelector("p").textContent = content;
+
+    document.getElementById("posts").prepend(post);
+    text.value = "";
+}
+
+function sharePost() {
+    if (navigator.share) {
+        navigator.share({
+            title: "SocialFeed",
+            text: "Confira esta publicação!"
+        });
+    } else {
+        alert("Compartilhamento não disponível neste navegador.");
+    }
+}
+</script>
+
+<script src="script.js"></script></body>
+</html>
