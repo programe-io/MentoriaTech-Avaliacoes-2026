@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: #262626;
+}
+
+/* TOPO */
+
+.topbar {
+    height: 60px;
+    border-bottom: 1px solid #dbdbdb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+}
+
+.logo {
+    font-family: cursive;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.search {
+    background: #efefef;
+    border: none;
+    padding: 10px 15px;
+    width: 220px;
+    border-radius: 8px;
+    outline: none;
+}
+
+.icons {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 21px;
+}
+
+.icons span {
+    cursor: pointer;
+}
+
+/* LAYOUT */
+
+.container {
+    max-width: 975px;
+    margin: 25px auto;
+    display: grid;
+    grid-template-columns: 630px 290px;
+    gap: 30px;
+}
+
+/* STORIES */
+
+.stories {
+    display: flex;
+    gap: 17px;
+    overflow-x: auto;
+    padding: 15px;
+    border: 1px solid #eee;
+    margin-bottom: 18px;
+}
+
+.story {
+    text-align: center;
+    min-width: 55px;
+    cursor: pointer;
+}
+
+.story img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 2px;
+    border: 2px solid #e1306c;
+}
+
+.story p {
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.add-story {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fafafa;
+    border: 1px solid #ddd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    color: #888;
+    margin: auto;
+}
+
+/* PUBLICAÇÃO */
+
+.post {
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 5px;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.username {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.location {
+    font-size: 10px;
+    color: #888;
+    margin-top: 3px;
+}
+
+.more {
+    font-size: 20px;
+}
+
+/* IMAGEM DO POST */
+
+.post-image {
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+    display: block;
+}
+
+.post-image.gradient {
+    background:
+    radial-gradient(ellipse at 20% 100%, #13c8e9 0%, transparent 45%),
+    linear-gradient(145deg, #9b42dd, #d68afa 48%, #5526bc);
+    position: relative;
+    overflow: hidden;
+}
+
+.post-image.gradient::before {
+    content: "";
+    position: absolute;
+    width: 120%;
+    height: 65%;
+    bottom: -20%;
+    left: -10%;
+    background: linear-gradient(130deg,#18d0ed,#1679de,#6524d0);
+    border-radius: 45% 65% 0 0;
+    transform: rotate(-12deg);
+}
+
+.post-image.gradient::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 40%;
+    bottom: 0;
+    background: linear-gradient(120deg, transparent, #9a39dc);
+    clip-path: polygon(0 0, 100% 65%, 100% 100%, 0 100%);
+}
+
+/* AÇÕES */
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 3px;
+    font-size: 23px;
+}
+
+.actions-left {
+    display: flex;
+    gap: 15px;
+}
+
+.actions span {
+    cursor: pointer;
+}
+
+.actions span:hover {
+    opacity: .6;
+}
+
+.likes {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.caption {
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.caption strong {
+    margin-right: 4px;
+}
+
+.comments {
+    color: #999;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    padding-top: 5px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-info img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-name {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.profile-fullname {
+    font-size: 11px;
+    color: #888;
+    margin-top: 3px;
+}
+
+.blue {
+    color: #0095f6;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.suggest-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 12px;
+    color: #888;
+    font-weight: bold;
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.suggestion-info {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.suggestion img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.suggestion-name {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.suggestion-sub {
+    font-size: 10px;
+    color: #888;
+    margin-top: 3px;
+}
+
+.footer {
+    font-size: 10px;
+    line-height: 18px;
+    color: #c7c7c7;
+    margin-top: 25px;
+}
+
+/* VIDEO FLUTUANTE */
+
+.video-bubble {
+    position: fixed;
+    bottom: 15px;
+    right: 25px;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid white;
+    box-shadow: 0 0 15px #999;
+    background: radial-gradient(circle at 50% 35%, #f0c4a8 0 20%, transparent 21%),
+                linear-gradient(135deg,#171d74,#a7a4e9);
+    z-index: 5;
+}
+
+.video-bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width: 950px) {
+    .container {
+        display: block;
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 0 12px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .search {
+        display: none;
+    }
+}
+
+@media(max-width: 500px) {
+    .topbar {
+        padding: 0 12px;
+    }
+
+    .icons {
+        gap: 12px;
+    }
+
+    .post-image {
+        height: 390px;
+    }
+
+    .video-bubble {
+        width: 75px;
+        height: 75px;
+        right: 10px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">Instagram</div>
+
+    <input class="search" placeholder="Pesquisar">
+
+    <div class="icons">
+        <span>⌂</span>
+        <span>⌕</span>
+        <span>＋</span>
+        <span>♡</span>
+        <span>♙</span>
+        <span>🟠</span>
+    </div>
+</header>
+
+<div class="container">
+
+<main>
+
+<!-- STORIES -->
+
+<div class="stories">
+
+    <div class="story">
+        <div class="add-story">＋</div>
+        <p>Seu story</p>
+    </div>
+
+    <div class="story">
+        <img src="https://i.pravatar.cc/100?img=12">
+        <p>pedro</p>
+    </div>
+
+    <div class="story">
+        <img src="https://i.pravatar.cc/100?img=47">
+        <p>juliana</p>
+    </div>
+
+    <div class="story">
+        <img src="https://i.pravatar.cc/100?img=32">
+        <p>mariana</p>
+    </div>
+
+    <div class="story">
+        <img src="https://i.pravatar.cc/100?img=11">
+        <p>pedro</p>
+    </div>
+
+</div>
+
+<!-- PRIMEIRO POST -->
+
+<article class="post">
+
+    <div class="post-header">
+        <div class="user">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <div>
+                <div class="username">frhoje_dev</div>
+                <div class="location">Parnaíba, PI</div>
+            </div>
+        </div>
+        <div class="more">···</div>
+    </div>
+
+    <div class="post-image gradient"></div>
+
+    <div class="actions">
+        <div class="actions-left">
+            <span onclick="like(this)">♡</span>
+            <span>☏</span>
+            <span>➤</span>
+        </div>
+        <span>♧</span>
+    </div>
+
+    <div class="likes">1.234 curtidas</div>
+
+    <div class="caption">
+        <strong>frhoje_dev</strong>
+        Aprendendo layout responsivo com Tailwind CSS. Um projeto simples, mas muito importante para evoluir!
+    </div>
+
+    <div class="comments">Ver todos os 42 comentários</div>
+
+</article>
+
+<!-- SEGUNDO POST -->
+
+<article class="post">
+
+    <div class="post-header">
+        <div class="user">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <div>
+                <div class="username">frhoje_dev</div>
+                <div class="location">Parnaíba, PI</div>
+            </div>
+        </div>
+        <div class="more">···</div>
+    </div>
+
+    <img class="post-image"
+    src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900"
+    alt="Paisagem">
+
+    <div class="actions">
+        <div class="actions-left">
+            <span onclick="like(this)">♡</span>
+            <span>☏</span>
+            <span>➤</span>
+        </div>
+        <span>♧</span>
+    </div>
+
+    <div class="likes">856 curtidas</div>
+
+    <div class="caption">
+        <strong>frhoje_dev</strong>
+        Mais um dia, mais uma conquista! ✨
+    </div>
+
+    <div class="comments">Ver todos os comentários</div>
+
+</article>
+
+</main>
+
+<!-- LATERAL DIREITA -->
+
+<aside class="sidebar">
+
+    <div class="profile">
+        <div class="profile-info">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <div>
+                <div class="profile-name">frhoje_dev</div>
+                <div class="profile-fullname">Thomas</div>
+            </div>
+        </div>
+        <span class="blue">Trocar</span>
+    </div>
+
+    <div class="suggest-title">
+        <span>Sugestões para você</span>
+        <span style="color:#262626">Ver tudo</span>
+    </div>
+
+    <div class="suggestion">
+        <div class="suggestion-info">
+            <img src="https://i.pravatar.cc/100?img=13">
+            <div>
+                <div class="suggestion-name">joao</div>
+                <div class="suggestion-sub">Seguido por você</div>
+            </div>
+        </div>
+        <span class="blue">Seguir</span>
+    </div>
+
+    <div class="suggestion">
+        <div class="suggestion-info">
+            <img src="https://i.pravatar.cc/100?img=44">
+            <div>
+                <div class="suggestion-name">joao</div>
+                <div class="suggestion-sub">Seguido por você</div>
+            </div>
+        </div>
+        <span class="blue">Seguir</span>
+    </div>
+
+    <div class="suggestion">
+        <div class="suggestion-info">
+            <img src="https://i.pravatar.cc/100?img=25">
+            <div>
+                <div class="suggestion-name">joao</div>
+                <div class="suggestion-sub">Seguido por você</div>
+            </div>
+        </div>
+        <span class="blue">Seguir</span>
+    </div>
+
+    <div class="footer">
+        Sobre · Ajuda · Imprensa · API · Carreiras · Privacidade ·
+        Termos · Localizações · Idioma · Meta Verified
+        <br><br>
+        © 2026 INSTAGRAM CLONE
+    </div>
+
+</aside>
+
+</div>
+
+<!-- VIDEO FLUTUANTE -->
+
+<div class="video-bubble">
+    <img src="https://i.pravatar.cc/200?img=68" alt="Perfil">
+</div>
+
+<script>
+function like(element) {
+    if (element.innerHTML === "♡") {
+        element.innerHTML = "♥";
+        element.style.color = "#ff3040";
+    } else {
+        element.innerHTML = "♡";
+        element.style.color = "#262626";
+    }
+}
+</script>
+
+</body>
+</html>
