@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Clone</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: #262626;
+}
+
+.navbar {
+    height: 28px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+    margin: auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 14px;
+}
+
+.feed {
+    min-width: 0;
+}
+
+/* STORIES */
+
+.stories {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    height: 77px;
+    border-bottom: 1px solid #eee;
+    align-items: flex-start;
+}
+
+.stories::-webkit-scrollbar {
+    display: none;
+}
+
+.story {
+    flex: 0 0 43px;
+    text-align: center;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.story-ring {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    padding: 2px;
+    margin: 2px auto 4px;
+    background: linear-gradient(45deg,#ffb347,#e1306c,#833ab4);
+}
+
+.story img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid white;
+}
+
+.add-story {
+    position: relative;
+}
+
+.add-story::after {
+    content: "+";
+    position: absolute;
+    right: -2px;
+    bottom: 0;
+    background: #3897f0;
+    color: white;
+    border: 1px solid white;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    font-size: 10px;
+    line-height: 12px;
+}
+
+/* POSTS */
+
+.post {
+    margin-top: 9px;
+    border-bottom: 1px solid #eee;
+    background: white;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 3px 5px;
+    font-size: 9px;
+}
+
+.profile-photo {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 2px;
+    background: linear-gradient(45deg,#ffb347,#e1306c,#833ab4);
+}
+
+.post-user small {
+    display: block;
+    color: #888;
+    font-size: 7px;
+    margin-top: 2px;
+}
+
+.more {
+    margin-left: auto;
+}
+
+/* IMAGEM PRINCIPAL */
+
+.post-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: block;
+    object-fit: cover;
+}
+
+/* SEGUNDO POST */
+
+.post-image.second {
+    object-position: center;
+}
+
+/* AÇÕES */
+
+.actions {
+    height: 25px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 7px;
+    font-size: 16px;
+}
+
+.actions span {
+    cursor: pointer;
+}
+
+.bookmark {
+    margin-left: auto;
+}
+
+.description {
+    font-size: 8px;
+    padding: 2px 7px 9px;
+    line-height: 1.5;
+}
+
+.description p {
+    margin-top: 3px;
+}
+
+.description small {
+    color: #999;
+}
+
+/* LATERAL */
+
+.sidebar {
+    padding-top: 5px;
+    min-width: 0;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 8px;
+}
+
+.profile img {
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile small {
+    display: block;
+    color: #999;
+    margin-top: 3px;
+}
+
+.link {
+    color: #3897f0;
+    font-weight: bold;
+    margin-left: auto;
+    font-size: 7px;
+    white-space: nowrap;
+}
+
+.suggest-title {
+    display: flex;
+    justify-content: space-between;
+    color: #999;
+    font-size: 8px;
+    margin: 12px 0;
+}
+
+.suggest-title b {
+    color: #262626;
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 9px 0;
+    font-size: 8px;
+}
+
+.suggestion img {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.suggestion small {
+    display: block;
+    color: #999;
+    font-size: 7px;
+    margin-top: 2px;
+}
+
+.footer {
+    color: #c7c7c7;
+    font-size: 6px;
+    line-height: 1.8;
+    margin-top: 22px;
+}
+
+/* WEBCAM */
+
+.webcam {
+    position: fixed;
+    width: 92px;
+    height: 78px;
+    right: 4px;
+    bottom: 39px;
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 5;
+    border: 2px solid #ddd;
+    background: #142f92;
+}
+
+.webcam img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* VIDEO PLAYER */
+
+.video-player {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 48px;
+    background: rgba(0,0,0,.96);
+    color: white;
+    z-index: 10;
+}
+
+.progress {
+    height: 4px;
+    background: #555;
+    position: relative;
+}
+
+.progress::before {
+    content: "";
+    position: absolute;
+    width: 51%;
+    height: 4px;
+    background: #00aeef;
+}
+
+.controls {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 9px;
+    font-size: 17px;
+}
+
+.time {
+    position: absolute;
+    right: 34%;
+    top: -19px;
+    background: white;
+    color: black;
+    font-size: 11px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
+.cc {
+    border: 2px solid white;
+    padding: 1px 3px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.spacer {
+    flex: 1;
+}
+
+/* RESPONSIVIDADE */
+
+@media (min-width: 700px) {
+    .container {
+        grid-template-columns: 470px 300px;
+        gap: 30px;
+        padding-top: 18px;
+    }
+
+    .stories {
+        height: 90px;
+    }
+
+    .story {
+        flex-basis: 55px;
+        font-size: 11px;
+    }
+
+    .story-ring {
+        width: 45px;
+        height: 45px;
+    }
+
+    .post-header {
+        height: 42px;
+        font-size: 12px;
+    }
+
+    .profile-photo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .description {
+        font-size: 11px;
+    }
+
+    .sidebar {
+        font-size: 12px;
+    }
+
+    .profile {
+        font-size: 12px;
+    }
+
+    .profile img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .suggestion {
+        font-size: 11px;
+    }
+
+    .suggestion img {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (max-width: 360px) {
+    .container {
+        gap: 8px;
+        padding: 8px 5px;
+    }
+
+    .stories {
+        gap: 6px;
+    }
+
+    .story {
+        flex-basis: 38px;
+    }
+
+    .sidebar {
+        font-size: 7px;
+    }
+
+    .nav-icons {
+        gap: 9px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- TOPO -->
+
+<header class="navbar">
+    <div class="logo">Instagram</div>
+
+    <nav class="nav-icons">
+        <span>⌂</span>
+        <span>⌕</span>
+        <span>＋</span>
+        <span>♡</span>
+        <span>♙</span>
+        <span>🟣</span>
+    </nav>
+</header>
+
+<main class="container">
+
+<section class="feed">
+
+<!-- STORIES -->
+
+<div class="stories">
+
+    <div class="story">
+        <div class="story-ring add-story">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="">
+        </div>
+        Você
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="">
+        </div>
+        João
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" alt="">
+        </div>
+        Maria
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" alt="">
+        </div>
+        Pedro
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100" alt="">
+        </div>
+        Ana
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="">
+        </div>
+        Lucas
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100" alt="">
+        </div>
+        Carla
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=100" alt="">
+        </div>
+        Rafael
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=100" alt="">
+        </div>
+        Bruna
+    </div>
+
+    <div class="story">
+        <div class="story-ring">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" alt="">
+        </div>
+        Gabriel
+    </div>
+
+</div>
+
+<!-- PRIMEIRO POST -->
+
+<article class="post">
+
+    <div class="post-header">
+        <img class="profile-photo"
+        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100"
+        alt="Foto de perfil">
+
+        <div class="post-user">
+            <strong>frojo_dev</strong>
+            <small>Teresina, PI</small>
+        </div>
+
+        <span class="more">•••</span>
+    </div>
+
+    <img class="post-image"
+    src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900"
+    alt="Paisagem azul do mar">
+
+    <div class="actions">
+        <span>♡</span>
+        <span>◯</span>
+        <span>➤</span>
+        <span class="bookmark">♧</span>
+    </div>
+
+    <div class="description">
+        <strong>1.234 curtidas</strong>
+
+        <p>
+            <b>frojo_dev</b>
+            Aprendizado layout responsivo com Tailwind CSS ✨
+            O segredo é começar pelo mobile e ir expandindo.
+        </p>
+
+        <small>Ver todos os 42 comentários</small>
+    </div>
+
+</article>
+
+<!-- SEGUNDO POST -->
+
+<article class="post">
+
+    <div class="post-header">
+
+        <img class="profile-photo"
+        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+        alt="Foto de perfil">
+
+        <div class="post-user">
+            <strong>maria_dev</strong>
+            <small>São Paulo, Brasil</small>
+        </div>
+
+        <span class="more">•••</span>
+
+    </div>
+
+    <img class="post-image second"
+    src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900"
+    alt="Paisagem ao pôr do sol">
+
+    <div class="actions">
+        <span>♡</span>
+        <span>◯</span>
+        <span>➤</span>
+        <span class="bookmark">♧</span>
+    </div>
+
+    <div class="description">
+        <strong>2.567 curtidas</strong>
+
+        <p>
+            <b>maria_dev</b>
+            Criando novos projetos e aprendendo cada dia mais! 💜
+        </p>
+
+        <small>Ver todos os 86 comentários</small>
+    </div>
+
+</article>
+
+</section>
+
+<!-- LATERAL -->
+
+<aside class="sidebar">
+
+    <div class="profile">
+
+        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="">
+
+        <div>
+            <strong>frojo_dev</strong>
+            <small>Jonathan William</small>
+        </div>
+
+        <span class="link">Trocar</span>
+
+    </div>
+
+    <div class="suggest-title">
+        <strong>Sugestões para você</strong>
+        <b>Ver tudo</b>
+    </div>
+
+    <div class="suggestion">
+        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" alt="">
+        <div>
+            <strong>joao</strong>
+            <small>Sugerido para você</small>
+        </div>
+        <span class="link">Seguir</span>
+    </div>
+
+    <div class="suggestion">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100" alt="">
+        <div>
+            <strong>maria</strong>
+            <small>Sugerido para você</small>
+        </div>
+        <span class="link">Seguir</span>
+    </div>
+
+    <div class="suggestion">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="">
+        <div>
+            <strong>pedro</strong>
+            <small>Sugerido para você</small>
+        </div>
+        <span class="link">Seguir</span>
+    </div>
+
+    <div class="suggestion">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="">
+        <div>
+            <strong>ana</strong>
+            <small>Sugerido para você</small>
+        </div>
+        <span class="link">Seguir</span>
+    </div>
+
+    <p class="footer">
+        Sobre · Ajuda · Imprensa · API · Carreiras ·
+        Privacidade · Termos · Localizações · Idioma
+
+        <br><br>
+        © 2025 INSTAGRAM CLONE
+    </p>
+
+</aside>
+
+</main>
+
+<!-- VÍDEO NO CANTO -->
+
+<div class="webcam">
+    <img
+    src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fcc?w=300"
+    alt="Pessoa na câmera">
+</div>
+
+<!-- PLAYER INFERIOR -->
+
+<div class="video-player">
+
+    <div class="progress">
+        <span class="time">32:36</span>
+    </div>
+
+    <div class="controls">
+        <span>▶</span>
+        <span>◖))</span>
+        <span class="cc">CC</span>
+        <span>⚙</span>
+        <span>◴</span>
+        <span>▣</span>
+        <span class="spacer"></span>
+        <span>⛶</span>
+    </div>
+
+</div>
+
+</body>
+</html>
+
