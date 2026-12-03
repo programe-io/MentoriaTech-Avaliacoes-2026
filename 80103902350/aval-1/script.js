@@ -1,122 +1,50 @@
 
-// Selecionando os elementos
-const botaoPublicar = document.querySelector(".new-post button");
-const campoTexto = document.querySelector("#postInput");
-const main = document.querySelector("main");
+// Aguarda o carregamento da página
+document.addEventListener("DOMContentLoaded", function () {
 
-// Função para publicar
-botaoPublicar.addEventListener("click", function() {
+    // Mensagem no console
+    console.log("Meu Blog foi carregado com sucesso!");
 
-    const texto = campoTexto.value.trim();
+    // Seleciona os artigos
+    const artigos = document.querySelectorAll(".post");
 
-    if (texto === "") {
-        alert("Digite uma publicação!");
-        return;
-    }
+    // Adiciona efeito nos artigos
+    artigos.forEach(function (artigo) {
 
-    // Criando uma nova postagem
-    const postagem = document.createElement("article");
-    postagem.classList.add("post");
+        artigo.addEventListener("mouseenter", function () {
+            artigo.style.transform = "scale(1.02)";
+            artigo.style.transition = "0.3s";
+        });
 
-    postagem.innerHTML = `
-        <div class="post-header">
-            <div class="user">
-                <div class="avatar">W</div>
+        artigo.addEventListener("mouseleave", function () {
+            artigo.style.transform = "scale(1)";
+        });
 
-                <div>
-                    <strong>Wallas</strong>
-                    <span>Agora mesmo</span>
-                </div>
-            </div>
-        </div>
+    });
 
-        <div class="post-text">
-            <p></p>
-        </div>
+    // Seleciona os links do menu
+    const linksMenu = document.querySelectorAll("nav a");
 
-        <div class="post-actions">
-            <button class="likeButton" type="button">
-                Curtir (0)
-            </button>
+    linksMenu.forEach(function (link) {
 
-            <button class="commentButton" type="button">
-                Comentar
-            </button>
-        </div>
+        link.addEventListener("click", function () {
+            console.log("Você clicou em: " + link.textContent);
+        });
 
-        <div class="comments"></div>
-    `;
+    });
 
-    postagem.querySelector(".post-text p").textContent = texto;
+    // Mensagem de boas-vindas
+    console.log("Bem-vindo ao Meu Blog!");
 
-    // Adicionando ao feed
-    main.insertBefore(postagem, main.children[1]);
+    // Botões Leia Mais
+    const botoes = document.querySelectorAll(".ler-mais");
 
-    // Limpando o campo
-    campoTexto.value = "";
+    botoes.forEach(function (botao) {
 
-});
+        botao.addEventListener("click", function () {
+            console.log("Você selecionou um artigo!");
+        });
 
-// Função de curtir e comentar
-document.addEventListener("click", function(event) {
-
-    // Curtir publicação
-    if (event.target.classList.contains("likeButton")) {
-
-        let curtidas = Number(event.target.dataset.likes || 0);
-
-        let curtiu = event.target.dataset.liked === "true";
-
-        if (curtiu) {
-            curtidas--;
-            event.target.dataset.liked = "false";
-        } else {
-            curtidas++;
-            event.target.dataset.liked = "true";
-        }
-
-        event.target.dataset.likes = curtidas;
-
-        event.target.textContent =
-            curtiu ? `Curtir (${curtidas})` :
-            `Curtido (${curtidas})`;
-    }
-
-    // Comentar publicação
-    if (event.target.classList.contains("commentButton")) {
-
-        const postagem = event.target.closest(".post");
-
-        const comentario = prompt("Digite seu comentário:");
-
-        if (comentario === null || comentario.trim() === "") {
-            return;
-        }
-
-        const areaComentarios = postagem.querySelector(".comments");
-
-        const novoComentario = document.createElement("p");
-
-        novoComentario.textContent = "Você: " + comentario;
-
-        areaComentarios.appendChild(novoComentario);
-    }
-
-});
-
-// Ativando os botões das postagens existentes
-document.querySelectorAll(".post").forEach(function(postagem) {
-
-    const botoes = postagem.querySelectorAll(".post-actions button");
-
-    if (botoes.length >= 2) {
-
-        botoes[0].classList.add("likeButton");
-        botoes[1].classList.add("commentButton");
-
-        botoes[0].dataset.likes = "0";
-        botoes[0].dataset.liked = "false";
-
-    }
+    });
 
 });
