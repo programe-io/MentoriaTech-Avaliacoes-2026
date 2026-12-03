@@ -1,238 +1,88 @@
 
-// =================================
-// VOLLEY PRO - JAVASCRIPT
-// =================================
-
-// Carrinho de compras
 let carrinho = [];
 
-// Número do WhatsApp da loja
-const telefone = "5511999999999";
-
-
-// =================================
-// ADICIONAR PRODUTO
-// =================================
-
-function adicionarCarrinho(nome, preco) {
-
-    let produto = carrinho.find(
-        item => item.nome === nome
-    );
-
-    if (produto) {
-        produto.quantidade++;
-    } else {
-        carrinho.push({
-            nome: nome,
-            preco: preco,
-            quantidade: 1
-        });
-    }
+function adicionar(nome, preco) {
+    carrinho.push({
+        nome: nome,
+        preco: preco
+    });
 
     atualizarCarrinho();
 
-    alert(nome + " adicionado ao carrinho!");
+    alert(nome + " foi adicionado ao carrinho!");
 }
 
-
-// =================================
-// ATUALIZAR CARRINHO
-// =================================
+function remover(index) {
+    carrinho.splice(index, 1);
+    atualizarCarrinho();
+}
 
 function atualizarCarrinho() {
+    const lista = document.getElementById("lista-carrinho");
+    const totalElemento = document.getElementById("total");
 
-    let lista = document.getElementById("listaCarrinho");
+    lista.innerHTML = "";
 
-    let quantidade = document.getElementById("quantidade");
-
-    let quantidadeCarrinho = document.getElementById("quantidadeCarrinho");
-
-    let total = document.getElementById("total");
-
-    // Quantidade total de produtos
-    let qtd = carrinho.reduce(
-        (soma, item) => soma + item.quantidade,
-        0
-    );
-
-    // Valor total
-    let valorTotal = carrinho.reduce(
-        (soma, item) => soma + item.preco * item.quantidade,
-        0
-    );
-
-    if (quantidade) {
-        quantidade.textContent = qtd;
-    }
-
-    if (quantidadeCarrinho) {
-        quantidadeCarrinho.textContent = qtd;
-    }
-
-    if (total) {
-        total.textContent = valorTotal.toLocaleString(
-            "pt-BR",
-            {
-                style: "currency",
-                currency: "BRL"
-            }
-        );
-    }
-
-    // Mostrar produtos
-    if (lista) {
-
-        lista.innerHTML = "";
-
-        carrinho.forEach((item, index) => {
-
-            let produto = document.createElement("div");
-
-            produto.className = "item-carrinho";
-
-            let nome = document.createElement("p");
-
-            nome.textContent =
-                item.nome + " x" + item.quantidade;
-
-            let preco = document.createElement("p");
-
-            preco.textContent =
-                (item.preco * item.quantidade).toLocaleString(
-                    "pt-BR",
-                    {
-                        style: "currency",
-                        currency: "BRL"
-                    }
-                );
-
-            let remover = document.createElement("button");
-
-            remover.textContent = "Remover";
-
-            remover.onclick = function() {
-                removerCarrinho(index);
-            };
-
-            produto.appendChild(nome);
-            produto.appendChild(preco);
-            produto.appendChild(remover);
-
-            lista.appendChild(produto);
-
-        });
-    }
-}
-
-
-// =================================
-// REMOVER PRODUTO
-// =================================
-
-function removerCarrinho(index) {
-
-    carrinho[index].quantidade--;
-
-    if (carrinho[index].quantidade <= 0) {
-        carrinho.splice(index, 1);
-    }
-
-    atualizarCarrinho();
-}
-
-
-// =================================
-// PESQUISAR PRODUTOS
-// =================================
-
-function pesquisarProduto() {
-
-    let pesquisa = document
-        .getElementById("pesquisa")
-        .value.toLowerCase();
-
-    let produtos = document.querySelectorAll(".card");
-
-    produtos.forEach(produto => {
-
-        let nome = produto
-            .querySelector("h3")
-            .textContent.toLowerCase();
-
-        let descricao = produto
-            .querySelector("p")
-            .textContent.toLowerCase();
-
-        if (
-            nome.includes(pesquisa) ||
-            descricao.includes(pesquisa)
-        ) {
-            produto.style.display = "";
-        } else {
-            produto.style.display = "none";
-        }
-
-    });
-}
-
-
-// =================================
-// FINALIZAR PEDIDO
-// =================================
-
-function finalizarCompra() {
+    let total = 0;
 
     if (carrinho.length === 0) {
+        lista.innerHTML = "<p>Seu carrinho está vazio.</p>";
+    }
 
+    carrinho.forEach((produto, index) => {
+        total += produto.preco;
+
+        const item = document.createElement("div");
+        item.className = "item-carrinho";
+
+        const nome = document.createElement("span");
+        nome.textContent =
+            produto.nome + " - R$ " +
+            produto.preco.toFixed(2).replace(".", ",");
+
+        const botao = document.createElement("button");
+        botao.textContent = "Remover";
+        botao.onclick = () => remover(index);
+
+        item.appendChild(nome);
+        item.appendChild(botao);
+
+        lista.appendChild(item);
+    });
+
+    totalElemento.textContent =
+        total.toFixed(2).replace(".", ",");
+}
+
+function finalizarCompra() {
+    if (carrinho.length === 0) {
         alert("Seu carrinho está vazio!");
-
         return;
     }
 
-    let mensagem =
-        "Olá! Gostaria de fazer um pedido na VOLLEY PRO:\n\n";
+    let total = 0;
 
-    carrinho.forEach(item => {
+    let mensagem = "Olá! Gostaria de fazer um pedido na DVD Mania:\n\n";
 
+    carrinho.forEach(produto => {
         mensagem +=
-            item.nome +
-            " | Quantidade: " +
-            item.quantidade +
+            produto.nome + " - R$ " +
+            produto.preco.toFixed(2).replace(".", ",") +
             "\n";
 
+        total += produto.preco;
     });
 
-    let total = carrinho.reduce(
-        (soma, item) =>
-            soma + item.preco * item.quantidade,
-        0
-    );
+    mensagem += "\nTotal: R$ " +
+        total.toFixed(2).replace(".", ",");
 
-    mensagem +=
-        "\nTotal: " +
-        total.toLocaleString(
-            "pt-BR",
-            {
-                style: "currency",
-                currency: "BRL"
-            }
-        );
+    mensagem += "\n\nGostaria de finalizar meu pedido!";
 
-    let link =
-        "https://wa.me/" +
-        telefone +
-        "?text=" +
-        encodeURIComponent(mensagem);
+    // Substitua pelo número da loja com código do país e DDD.
+    const telefone = "5511999999999";
 
-    window.open(link, "_blank");
+    const url = "https://wa.me/" + telefone +
+        "?text=" + encodeURIComponent(mensagem);
+
+    window.open(url, "_blank");
 }
-
-
-// =================================
-// INICIALIZAÇÃO
-// =================================
-
-atualizarCarrinho();
-
-console.log("VOLLEY PRO iniciada com sucesso! 🏐");
