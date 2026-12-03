@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciamento de Estoque</title>
+  <link rel="stylesheet" href="style.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Gerenciamento de Estoque</h1>
+        <p class="subtitle">Cadastro, movimentação, alertas de reposição e histórico</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-export" class="btn btn-outline" type="button">Exportar CSV</button>
+        <button id="btn-demo" class="btn btn-outline" type="button">Restaurar Demo</button>
+        <button id="btn-new" class="btn btn-primary" type="button">+ Novo Produto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Indicadores (KPIs) -->
+    <section class="kpis" aria-label="Indicadores do estoque">
+      <div class="kpi">
+        <span class="kpi-label">Produtos Cadastrados</span>
+        <strong id="kpi-products" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Unidades Totais</span>
+        <strong id="kpi-units" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Valor Total em Estoque</span>
+        <strong id="kpi-value" class="kpi-value">R\$ 0,00</strong>
+      </div>
+      <div id="kpi-alert-card" class="kpi kpi--clickable" title="Clique para filtrar itens em alerta">
+        <span class="kpi-label">Baixo / Esgotado</span>
+        <strong id="kpi-alerts" class="kpi-value kpi-value--alert">0</strong>
+      </div>
+    </section>
+
+    <!-- Busca e Filtros -->
+    <section class="panel filters" aria-label="Filtros de produtos">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Buscar por nome ou SKU..."
+        aria-label="Buscar por nome ou SKU"
+      />
+      <select id="category-filter" aria-label="Filtrar por categoria">
+        <option value="all">Todas as categorias</option>
+        <option value="Eletrônicos">Eletrônicos</option>
+        <option value="Periféricos">Periféricos</option>
+        <option value="Escritório">Escritório</option>
+        <option value="Cabos">Cabos</option>
+      </select>
+      <select id="status-filter" aria-label="Filtrar por status">
+        <option value="all">Todos os status</option>
+        <option value="ok">Normal</option>
+        <option value="low">Estoque baixo</option>
+        <option value="out">Esgotado</option>
+      </select>
+      <button id="btn-clear-filters" class="btn btn-ghost" type="button">Limpar</button>
+    </section>
+
+    <!-- Tabela de Estoque -->
+    <section class="panel table-panel" aria-label="Tabela de estoque">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Preço Un.</th>
+              <th>Qtd. Atual</th>
+              <th>Mín.</th>
+              <th>Status</th>
+              <th class="col-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-state" class="empty hidden">Nenhum produto encontrado com os filtros atuais.</p>
+    </section>
+
+    <!-- Histórico de Movimentações -->
+    <section class="panel history-panel" aria-label="Histórico de movimentações">
+      <div class="panel-header">
+        <h2>Histórico de Movimentações</h2>
+        <button id="btn-clear-history" class="btn btn-ghost btn-sm" type="button">Limpar histórico</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </main>
+
+  <!-- Modal: Criar / Editar Produto -->
+  <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-backdrop" data-close="product-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Novo Produto</h2>
+        <button class="close-x" type="button" data-close="product-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="product-form">
+        <input type="hidden" id="prod-id" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="prod-sku">Código SKU *</label>
+            <input id="prod-sku" type="text" required placeholder="Ex: PRD-001" />
+          </div>
+          <div class="field">
+            <label for="prod-category">Categoria *</label>
+            <select id="prod-category" required>
+              <option value="Eletrônicos">Eletrônicos</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Escritório">Escritório</option>
+              <option value="Cabos">Cabos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="prod-name">Nome do Produto *</label>
+          <input id="prod-name" type="text" required placeholder="Ex: Teclado Mecânico" />
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="prod-price">Preço (R\$) *</label>
+            <input id="prod-price" type="number" step="0.01" min="0" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="prod-qty">Quantidade *</label>
+            <input id="prod-qty" type="number" min="0" required placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="prod-min">Estoque Mínimo *</label>
+            <input id="prod-min" type="number" min="0" required value="5" />
+          </div>
+        </div>
+
+        <p id="product-error" class="error hidden"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="product-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Movimentar Estoque -->
+  <div id="move-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+    <div class="modal-backdrop" data-close="move-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="move-modal-title">Registrar Movimentação</h2>
+        <button class="close-x" type="button" data-close="move-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="move-form">
+        <input type="hidden" id="move-id" />
+        <p id="move-info" class="move-info"></p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="move-type">Operação</label>
+            <select id="move-type">
+              <option value="in">Entrada (+)</option>
+              <option value="out">Saída (-)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="move-qty">Quantidade</label>
+            <input id="move-qty" type="number" min="1" value="1" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="move-note">Observação (opcional)</label>
+          <input id="move-note" type="text" placeholder="Ex: Compra NF 120, Venda #45..." />
+        </div>
+
+        <p id="move-error" class="error hidden"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="move-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
