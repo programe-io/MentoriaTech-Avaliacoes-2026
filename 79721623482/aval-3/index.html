@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaClone · Feed Completo</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f3f4f6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbdbdb;
+      --border-light: #efefef;
+      --accent: #0095f6;
+      --accent-hover: #1877f2;
+      --like: #ed4956;
+      --story-ring: linear-gradient(45deg, #f09433, #dc2743, #cc2366, #bc1888);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: inherit;
+    }
+
+    /* Layout principal com navegação lateral */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      padding: 0.5rem 0.75rem 1.25rem;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .nav-btn.active {
+      font-weight: 700;
+      background-color: var(--surface-subtle);
+    }
+
+    .main-area {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    .feed-column {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Barra de busca e filtro */
+    .toolbar {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .toolbar input {
+      flex: 1;
+    }
+
+    /* Stories */
+    .stories-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      margin-bottom: 1.25rem;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-width: 68px;
+    }
+
+    .story-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--story-ring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-ring.seen {
+      background: #cbd5e1;
+    }
+
+    .story-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--surface);
+    }
+
+    .story-name {
+      font-size: 0.75rem;
+      color: var(--text);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Cartão de publicação no feed */
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .post-author img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .author-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .link-btn.following {
+      color: var(--muted);
+    }
+
+    .post-media {
+      width: 100%;
+      aspect-ratio: 4 / 4.2;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .post-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-body {
+      padding: 0.8rem 1rem 1rem;
+    }
+
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      padding-right: 0.5rem;
+    }
+
+    .icon-btn.liked {
+      color: var(--like);
+    }
+
+    .likes-text {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .caption-line {
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .caption-line strong {
+      margin-right: 0.35rem;
+    }
+
+    .view-comments-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Grade Explorar / Perfil */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .explore-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: none;
+      padding: 0;
+      background: #e2e8f0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .explore-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .profile-row {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .profile-row img {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+    }
+
+    .modal-card.single {
+      max-width: 440px;
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+      gap: 0.85rem;
+    }
+
+    .modal-left {
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-left img {
+      width: 100%;
+      height: 100%;
+      max-height: 82vh;
+      object-fit: cover;
+    }
+
+    .modal-right {
+      display: flex;
+      flex-direction: column;
+      max-height: 82vh;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 600;
+    }
+
+    .close-x {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .comments-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border-light);
+      padding: 0.7rem 1rem;
+    }
+
+    .comment-form input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.88rem;
+    }
+
+    .comment-form button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+    }
+
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.9rem;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Story viewer */
+    .story-box {
+      background: #111827;
+      color: #fff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 14px;
+      overflow: hidden;
+      padding-bottom: 1rem;
+    }
+
+    .story-progress {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 0.65rem 0.75rem 0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: #fff;
+    }
+
+    .story-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .story-box img {
+      width: 100%;
+      aspect-ratio: 9 / 12;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-caption {
+      padding: 0.75rem 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 780px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding-bottom: 64px;
+      }
+
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        top: auto;
+        left: 0;
+        right: 0;
+        height: auto;
+        flex-direction: row;
+        justify-content: space-around;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        padding: 0.4rem;
+        z-index: 40;
+      }
+
+      .brand {
+        display: none;
+      }
+
+      .nav-btn {
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 0.55rem 0.4rem;
+      }
+
+      .modal-card {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-left {
+        max-height: 40vh;
+      }
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação do aplicativo">
+      <div class="brand">InstaClone</div>
+      <button class="nav-btn active" data-view="feed" type="button">🏠 Feed</button>
+      <button class="nav-btn" data-view="explore" type="button"> Compass / Explorar</button>
+      <button class="nav-btn" id="open-create-btn" type="button">➕ Criar</button>
+      <button class="nav-btn" data-view="profile" type="button">👤 Perfil</button>
+    </aside>
+
+    <main class="main-area">
+      <!-- VIEW: FEED -->
+      <section id="view-feed" class="feed-column">
+        <div class="stories-bar" id="stories-bar" aria-label="Stories"></div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="feed-search"
+            placeholder="Buscar por legenda ou autor..."
+            aria-label="Buscar no feed"
+          />
+          <select id="feed-category" aria-label="Filtrar por categoria">
+            <option value="todas">Todas categorias</option>
+            <option value="Rotina">Rotina</option>
+            <option value="Viagem">Viagem</option>
+            <option value="Cultura">Cultura</option>
+          </select>
+        </div>
+
+        <div id="feed-list"></div>
+      </section>
+
+      <!-- VIEW: EXPLORAR -->
+      <section id="view-explore" style="display: none;">
+        <h2 style="margin-bottom: 1rem;">Explorar</h2>
+        <div class="explore-grid" id="explore-grid"></div>
+      </section>
+
+      <!-- VIEW: PERFIL -->
+      <section id="view-profile" style="display: none;">
+        <div class="profile-box">
+          <div class="profile-row">
+            <img
+              src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80"
+              alt="Avatar do perfil"
+            />
+            <div>
+              <h2>@voce.diario</h2>
+              <p style="color: var(--muted); font-size: 0.9rem;">
+                Registros visuais, cafés e projetos pessoais.
+              </p>
+              <div class="profile-stats">
+                <div><strong id="profile-posts-count">0</strong> posts</div>
+                <div><strong id="profile-following-count">0</strong> seguindo</div>
+                <div><strong id="profile-saved-count">0</strong> salvos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom: 0.75rem;">Salvos e Minhas Publicações</h3>
+        <div class="explore-grid" id="profile-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: DETALHES E COMENTÁRIOS -->
+  <div class="modal-backdrop" id="post-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-left">
+        <img id="detail-img" src="" alt="" />
+      </div>
+      <div class="modal-right">
+        <div class="modal-top">
+          <span id="detail-author"></span>
+          <button class="close-x" id="close-detail" type="button">×</button>
+        </div>
+        <div class="comments-scroll" id="detail-comments"></div>
+        <div style="padding: 0.65rem 1rem; border-top: 1px solid var(--border-light);">
+          <div style="display: flex; justify-content: space-between;">
+            <div>
+              <button class="icon-btn" id="detail-like" type="button">♡</button>
+              <button class="icon-btn" id="detail-focus" type="button">💬</button>
+            </div>
+            <button class="icon-btn" id="detail-save" type="button">🔖</button>
+          </div>
+          <div class="likes-text" id="detail-likes"></div>
+        </div>
+        <form class="comment-form" id="detail-comment-form">
+          <input type="text" id="detail-comment-input" placeholder="Escreva um comentário..." />
+          <button type="submit">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR PUBLICAÇÃO -->
+  <div class="modal-backdrop" id="create-modal" aria-hidden="true">
+    <form class="modal-card single" id="create-post-form">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Nova publicação</h3>
+        <button class="close-x" id="close-create" type="button">×</button>
+      </div>
+
+      <label class="form-field">
+        URL da imagem (ou deixe em branco para foto padrão)
+        <input
+          type="url"
+          id="new-post-img"
+          placeholder="https://images.unsplash.com/..."
+        />
+      </label>
+
+      <label class="form-field">
+        Categoria
+        <select id="new-post-category">
+          <option value="Rotina">Rotina</option>
+          <option value="Viagem">Viagem</option>
+          <option value="Cultura">Cultura</option>
+        </select>
+      </label>
+
+      <label class="form-field">
+        Legenda
+        <textarea
+          id="new-post-caption"
+          rows="3"
+          required
+          placeholder="Escreva algo sobre este momento..."
+        ></textarea>
+      </label>
+
+      <button class="primary-btn" type="submit">Publicar no feed</button>
+    </form>
+  </div>
+
+  <!-- MODAL: STORY -->
+  <div class="modal-backdrop" id="story-modal" aria-hidden="true">
+    <div class="story-box">
+      <div class="story-progress">
+        <div class="story-progress-fill"></div>
+      </div>
+      <div class="story-head">
+        <span id="story-user"></span>
+        <button class="close-x" id="close-story" type="button" style="color: #fff;">×</button>
+      </div>
+      <img id="story-img" src="" alt="" />
+      <p class="story-caption" id="story-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "instaclone_full_v1";
+
+    const defaultState = {
+      following: ["cafecultura"],
+      stories: [
+        {
+          id: 1,
+          user: "cafecultura",
+          avatar: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80",
+          caption: "Manhã tranquila com espresso duplo.",
+          seen: false
+        },
+        {
+          id: 2,
+          user: "rotas.livres",
+          avatar: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80",
+          caption: "Estrada aberta no fim da tarde.",
+          seen: false
+        },
+        {
+          id: 3,
+          user: "pagina.aberta",
+          avatar: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=700&q=80",
+          caption: "Sublinhando ideias para o próximo texto.",
+          seen: false
+        }
+      ],
+      posts: [
+        {
+          id: 1,
+          author: "cafecultura",
+          location: "Teresina, PI",
+          category: "Rotina",
+          avatar: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+          caption: "Começando o dia com calma antes de abrir as abas de trabalho.",
+          likes: 142,
+          liked: false,
+          saved: false,
+          comments: [{ user: "voce.diario", text: "Nada supera esse ritual matinal." }]
+        },
+        {
+          id: 2,
+          author: "rotas.livres",
+          location: "Serra & Horizonte",
+          category: "Viagem",
+          avatar: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+          caption: "Desligar o celular por duas horas muda o ritmo de qualquer semana.",
+          likes: 328,
+          liked: true,
+          saved: true,
+          comments: []
+        },
+        {
+          id: 3,
+          author: "pagina.aberta",
+          location: "Biblioteca do Bairro",
+          category: "Cultura",
+          avatar: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=180&q=80",
+          image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80",
+          caption: "Leituras curtas à noite ajudam a desacelerar a mente.",
+          likes: 97,
+          liked: false,
+          saved: false,
+          comments: []
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    const state = loadState();
+    let activePostId = null;
+    let searchTerm = "";
+    let selectedCategory = "todas";
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function normalize(str) {
+      return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    // Alternar abas da navegação
+    document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        document.getElementById("view-feed").style.display = view === "feed" ? "block" : "none";
+        document.getElementById("view-explore").style.display = view === "explore" ? "block" : "none";
+        document.getElementById("view-profile").style.display = view === "profile" ? "block" : "none";
+
+        if (view === "explore") renderExplore();
+        if (view === "profile") renderProfile();
+      });
+    });
+
+    // Stories
+    function renderStories() {
+      const bar = document.getElementById("stories-bar");
+      bar.innerHTML = "";
+      state.stories.forEach((story) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "story-item";
+        btn.innerHTML = `
+          <div class="story-ring ${story.seen ? "seen" : ""}">
+            <img src="${story.avatar}" alt="${story.user}" />
+          </div>
+          <span class="story-name">${story.user}</span>
+        `;
+        btn.addEventListener("click", () => {
+          story.seen = true;
+          persist();
+          renderStories();
+          document.getElementById("story-user").textContent = story.user;
+          document.getElementById("story-img").src = story.image;
+          document.getElementById("story-caption").textContent = story.caption;
+          document.getElementById("story-modal").classList.add("open");
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    document.getElementById("close-story").addEventListener("click", () => {
+      document.getElementById("story-modal").classList.remove("open");
+    });
+
+    // Feed
+    function renderFeed() {
+      const list = document.getElementById("feed-list");
+      const q = normalize(searchTerm.trim());
+
+      const filtered = state.posts.filter((post) => {
+        const matchesCat = selectedCategory === "todas" || post.category === selectedCategory;
+        const matchesQuery =
+          !q ||
+          normalize(post.caption).includes(q) ||
+          normalize(post.author).includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:2rem;">Nenhuma publicação encontrada.</p>`;
+        return;
+      }
+
+      filtered.forEach((post) => {
+        const isFollowing = state.following.includes(post.author);
+        const card = document.createElement("article");
+        card.className = "post-card";
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="post-author">
+              <img src="${post.avatar}" alt="${post.author}" />
+              <div>
+                <div class="author-name">${post.author}</div>
+                <div class="author-sub">${post.location} · ${post.category}</div>
+              </div>
+            </div>
+            <button class="link-btn ${isFollowing ? "following" : ""}" data-follow="${post.author}" type="button">
+              ${isFollowing ? "Seguindo" : "Seguir"}
+            </button>
+          </div>
+          <div class="post-media">
+            <img src="${post.image}" alt="${post.caption}" loading="lazy" />
+          </div>
+          <div class="post-body">
+            <div class="post-actions">
+              <div>
+                <button class="icon-btn ${post.liked ? "liked" : ""}" data-like="${post.id}" type="button">
+                  ${post.liked ? "♥" : "♡"}
+                </button>
+                <button class="icon-btn" data-open="${post.id}" type="button">💬</button>
+              </div>
+              <button class="icon-btn" data-save="${post.id}" type="button">
+                ${post.saved ? "📌" : "🔖"}
+              </button>
+            </div>
+            <div class="likes-text">${post.likes} curtidas</div>
+            <div class="caption-line"><strong>${post.author}</strong>${post.caption}</div>
+            <button class="view-comments-btn" data-open="${post.id}" type="button">
+              Ver todos os ${post.comments.length} comentários
+            </button>
+          </div>
+        `;
+
+        card.querySelector(`[data-follow="${post.author}"]`).addEventListener("click", () => {
+          const idx = state.following.indexOf(post.author);
+          if (idx >= 0) state.following.splice(idx, 1);
+          else state.following.push(post.author);
+          persist();
+          renderFeed();
+          renderProfile();
+        });
+
+        card.querySelector(`[data-like="${post.id}"]`).addEventListener("click", () => {
+          post.liked = !post.liked;
+          post.likes += post.liked ? 1 : -1;
+          persist();
+          renderFeed();
+        });
+
+        card.querySelector(`[data-save="${post.id}"]`).addEventListener("click", () => {
+          post.saved = !post.saved;
+          persist();
+          renderFeed();
+          renderProfile();
+        });
+
+        card.querySelectorAll(`[data-open="${post.id}"]`).forEach((el) => {
+          el.addEventListener("click", () => openPostDetail(post.id));
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // Modal de detalhes
+    function openPostDetail(id) {
+      activePostId = id;
+      renderDetailModal();
+      document.getElementById("post-modal").classList.add("open");
+    }
+
+    function renderDetailModal() {
+      const post = state.posts.find((p) => p.id === activePostId);
+      if (!post) return;
+
+      document.getElementById("detail-img").src = post.image;
+      document.getElementById("detail-author").textContent = post.author;
+      document.getElementById("detail-likes").textContent = `${post.likes} curtidas`;
+
+      const likeBtn = document.getElementById("detail-like");
+      likeBtn.textContent = post.liked ? "♥" : "♡";
+      likeBtn.classList.toggle("liked", post.liked);
+      document.getElementById("detail-save").textContent = post.saved ? "📌" : "🔖";
+
+      const commentsEl = document.getElementById("detail-comments");
+      commentsEl.innerHTML = `
+        <div><strong>${post.author}</strong> ${post.caption}</div>
+        ${post.comments.map((c) => `<div><strong>${c.user}</strong> ${c.text}</div>`).join("")}
+      `;
+    }
+
+    document.getElementById("detail-like").addEventListener("click", () => {
+      const post = state.posts.find((p) => p.id === activePostId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      persist();
+      renderDetailModal();
+      renderFeed();
+    });
+
+    document.getElementById("detail-save").addEventListener("click", () => {
+      const post = state.posts.find((p) => p.id === activePostId);
+      if (!post) return;
+      post.saved = !post.saved;
+      persist();
+      renderDetailModal();
+      renderFeed();
+      renderProfile();
+    });
+
+    document.getElementById("detail-focus").addEventListener("click", () => {
+      document.getElementById("detail-comment-input").focus();
+    });
+
+    document.getElementById("detail-comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("detail-comment-input");
+      const text = input.value.trim();
+      const post = state.posts.find((p) => p.id === activePostId);
+      if (!text || !post) return;
+      post.comments.push({ user: "voce.diario", text });
+      input.value = "";
+      persist();
+      renderDetailModal();
+      renderFeed();
+    });
+
+    document.getElementById("close-detail").addEventListener("click", () => {
+      document.getElementById("post-modal").classList.remove("open");
+    });
+
+    // Criar nova publicação
+    document.getElementById("open-create-btn").addEventListener("click", () => {
+      document.getElementById("create-modal").classList.add("open");
+    });
+
+    document.getElementById("close-create").addEventListener("click", () => {
+      document.getElementById("create-modal").classList.remove("open");
+    });
+
+    document.getElementById("create-post-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const customImg = document.getElementById("new-post-img").value.trim();
+      const category = document.getElementById("new-post-category").value;
+      const caption = document.getElementById("new-post-caption").value.trim();
+      if (!caption) return;
+
+      state.posts.unshift({
+        id: Date.now(),
+        author: "voce.diario",
+        location: "Agora mesmo",
+        category,
+        avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=180&q=80",
+        image:
+          customImg ||
+          "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+        caption,
+        likes: 1,
+        liked: true,
+        saved: false,
+        comments: []
+      });
+
+      persist();
+      e.target.reset();
+      document.getElementById("create-modal").classList.remove("open");
+      renderFeed();
+      renderExplore();
+      renderProfile();
+    });
+
+    // Explorar e Perfil
+    function renderExplore() {
+      const grid = document.getElementById("explore-grid");
+      grid.innerHTML = "";
+      state.posts.forEach((post) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "explore-tile";
+        btn.innerHTML = `<img src="${post.image}" alt="${post.caption}" loading="lazy" />`;
+        btn.addEventListener("click", () => openPostDetail(post.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderProfile() {
+      const myOrSaved = state.posts.filter((p) => p.saved || p.author === "voce.diario");
+      document.getElementById("profile-posts-count").textContent = state.posts.filter(
+        (p) => p.author === "voce.diario"
+      ).length;
+      document.getElementById("profile-following-count").textContent = state.following.length;
+      document.getElementById("profile-saved-count").textContent = state.posts.filter(
+        (p) => p.saved
+      ).length;
+
+      const grid = document.getElementById("profile-grid");
+      grid.innerHTML = "";
+      myOrSaved.forEach((post) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "explore-tile";
+        btn.innerHTML = `<img src="${post.image}" alt="${post.caption}" loading="lazy" />`;
+        btn.addEventListener("click", () => openPostDetail(post.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("feed-search").addEventListener("input", (e) => {
+      searchTerm = e.target.value;
+      renderFeed();
+    });
+
+    document.getElementById("feed-category").addEventListener("change", (e) => {
+      selectedCategory = e.target.value;
+      renderFeed();
+    });
+
+    renderStories();
+    renderFeed();
+    renderExplore();
+    renderProfile();
+  </script>
+<script src="script.js"></script></body>
+</html>
