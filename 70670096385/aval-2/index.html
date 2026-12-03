@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadro de Tarefas - Operacional</title>
+    <link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="dot"></span>
+                <h1>Quadro de Tarefas</h1>
+            </div>
+            <div class="counters">
+                <span>Total: <strong id="count-total">0</strong></span>
+                <span class="sep">|</span>
+                <span>Concluídas: <strong id="count-done">0</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrapper">
+        
+        <!-- Barra Horizontal de Nova Tarefa -->
+        <section class="add-bar">
+            <form id="task-form" onsubmit="criarTarefa(event)">
+                <input type="text" id="titulo" placeholder="Descreva a nova atividade..." required>
+                <input type="text" id="responsavel" placeholder="Responsável" required>
+                <select id="prioridade">
+                    <option value="Alta">Prioridade Alta</option>
+                    <option value="Média" selected>Prioridade Média</option>
+                    <option value="Baixa">Prioridade Baixa</option>
+                </select>
+                <input type="date" id="prazo" required>
+                <button type="submit">+ Adicionar</button>
+            </form>
+        </section>
+
+        <!-- Quadro Kanban 3 Colunas -->
+        <section class="board">
+            
+            <!-- Coluna 1 -->
+            <div class="column">
+                <div class="col-header col-todo">
+                    <h2>A Fazer</h2>
+                    <span class="badge" id="badge-todo">0</span>
+                </div>
+                <div class="col-body" id="col-todo"></div>
+            </div>
+
+            <!-- Coluna 2 -->
+            <div class="column">
+                <div class="col-header col-doing">
+                    <h2>Em Andamento</h2>
+                    <span class="badge" id="badge-doing">0</span>
+                </div>
+                <div class="col-body" id="col-doing"></div>
+            </div>
+
+            <!-- Coluna 3 -->
+            <div class="column">
+                <div class="col-header col-done">
+                    <h2>Concluído</h2>
+                    <span class="badge" id="badge-done">0</span>
+                </div>
+                <div class="col-body" id="col-done"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.getElementById('prazo').valueAsDate = new Date();
+
+        let tarefas = [
+            { id: 1, titulo: "Conferir notas fiscais de entrada", responsavel: "Mariana", prioridade: "Alta", prazo: "2026-12-04", etapa: "doing" },
+            { id: 2, titulo: "Organizar prateleiras do setor B", responsavel: "Lucas", prioridade: "Média", prazo: "2026-12-05", etapa: "todo" },
+            { id: 3, titulo: "Enviar relatório de vendas da semana", responsavel: "Ana Paula", prioridade: "Baixa", prazo: "2026-12-03", etapa: "done" },
+            { id: 4, titulo: "Cotar reposição de periféricos", responsavel: "Carlos", prioridade: "Alta", prazo: "2026-12-06", etapa: "todo" }
+        ];
+
+        function desenharQuadro() {
+            const colTodo = document.getElementById('col-todo');
+            const colDoing = document.getElementById('col-doing');
+            const colDone = document.getElementById('col-done');
+
+            colTodo.innerHTML = '';
+            colDoing.innerHTML = '';
+            colDone.innerHTML = '';
+
+            let nTodo = 0, nDoing = 0, nDone = 0;
+
+            tarefas.forEach(t => {
+                const dataBr = t.prazo.split('-').reverse().join('/');
+                const prioClasse = t.prioridade === 'Alta' ? 'p-alta' : (t.prioridade === 'Baixa' ? 'p-baixa' : 'p-media');
+
+                const card = document.createElement('div');
+                card.className = 'task-card';
+
+                // Botões de navegação entre colunas
+                let btnVoltar = t.etapa !== 'todo' 
+                    ? `<button type="button" class="btn-move" onclick="moverTarefa(${t.id}, -1)" title="Voltar etapa">← Voltar</button>` 
+                    : '';
+                let btnAvancar = t.etapa !== 'done' 
+                    ? `<button type="button" class="btn-move btn-next" onclick="moverTarefa(${t.id}, 1)" title="Avançar etapa">Avançar →</button>` 
+                    : '';
+
+                card.innerHTML = `
+                    <div class="card-top">
+                        <span class="prio ${prioClasse}">${t.prioridade}</span>
+                        <button type="button" class="btn-close" onclick="apagarTarefa(${t.id})" title="Excluir">×</button>
+                    </div>
+                    <p class="card-title">${t.titulo}</p>
+                    <div class="card-info">
+                        <span>Resp.: <strong>${t.responsavel}</strong></span>
+                        <span>${dataBr}</span>
+                    </div>
+                    <div class="card-actions">
+                        ${btnVoltar}
+                        ${btnAvancar}
+                    </div>
+                `;
+
+                if (t.etapa === 'todo') {
+                    colTodo.appendChild(card);
+                    nTodo++;
+                } else if (t.etapa === 'doing') {
+                    colDoing.appendChild(card);
+                    nDoing++;
+                } else {
+                    colDone.appendChild(card);
+                    nDone++;
+                }
+            });
+
+            document.getElementById('badge-todo').innerText = nTodo;
+            document.getElementById('badge-doing').innerText = nDoing;
+            document.getElementById('badge-done').innerText = nDone;
+            document.getElementById('count-total').innerText = tarefas.length;
+            document.getElementById('count-done').innerText = nDone;
+        }
+
+        function criarTarefa(e) {
+            e.preventDefault();
+            tarefas.unshift({
+                id: Date.now(),
+                titulo: document.getElementById('titulo').value,
+                responsavel: document.getElementById('responsavel').value,
+                prioridade: document.getElementById('prioridade').value,
+                prazo: document.getElementById('prazo').value,
+                etapa: 'todo'
+            });
+            document.getElementById('task-form').reset();
+            document.getElementById('prazo').valueAsDate = new Date();
+            desenharQuadro();
+        }
+
+        function moverTarefa(id, direcao) {
+            const etapas = ['todo', 'doing', 'done'];
+            const item = tarefas.find(t => t.id === id);
+            if (!item) return;
+
+            const indexAtual = etapas.indexOf(item.etapa);
+            const novoIndex = indexAtual + direcao;
+            if (novoIndex >= 0 && novoIndex < etapas.length) {
+                item.etapa = etapas[novoIndex];
+                desenharQuadro();
+            }
+        }
+
+        function apagarTarefa(id) {
+            tarefas = tarefas.filter(t => t.id !== id);
+            desenharQuadro();
+        }
+
+        desenharQuadro();
+    </script>
+</body>
+</html>
