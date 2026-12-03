@@ -1,108 +1,111 @@
-const pista = document.getElementById('pista');
-const jogador = document.getElementById('carro-jogador');
-const placarEl = document.getElementById('placar');
-const telaFim = document.getElementById('tela-fim');
-const pontuacaoFinalEl = document.getElementById('pontuacao-final');
+function showMessage(message) {
+  const notice = document.getElementById("notice");
+  notice.textContent = message;
+  notice.style.display = "block";
 
-let posicaoJogador = 130;
-let pontos = 0;
-let velocidade = 5;
-let jogoAtivo = true;
-let intervaloObstaculos;
-let animacaoFrame;
+  setTimeout(() => {
+    notice.style.display = "none";
+  }, 2500);
+}
 
-// Controles do teclado (Setas Esquerda e Direita)
-document.addEventListener('keydown', (evento) => {
-  if (!jogoAtivo) return;
+function likePost(button) {
+  const post = button.closest(".post");
+  const likes = post.querySelector(".likes");
 
-  if (evento.key === 'ArrowLeft' && posicaoJogador > 10) {
-    posicaoJogador -= 30;
-  } else if (evento.key === 'ArrowRight' && posicaoJogador < 240) {
-    posicaoJogador += 30;
+  if (button.textContent === "♡") {
+    button.textContent = "♥";
+    button.style.color = "red";
+    let count = parseInt(likes.textContent);
+    likes.textContent = (count + 1) + " curtidas";
+  } else {
+    button.textContent = "♡";
+    button.style.color = "white";
+    let count = parseInt(likes.textContent);
+    likes.textContent = (count - 1) + " curtidas";
   }
-  jogador.style.left = posicaoJogador + 'px';
-});
-
-// Cria os carros vermelhos (obstáculos)
-function criarObstaculo() {
-  if (!jogoAtivo) return;
-
-  const obstaculo = document.createElement('div');
-  obstaculo.classList.add('obstaculo');
-  
-  // Escolhe uma posição horizontal aleatória na pista
-  const posX = Math.floor(Math.random() * 240) + 10;
-  obstaculo.style.left = posX + 'px';
-  
-  pista.appendChild(obstaculo);
 }
 
-// Atualiza a movimentação e verifica batidas
-function atualizarJogo() {
-  if (!jogoAtivo) return;
+function follow() {
+  const button = document.querySelectorAll(".action")[1];
+  const followers = document.getElementById("followers");
+  let count = parseInt(followers.textContent);
 
-  const obstaculos = document.querySelectorAll('.obstaculo');
-  const rectJogador = jogador.getBoundingClientRect();
-
-  obstaculos.forEach((obs) => {
-    let topAtual = parseInt(window.getComputedStyle(obs).getPropertyValue('top'));
-    obs.style.top = (topAtual + velocidade) + 'px';
-
-    // Verifica colisão entre o jogador e o obstáculo
-    const rectObs = obs.getBoundingClientRect();
-    if (
-      rectJogador.left < rectObs.right &&
-      rectJogador.right > rectObs.left &&
-      rectJogador.top < rectObs.bottom &&
-      rectJogador.bottom > rectObs.top
-    ) {
-      encerrarJogo();
-    }
-
-    // Remove o obstáculo que saiu da tela e soma pontos
-    if (topAtual > 500) {
-      obs.remove();
-      pontos += 10;
-      placarEl.innerText = 'Pontos: ' + pontos;
-      
-      // Aumenta a dificuldade aos poucos
-      if (pontos % 50 === 0) {
-        velocidade += 1;
-      }
-    }
-  });
-
-  animacaoFrame = requestAnimationFrame(atualizarJogo);
+  if (button.textContent === "Seguir") {
+    followers.textContent = count + 1;
+    button.textContent = "Seguindo";
+    showMessage("Você começou a seguir Wallace!");
+  } else {
+    followers.textContent = count - 1;
+    button.textContent = "Seguir";
+    showMessage("Você deixou de seguir Wallace.");
+  }
 }
 
-function encerrarJogo() {
-  jogoAtivo = false;
-  clearInterval(intervaloObstaculos);
-  cancelAnimationFrame(animacaoFrame);
-  pontuacaoFinalEl.innerText = 'Pontos: ' + pontos;
-  telaFim.classList.remove('escondido');
+function editProfile() {
+  const name = prompt("Digite seu nome:", "Wallace Mendes");
+  if (name) {
+    document.getElementById("username").textContent = name;
+    showMessage("Perfil atualizado!");
+  }
 }
 
-function reiniciarJogo() {
-  // Limpa os obstáculos antigos
-  document.querySelectorAll('.obstaculo').forEach(obs => obs.remove());
-  
-  // Reseta as variáveis
-  posicaoJogador = 130;
-  jogador.style.left = posicaoJogador + 'px';
-  pontos = 0;
-  velocidade = 5;
-  placarEl.innerText = 'Pontos: 0';
-  jogoAtivo = true;
-  
-  telaFim.classList.add('escondido');
-  iniciarJogo();
+function commentPost() {
+  const comment = prompt("Digite seu comentário:");
+  if (comment) {
+    showMessage("Comentário adicionado: " + comment);
+  }
 }
 
-function iniciarJogo() {
-  intervaloObstaculos = setInterval(criarObstaculo, 1200);
-  atualizarJogo();
+function savePost(button) {
+  button.textContent = "▣";
+  showMessage("Publicação salva!");
 }
 
-// Começa o jogo automaticamente
-iniciarJogo();
+function createPost() {
+  const caption = prompt("Digite a legenda da publicação:");
+
+  if (!caption) return;
+
+  const feed = document.getElementById("feed");
+
+  const post = document.createElement("article");
+  post.className = "post";
+
+  post.innerHTML = `
+    <div class="post-header">
+      <b>W Wallace</b>
+      <span>•••</span>
+    </div>
+    <div class="post-image image-two">📸</div>
+    <div class="post-actions">
+      <button onclick="likePost(this)">♡</button>
+      <button onclick="commentPost()">♧</button>
+      <button onclick="showMessage('Compartilhar publicação')">➤</button>
+    </div>
+    <p><b class="likes">0 curtidas</b></p>
+    <p><b>wallace_</b> ${caption.replace(/[&<>"]/g, "")}</p>
+    <small>Agora</small>
+  `;
+
+  feed.prepend(post);
+
+  const count = document.getElementById("postsCount");
+  count.textContent = parseInt(count.textContent) + 1;
+
+  showMessage("Publicação criada!");
+}
+
+function showTab(tab) {
+  const feed = document.getElementById("feed");
+
+  if (tab === "posts") {
+    feed.style.display = "grid";
+    showMessage("Publicações de Wallace");
+  } else if (tab === "reels") {
+    feed.style.display = "none";
+    showMessage("Área de Reels");
+  } else {
+    feed.style.display = "none";
+    showMessage("Área de publicações salvas");
+  }
+}
