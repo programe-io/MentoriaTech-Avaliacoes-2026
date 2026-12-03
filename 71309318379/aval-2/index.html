@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #8b5cf6;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        input {
+            width: 45%;
+        }
+
+        button {
+            background: #7c3aed;
+            color: white;
+            cursor: pointer;
+        }
+
+        li {
+            background: #374151;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .concluida {
+            color: #4ade80;
+        }
+
+        .excluir {
+            background: #dc2626;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+    <h1>Gerenciador de Tarefas</h1>
+
+    <input id="descricao" placeholder="Descrição da tarefa">
+
+    <select id="prioridade">
+        <option value="1">Baixa</option>
+        <option value="2">Média</option>
+        <option value="3">Alta</option>
+    </select>
+
+    <button onclick="cadastrarTarefa()">Cadastrar</button>
+
+    <h2>Minhas tarefas</h2>
+    <ul id="lista"></ul>
+
+    <p id="resumo"></p>
+</div>
+
+<script>
+let tarefas = [];
+
+function validarTarefa(descricao, prioridade) {
+    if (descricao.length < 5) {
+        throw new Error("Descrição deve ter no mínimo cinco caracteres");
+    }
+
+    if (prioridade < 1) {
+        throw new Error("Prioridade inválida");
+    }
+}
+
+function cadastrarTarefa() {
+    let descricao = document.getElementById("descricao").value;
+    let prioridade = Number(document.getElementById("prioridade").value);
+
+    try {
+        validarTarefa(descricao, prioridade);
+
+        let novaTarefa = {
+            codigo: tarefas.length + 1,
+            descricao: descricao,
+            prioridade: prioridade,
+            status: "Pendente"
+        };
+
+        tarefas.push(novaTarefa);
+        document.getElementById("descricao").value = "";
+
+        listarTarefas();
+    } catch (erro) {
+        alert(erro.message);
+    }
+}
+
+function listarTarefas() {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    tarefas.forEach(tarefa => {
+        let item = document.createElement("li");
+
+        item.innerHTML = `
+            ${tarefa.descricao} |
+            Prioridade: ${tarefa.prioridade} |
+            <span class="${tarefa.status === 'Concluída' ? 'concluida' : ''}">
+                ${tarefa.status}
+            </span>
+            <button onclick="atualizarStatus(${tarefa.codigo})">Concluir</button>
+            <button class="excluir" onclick="excluirTarefa(${tarefa.codigo})">Excluir</button>
+        `;
+
+        lista.appendChild(item);
+    });
+
+    let concluidas = tarefas.filter(t => t.status === "Concluída").length;
+
+    document.getElementById("resumo").innerText =
+        `Total: ${tarefas.length} | Concluídas: ${concluidas}`;
+}
+
+function atualizarStatus(codigo) {
+    let tarefa = tarefas.find(t => t.codigo === codigo);
+
+    if (tarefa) {
+        tarefa.status = "Concluída";
+    }
+
+    listarTarefas();
+}
+
+function excluirTarefa(codigo) {
+    tarefas = tarefas.filter(t => t.codigo !== codigo);
+    listarTarefas();
+}
+</script>
+
+<script src="script.js"></script></body>
+</html>
