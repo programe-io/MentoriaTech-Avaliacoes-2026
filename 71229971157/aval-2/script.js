@@ -1,132 +1,165 @@
 
-let tarefas = [];
-let proximoId = 1;
+const taskInput = document.getElementById("taskInput");
+const addButton = document.getElementById("addButton");
+const taskList = document.getElementById("taskList");
 
-// Cadastrar tarefa
-function cadastrarTarefa() {
-    const nome = document.getElementById("nomeTarefa").value;
-    const prioridade = document.getElementById("prioridade").value;
+const totalTasks = document.getElementById("totalTasks");
+const completedTasks = document.getElementById("completedTasks");
+const emptyMessage = document.getElementById("emptyMessage");
 
-    if (nome.trim() === "") {
-        alert("Digite o nome da tarefa!");
+const filters = document.querySelectorAll(".filter");
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+// Salvar tarefas no navegador
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// Adicionar tarefa
+function addTask() {
+    const text = taskInput.value.trim();
+
+    if (text === "") {
+        alert("Digite uma tarefa!");
         return;
     }
 
-    const tarefa = {
-        id: proximoId++,
-        nome: nome,
-        prioridade: prioridade,
-        concluida: false
+    const task = {
+        id: Date.now(),
+        text: text,
+        completed: false
     };
 
-    tarefas.push(tarefa);
+    tasks.push(task);
 
-    document.getElementById("nomeTarefa").value = "";
+    taskInput.value = "";
 
-    listarTarefas();
-}
-
-// Listar tarefas
-function listarTarefas() {
-    const lista = document.getElementById("listaTarefas");
-
-    lista.innerHTML = "";
-
-    tarefas.forEach(tarefa => {
-        const item = document.createElement("li");
-
-        if (tarefa.concluida) {
-            item.classList.add("concluida");
-        }
-
-        const nome = document.createElement("span");
-        nome.textContent = tarefa.nome +
-            " | Prioridade: " + tarefa.prioridade;
-
-        item.appendChild(nome);
-
-        const acoes = document.createElement("div");
-        acoes.classList.add("acoes");
-
-        // Botão concluir
-        const concluir = document.createElement("button");
-        concluir.textContent = tarefa.concluida
-            ? "Concluída"
-            : "Concluir";
-
-        concluir.disabled = tarefa.concluida;
-
-        concluir.onclick = function() {
-            concluirTarefa(tarefa.id);
-        };
-
-        // Botão alterar prioridade
-        const alterar = document.createElement("button");
-        alterar.textContent = "Alterar prioridade";
-
-        alterar.onclick = function() {
-            alterarPrioridade(tarefa.id);
-        };
-
-        // Botão excluir
-        const excluir = document.createElement("button");
-        excluir.textContent = "Excluir";
-        excluir.classList.add("excluir");
-
-        excluir.onclick = function() {
-            excluirTarefa(tarefa.id);
-        };
-
-        acoes.appendChild(concluir);
-        acoes.appendChild(alterar);
-        acoes.appendChild(excluir);
-
-        item.appendChild(acoes);
-        lista.appendChild(item);
-    });
-}
-
-// Concluir tarefa
-function concluirTarefa(id) {
-    const tarefa = tarefas.find(t => t.id === id);
-
-    if (tarefa) {
-        tarefa.concluida = true;
-        listarTarefas();
-    }
-}
-
-// Alterar prioridade
-function alterarPrioridade(id) {
-    const tarefa = tarefas.find(t => t.id === id);
-
-    if (tarefa) {
-        let novaPrioridade = prompt(
-            "Digite a nova prioridade: Alta, Média ou Baixa"
-        );
-
-        if (novaPrioridade === null) return;
-
-        novaPrioridade = novaPrioridade.trim().toLowerCase();
-
-        const prioridades = {
-            "alta": "Alta",
-            "média": "Média",
-            "media": "Média",
-            "baixa": "Baixa"
-        };
-
-        if (prioridades[novaPrioridade]) {
-            tarefa.prioridade = prioridades[novaPrioridade];
-            listarTarefas();
-        } else {
-            alert("Prioridade inválida!");
-        }
-    }
+    saveTasks();
+    renderTasks();
 }
 
 // Excluir tarefa
-function excluirTarefa(id) {
-    tarefas = tarefas.filter(t => t.id !== id);
-    listarTarefas();
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    renderTasks();
 }
+
+// Marcar como concluída
+function toggleTask(id) {
+    tasks = tasks.map(task => {
+        if (task.id === id) {
+            return {
+                ...task,
+                completed: !task.completed
+            };
+        }
+
+        return task;
+    });
+
+    saveTasks();
+    renderTasks();
+}
+
+// Atualizar informações
+function updateInfo() {
+    const completed = tasks.filter(
+        task => task.completed
+    ).length;
+
+    totalTasks.textContent = `Total: ${tasks.length}`;
+
+    completedTasks.textContent =
+        `Concluídas: ${completed}`;
+}
+
+// Mostrar tarefas
+function renderTasks() {
+    taskList.innerHTML = "";
+
+    const filteredTasks = tasks.filter(task => {
+        if (currentFilter === "pending") {
+            return !task.completed;
+        }
+
+        if (currentFilter === "completed") {
+            return task.completed;
+        }
+
+        return true;
+    });
+
+    emptyMessage.style.display =
+        filteredTasks.length === 0 ? "block" : "none";
+
+    filteredTasks.forEach(task => {
+        const li = document.createElement("li");
+
+        li.className = task.completed
+            ? "task completed"
+            : "task";
+
+        const content = document.createElement("div");
+        content.className = "task-content";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", () => {
+            toggleTask(task.id);
+        });
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        content.appendChild(checkbox);
+        content.appendChild(span);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Excluir";
+
+        deleteButton.addEventListener("click", () => {
+            deleteTask(task.id);
+        });
+
+        li.appendChild(content);
+        li.appendChild(deleteButton);
+
+        taskList.appendChild(li);
+    });
+
+    updateInfo();
+}
+
+// Filtros
+filters.forEach(button => {
+    button.addEventListener("click", () => {
+        filters.forEach(filter => {
+            filter.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        currentFilter = button.dataset.filter;
+
+        renderTasks();
+    });
+});
+
+// Eventos
+addButton.addEventListener("click", addTask);
+
+taskInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// Inicializar
+renderTasks();
