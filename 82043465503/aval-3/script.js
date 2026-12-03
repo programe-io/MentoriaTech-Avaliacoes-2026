@@ -1,65 +1,85 @@
 
-// PONTUAÇÃO
-let jogador = 0;
-let computador = 0;
+function publicarPost() {
+    const texto = document.getElementById("textoPost").value.trim();
+    const imagem = document.getElementById("imagemPost").value.trim();
 
-// OPÇÕES DO JOGO
-const opcoes = ["pedra", "papel", "tesoura"];
-
-// FUNÇÃO PRINCIPAL
-function jogar(escolhaJogador) {
-
-    const escolhaComputador =
-        opcoes[Math.floor(Math.random() * opcoes.length)];
-
-    let resultado = "";
-
-    // VERIFICAR VENCEDOR
-    if (escolhaJogador === escolhaComputador) {
-
-        resultado = "🤝 Empate!";
-
-    } else if (
-        (escolhaJogador === "pedra" && escolhaComputador === "tesoura") ||
-        (escolhaJogador === "papel" && escolhaComputador === "pedra") ||
-        (escolhaJogador === "tesoura" && escolhaComputador === "papel")
-    ) {
-
-        resultado = "🎉 Você venceu!";
-        jogador++;
-
-    } else {
-
-        resultado = "💻 O computador venceu!";
-        computador++;
-
+    if (texto === "") {
+        alert("Escreva alguma coisa antes de publicar!");
+        return;
     }
 
-    // MOSTRAR RESULTADO
-    document.getElementById("resultado").innerText = resultado;
+    const post = document.createElement("div");
+    post.className = "post";
 
-    document.getElementById("jogadas").innerText =
-        "Você: " + escolhaJogador +
-        " | Computador: " + escolhaComputador;
+    post.innerHTML = `
+        <div class="usuario">
+            <div class="avatar">M</div>
+            Maria Eduarda
+        </div>
 
-    // ATUALIZAR PLACAR
-    document.getElementById("pontosJogador").innerText = jogador;
+        <p></p>
 
-    document.getElementById("pontosComputador").innerText = computador;
+        ${imagem ? '<img class="fotoPost" alt="Imagem da publicação">' : ''}
+
+        <div class="acoes">
+            <button onclick="curtir(this)">❤️ Curtir</button>
+            <span>0 curtidas</span>
+        </div>
+
+        <div class="comentarios">
+            <input type="text" placeholder="Escreva um comentário...">
+            <button onclick="comentar(this)">Enviar</button>
+            <div class="listaComentarios"></div>
+        </div>
+    `;
+
+    post.querySelector("p").textContent = texto;
+
+    if (imagem) {
+        const foto = post.querySelector(".fotoPost");
+        foto.src = imagem;
+        foto.onerror = () => foto.remove();
+    }
+
+    document.getElementById("feed").prepend(post);
+
+    document.getElementById("textoPost").value = "";
+    document.getElementById("imagemPost").value = "";
 }
 
-// REINICIAR PARTIDA
-function reiniciar() {
+function curtir(botao) {
+    const contador = botao.nextElementSibling;
+    let curtidas = Number(contador.textContent.split(" ")[0]);
 
-    jogador = 0;
-    computador = 0;
+    if (botao.dataset.curtido === "sim") {
+        curtidas--;
+        botao.dataset.curtido = "nao";
+        botao.textContent = "❤️ Curtir";
+    } else {
+        curtidas++;
+        botao.dataset.curtido = "sim";
+        botao.textContent = "💜 Curtido";
+    }
 
-    document.getElementById("pontosJogador").innerText = 0;
+    contador.textContent = curtidas + " curtidas";
+}
 
-    document.getElementById("pontosComputador").innerText = 0;
+function comentar(botao) {
+    const area = botao.parentElement;
+    const input = area.querySelector("input");
+    const lista = area.querySelector(".listaComentarios");
 
-    document.getElementById("resultado").innerText =
-        "Faça sua escolha!";
+    const texto = input.value.trim();
 
-    document.getElementById("jogadas").innerText = "";
+    if (texto === "") {
+        alert("Digite um comentário!");
+        return;
+    }
+
+    const comentario = document.createElement("div");
+    comentario.className = "comentario";
+    comentario.textContent = "💬 Você: " + texto;
+
+    lista.appendChild(comentario);
+    input.value = "";
 }
