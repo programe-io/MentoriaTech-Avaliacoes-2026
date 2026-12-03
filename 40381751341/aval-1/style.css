@@ -1,66 +1,276 @@
-// Lista (Array) de Produtos
-let produtos = [];
 
-function validarProduto(descricao, quantidade, valor){
-    if(descricao.length < 5){
-        throw new Error("Descricao deve ter no mínimo cinco caracteres");
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5f9;
+    color: #333;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* MENU LATERAL */
+
+.sidebar {
+    width: 250px;
+    background: #17243b;
+    color: white;
+    padding: 25px 15px;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #50b5f9;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 15px;
+    margin-bottom: 8px;
+    color: #dce4f0;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #304566;
+    color: white;
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #777;
+}
+
+/* BOTÕES */
+
+.btn-primary {
+    background: #2878d0;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background: #175ba7;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #0000000d;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 27px;
+    color: #2878d0;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: #999;
+    font-size: 13px;
+}
+
+/* FORMULÁRIO */
+
+.form-section,
+.table-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #0000000d;
+}
+
+.form-section h2,
+.table-section h2 {
+    margin-bottom: 25px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.field input,
+.field select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #2878d0;
+}
+
+/* PESQUISA */
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+/* TABELA */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+thead {
+    background: #edf3fa;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+th {
+    color: #44546a;
+}
+
+tbody tr:hover {
+    background: #f8faff;
+}
+
+/* STATUS */
+
+.status {
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.ok {
+    color: #16834a;
+    background: #e1f7eb;
+}
+
+.low {
+    color: #d97706;
+    background: #fff0d5;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
     }
-    if(quantidade < 1){
-        throw new Error("Quantidade deve ser maior que zero");
-    }
-    if(valor < 0){
-        throw new Error("Valor deve maior igual a zero");
+
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-function cadastrarProduto(descricao, quantidade, valor){
-    validarProduto(descricao, quantidade, valor);
-    let novoProduto = {
-        "codigo": produtos.length + 1,
-        "descricao": descricao,
-        "quantidade": quantidade,
-        "valor": valor
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
     }
-    produtos.push(novoProduto);
-}
 
-function listarProdutos(){
-    console.log(produtos);
-}
+    .sidebar {
+        width: 100%;
+    }
 
-function atualizarValor(codigoProduto, novoValor){
-    if(novoValor < 0){
-        throw new Error("Valor deve maior igual a zero");
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
     }
-    const produto = produtos.find(prod => prod.codigo === codigoProduto);
-    if(produto){
-        produto.valor = novoValor;
-    }
-    else{
-        throw new Error("Produto não encontrado");
-    }
-}
 
-function atualizarQuantidade(codigoProduto, novaQuantidade){
-    if(novaQuantidade < 1){
-        throw new Error("Quantidade deve ser maior que zero");
+    .main {
+        padding: 18px;
     }
-    const produto = produtos.find(prod => prod.codigo === codigoProduto);
-    if(produto){
-        produto.quantidade += novaQuantidade;
+
+    header {
+        align-items: flex-start;
+        flex-direction: column;
     }
-    else{
-        throw new Error("Produto não encontrado");
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 }
-
-// -------------------------
-listarProdutos();
-cadastrarProduto("Cadeira Gamer", 12, 699.00);
-cadastrarProduto("Mouse Logi", 38, 99.00);
-listarProdutos();
-atualizarValor(2, 97.00);
-listarProdutos();
-
-atualizarQuantidade(1, 3);
-listarProdutos();
