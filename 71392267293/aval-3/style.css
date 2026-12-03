@@ -1,0 +1,324 @@
+
+/* ==========================================
+   CALCULADORA DE IMC - ESTILO PERSONALIZADO
+   ========================================== */
+
+:root {
+    --cor-fundo: #edf4f8;
+    --cor-card: #ffffff;
+    --cor-texto: #203447;
+    --cor-secundaria: #718596;
+    --cor-borda: #d4e1e9;
+
+    --cor-principal: #176b87;
+    --cor-principal-hover: #10536b;
+    --cor-erro: #d9485f;
+
+    --arredondamento: 15px;
+    --sombra-card: 0 5px 18px rgba(25, 70, 95, 0.09);
+
+    /* Cores dos resultados */
+    --imc-baixo: #347fc4;
+    --imc-normal: #21865e;
+    --imc-sobrepeso: #bd821e;
+    --imc-obesidade: #d9485f;
+}
+
+/* Modo escuro */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --cor-fundo: #101c29;
+        --cor-card: #1d2c3b;
+        --cor-texto: #eaf2f8;
+        --cor-secundaria: #a0b2c2;
+        --cor-borda: #34495c;
+
+        --cor-principal: #38a6b8;
+        --cor-principal-hover: #258b9e;
+        --cor-erro: #ff7185;
+
+        --sombra-card: 0 5px 18px rgba(0, 0, 0, 0.3);
+
+        --imc-baixo: #72b9f5;
+        --imc-normal: #51c995;
+        --imc-sobrepeso: #edbd5d;
+        --imc-obesidade: #ff788b;
+    }
+}
+
+/* Configuração geral */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Página */
+body {
+    margin: 0;
+    padding: 45px 16px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: "Segoe UI", Tahoma, Geneva, sans-serif;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+}
+
+/* Área principal */
+main {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+/* Títulos */
+h1 {
+    margin: 0 0 28px;
+    font-family: Georgia, serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--cor-principal);
+}
+
+h2 {
+    margin: 0 0 20px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* Cartões */
+.card {
+    margin-bottom: 26px;
+    padding: 27px;
+    background: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento);
+    box-shadow: var(--sombra-card);
+}
+
+/* Formulário */
+form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 17px;
+    align-items: end;
+}
+
+/* Campos */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+label {
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cor-texto);
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+input::placeholder {
+    color: var(--cor-secundaria);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-principal) 20%, transparent);
+}
+
+input.invalido {
+    border-color: var(--cor-erro);
+}
+
+/* Botões */
+.botoes {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 11px;
+}
+
+button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 9px;
+    background: var(--cor-principal);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+button:hover {
+    background: var(--cor-principal-hover);
+    transform: translateY(-2px);
+}
+
+button:focus-visible {
+    outline: 3px solid var(--cor-principal);
+    outline-offset: 3px;
+}
+
+button.secundario {
+    background: transparent;
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+}
+
+button.secundario:hover {
+    background: var(--cor-fundo);
+}
+
+/* Mensagens de erro */
+#mensagem-erro,
+#erro {
+    margin-top: 15px;
+    color: var(--cor-erro);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Tabela */
+.tabela-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 14px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+th {
+    color: var(--cor-principal);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+td {
+    font-size: 14px;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pessoa em edição */
+tr.em-edicao {
+    background: color-mix(in srgb, var(--cor-principal) 12%, transparent);
+}
+
+td.vazio {
+    padding: 30px;
+    text-align: center;
+    color: var(--cor-secundaria);
+}
+
+/* Classificações */
+.selo {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.selo.abaixo {
+    color: var(--imc-baixo);
+    background: color-mix(in srgb, var(--imc-baixo) 15%, transparent);
+}
+
+.selo.normal {
+    color: var(--imc-normal);
+    background: color-mix(in srgb, var(--imc-normal) 15%, transparent);
+}
+
+.selo.sobrepeso {
+    color: var(--imc-sobrepeso);
+    background: color-mix(in srgb, var(--imc-sobrepeso) 15%, transparent);
+}
+
+.selo.obesidade {
+    color: var(--imc-obesidade);
+    background: color-mix(in srgb, var(--imc-obesidade) 15%, transparent);
+}
+
+/* Botões da tabela */
+td.acoes {
+    display: flex;
+    gap: 7px;
+}
+
+td.acoes button {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    background: transparent;
+    color: var(--cor-principal);
+    border: 1px solid var(--cor-principal);
+}
+
+td.acoes button:hover {
+    background: var(--cor-principal);
+    color: #ffffff;
+}
+
+td.acoes button.remover {
+    color: var(--cor-erro);
+    border-color: var(--cor-erro);
+}
+
+td.acoes button.remover:hover {
+    background: var(--cor-erro);
+    color: #ffffff;
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+    }
+
+    form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .campo-nome {
+        grid-column: 1 / -1;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
