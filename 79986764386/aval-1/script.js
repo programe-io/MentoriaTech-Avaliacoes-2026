@@ -1,28 +1,22 @@
 
-// Mensagem de boas-vindas
-window.addEventListener("load", function() {
-    alert("Bem-vindo ao Meu Blog!");
-    });
+// Mensagem ao carregar o site
+document.addEventListener("DOMContentLoaded", function() {
 
-    // Botão para mudar a cor do fundo
-    function mudarCor() {
-        document.body.style.backgroundColor = "#dbeafe";
-        }
+    console.log("Meu Blog foi carregado com sucesso!");
 
-        // Mostrar data atual
-        function mostrarData() {
-            const data = new Date();
+        // Seleciona os links do menu
+            const links = document.querySelectorAll("nav a");
 
-                document.getElementById("dataAtual").innerHTML =
-                        "Data atual: " + data.toLocaleDateString("pt-BR");
-                        }
+                links.forEach(function(link) {
 
-                        // Mensagem ao clicar nos artigos
-                        const artigos = document.querySelectorAll("article");
+                        link.addEventListener("click", function() {
+                                    console.log("Você clicou em: " + link.textContent);
+                                            });
 
-                        artigos.forEach(function(artigo) {
-                            artigo.addEventListener("click", function() {
-                                    alert("Você clicou em um artigo do Meu Blog!");
-                                        });
-                                        });
-                                        
+                                                });
+
+                                                    // Mensagem de boas-vindas
+                                                        alert("Bem-vindo ao Meu Blog!");
+
+                                                        });
+                                                        
