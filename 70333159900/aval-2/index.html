@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas - Equipe</title>
+    <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="header-text">
+                <h1>Minhas Tarefas</h1>
+                <p id="subtitulo-data">Organização diária da equipe</p>
+            </div>
+            <div class="progresso-box">
+                <div class="progresso-info">
+                    <span>Progresso</span>
+                    <strong id="texto-porcentagem">0%</strong>
+                </div>
+                <div class="barra-fundo">
+                    <div id="barra-preenchida" class="barra-preenchida"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Formulário de Adição Rápida -->
+        <form id="form-nova-tarefa" class="add-box" onsubmit="adicionar(event)">
+            <div class="input-principal">
+                <input type="text" id="input-titulo" placeholder="Escreva uma nova tarefa aqui..." required>
+            </div>
+            <div class="input-detalhes">
+                <input type="text" id="input-resp" placeholder="Responsável (ex: Carlos)" required>
+                <select id="input-setor">
+                    <option value="Estoque">Estoque</option>
+                    <option value="Compras">Compras</option>
+                    <option value="Financeiro">Financeiro</option>
+                    <option value="Logística">Logística</option>
+                </select>
+                <input type="date" id="input-data" required>
+                <button type="submit">Criar Tarefa</button>
+            </div>
+        </form>
+
+        <!-- Abas de Filtro -->
+        <nav class="tabs">
+            <button type="button" class="tab active" onclick="mudarAba('todas', this)">
+                Todas (<span id="qtd-todas">0</span>)
+            </button>
+            <button type="button" class="tab" onclick="mudarAba('pendentes', this)">
+                Pendentes (<span id="qtd-pendentes">0</span>)
+            </button>
+            <button type="button" class="tab" onclick="mudarAba('concluidas', this)">
+                Concluídas (<span id="qtd-concluidas">0</span>)
+            </button>
+        </nav>
+
+        <!-- Lista de Tarefas -->
+        <ul id="lista-tarefas" class="checklist">
+            <!-- Itens inseridos via JS -->
+        </ul>
+
+    </div>
+
+    <script>
+        // Configura data atual
+        const dataHoje = new Date();
+        document.getElementById('subtitulo-data').innerText = dataHoje.toLocaleDateString('pt-BR', {
+            weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+        });
+        document.getElementById('input-data').valueAsDate = dataHoje;
+
+        let abaAtual = 'todas';
+
+        let lista = [
+            { id: 1, titulo: "Conferir lote de mercadorias recebidas", resp: "Mariana", setor: "Estoque", data: "2026-12-03", feita: false },
+            { id: 2, titulo: "Emitir pedido de reposição de cabos e fontes", resp: "Lucas", setor: "Compras", data: "2026-12-04", feita: false },
+            { id: 3, titulo: "Validar notas fiscais da transportadora", resp: "Ana Paula", setor: "Financeiro", data: "2026-12-03", feita: true }
+        ];
+
+        function atualizarTela() {
+            const ul = document.getElementById('lista-tarefas');
+            ul.innerHTML = '';
+
+            // Contadores e barra de progresso
+            const total = lista.length;
+            const concluidas = lista.filter(item => item.feita).length;
+            const pendentes = total - concluidas;
+            const porcentagem = total === 0 ? 0 : Math.round((concluidas / total) * 100);
+
+            document.getElementById('qtd-todas').innerText = total;
+            document.getElementById('qtd-pendentes').innerText = pendentes;
+            document.getElementById('qtd-concluidas').innerText = concluidas;
+            document.getElementById('texto-porcentagem').innerText = porcentagem + '%';
+            document.getElementById('barra-preenchida').style.width = porcentagem + '%';
+
+            // Filtragem
+            let itensVisiveis = lista;
+            if (abaAtual === 'pendentes') itensVisiveis = lista.filter(i => !i.feita);
+            if (abaAtual === 'concluidas') itensVisiveis = lista.filter(i => i.feita);
+
+            if (itensVisiveis.length === 0) {
+                ul.innerHTML = '<li class="vazio">Nenhuma tarefa nesta visualização.</li>';
+                return;
+            }
+
+            itensVisiveis.forEach(item => {
+                const dataFormatada = item.data.split('-').reverse().join('/');
+                const li = document.createElement('li');
+                li.className = item.feita ? 'item concluido' : 'item';
+
+                li.innerHTML = `
+                    <label class="check-area">
+                        <input type="checkbox" ${item.feita ? 'checked' : ''} onchange="alternarStatus(${item.id})">
+                        <span class="checkmark"></span>
+                    </label>
+                    <div class="item-conteudo">
+                        <span class="item-titulo">${item.titulo}</span>
+                        <div class="item-tags">
+                            <span class="tag-setor">${item.setor}</span>
+                            <span class="tag-info">Resp: ${item.resp}</span>
+                            <span class="tag-info">Entrega: ${dataFormatada}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remover" onclick="deletar(${item.id})" title="Remover">Remover</button>
+                `;
+                ul.appendChild(li);
+            });
+        }
+
+        function adicionar(e) {
+            e.preventDefault();
+            lista.unshift({
+                id: Date.now(),
+                titulo: document.getElementById('input-titulo').value,
+                resp: document.getElementById('input-resp').value,
+                setor: document.getElementById('input-setor').value,
+                data: document.getElementById('input-data').value,
+                feita: false
+            });
+            document.getElementById('form-nova-tarefa').reset();
+            document.getElementById('input-data').valueAsDate = new Date();
+            atualizarTela();
+        }
+
+        function alternarStatus(id) {
+            const tarefa = lista.find(i => i.id === id);
+            if (tarefa) {
+                tarefa.feita = !tarefa.feita;
+                atualizarTela();
+            }
+        }
+
+        function deletar(id) {
+            lista = lista.filter(i => i.id !== id);
+            atualizarTela();
+        }
+
+        function mudarAba(aba, botao) {
+            abaAtual = aba;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            botao.classList.add('active');
+            atualizarTela();
+        }
+
+        atualizarTela();
+    </script>
+</body>
+</html>
