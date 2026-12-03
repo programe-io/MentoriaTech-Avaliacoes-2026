@@ -1,105 +1,107 @@
 
 function curtir(botao) {
-    let contador = botao.querySelector("span");
-    let quantidade = Number(contador.textContent);
+    let numero = botao.querySelector("span");
+    let total = Number(numero.textContent);
 
     if (botao.classList.contains("curtido")) {
-        quantidade--;
+        total--;
         botao.classList.remove("curtido");
     } else {
-        quantidade++;
+        total++;
         botao.classList.add("curtido");
     }
 
-    contador.textContent = quantidade;
-}
-
-function mostrarComentario(botao) {
-    let post = botao.closest(".post");
-    let comentarios = post.querySelector(".comentarios");
-
-    comentarios.style.display =
-        comentarios.style.display === "block" ? "none" : "block";
+    numero.textContent = total;
 }
 
 function comentar(botao) {
-    let area = botao.closest(".comentarios");
+    let post = botao.closest(".post");
+    let area = post.querySelector(".area-comentario");
+
+    area.style.display =
+        area.style.display === "block" ? "none" : "block";
+}
+
+function enviarComentario(botao) {
+    let area = botao.closest(".area-comentario");
     let input = area.querySelector("input");
-    let lista = area.querySelector(".lista-comentarios");
+    let lista = area.querySelector(".comentarios");
 
     if (input.value.trim() === "") {
         alert("Digite um comentário!");
         return;
     }
 
-    let novoComentario = document.createElement("p");
-    novoComentario.textContent = "Você: " + input.value;
+    let comentario = document.createElement("p");
+    comentario.textContent = "Você: " + input.value;
 
-    lista.appendChild(novoComentario);
+    lista.appendChild(comentario);
     input.value = "";
 }
 
-function publicarPost() {
-    let texto = document.getElementById("textoPost");
-    let imagem = document.getElementById("imagemPost");
-    let feed = document.getElementById("feed");
+function adicionarPost() {
+    let mensagem = document.getElementById("mensagem");
+    let foto = document.getElementById("foto");
+    let publicacoes = document.getElementById("publicacoes");
 
-    if (texto.value.trim() === "") {
-        alert("Escreva alguma coisa antes de publicar!");
+    if (mensagem.value.trim() === "") {
+        alert("Escreva alguma coisa!");
         return;
+    }
+
+    let imagemHTML = "";
+
+    if (foto.value.trim() !== "") {
+        try {
+            let url = new URL(foto.value);
+
+            if (!["https:", "http:"].includes(url.protocol)) {
+                throw new Error("URL inválida");
+            }
+
+            imagemHTML = `
+                <img class="foto-post"
+                src="${url.href}"
+                alt="Imagem da publicação">
+            `;
+        } catch {
+            alert("Digite um link de imagem válido!");
+            return;
+        }
     }
 
     let post = document.createElement("article");
     post.className = "post";
 
-    let conteudoImagem = "";
-
-    if (imagem.value.trim() !== "") {
-        try {
-            let url = new URL(imagem.value);
-
-            if (url.protocol === "https:" || url.protocol === "http:") {
-                conteudoImagem = `
-                    <img class="imagem-post"
-                    src="${url.href}"
-                    alt="Imagem da publicação">
-                `;
-            }
-        } catch {
-            alert("Digite uma URL de imagem válida!");
-            return;
-        }
-    }
-
     post.innerHTML = `
-        <div class="usuario">
+        <div class="post-topo">
             <img src="https://i.pravatar.cc/100?img=47" alt="Perfil">
             <div>
-                <strong>Maria Eduarda</strong>
+                <strong>Meu Perfil</strong>
                 <small>Agora mesmo</small>
             </div>
         </div>
 
         <p></p>
 
-        ${conteudoImagem}
+        ${imagemHTML}
 
-        <div class="botoes">
-            <button onclick="curtir(this)">❤️ Curtir <span>0</span></button>
-            <button onclick="mostrarComentario(this)">💬 Comentar</button>
+        <div class="interacoes">
+            <button onclick="curtir(this)">♡ Curtir <span>0</span></button>
+            <button onclick="comentar(this)">💬 Comentários</button>
         </div>
 
-        <div class="comentarios">
-            <input type="text" placeholder="Escreva um comentário...">
-            <button onclick="comentar(this)">Enviar</button>
-            <div class="lista-comentarios"></div>
+        <div class="area-comentario">
+            <input type="text" placeholder="Escreva seu comentário...">
+            <button onclick="enviarComentario(this)">Enviar</button>
+            <div class="comentarios"></div>
         </div>
     `;
 
-    post.querySelector("p").textContent = texto.value;
+    post.querySelector(".post-topo + p").textContent = mensagem.value;
 
-    feed.prepend(post);
+    publicacoes.prepend(post);
 
-    texto.value = "";
-    imagem.value = "";
+    mensagem.value = "";
+    foto.value = "";
 }
