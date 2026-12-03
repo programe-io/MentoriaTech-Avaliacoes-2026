@@ -1,54 +1,20 @@
 
-document.addEventListener("DOMContentLoaded", function() {
+const botoesLerMais = document.querySelectorAll(".ler-mais");
 
-    // MENU
-    const menuButton = document.getElementById("menuButton");
-    const menuOptions = document.getElementById("menuOptions");
+botoesLerMais.forEach(function(botao) {
 
-    menuButton.addEventListener("click", function() {
+    botao.addEventListener("click", function() {
 
-        menuOptions.classList.toggle("hidden");
+        const postagem = botao.closest(".post");
+        const textoExtra = postagem.querySelector(".texto-extra");
 
-    });
+        textoExtra.classList.toggle("hidden");
 
-    // CURTIDAS
-    const likeButtons = document.querySelectorAll(".like-button");
-
-    likeButtons.forEach(function(button) {
-
-        button.addEventListener("click", function() {
-
-            const icon = button.querySelector("i");
-
-            const postagem = button.closest("article");
-
-            const contador = postagem.querySelector(".like-count");
-
-            let curtidas = Number(contador.textContent);
-
-            if (button.classList.contains("curtido")) {
-
-                button.classList.remove("curtido");
-
-                icon.classList.remove("bxs-heart");
-                icon.classList.add("bx-heart");
-
-                curtidas--;
-
-            } else {
-
-                button.classList.add("curtido");
-
-                icon.classList.remove("bx-heart");
-                icon.classList.add("bxs-heart");
-
-                curtidas++;
-
-            }
-
-            contador.textContent = curtidas;
-
-        });
+        if (textoExtra.classList.contains("hidden")) {
+            botao.textContent = "Ler mais";
+        } else {
+            botao.textContent = "Ler menos";
+        }
 
     });
 
