@@ -1,171 +1,117 @@
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Scanner;
+let fichasAnamnese = [];
+let proximoCodigo = 1;
 
-public class CalculadoraIMC {
-
-    private static final Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8);
-    private static final ArrayList<Pessoa> pessoas = new ArrayList<>();
-
-    // Classe Pessoa
-    static class Pessoa {
-        String nome;
-        int idade;
-        double altura;
-        double peso;
-
-        Pessoa(String nome, int idade, double altura, double peso) {
-            this.nome = nome;
-            this.idade = idade;
-            this.altura = altura;
-            this.peso = peso;
-        }
-
-        // Calcular IMC
-        double calcularIMC() {
-            return peso / (altura * altura);
-        }
-
-        // Classificar resultado
-        String classificarIMC() {
-            double imc = calcularIMC();
-
-            if (imc < 18.5) {
-                return "Abaixo do peso";
-            } else if (imc < 25) {
-                return "Peso normal";
-            } else if (imc < 30) {
-                return "Sobrepeso";
-            } else {
-                return "Obesidade";
-            }
-        }
+function validarFicha(nomePaciente, idade, queixaPrincipal, historicoMedico, alergias) {
+    if (typeof nomePaciente !== "string" || nomePaciente.trim().length < 3) {
+        throw new Error("Nome do paciente deve ter, no mínimo, três caracteres.");
     }
 
-    // Cadastrar pessoa
-    private static void cadastrarPessoa() {
-        System.out.println("\n=== CADASTRO DE PESSOA ===");
-
-        String nome;
-        while (true) {
-            System.out.print("Nome: ");
-            nome = entrada.nextLine().trim();
-
-            if (nome.isEmpty() || !nome.matches("[\\p{L} ]+")) {
-                System.out.println("Erro: digite um nome válido (apenas letras)!");
-            } else {
-                break;
-            }
-        }
-
-        int idade = lerInteiro("Idade: ", 1, 120);
-        double altura = lerDecimal("Altura (m): ", 0.5, 2.5);
-        double peso = lerDecimal("Peso (kg): ", 2, 500);
-
-        pessoas.add(new Pessoa(nome, idade, altura, peso));
-        System.out.println("\nCadastro realizado com sucesso!");
+    if (typeof idade !== "number" || !Number.isInteger(idade) || idade < 0 || idade > 130) {
+        throw new Error("Idade deve ser um número inteiro válido entre 0 e 130.");
     }
 
-    // Ler números inteiros
-    private static int lerInteiro(String mensagem, int minimo, int maximo) {
-        while (true) {
-            try {
-                System.out.print(mensagem);
-                int valor = Integer.parseInt(entrada.nextLine().trim());
-
-                if (valor >= minimo && valor <= maximo) {
-                    return valor;
-                }
-
-                System.out.println("Erro: digite um valor entre " + minimo + " e " + maximo + ".");
-            } catch (NumberFormatException erro) {
-                System.out.println("Erro: digite apenas números inteiros!");
-            }
-        }
+    if (typeof queixaPrincipal !== "string" || queixaPrincipal.trim().length < 5) {
+        throw new Error("Queixa principal deve ter, no mínimo, cinco caracteres.");
     }
 
-    // Ler números decimais
-    private static double lerDecimal(String mensagem, double minimo, double maximo) {
-        while (true) {
-            try {
-                System.out.print(mensagem);
-                String texto = entrada.nextLine().trim().replace(",", ".");
-                double valor = Double.parseDouble(texto);
-
-                if (Double.isFinite(valor) && valor >= minimo && valor <= maximo) {
-                    return valor;
-                }
-
-                System.out.println("Erro: digite um valor entre " + minimo + " e " + maximo + ".");
-            } catch (NumberFormatException erro) {
-                System.out.println("Erro: digite um número válido!");
-            }
-        }
+    if (typeof historicoMedico !== "string" || historicoMedico.trim().length === 0) {
+        throw new Error("Histórico médico é obrigatório (informe 'Nenhum' se não houver).");
     }
 
-    // Listar pessoas
-    private static void listarPessoas() {
-        System.out.println("\n=== PESSOAS CADASTRADAS ===");
+    if (typeof alergias !== "string" || alergias.trim().length === 0) {
+        throw new Error("Campo de alergias é obrigatório (informe 'Nenhuma' se não houver).");
+    }
+}
 
-        if (pessoas.isEmpty()) {
-            System.out.println("Nenhuma pessoa cadastrada.");
-            return;
-        }
+function cadastrarFicha(nomePaciente, idade, queixaPrincipal, historicoMedico = "Nenhum", alergias = "Nenhuma", medicamentosEmUso = "Nenhum") {
+    validarFicha(nomePaciente, idade, queixaPrincipal, historicoMedico, alergias);
 
-        for (int i = 0; i < pessoas.size(); i++) {
-            Pessoa pessoa = pessoas.get(i);
+    const novaFicha = {
+        codigo: proximoCodigo++,
+        dataAtendimento: new Date().toLocaleDateString("pt-BR"),
+        nomePaciente: nomePaciente.trim(),
+        idade,
+        queixaPrincipal: queixaPrincipal.trim(),
+        historicoMedico: historicoMedico.trim(),
+        alergias: alergias.trim(),
+        medicamentosEmUso: typeof medicamentosEmUso === "string" && medicamentosEmUso.trim() !== ""
+            ? medicamentosEmUso.trim()
+            : "Nenhum"
+    };
 
-            System.out.println("\nCadastro " + (i + 1));
-            System.out.println("Nome: " + pessoa.nome);
-            System.out.println("Idade: " + pessoa.idade + " anos");
-            System.out.printf("Altura: %.2f m%n", pessoa.altura);
-            System.out.printf("Peso: %.1f kg%n", pessoa.peso);
-            System.out.printf("IMC: %.2f%n", pessoa.calcularIMC());
-            System.out.println("Classificação: " + pessoa.classificarIMC());
-        }
+    fichasAnamnese.push(novaFicha);
+    return novaFicha;
+}
+
+function listarFichas() {
+    if (fichasAnamnese.length === 0) {
+        console.log("Nenhuma ficha de anamnese cadastrada.");
+        return;
     }
 
-    // Excluir pessoa
-    private static void excluirPessoa() {
-        if (pessoas.isEmpty()) {
-            System.out.println("\nNão existem pessoas cadastradas.");
-            return;
+    console.table(fichasAnamnese);
+}
+
+function atualizarFicha(codigoFicha, dadosAtualizados) {
+    const ficha = fichasAnamnese.find((item) => item.codigo === codigoFicha);
+
+    if (!ficha) {
+        throw new Error("Ficha de anamnese não encontrada.");
+    }
+
+    if (dadosAtualizados.queixaPrincipal !== undefined) {
+        if (typeof dadosAtualizados.queixaPrincipal !== "string" || dadosAtualizados.queixaPrincipal.trim().length < 5) {
+            throw new Error("Queixa principal deve ter, no mínimo, cinco caracteres.");
         }
-
-        listarPessoas();
-
-        int numero = lerInteiro("\nDigite o número do cadastro para excluir: ", 1, pessoas.size());
-        pessoas.remove(numero - 1);
-
-        System.out.println("\nCadastro excluído com sucesso!");
+        ficha.queixaPrincipal = dadosAtualizados.queixaPrincipal.trim();
     }
 
-    // Menu principal
-    public static void main(String[] args) {
-        int opcao;
-
-        do {
-            System.out.println("\n================================");
-            System.out.println("       CALCULADORA DE IMC");
-            System.out.println("================================");
-            System.out.println("1 - Cadastrar pessoa");
-            System.out.println("2 - Listar pessoas");
-            System.out.println("3 - Excluir cadastro");
-            System.out.println("0 - Sair");
-            System.out.println("================================");
-
-            opcao = lerInteiro("Escolha uma opção: ", 0, 3);
-
-            switch (opcao) {
-                case 1 -> cadastrarPessoa();
-                case 2 -> listarPessoas();
-                case 3 -> excluirPessoa();
-                case 0 -> System.out.println("\nPrograma encerrado!");
-                default -> System.out.println("Opção inválida!");
-            }
-        } 
-        while (opcao != 0);
-
-        entrada.close();
+    if (dadosAtualizados.historicoMedico !== undefined) {
+        if (typeof dadosAtualizados.historicoMedico !== "string" || dadosAtualizados.historicoMedico.trim().length === 0) {
+            throw new Error("Histórico médico não pode ficar vazio.");
+        }
+        ficha.historicoMedico = dadosAtualizados.historicoMedico.trim();
     }
+
+    if (dadosAtualizados.alergias !== undefined) {
+        if (typeof dadosAtualizados.alergias !== "string" || dadosAtualizados.alergias.trim().length === 0) {
+            throw new Error("Alergias não pode ficar vazio.");
+        }
+        ficha.alergias = dadosAtualizados.alergias.trim();
+    }
+
+    if (dadosAtualizados.medicamentosEmUso !== undefined) {
+        ficha.medicamentosEmUso = dadosAtualizados.medicamentosEmUso.trim() || "Nenhum";
+    }
+
+    return ficha;
+}
+
+// --- Exemplo de uso ---
+try {
+    cadastrarFicha(
+        "Ana Paula Souza",
+        34,
+        "Dores lombares frequentes há 2 semanas",
+        "Hipertensão controlada",
+        "Dipirona",
+        "Losartana 50mg"
+    );
+
+    cadastrarFicha(
+        "Carlos Eduardo Lima",
+        28,
+        "Avaliação de rotina e cansaço físico"
+    );
+
+    listarFichas();
+
+    atualizarFicha(1, {
+        alergias: "Dipirona e Penicilina",
+        medicamentosEmUso: "Losartana 50mg e relaxante muscular"
+    });
+
+    listarFichas();
+} catch (erro) {
+    console.error("Erro:", erro.message);
 }

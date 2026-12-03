@@ -12,73 +12,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de IMC</title>
+    <title>Ficha de Anamnese</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Calculadora de IMC</h1>
-            <p>Cadastro, cálculo e classificação de Índice de Massa Corporal</p>
+            <h1>Ficha de Anamnese</h1>
+            <p>Registro clínico, histórico médico e acompanhamento de pacientes</p>
         </header>
 
-        <!-- Formulário de Cadastro -->
+        <!-- Formulário de Cadastro / Edição -->
         <section class="card">
-            <h2>Cadastrar Pessoa</h2>
-            <form id="form-cadastro" novalidate>
+            <h2 id="titulo-formulario">Nova Ficha de Anamnese</h2>
+            <form id="form-anamnese" novalidate>
+                <input type="hidden" id="codigo-edicao" value="">
+
+                <div class="linha-campos">
+                    <div class="campo campo-maior">
+                        <label for="nomePaciente">Nome do Paciente *</label>
+                        <input type="text" id="nomePaciente" placeholder="Ex: Ana Paula Souza" required>
+                    </div>
+
+                    <div class="campo campo-menor">
+                        <label for="idade">Idade *</label>
+                        <input type="number" id="idade" min="0" max="130" placeholder="Ex: 34" required>
+                    </div>
+                </div>
+
                 <div class="campo">
-                    <label for="nome">Nome:</label>
-                    <input type="text" id="nome" placeholder="Ex: Maria Silva" required>
+                    <label for="queixaPrincipal">Queixa Principal *</label>
+                    <textarea id="queixaPrincipal" rows="2" placeholder="Descreva o motivo principal do atendimento (mín. 5 caracteres)" required></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="historicoMedico">Histórico Médico</label>
+                    <textarea id="historicoMedico" rows="2" placeholder="Doenças pré-existentes, cirurgias... (deixe em branco para 'Nenhum')"></textarea>
                 </div>
 
                 <div class="linha-campos">
                     <div class="campo">
-                        <label for="idade">Idade (anos):</label>
-                        <input type="number" id="idade" min="1" max="120" placeholder="1 a 120" required>
+                        <label for="alergias">Alergias</label>
+                        <input type="text" id="alergias" placeholder="Ex: Dipirona, Penicilina (padrão: Nenhuma)">
                     </div>
 
                     <div class="campo">
-                        <label for="altura">Altura (m):</label>
-                        <input type="text" id="altura" placeholder="Ex: 1,75" required>
-                    </div>
-
-                    <div class="campo">
-                        <label for="peso">Peso (kg):</label>
-                        <input type="text" id="peso" placeholder="Ex: 70,5" required>
+                        <label for="medicamentosEmUso">Medicamentos em Uso</label>
+                        <input type="text" id="medicamentosEmUso" placeholder="Ex: Losartana 50mg (padrão: Nenhum)">
                     </div>
                 </div>
 
                 <p id="mensagem-feedback" class="mensagem"></p>
 
-                <button type="submit" class="btn-principal">Cadastrar Pessoa</button>
+                <div class="acoes-form">
+                    <button type="submit" id="btn-salvar" class="btn-principal">Salvar Ficha</button>
+                    <button type="button" id="btn-cancelar" class="btn-secundario oculto">Cancelar Edição</button>
+                </div>
             </form>
         </section>
 
-        <!-- Listagem de Pessoas -->
+        <!-- Listagem de Fichas -->
         <section class="card">
-            <h2>Pessoas Cadastradas</h2>
-            <div id="lista-pessoas" class="lista">
-                <p class="vazio">Nenhuma pessoa cadastrada.</p>
+            <div class="cabecalho-lista">
+                <h2>Fichas Cadastradas</h2>
+                <input type="text" id="campo-busca" class="input-busca" placeholder="Buscar por paciente...">
+            </div>
+
+            <div id="lista-fichas" class="lista">
+                <p class="vazio">Nenhuma ficha de anamnese cadastrada.</p>
             </div>
         </section>
     </div>
 
     <script>
-        const pessoas = [];
+        let fichasAnamnese = [];
+        let proximoCodigo = 1;
 
-        const form = document.getElementById("form-cadastro");
-        const listaEl = document.getElementById("lista-pessoas");
+        const form = document.getElementById("form-anamnese");
+        const tituloForm = document.getElementById("titulo-formulario");
+        const codigoEdicaoEl = document.getElementById("codigo-edicao");
+        const btnSalvar = document.getElementById("btn-salvar");
+        const btnCancelar = document.getElementById("btn-cancelar");
+        const listaEl = document.getElementById("lista-fichas");
         const mensagemEl = document.getElementById("mensagem-feedback");
+        const campoBusca = document.getElementById("campo-busca");
 
-        function calcularIMC(peso, altura) {
-            return peso / (altura * altura);
-        }
+        function validarFicha(nomePaciente, idade, queixaPrincipal) {
+            if (typeof nomePaciente !== "string" || nomePaciente.trim().length < 3) {
+                throw new Error("Nome do paciente deve ter, no mínimo, três caracteres.");
+            }
 
-        function classificarIMC(imc) {
-            if (imc < 18.5) return { texto: "Abaixo do peso", classe: "abaixo" };
-            if (imc < 25) return { texto: "Peso normal", classe: "normal" };
-            if (imc < 30) return { texto: "Sobrepeso", classe: "sobrepeso" };
-            return { texto: "Obesidade", classe: "obesidade" };
+            if (typeof idade !== "number" || !Number.isInteger(idade) || idade < 0 || idade > 130) {
+                throw new Error("Idade deve ser um número inteiro válido entre 0 e 130.");
+            }
+
+            if (typeof queixaPrincipal !== "string" || queixaPrincipal.trim().length < 5) {
+                throw new Error("Queixa principal deve ter, no mínimo, cinco caracteres.");
+            }
         }
 
         function exibirMensagem(texto, tipo) {
@@ -86,78 +116,50 @@
             mensagemEl.className = "mensagem " + tipo;
         }
 
-        function renderizarLista() {
-            if (pessoas.length === 0) {
-                listaEl.innerHTML = '<p class="vazio">Nenhuma pessoa cadastrada.</p>';
-                return;
-            }
-
-            listaEl.innerHTML = pessoas.map((pessoa, index) => {
-                const imc = calcularIMC(pessoa.peso, pessoa.altura);
-                const classificacao = classificarIMC(imc);
-
-                return `
-                    <div class="item-pessoa">
-                        <div class="info-pessoa">
-                            <h3>Cadastro ${index + 1} — ${pessoa.nome}</h3>
-                            <p>
-                                <strong>Idade:</strong> ${pessoa.idade} anos |
-                                <strong>Altura:</strong> ${pessoa.altura.toFixed(2).replace(".", ",")} m |
-                                <strong>Peso:</strong> ${pessoa.peso.toFixed(1).replace(".", ",")} kg
-                            </p>
-                            <p class="resultado-imc">
-                                <strong>IMC:</strong> ${imc.toFixed(2).replace(".", ",")}
-                                <span class="badge ${classificacao.classe}">${classificacao.texto}</span>
-                            </p>
-                        </div>
-                        <button type="button" class="btn-excluir" onclick="excluirPessoa(${index})">
-                            Excluir
-                        </button>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function excluirPessoa(indice) {
-            pessoas.splice(indice, 1);
-            renderizarLista();
-            exibirMensagem("Cadastro excluído com sucesso!", "sucesso");
-        }
-
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const nome = document.getElementById("nome").value.trim().replace(/\s+/g, " ");
-            const idadeTexto = document.getElementById("idade").value.trim();
-            const alturaTexto = document.getElementById("altura").value.trim().replace(",", ".");
-            const pesoTexto = document.getElementById("peso").value.trim().replace(",", ".");
-
-            if (!nome || !/^[\p{L} ]+$/u.test(nome)) {
-                exibirMensagem("Erro: digite um nome válido (apenas letras)!", "erro");
-                return;
-            }
-
-            const idade = Number(idadeTexto);
-            if (!Number.isInteger(idade) || idade < 1 || idade > 120) {
-                exibirMensagem("Erro: digite uma idade inteira entre 1 e 120.", "erro");
-                return;
-            }
-
-            const altura = parseFloat(alturaTexto);
-            if (!Number.isFinite(altura) || altura < 0.5 || altura > 2.5) {
-                exibirMensagem("Erro: digite uma altura válida entre 0,5 e 2,5 m.", "erro");
-                return;
-            }
-
-            const peso = parseFloat(pesoTexto);
-            if (!Number.isFinite(peso) || peso < 2 || peso > 500) {
-                exibirMensagem("Erro: digite um peso válido entre 2 e 500 kg.", "erro");
-                return;
-            }
-
-            pessoas.push({ nome, idade, altura, peso });
+        function limparModoEdicao() {
+            codigoEdicaoEl.value = "";
+            tituloForm.textContent = "Nova Ficha de Anamnese";
+            btnSalvar.textContent = "Salvar Ficha";
+            btnCancelar.classList.add("oculto");
             form.reset();
-            renderizarLista
+        }
+
+        function iniciarEdicao(codigo) {
+            const ficha = fichasAnamnese.find((item) => item.codigo === codigo);
+            if (!ficha) return;
+
+            codigoEdicaoEl.value = ficha.codigo;
+            document.getElementById("nomePaciente").value = ficha.nomePaciente;
+            document.getElementById("idade").value = ficha.idade;
+            document.getElementById("queixaPrincipal").value = ficha.queixaPrincipal;
+            document.getElementById("historicoMedico").value = ficha.historicoMedico === "Nenhum" ? "" : ficha.historicoMedico;
+            document.getElementById("alergias").value = ficha.alergias === "Nenhuma" ? "" : ficha.alergias;
+            document.getElementById("medicamentosEmUso").value = ficha.medicamentosEmUso === "Nenhum" ? "" : ficha.medicamentosEmUso;
+
+            tituloForm.textContent = `Editando Ficha #${ficha.codigo}`;
+            btnSalvar.textContent = "Atualizar Ficha";
+            btnCancelar.classList.remove("oculto");
+            exibirMensagem("", "");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function excluirFicha(codigo) {
+            fichasAnamnese = fichasAnamnese.filter((item) => item.codigo !== codigo);
+            if (Number(codigoEdicaoEl.value) === codigo) {
+                limparModoEdicao();
+            }
+            renderizarFichas();
+            exibirMensagem("Ficha excluída com sucesso!", "sucesso");
+        }
+
+        function renderizarFichas() {
+            const termo = campoBusca.value.trim().toLowerCase();
+            const filtradas = fichasAnamnese.filter((ficha) =>
+                ficha.nomePaciente.toLowerCase().includes(termo)
+            );
+
+            if (filtradas.length === 0) {
+                listaEl.innerHTML = '<p class="vazio">Nenhuma ficha de anamnese encontrada.</p
   <script src="script.js"></script>
   
 </body>
