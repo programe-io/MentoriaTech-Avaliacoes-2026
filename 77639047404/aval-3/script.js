@@ -1,224 +1,111 @@
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #fafafa;
-  color: #262626;
-  font-family: Arial, sans-serif;
-}
-
-.topbar {
-  height: 65px;
-  background: white;
-  border-bottom: 1px solid #ddd;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.topbar h1 {
-  font-size: 27px;
-  font-style: italic;
-}
-
-.topbar input {
-  background: #efefef;
-  border: 0;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.topbar nav {
-  font-size: 23px;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 30px auto;
-  display: grid;
-  grid-template-columns: 220px 600px 250px;
-  gap: 35px;
-}
-
-.sidebar {
-  position: sticky;
-  top: 90px;
-  height: fit-content;
-}
-
-.sidebar a {
-  display: block;
-  text-decoration: none;
-  color: #262626;
-  padding: 15px 8px;
-  border-radius: 8px;
-}
-
-.sidebar a:hover {
-  background: #eee;
-}
-
-.stories {
-  display: flex;
-  gap: 18px;
-  padding: 17px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  overflow-x: auto;
-}
-
-.stories div {
-  text-align: center;
-  font-size: 12px;
-  min-width: 60px;
-}
-
-.stories img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 50%;
-  padding: 3px;
-  border: 3px solid #e1306c;
-}
-
-.stories span {
-  display: block;
-  margin-top: 5px;
-}
-
-.post {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  margin-top: 22px;
-  overflow: hidden;
-}
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px;
-}
-
-.user img {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-}
-
-.user span {
-  margin-left: auto;
-}
-
-.post-image {
-  display: block;
-  width: 100%;
-  max-height: 650px;
-  object-fit: cover;
-}
-
-.actions {
-  display: flex;
-  padding: 10px 15px;
-  gap: 12px;
-}
-
-.actions button {
-  background: none;
-  border: 0;
-  font-size: 25px;
-  cursor: pointer;
-}
-
-.actions .save {
-  margin-left: auto;
-}
-
-.post p {
-  padding: 0 15px;
-  font-size: 14px;
-}
-
-.muted {
-  color: #999;
-}
-
-.right {
-  padding-top: 10px;
-}
-
-.right p {
-  padding: 10px 0;
-}
-
-.right a {
-  float: right;
-  text-decoration: none;
-  color: #0095f6;
-  font-weight: bold;
-}
-
-@media(max-width:1100px) {
-  .container {
-    grid-template-columns: 180px minmax(0,600px);
-    padding: 0 15px;
-  }
-
-  .right {
-    display: none;
-  }
-}
-
-@media(max-width:700px) {
-  .container {
-    display: block;
-    margin: 10px auto;
-    padding: 0;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .topbar input {
-    display: none;
-  }
-
-  .topbar {
-    padding: 0 12px;
-  }
-
-  main {
-    width: 100%;
-  }
-
-  .post {
-    border-radius: 0;
-  }
-}
-3. script.js
-
-javascript
-
 function like(button) {
-  if (button.textContent === "♡") {
-    button.textContent = "❤️";
-  } else {
+  const post = button.closest(".post");
+  const likes = post.querySelector(".likes");
+
+  let count = Number(likes.dataset.count || 120);
+
+  if (button.dataset.liked === "true") {
+    count--;
     button.textContent = "♡";
+    button.dataset.liked = "false";
+  } else {
+    count++;
+    button.textContent = "❤️";
+    button.dataset.liked = "true";
+  }
+
+  likes.dataset.count = count;
+  likes.textContent = count + " curtidas";
+}
+
+function comment(button) {
+  button.closest(".post")
+    .querySelector(".comment-input").focus();
+}
+
+function addComment(button) {
+  const post = button.closest(".post");
+  const input = post.querySelector(".comment-input");
+  const comments = post.querySelector(".comments");
+
+  if (!input.value.trim()) return;
+
+  const p = document.createElement("p");
+  p.textContent = "Você: " + input.value;
+
+  comments.appendChild(p);
+  input.value = "";
+}
+
+function share() {
+  if (navigator.share) {
+    navigator.share({
+      title: "Instagram Clone",
+      text: "Confira esta publicação!"
+    });
+  } else {
+    alert("Compartilhamento não disponível neste navegador.");
   }
 }
 
-function comment() {
-  const texto = prompt("Digite seu comentário:");
-  if (texto && texto.trim()) {
-    alert("Comentário enviado: " + texto);
+function save(button) {
+  button.textContent =
+    button.textContent === "♧" ? "🔖" : "♧";
+}
+
+function follow(button) {
+  button.textContent =
+    button.textContent === "Seguir"
+      ? "Seguindo"
+      : "Seguir";
+}
+
+function publish() {
+  const file = document.getElementById("photo").files[0];
+  const caption = document.getElementById("caption").value;
+
+  if (!file) {
+    alert("Escolha uma foto!");
+    return;
   }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    const post = document.createElement("article");
+    post.className = "post";
+
+    const header = document.createElement("div");
+    header.className = "post-header";
+    header.textContent = "seu_usuario";
+
+    const img = document.createElement("img");
+    img.className = "post-photo";
+    img.src = event.target.result;
+
+    const description = document.createElement("p");
+    description.textContent = caption;
+
+    post.append(header, img, description);
+
+    document.querySelector(".feed").prepend(post);
+
+    document.getElementById("photo").value = "";
+    document.getElementById("caption").value = "";
+    alert("Publicação criada!");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+
+  if (!input.value.trim()) return;
+
+  const p = document.createElement("p");
+  p.textContent = "Você: " + input.value;
+
+  document.getElementById("chat").appendChild(p);
+  input.value = "";
 }

@@ -2,48 +2,48 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Intragam Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaClone</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f4f5f9;color:#242438}
-header{height:65px;background:#fff;display:flex;align-items:center;
-justify-content:space-between;padding:0 25px;border-bottom:1px solid #ddd}
-.logo{font-size:27px;font-weight:bold;color:#d62976}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{width:235px;background:#fff;padding:25px 15px;border-right:1px solid #ddd}
-aside h3{color:#d62976;margin:5px 12px 30px}
-.menu{display:block;width:100%;text-align:left;padding:14px;
-border:0;background:white;border-radius:8px;cursor:pointer;font-size:15px}
-.menu:hover,.menu.active{background:#ffe8f1;color:#d62976}
-main{padding:28px;flex:1;min-width:0}
-h2{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 9px #00000008}
-.card small{color:#777}
-.number{font-size:27px;font-weight:bold;margin-top:12px}
-.panel{background:white;padding:22px;border-radius:12px;margin-top:22px}
-button.primary{background:#d62976;color:white;border:0;border-radius:7px;padding:11px 17px;cursor:pointer}
-input,textarea{padding:11px;border:1px solid #ddd;border-radius:7px;width:100%;margin:7px 0}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}
-td button{cursor:pointer;border:0;background:#ffe8f1;color:#d62976;padding:7px;border-radius:5px}
-.post{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee}
-.post img{width:55px;height:55px;object-fit:cover;border-radius:8px}
-.hidden{display:none}
-@media(max-width:850px){
-.cards{grid-template-columns:repeat(2,1fr)}
-aside{width:65px;padding:15px 5px}
-aside h3{font-size:0}
-.menu{font-size:0;text-align:center}
-.menu:before{content:"●";font-size:18px}
-main{padding:15px}
-}
-@media(max-width:500px){
-.cards{grid-template-columns:1fr 1fr;gap:8px}
-.card{padding:12px}
-table{font-size:12px}
-td,th{padding:8px}
+body{margin:0;background:#fafafa;color:#262626;font-family:Arial,sans-serif}
+header{height:60px;background:white;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-around;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:bold;font-family:cursive}
+input{padding:10px;border:1px solid #ddd;border-radius:7px;background:#fafafa}
+nav{display:flex;gap:18px;font-size:23px;cursor:pointer}
+.container{max-width:950px;margin:25px auto;display:grid;grid-template-columns: minmax(0,600px) 280px;gap:35px;padding:0 12px}
+.stories{display:flex;gap:15px;overflow-x:auto;background:white;border:1px solid #ddd;padding:15px;border-radius:5px;margin-bottom:20px}
+.story{text-align:center;min-width:65px;font-size:12px;cursor:pointer}
+.story img{width:58px;height:58px;border-radius:50%;object-fit:cover;padding:3px;border:2px solid #e1306c}
+.post{background:white;border:1px solid #ddd;border-radius:5px;margin-bottom:20px}
+.posthead{padding:12px;display:flex;align-items:center;gap:10px;font-weight:bold}
+.avatar{width:35px;height:35px;border-radius:50%;object-fit:cover}
+.postimg{width:100%;max-height:650px;object-fit:cover;display:block}
+.actions{padding:12px;font-size:24px;display:flex;gap:15px}
+.actions span{cursor:pointer}
+.caption{padding:0 13px 15px;font-size:14px}
+.side{padding:15px;position:sticky;top:80px;height:max-content}
+.profile-mini{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.profile-mini img{width:48px;height:48px;border-radius:50%}
+.muted{color:#888;font-size:12px}
+button{border:0;background:none;color:#0095f6;font-weight:bold;cursor:pointer}
+.create{background:#0095f6;color:white;padding:10px 15px;border-radius:7px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0009;z-index:10;display:flex;align-items:center;justify-content:center}
+.modalbox{background:white;padding:25px;border-radius:12px;width:min(90%,400px)}
+.modalbox input{width:100%;margin:8px 0}
+#profileView{max-width:850px;margin:35px auto;padding:15px}
+.profileTop{display:flex;gap:45px;align-items:center;margin-bottom:30px}
+.profileTop img{width:120px;height:120px;border-radius:50%}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer}
+@media(max-width:700px){
+.container{display:block;margin:10px auto}
+.side{display:none}
+header{justify-content:space-between;padding:0 12px}
+header input{width:100px}
+nav{gap:10px;font-size:20px}
+.logo{font-size:22px}
 }
 </style>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -52,141 +52,193 @@ td,th{padding:8px}
 <body>
 
 <header>
-<div class="logo">Intragam</div>
-<strong>⚙ Painel Administrativo</strong>
-<span>👤 Administrador</span>
+<div class="logo">InstaClone</div>
+<input id="search" placeholder="Pesquisar" oninput="searchUsers()">
+<nav>
+<span onclick="showFeed()">⌂</span>
+<span onclick="showMessages()">✉</span>
+<span onclick="openCreate()">＋</span>
+<span onclick="showProfile()">◉</span>
+</nav>
 </header>
 
-<div class="layout">
-<aside>
-<h3>INTRAGAM</h3>
-<button class="menu active" onclick="show('dashboard',this)">📊 Dashboard</button>
-<button class="menu" onclick="show('posts',this)">📷 Publicações</button>
-<button class="menu" onclick="show('users',this)">👥 Usuários</button>
-<button class="menu" onclick="show('comments',this)">💬 Comentários</button>
-<button class="menu" onclick="show('create',this)">➕ Nova publicação</button>
-</aside>
-
+<div class="container" id="feedView">
 <main>
-
-<section id="dashboard">
-<h2>Dashboard</h2>
-<p>Visão geral da plataforma</p>
-<div class="cards">
-<div class="card"><small>Usuários</small><div class="number" id="userCount">1.250</div></div>
-<div class="card"><small>Publicações</small><div class="number" id="postCount">348</div></div>
-<div class="card"><small>Curtidas</small><div class="number">8.420</div></div>
-<div class="card"><small>Comentários</small><div class="number">1.820</div></div>
-</div>
-<div class="panel">
-<h3>Atividade recente</h3>
-<p>🟢 Sistema funcionando</p>
-<p>📷 Novas publicações no feed</p>
-<p>👥 Comunidade ativa</p>
-</div>
-</section>
-
-<section id="posts" class="hidden">
-<h2>Gerenciar publicações</h2>
-<div class="panel">
-<table>
-<thead><tr><th>Publicação</th><th>Autor</th><th>Ação</th></tr></thead>
-<tbody id="postTable"></tbody>
-</table>
-</div>
-</section>
-
-<section id="users" class="hidden">
-<h2>Gerenciar usuários</h2>
-<div class="panel">
-<table>
-<thead><tr><th>Usuário</th><th>Status</th><th>Ação</th></tr></thead>
-<tbody id="userTable"></tbody>
-</table>
-</div>
-</section>
-
-<section id="comments" class="hidden">
-<h2>Moderação de comentários</h2>
-<div class="panel" id="commentList">
-<p>Ótimo conteúdo! ❤️ <button onclick="this.parentElement.remove()">Excluir</button></p>
-<p>Adorei essa foto! <button onclick="this.parentElement.remove()">Excluir</button></p>
-<p>Muito legal! <button onclick="this.parentElement.remove()">Excluir</button></p>
-</div>
-</section>
-
-<section id="create" class="hidden">
-<h2>Criar publicação</h2>
-<div class="panel">
-<label>Nome do usuário</label>
-<input id="author" placeholder="Ex: maria">
-<label>Descrição</label>
-<textarea id="description" placeholder="Escreva uma legenda..."></textarea>
-<label>URL da imagem</label>
-<input id="imageUrl" placeholder="https://...">
-<button class="primary" onclick="createPost()">Publicar</button>
-</div>
-</section>
-
+<div class="stories" id="stories"></div>
+<div id="posts"></div>
 </main>
+<aside class="side">
+<div class="profile-mini">
+<img src="https://i.pravatar.cc/100?img=12">
+<div><b>seu_usuario</b><div class="muted">Seu perfil</div></div>
+</div>
+<p class="muted">Sugestões para você</p>
+<div id="suggestions"></div>
+</aside>
+</div>
+
+<section id="profileView" class="hidden">
+<div class="profileTop">
+<img src="https://i.pravatar.cc/200?img=12">
+<div>
+<h2>seu_usuario</h2>
+<p>12 publicações　 250 seguidores　 180 seguindo</p>
+<p>Bem-vindo ao meu perfil!</p>
+<button onclick="showFeed()">Voltar ao feed</button>
+</div>
+</div>
+<div class="gallery" id="gallery"></div>
+</section>
+
+<section id="messagesView" class="hidden" style="max-width:600px;margin:50px auto;padding:20px">
+<h2>Mensagens</h2>
+<p>Suas conversas aparecerão aqui.</p>
+<input id="message" placeholder="Digite uma mensagem">
+<button onclick="sendMessage()">Enviar</button>
+<div id="chat"></div>
+</section>
+
+<div class="modal hidden" id="createModal">
+<div class="modalbox">
+<h2>Criar publicação</h2>
+<input id="captionInput" placeholder="Escreva uma legenda">
+<input id="imageInput" type="file" accept="image/*">
+<button class="create" onclick="publish()">Publicar</button>
+<button onclick="closeCreate()">Cancelar</button>
+</div>
 </div>
 
 <script>
+const avatar = n => `https://i.pravatar.cc/100?img=${n}`;
 let posts=[
-{author:"maria",description:"Meu dia especial ❤️",image:"https://picsum.photos/id/1011/300"},
-{author:"joao",description:"Natureza maravilhosa 🌿",image:"https://picsum.photos/id/1015/300"},
-{author:"ana",description:"Momentos inesquecíveis",image:"https://picsum.photos/id/1025/300"}
+{id:1,user:"mariana",avatar:avatar(5),image:"https://picsum.photos/id/1011/700/700",caption:"Um dia incrível! ❤️",likes:120,liked:false,comments:[]},
+{id:2,user:"gabriel",avatar:avatar(8),image:"https://picsum.photos/id/1015/700/700",caption:"Aproveitando a vida 🌎",likes:85,liked:false,comments:[]},
+{id:3,user:"ana",avatar:avatar(9),image:"https://picsum.photos/id/1025/700/700",caption:"Momentos especiais ✨",likes:230,liked:false,comments:[]}
 ];
+let following=new Set();
+let saved=new Set();
 
-let users=[
-{name:"maria",status:"Ativo"},
-{name:"joao",status:"Ativo"},
-{name:"ana",status:"Ativo"},
-{name:"pedro",status:"Ativo"}
-];
-
-function show(id,button){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll(".menu").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
+function renderStories(){
+let users=["Seu story","mariana","gabriel","ana","pedro","juliana"];
+stories.innerHTML=users.map((u,i)=>`
+<div class="story" onclick="alert('Story de ${u}')">
+<img src="${avatar(i+1)}"><div>${u}</div>
+</div>`).join("");
 }
 
-function render(){
-document.getElementById("postCount").textContent=posts.length;
-document.getElementById("userCount").textContent=users.length;
-document.getElementById("postTable").innerHTML=posts.map((p,i)=>`
-<tr><td>${p.description}</td><td>${p.author}</td>
-<td><button onclick="deletePost(${i})">Excluir</button></td></tr>`).join("");
-
-document.getElementById("userTable").innerHTML=users.map((u,i)=>`
-<tr><td>${u.name}</td><td>${u.status}</td>
-<td><button onclick="toggleUser(${i})">${u.status==="Ativo"?"Bloquear":"Ativar"}</button></td></tr>`).join("");
+function renderPosts(){
+postsDiv = document.getElementById("posts");
+postsDiv.innerHTML=posts.map(p=>`
+<article class="post">
+<div class="posthead">
+<img class="avatar" src="${p.avatar}">
+${p.user}
+<button style="margin-left:auto" onclick="follow('${p.user}')">
+${following.has(p.user)?"Seguindo":"Seguir"}
+</button>
+</div>
+<img class="postimg" src="${p.image}">
+<div class="actions">
+<span onclick="like(${p.id})">${p.liked?"❤️":"♡"}</span>
+<span onclick="comment(${p.id})">💬</span>
+<span onclick="share()">➤</span>
+<span style="margin-left:auto" onclick="save(${p.id})">${saved.has(p.id)?"🔖":"♧"}</span>
+</div>
+<div class="caption">
+<b>${p.likes} curtidas</b><br><br>
+<b>${p.user}</b> ${p.caption}
+<div id="comments${p.id}">
+${p.comments.map(c=>`<p>${c}</p>`).join("")}
+</div>
+<input placeholder="Adicione um comentário..." id="input${p.id}">
+<button onclick="addComment(${p.id})">Enviar</button>
+</div>
+</article>`).join("");
+renderGallery();
 }
 
-function createPost(){
-const author=document.getElementById("author").value.trim();
-const description=document.getElementById("description").value.trim();
-const image=document.getElementById("imageUrl").value.trim();
-if(!author||!description||!image){alert("Preencha todos os campos!");return;}
-try{if(new URL(image).protocol!=="https:"&&new URL(image).protocol!=="http:")throw 0;}
-catch{alert("Informe uma URL de imagem válida.");return;}
-posts.unshift({author,description,image});
-render();
-alert("Publicação criada!");
-document.getElementById("author").value="";
-document.getElementById("description").value="";
-document.getElementById("imageUrl").value="";
+function like(id){
+let p=posts.find(x=>x.id===id);
+p.liked=!p.liked;
+p.likes+=p.liked?1:-1;
+renderPosts();
 }
-
-function deletePost(i){
-if(confirm("Excluir esta publicação?")){posts.splice(i,1);render();}
+function comment(id){
+document.getElementById("input"+id).focus();
 }
-function toggleUser(i){
-users[i].status=users[i].status==="Ativo"?"Bloqueado":"Ativo";
-render();
+function addComment(id){
+let input=document.getElementById("input"+id);
+if(!input.value.trim())return;
+posts.find(x=>x.id===id).comments.push("Você: "+input.value);
+renderPosts();
 }
-render();
+function follow(user){
+following.has(user)?following.delete(user):following.add(user);
+renderPosts();
+renderSuggestions();
+}
+function save(id){
+saved.has(id)?saved.delete(id):saved.add(id);
+renderPosts();
+}
+function share(){
+alert("Compartilhamento de demonstração!");
+}
+function renderSuggestions(){
+suggestions.innerHTML=["pedro","juliana","lucas"].map((u,i)=>`
+<p><img src="${avatar(i+15)}" class="avatar" style="vertical-align:middle">
+${u} <button onclick="follow('${u}')">${following.has(u)?"Seguindo":"Seguir"}</button></p>`).join("");
+}
+function showFeed(){
+feedView.classList.remove("hidden");
+profileView.classList.add("hidden");
+messagesView.classList.add("hidden");
+}
+function showProfile(){
+feedView.classList.add("hidden");
+profileView.classList.remove("hidden");
+messagesView.classList.add("hidden");
+renderGallery();
+}
+function showMessages(){
+feedView.classList.add("hidden");
+profileView.classList.add("hidden");
+messagesView.classList.remove("hidden");
+}
+function renderGallery(){
+gallery.innerHTML=posts.map(p=>`<img src="${p.image}">`).join("");
+}
+function openCreate(){createModal.classList.remove("hidden")}
+function closeCreate(){createModal.classList.add("hidden")}
+function publish(){
+let file=imageInput.files[0];
+if(!file){alert("Escolha uma imagem!");return}
+let reader=new FileReader();
+reader.onload=e=>{
+posts.unshift({id:Date.now(),user:"seu_usuario",avatar:avatar(12),image:e.target.result,caption:captionInput.value,likes:0,liked:false,comments:[]});
+renderPosts();
+captionInput.value="";
+imageInput.value="";
+closeCreate();
+showFeed();
+};
+reader.readAsDataURL(file);
+}
+function searchUsers(){
+let q=search.value.toLowerCase();
+document.querySelectorAll(".post").forEach((p)=>{
+p.style.display=p.innerText.toLowerCase().includes(q)?"block":"none";
+});
+}
+function sendMessage(){
+if(!message.value.trim())return;
+chat.innerHTML+="<p><b>Você:</b> "+message.value.replace(/</g,"&lt;")+"</p>";
+message.value="";
+}
+renderStories();
+renderPosts();
+renderSuggestions();
 </script>
 <script src="script.js"></script></body>
 </html>
+Como transformar em link
