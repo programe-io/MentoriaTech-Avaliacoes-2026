@@ -1,74 +1,374 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Calculadora de IMC</title>
-        <link rel="stylesheet" href="style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Controle de Estoque</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f1f5f9;color:#1e293b;
+}
+header{
+ background:#142d4e;color:white;
+ padding:22px 30px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px;
+}
+header h1{margin:0;font-size:23px}
+header span{color:#bfdbfe;font-size:13px}
+.container{max-width:1200px;margin:25px auto;padding:0 18px}
+.cards{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:15px;margin-bottom:22px;
+}
+.card{
+ background:white;padding:20px;border-radius:12px;
+ box-shadow:0 2px 8px #0000000b;
+}
+.card small{color:#64748b}
+.card h2{margin:12px 0 0;font-size:25px}
+.blue{border-left:4px solid #2563eb}
+.green{border-left:4px solid #16a34a}
+.orange{border-left:4px solid #ea580c}
+.red{border-left:4px solid #dc2626}
+.panel{
+ background:white;padding:22px;border-radius:12px;
+ margin-bottom:20px;box-shadow:0 2px 8px #0000000b;
+}
+.panel h3{margin-top:0}
+.form{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:12px;
+}
+input,select{
+ width:100%;padding:11px;border:1px solid #cbd5e1;
+ border-radius:7px;font-size:14px;background:white;
+}
+button{
+ border:0;border-radius:7px;padding:11px 15px;
+ cursor:pointer;font-weight:bold;
+}
+.primary{background:#2563eb;color:white}
+.success{background:#16a34a;color:white}
+.warning{background:#ea580c;color:white}
+.danger{background:#dc2626;color:white}
+.secondary{background:#e2e8f0;color:#1e293b}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.search{margin-bottom:15px;max-width:400px}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{
+ padding:13px 10px;text-align:left;
+ border-bottom:1px solid #e2e8f0;font-size:13px;
+}
+th{background:#f8fafc;color:#475569}
+.table-wrap{overflow-x:auto}
+.tag{
+ padding:5px 8px;border-radius:20px;
+ font-size:11px;font-weight:bold;
+}
+.ok{background:#dcfce7;color:#166534}
+.low{background:#fee2e2;color:#991b1b}
+.hidden{display:none}
+.history{font-size:13px;color:#475569}
+footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+@media(max-width:800px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .form{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+ .cards{grid-template-columns:1fr 1fr}
+ .form{grid-template-columns:1fr}
+ header{padding:18px}
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
-    <body>
-        <main>
-            <h1>Calculadora de IMC</h1>
+<body>
 
-            <!-- Card do formulário -->
-            <section class="card">
-                <h2 id="titulo-form">Nova pessoa</h2>
+<header>
+ <div>
+  <h1>📦 Controle de Estoque</h1>
+  <span>Gerenciamento de produtos e movimentações</span>
+ </div>
+ <strong id="data"></strong>
+</header>
 
-                <form id="form-pessoa" novalidate>
-                    <div class="campo campo-nome">
-                        <label for="input-nome">Nome</label>
-                        <input type="text" id="input-nome" maxlength="50" placeholder="Ex.: Maria Silva">
-                    </div>
+<div class="container">
 
-                    <div class="campo">
-                        <label for="input-idade">Idade (anos)</label>
-                        <input type="number" id="input-idade" min="1" max="120" step="1" placeholder="Ex.: 30">
-                    </div>
+ <div class="cards">
+  <div class="card blue">
+   <small>Total de produtos</small>
+   <h2 id="totalProdutos">0</h2>
+  </div>
+  <div class="card green">
+   <small>Itens em estoque</small>
+   <h2 id="totalItens">0</h2>
+  </div>
+  <div class="card orange">
+   <small>Valor do estoque</small>
+   <h2 id="valorEstoque">R$ 0,00</h2>
+  </div>
+  <div class="card red">
+   <small>Estoque baixo</small>
+   <h2 id="estoqueBaixo">0</h2>
+  </div>
+ </div>
 
-                    <div class="campo">
-                        <label for="input-altura">Altura (m)</label>
-                        <input type="number" id="input-altura" min="0.5" max="2.5" step="0.01" placeholder="Ex.: 1.75">
-                    </div>
+ <section class="panel">
+  <h3 id="tituloForm">➕ Cadastrar produto</h3>
+  <form id="formProduto">
+   <div class="form">
+    <input id="nome" placeholder="Nome do produto" required>
+    <input id="codigo" placeholder="Código / SKU" required>
+    <input id="categoria" placeholder="Categoria">
+    <input id="quantidade" type="number" min="0" placeholder="Quantidade" required>
+    <input id="minimo" type="number" min="0" placeholder="Estoque mínimo" value="5" required>
+    <input id="compra" type="number" min="0" step="0.01" placeholder="Preço de compra" required>
+    <input id="venda" type="number" min="0" step="0.01" placeholder="Preço de venda" required>
+    <button class="primary" type="submit" id="btnSalvar">Cadastrar produto</button>
+   </div>
+  </form>
+ </section>
 
-                    <div class="campo">
-                        <label for="input-peso">Peso (kg)</label>
-                        <input type="number" id="input-peso" min="2" max="500" step="0.1" placeholder="Ex.: 70">
-                    </div>
+ <section class="panel">
+  <h3>📋 Produtos cadastrados</h3>
+  <input class="search" id="pesquisa" placeholder="🔎 Pesquisar produto ou código..." oninput="renderizar()">
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Produto</th><th>Código</th><th>Categoria</th>
+      <th>Quantidade</th><th>Compra</th><th>Venda</th>
+      <th>Status</th><th>Ações</th>
+     </tr>
+    </thead>
+    <tbody id="lista"></tbody>
+   </table>
+  </div>
+ </section>
 
-                    <div class="botoes">
-                        <button type="submit" id="btn-salvar">Salvar</button>
-                        <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
-                    </div>
-                </form>
+ <section class="panel">
+  <h3>📊 Movimentar estoque</h3>
+  <div class="form">
+   <select id="produtoMovimento"></select>
+   <select id="tipoMovimento">
+    <option value="entrada">Entrada</option>
+    <option value="saida">Saída</option>
+   </select>
+   <input id="qtdMovimento" type="number" min="1" placeholder="Quantidade">
+   <button class="success" onclick="movimentar()">Registrar movimentação</button>
+  </div>
+ </section>
 
-                <p id="erro" role="alert" hidden></p>
-            </section>
+ <section class="panel">
+  <h3>🕒 Histórico de movimentações</h3>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th></tr>
+    </thead>
+    <tbody id="historico"></tbody>
+   </table>
+  </div>
+ </section>
 
-            <!-- Card da tabela -->
-            <section class="card">
-                <h2>Pessoas cadastradas</h2>
+ <div class="actions">
+  <button class="success" onclick="exportar()">📥 Exportar CSV</button>
+  <button class="secondary" onclick="backup()">💾 Fazer backup JSON</button>
+  <button class="secondary" onclick="document.getElementById('arquivo').click()">📂 Restaurar backup</button>
+  <input type="file" id="arquivo" accept=".json" class="hidden" onchange="restaurar(event)">
+ </div>
+</div>
 
-                <div class="tabela-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Nome</th>
-                                <th>Idade</th>
-                                <th>Altura</th>
-                                <th>Peso</th>
-                                <th>IMC</th>
-                                <th>Classificação</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-pessoas">
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+<footer>Sistema de Controle de Estoque • Dados salvos no navegador</footer>
 
-        <script src="app.js"></script>
-    </body>
+<script>
+let produtos=JSON.parse(localStorage.getItem("produtos")||"[]");
+let historico=JSON.parse(localStorage.getItem("historico")||"[]");
+let editando=null;
+
+const $=id=>document.getElementById(id);
+const dinheiro=v=>Number(v).toLocaleString("pt-BR",{
+ style:"currency",currency:"BRL"
+});
+
+$("data").textContent=new Date().toLocaleDateString("pt-BR");
+
+function salvar(){
+ localStorage.setItem("produtos",JSON.stringify(produtos));
+ localStorage.setItem("historico",JSON.stringify(historico));
+ renderizar();
+}
+
+function renderizar(){
+ const busca=$("pesquisa").value.toLowerCase();
+ const filtrados=produtos.filter(p=>
+  p.nome.toLowerCase().includes(busca)||
+  p.codigo.toLowerCase().includes(busca)
+ );
+
+ $("totalProdutos").textContent=produtos.length;
+ $("totalItens").textContent=produtos.reduce((s,p)=>s+p.quantidade,0);
+ $("valorEstoque").textContent=dinheiro(
+  produtos.reduce((s,p)=>s+p.quantidade*p.compra,0)
+ );
+ $("estoqueBaixo").textContent=produtos.filter(
+  p=>p.quantidade<=p.minimo
+ ).length;
+
+ $("lista").innerHTML=filtrados.map(p=>`
+ <tr>
+  <td><b>${esc(p.nome)}</b></td>
+  <td>${esc(p.codigo)}</td>
+  <td>${esc(p.categoria||"-")}</td>
+  <td>${p.quantidade}</td>
+  <td>${dinheiro(p.compra)}</td>
+  <td>${dinheiro(p.venda)}</td>
+  <td><span class="tag ${p.quantidade<=p.minimo?"low":"ok"}">
+   ${p.quantidade<=p.minimo?"Estoque baixo":"Normal"}
+  </span></td>
+  <td><div class="actions">
+   <button class="warning" onclick="editar('${p.id}')">Editar</button>
+   <button class="danger" onclick="excluir('${p.id}')">Excluir</button>
+  </div></td>
+ </tr>`).join("")||'<tr><td colspan="8">Nenhum produto encontrado.</td></tr>';
+
+ $("produtoMovimento").innerHTML=
+  '<option value="">Selecione um produto</option>'+
+  produtos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+
+ $("historico").innerHTML=historico.slice().reverse().map(h=>`
+ <tr>
+  <td>${esc(h.data)}</td>
+  <td>${esc(h.nome)}</td>
+  <td>${h.tipo==="entrada"?"🟢 Entrada":"🔴 Saída"}</td>
+  <td>${h.quantidade}</td>
+ </tr>`).join("")||'<tr><td colspan="4">Nenhuma movimentação registrada.</td></tr>';
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+$("formProduto").addEventListener("submit",e=>{
+ e.preventDefault();
+ const codigo=$("codigo").value.trim();
+ const existente=produtos.find(p=>p.codigo.toLowerCase()===codigo.toLowerCase()&&p.id!==editando);
+ if(existente){alert("Já existe um produto com esse código.");return;}
+
+ const p={
+ id:editando||String(Date.now()),
+ nome:$("nome").value.trim(),
+ codigo,
+ categoria:$("categoria").value.trim(),
+ quantidade:Number($("quantidade").value),
+ minimo:Number($("minimo").value),
+ compra:Number($("compra").value),
+ venda:Number($("venda").value)
+ };
+
+ if(!p.nome||!p.codigo||p.quantidade<0||p.minimo<0||p.compra<0||p.venda<0){
+  alert("Confira os dados informados.");return;
+ }
+
+ if(editando){
+  const i=produtos.findIndex(x=>x.id===editando);
+  produtos[i]=p;
+ }else{
+  produtos.push(p);
+ }
+ editando=null;
+ $("formProduto").reset();
+ $("minimo").value=5;
+ $("tituloForm").textContent="➕ Cadastrar produto";
+ $("btnSalvar").textContent="Cadastrar produto";
+ salvar();
+});
+
+function editar(id){
+ const p=produtos.find(x=>x.id===id);
+ if(!p)return;
+ editando=id;
+ ["nome","codigo","categoria","quantidade","minimo","compra","venda"].forEach(k=>$(k).value=p[k]);
+ $("tituloForm").textContent="✏️ Editar produto";
+ $("btnSalvar").textContent="Salvar alterações";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function excluir(id){
+ if(!confirm("Deseja excluir este produto?"))return;
+ produtos=produtos.filter(p=>p.id!==id);
+ if(editando===id){editando=null;$("formProduto").reset();}
+ salvar();
+}
+
+function movimentar(){
+ const id=$("produtoMovimento").value;
+ const tipo=$("tipoMovimento").value;
+ const qtd=Number($("qtdMovimento").value);
+ const p=produtos.find(x=>x.id===id);
+ if(!p||!Number.isInteger(qtd)||qtd<=0){
+  alert("Selecione um produto e informe uma quantidade válida.");return;
+ }
+ if(tipo==="saida"&&qtd>p.quantidade){
+  alert("Estoque insuficiente!");return;
+ }
+ p.quantidade+=tipo==="entrada"?qtd:-qtd;
+ historico.push({
+ data:new Date().toLocaleString("pt-BR"),
+ nome:p.nome,tipo,quantidade:qtd
+ });
+ $("qtdMovimento").value="";
+ salvar();
+ alert("Movimentação registrada!");
+}
+
+function exportar(){
+ const linhas=[
+ ["Produto","Código","Categoria","Quantidade","Mínimo","Compra","Venda"],
+ ...produtos.map(p=>[p.nome,p.codigo,p.categoria,p.quantidade,p.minimo,p.compra,p.venda])
+ ];
+ const csv="\uFEFF"+linhas.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+ baixar("estoque.csv",csv,"text/csv;charset=utf-8");
+}
+
+function backup(){
+ baixar("backup-estoque.json",JSON.stringify({produtos,historico},null,2),"application/json");
+}
+
+function baixar(nome,conteudo,tipo){
+ const blob=new Blob([conteudo],{type:tipo});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=nome;a.click();
+ URL.revokeObjectURL(url);
+}
+
+function restaurar(e){
+ const arquivo=e.target.files[0];
+ if(!arquivo)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const dados=JSON.parse(reader.result);
+   if(!Array.isArray(dados.produtos)||!Array.isArray(dados.historico))throw Error();
+   produtos=dados.produtos;
+   historico=dados.historico;
+   salvar();
+   alert("Backup restaurado com sucesso!");
+  }catch{alert("Arquivo de backup inválido.");}
+ };
+ reader.readAsText(arquivo);
+ e.target.value="";
+}
+
+renderizar();
+</script>
+</body>
 </html>
