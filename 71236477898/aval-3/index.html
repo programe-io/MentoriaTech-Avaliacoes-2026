@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de IMC do Paciente</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #2c3e50;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 1.75rem;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .btn-calcular {
+      width: 100%;
+      padding: 12px;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-calcular:hover {
+      background-color: #1d4ed8;
+    }
+
+    .erro {
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .resultado {
+      display: none;
+    }
+
+    .resultado h2 {
+      font-size: 1.25rem;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .info-linha {
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .destaque-imc {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    .orientacao {
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #f8fafc;
+      border-left: 4px solid #2563eb;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f1f5f9;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <h1>Controle de IMC do Paciente</h1>
+
+  <div class="card">
+    <form id="formIMC">
+      <div class="form-group">
+        <label for="nome">Nome do Paciente:</label>
+        <input type="text" id="nome" placeholder="Ex: Ana Paula Silva" required>
+      </div>
+
+      <div class="form-group">
+        <label for="peso">Peso (kg):</label>
+        <input type="number" id="peso" step="0.1" min="0.1" placeholder="Ex: 68.5" required>
+      </div>
+
+      <div class="form-group">
+        <label for="altura">Altura (m):</label>
+        <input type="number" id="altura" step="0.01" min="0.3" placeholder="Ex: 1.68" required>
+      </div>
+
+      <button type="submit" class="btn-calcular">Calcular IMC</button>
+      <p id="mensagemErro" class="erro"></p>
+    </form>
+  </div>
+
+  <div id="cardResultado" class="card resultado">
+    <h2>Informações do Paciente</h2>
+    <p class="info-linha"><strong>Paciente:</strong> <span id="resNome"></span></p>
+    <p class="info-linha"><strong>Peso:</strong> <span id="resPeso"></span></p>
+    <p class="info-linha"><strong>Altura:</strong> <span id="resAltura"></span></p>
+    <p class="info-linha"><strong>IMC:</strong> <span id="resIMC" class="destaque-imc"></span></p>
+    <p class="info-linha"><strong>Classificação:</strong> <span id="resClassificacao"></span></p>
+    <div id="resOrientacao" class="orientacao"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tabela de Referência (Adultos)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Classificação</th>
+          <th>Faixa de IMC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Abaixo do peso</td>
+          <td>Menor que 18,5</td>
+        </tr>
+        <tr>
+          <td>Peso normal</td>
+          <td>18,5 a 24,9</td>
+        </tr>
+        <tr>
+          <td>Sobrepeso</td>
+          <td>25,0 a 29,9</td>
+        </tr>
+        <tr>
+          <td>Obesidade grau I</td>
+          <td>30,0 a 34,9</td>
+        </tr>
+        <tr>
+          <td>Obesidade grau II</td>
+          <td>35,0 a 39,9</td>
+        </tr>
+        <tr>
+          <td>Obesidade grau III</td>
+          <td>Maior ou igual a 40,0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const formIMC = document.getElementById("formIMC");
+    const inputNome = document.getElementById("nome");
+    const inputPeso = document.getElementById("peso");
+    const inputAltura = document.getElementById("altura");
+    const mensagemErro = document.getElementById("mensagemErro");
+
+    const cardResultado = document.getElementById("cardResultado");
+    const resNome = document.getElementById("resNome");
+    const resPeso = document.getElementById("resPeso");
+    const resAltura = document.getElementById("resAltura");
+    const resIMC = document.getElementById("resIMC");
+    const resClassificacao = document.getElementById("resClassificacao");
+    const resOrientacao = document.getElementById("resOrientacao");
+
+    function avaliarIMC(imc) {
+      if (imc < 18.5) {
+        return {
+          classificacao: "Abaixo do peso",
+          orientacao: "Índice abaixo da faixa recomendada para adultos. Vale acompanhar a alimentação e buscar orientação médica ou nutricional."
+        };
+      }
+      if (imc < 25) {
+        return {
+          classificacao: "Peso normal",
+          orientacao: "Índice dentro da faixa considerada saudável para adultos. Manter hábitos equilibrados de alimentação e atividade física ajuda a preservar esse quadro."
+        };
+      }
+      if (imc < 30) {
+        return {
+          classificacao: "Sobrepeso",
+          orientacao: "Índice acima da faixa normal. Ajustes na rotina alimentar e prática regular de exercícios costumam ser indicados com acompanhamento profissional."
+        };
+      }
+      if (imc < 35) {
+        return {
+          classificacao: "Obesidade grau I",
+          orientacao: "Nível inicial de obesidade. Recomenda-se avaliação médica e nutricional para definir metas seguras de saúde."
+        };
+      }
+      if (imc < 40) {
+        return {
+          classificacao: "Obesidade grau II",
+          orientacao: "Nível intermediário de obesidade, com maior atenção a fatores metabólicos e cardiovasculares. Acompanhamento multiprofissional é importante."
+        };
+      }
+      return {
+        classificacao: "Obesidade grau III",
+        orientacao: "Nível mais elevado de obesidade. É fundamental contar com acompanhamento médico especializado para cuidado contínuo."
+      };
+    }
+
+    function mostrarErro(texto) {
+      mensagemErro.textContent = texto;
+      mensagemErro.style.display = "block";
+      cardResultado.style.display = "none";
+    }
+
+    function limparErro() {
+      mensagemErro.textContent = "";
+      mensagemErro.style.display = "none";
+    }
+
+    formIMC.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const nome = inputNome.value.trim();
+      const peso = Number(inputPeso.value);
+      const altura = Number(inputAltura.value);
+
+      if (!nome) {
+        mostrarErro("Informe o nome do paciente.");
+        return;
+      }
+
+      if (!Number.isFinite(peso) || peso <= 0) {
+        mostrarErro("Informe um peso válido maior que zero (em kg).");
+        return;
+      }
+
+      if (!Number.isFinite(altura) || altura <= 0) {
+        mostrarErro("Informe uma altura válida maior que zero (em metros).");
+        return;
+      }
+
+      limparErro();
+
+      const imc = peso / (altura * altura);
+      const { classificacao, orientacao } = avaliarIMC(imc);
+
+      resNome.textContent = nome;
+      resPeso.textContent = `${peso.toFixed(1)} kg`;
+      resAltura.textContent = `${altura.toFixed(2)} m`;
+      resIMC.textContent = imc.toFixed(2).replace(".", ",");
+      resClassificacao.textContent = classificacao;
+      resOrientacao.textContent = orientacao;
+
+      cardResultado.style.display = "block";
+    });
+  </script>
+
+<script src="script.js"></script></body>
+</html>
