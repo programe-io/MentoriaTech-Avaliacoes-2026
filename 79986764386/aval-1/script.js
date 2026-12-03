@@ -1,22 +1,21 @@
 
-// Mensagem ao carregar o site
-document.addEventListener("DOMContentLoaded", function() {
+const pesquisa = document.getElementById("pesquisa");
 
-    console.log("Meu Blog foi carregado com sucesso!");
+pesquisa.addEventListener("input", function() {
+    const texto = pesquisa.value.toLowerCase();
 
-        // Seleciona os links do menu
-            const links = document.querySelectorAll("nav a");
+        const publicacoes = document.querySelectorAll(".post");
 
-                links.forEach(function(link) {
+            publicacoes.forEach(function(post) {
+                    const conteudo = post.textContent.toLowerCase();
 
-                        link.addEventListener("click", function() {
-                                    console.log("Você clicou em: " + link.textContent);
-                                            });
+                            if (conteudo.includes(texto)) {
+                                        post.style.display = "block";
+                                                } else {
+                                                            post.style.display = "none";
+                                                                    }
+                                                                        });
+                                                                        });
 
-                                                });
-
-                                                    // Mensagem de boas-vindas
-                                                        alert("Bem-vindo ao Meu Blog!");
-
-                                                        });
-                                                        
+                                                                        console.log("Conecta Blog iniciado com sucesso!");
+                                                                        
