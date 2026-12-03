@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaClone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <h1 class="logo">InstaClone</h1>
+
+        <nav>
+            <a href="/">⌂ Início</a>
+            <a href="#stories">◉ Stories</a>
+            <a href="#publicar">＋ Criar publicação</a>
+            <a href="#feed">♡ Curtidas</a>
+            <a href="#perfil">☻ Perfil</a>
+        </nav>
+
+        <div class="profile">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <div>
+                <strong>seu_usuario</strong>
+                <small>Meu perfil</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <section class="stories" id="stories">
+
+            <div class="story">
+                <img src="https://i.pravatar.cc/100?img=1">
+                <span>ana</span>
+            </div>
+
+            <div class="story">
+                <img src="https://i.pravatar.cc/100?img=2">
+                <span>pedro</span>
+            </div>
+
+            <div class="story">
+                <img src="https://i.pravatar.cc/100?img=3">
+                <span>maria</span>
+            </div>
+
+            <div class="story">
+                <img src="https://i.pravatar.cc/100?img=4">
+                <span>lucas</span>
+            </div>
+
+            <div class="story">
+                <img src="https://i.pravatar.cc/100?img=5">
+                <span>carol</span>
+            </div>
+
+        </section>
+
+        <section class="create" id="publicar">
+            <h2>Criar publicação</h2>
+
+            <form action="/posts" method="post">
+
+                <input type="text"
+                       name="username"
+                       placeholder="Seu usuário"
+                       required>
+
+                <input type="url"
+                       name="imageUrl"
+                       placeholder="URL da imagem"
+                       required>
+
+                <input type="text"
+                       name="caption"
+                       placeholder="Escreva uma legenda..."
+                       required>
+
+                <button type="submit">Publicar</button>
+
+            </form>
+        </section>
+
+        <section class="feed" id="feed">
+
+            <article class="post"
+                     th:each="post, status : ${posts}">
+
+                <div class="post-header">
+                    <img src="https://i.pravatar.cc/100?img=12">
+                    <strong th:text="${post.username}"></strong>
+                    <span>•••</span>
+                </div>
+
+                <img class="post-image"
+                     th:src="${post.imageUrl}"
+                     alt="Foto da publicação">
+
+                <div class="post-actions">
+
+                    <form th:action="@{/like/{index}(index=${status.index})}"
+                          method="post">
+                        <button class="like-button" type="submit">
+                            ♡
+                        </button>
+                    </form>
+
+                    <span>♧</span>
+                    <span>➤</span>
+
+                </div>
+
+                <div class="post-info">
+                    <strong>
+                        <span th:text="${post.likes}"></span>
+                        curtidas
+                    </strong>
+
+                    <p>
+                        <strong th:text="${post.username}"></strong>
+                        <span th:text="${post.caption}"></span>
+                    </p>
+
+                    <small>Ver todos os comentários</small>
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <aside class="suggestions" id="perfil">
+        <div class="profile">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <div>
+                <strong>seu_usuario</strong>
+                <small>Seu perfil</small>
+            </div>
+        </div>
+
+        <h3>Sugestões para você</h3>
+
+        <div class="suggestion">
+            <img src="https://i.pravatar.cc/100?img=8">
+            <strong>gabriel</strong>
+            <a href="#">Seguir</a>
+        </div>
+
+        <div class="suggestion">
+            <img src="https://i.pravatar.cc/100?img=9">
+            <strong>julia</strong>
+            <a href="#">Seguir</a>
+        </div>
+
+        <div class="suggestion">
+            <img src="https://i.pravatar.cc/100?img=10">
+            <strong>fernanda</strong>
+            <a href="#">Seguir</a>
+        </div>
+    </aside>
+
+</div>
+
+</body>
+</html>
