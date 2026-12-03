@@ -1,3 +1,7 @@
+const tailwindScript = document.createElement('script');
+tailwindScript.src = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';
+document.head.appendChild(tailwindScript);
+
 const storiesData = [
   {
     id: 'seu_story',
