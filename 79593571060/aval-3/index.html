@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet" />
+  <title>Clone Instagram</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body class="min-h-screen bg-gray-100 text-gray-900 pb-16 md:pb-0">
+
+  <!-- Topo: Logo, Busca e Navegação -->
+  <header class="sticky top-0 z-20 bg-white border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex items-center justify-between h-14 gap-4">
+        <h1 class="font-semibold text-xl tracking-tight select-none">Instagram</h1>
+
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Pesquisar usuário ou post..."
+          class="hidden md:block w-64 bg-gray-100 px-4 py-1.5 rounded-lg text-sm outline-none focus:ring-1 focus:ring-gray-300"
+        />
+
+        <div class="flex items-center gap-4">
+          <button type="button" aria-label="Início" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="cursor-pointer hover:opacity-70">
+            <i class="bx bx-home text-2xl"></i>
+          </button>
+
+          <button type="button" aria-label="Mensagens" onclick="openMessages()" class="relative cursor-pointer hover:opacity-70">
+            <i class="bx bx-message-rounded-dots text-2xl"></i>
+            <span id="unreadBadge" class="hidden -top-1 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+              1
+            </span>
+          </button>
+
+          <button type="button" aria-label="Notificações" class="cursor-pointer hover:opacity-70">
+            <i class="bx bx-heart text-2xl"></i>
+          </button>
+
+          <img
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop"
+            alt="Seu perfil"
+            class="w-7 h-7 rounded-full object-cover border border-gray-200"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Container do Conteúdo Principal -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <div class="flex justify-center lg:justify-between gap-8">
+
+      <!-- Feed -->
+      <div class="w-full max-w-lg">
+
+        <!-- Barra de Stories Horizontal -->
+        <section class="bg-white border border-gray-200 rounded-xl p-4 mb-5">
+          <div id="storiesContainer" class="flex gap-4 overflow-x-auto pb-1"></div>
+        </section>
+
+        <!-- Cards de Postagem -->
+        <div id="feedContainer" class="space-y-6"></div>
+
+      </div>
+
+      <!-- Sidebar (Sugestões de Usuários) -->
+      <aside class="hidden lg:block w-80 shrink-0">
+        <!-- Perfil Atual -->
+        <div class="flex items-center justify-between mb-5 pt-2">
+          <div class="flex items-center gap-3">
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop"
+              alt="seu_usuario"
+              class="w-12 h-12 rounded-full object-cover border border-gray-200"
+            />
+            <div>
+              <p class="font-semibold text-sm">seu_usuario</p>
+              <p class="text-xs text-gray-500">Seu nome</p>
+            </div>
+          </div>
+          <button type="button" onclick="openMessages('maria_dev')" class="text-xs font-semibold text-blue-500 hover:text-blue-700 cursor-pointer">
+            Direct
+          </button>
+        </div>
+
+        <!-- Cabeçalho de Sugestões -->
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-gray-500">Sugestões para você</span>
+          <button type="button" onclick="openMessages()" class="text-xs font-semibold text-gray-800 hover:opacity-70 cursor-pointer">
+            Mensagens
+          </button>
+        </div>
+
+        <!-- Lista de Sugestões -->
+        <div id="suggestionsContainer" class="space-y-3.5"></div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Menu Mobile Inferior -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200">
+    <div class="flex justify-around items-center py-3">
+      <button type="button" aria-label="Início" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="cursor-pointer">
+        <i class="bx bx-home text-2xl"></i>
+      </button>
+      <button type="button" aria-label="Pesquisar" onclick="document.getElementById('searchInput').focus()" class="cursor-pointer">
+        <i class="bx bx-search text-2xl"></i>
+      </button>
+      <button type="button" aria-label="Mensagens" onclick="openMessages()" class="relative cursor-pointer">
+        <i class="bx bx-message-rounded-dots text-2xl"></i>
+      </button>
+      <button type="button" aria-label="Atividade" class="cursor-pointer">
+        <i class="bx bx-heart text-2xl"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL VISUALIZADOR DE STORIES -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-3">
+    <div
+      class="relative w-full max-w-md h-[86vh] max-h-[760px] rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 flex flex-col justify-between shadow-2xl"
+      onmouseenter="toggleStoryPause(true)"
+      onmouseleave="toggleStoryPause(false)"
+    >
+      <!-- Barras de Progresso -->
+      <div class="absolute top-0 inset-x-0 z-20 p-3 bg-gradient-to-b from-black/70 to-transparent">
+        <div id="storyProgressBars" class="flex gap-1.5 mb-3"></div>
+
+        <!-- Cabeçalho do Story -->
+        <div class="flex items-center justify-between text-white">
+          <div class="flex items-center gap-2.5">
+            <img id="storyAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border border-white/40" />
+            <div>
+              <p id="storyUsername" class="text-sm font-semibold leading-tight"></p>
+              <p id="storyTime" class="text-[11px] text-white/75"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleStoryPause()" aria-label="Pausar ou continuar" class="p-1.5 rounded-full hover:bg-white/15 cursor-pointer">
+              <i id="storyPauseIcon" class="bx bx-pause text-xl"></i>
+            </button>
+            <button type="button" onclick="closeStory()" aria-label="Fechar story" class="p-1.5 rounded-full hover:bg-white/15 cursor-pointer">
+              <i class="bx bx-x text-2xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Áreas de Navegação Anterior / Próximo -->
+      <button type="button" onclick="prevStory()" aria-label="Story anterior" class="absolute inset-y-16 left-0 w-1/3 z-10 cursor-pointer"></button>
+      <button type="button" onclick="nextStory()" aria-label="Próximo story" class="absolute inset-y-16 right-0 w-2/3 z-10 cursor-pointer"></button>
+
+      <!-- Mídia e Legenda do Story -->
+      <img id="storyImage" src="" alt="Story" class="w-full h-full object-cover select-none" />
+
+      <div class="relative z-20 p-3.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white">
+        <p id="storyCaption" class="text-sm mb-3 text-white/95"></p>
+
+        <!-- Responder Story por Mensagem -->
+        <form onsubmit="sendStoryReply(event)" class="flex items-center gap-2">
+          <input
+            id="storyReplyInput"
+            type="text"
+            placeholder="Enviar mensagem..."
+            class="flex-1 bg-white/10 border border-white/30 focus:border-white rounded-full px-4 py-2 text-sm text-white placeholder-white/70 outline-none"
+          />
+          <button type="submit" class="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-gray-200 cursor-pointer">
+            Enviar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE MENSAGENS (DIRECT) -->
+  <div id="messagesModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl h-[78vh] bg-white rounded-2xl border border-gray-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-xl">
+
+      <!-- Coluna Esquerda: Conversas -->
+      <div class="md:col-span-5 border-r border-gray-200 flex flex-col">
+        <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+          <h2 class="font-semibold text-base">Mensagens</h2>
+          <button type="button" onclick="closeMessages()" aria-label="Fechar mensagens" class="md:hidden cursor-pointer">
+            <i class="bx bx-x text-2xl"></i>
+          </button>
+        </div>
+        <div id="chatUsersList" class="flex-1 overflow-y-auto divide-y divide-gray-100"></div>
+      </div>
+
+      <!-- Coluna Direita: Chat Ativo -->
+      <div class="md:col-span-7 flex flex-col bg-gray-50">
+        <div class="p-3.5 bg-white border-b border-gray-200 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img id="chatActiveAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover" />
+            <div>
+              <p id="chatActiveName" class="text-sm font-semibold leading-tight"></p>
+              <p class="text-[11px] text-emerald-600">Ativo agora</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeMessages()" aria-label="Fechar" class="cursor-pointer hover:opacity-70">
+            <i class="bx bx-x text-2xl"></i>
+          </button>
+        </div>
+
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+        <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-gray-200 flex items-center gap-2">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Escreva uma mensagem..."
+            class="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+          />
+          <button type="submit" class="px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold cursor-pointer">
+            Enviar
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast de Confirmação -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+<script src="script.js"></script></body>
+</html>
