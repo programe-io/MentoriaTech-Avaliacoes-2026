@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect - Rede Social</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fa;
+    color: #25253a;
+}
+
+/* CABEÇALHO */
+header {
+    background: #fff;
+    padding: 16px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000010;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #6554e8;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #6554e8;
+}
+
+/* LAYOUT */
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr 250px;
+    gap: 22px;
+}
+
+/* MENU LATERAL */
+.sidebar, .rightbar {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    height: fit-content;
+}
+
+.profile {
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#7657ed,#bd58e8);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: bold;
+    margin: 0 auto 10px;
+}
+
+.sidebar ul {
+    list-style: none;
+    margin-top: 20px;
+}
+
+.sidebar li {
+    padding: 13px 5px;
+    color: #666;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.sidebar li:hover {
+    background: #f0edff;
+    color: #6554e8;
+}
+
+/* FEED */
+.feed {
+    min-width: 0;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 15px #00000008;
+}
+
+.create-post textarea {
+    width: 100%;
+    height: 85px;
+    resize: none;
+    border: 1px solid #eee;
+    background: #f8f8fc;
+    border-radius: 10px;
+    padding: 15px;
+    outline: none;
+    font-size: 14px;
+}
+
+.create-post button {
+    background: #6554e8;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    float: right;
+    margin-top: 10px;
+}
+
+.create-post button:hover {
+    background: #5140d0;
+}
+
+.clear {
+    clear: both;
+}
+
+/* PUBLICAÇÕES */
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.post-header .avatar {
+    width: 45px;
+    height: 45px;
+    font-size: 18px;
+    margin: 0;
+}
+
+.post-header small {
+    color: #999;
+}
+
+.post-text {
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.post-image {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 14px;
+}
+
+.actions button {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.actions button:hover {
+    color: #6554e8;
+}
+
+.comments {
+    display: none;
+    margin-top: 15px;
+}
+
+.comments input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+/* DIREITA */
+.rightbar h3 {
+    margin-bottom: 18px;
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.suggestion .avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+    margin: 0;
+}
+
+.suggestion small {
+    color: #999;
+}
+
+.follow {
+    background: #eeeaff;
+    color: #6554e8;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #999;
+    font-size: 13px;
+}
+
+/* MOBILE */
+@media(max-width: 850px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar, .rightbar {
+        display: none;
+    }
+
+    header {
+        padding: 15px 20px;
+    }
+
+    nav {
+        gap: 12px;
+        font-size: 13px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="logo">Connect.</div>
+    <nav>
+        <a href="#">Início</a>
+        <a href="#">Explorar</a>
+        <a href="#">Mensagens</a>
+        <a href="#">Perfil</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- MENU -->
+    <aside class="sidebar">
+        <div class="profile">
+            <div class="avatar">J</div>
+            <h3>Jonathan</h3>
+            <small>@jonathan</small>
+        </div>
+
+        <ul>
+            <li>🏠 Página inicial</li>
+            <li>👥 Amigos</li>
+            <li>🔔 Notificações</li>
+            <li>💬 Mensagens</li>
+            <li>⚙️ Configurações</li>
+        </ul>
+    </aside>
+
+    <!-- FEED PRINCIPAL -->
+    <main class="feed">
+
+        <div class="card create-post">
+            <h3>O que está acontecendo?</h3>
+            <br>
+            <textarea id="postText"
+            placeholder="Compartilhe algo com seus amigos..."></textarea>
+            <button onclick="publishPost()">Publicar</button>
+            <div class="clear"></div>
+        </div>
+
+        <div id="posts">
+
+            <article class="card">
+                <div class="post-header">
+                    <div class="avatar">M</div>
+                    <div>
+                        <strong>Maria Oliveira</strong><br>
+                        <small>Há 10 minutos</small>
+                    </div>
+                </div>
+
+                <p class="post-text">
+                    Hoje foi um dia incrível! ❤️
+                    Nada melhor do que aproveitar os pequenos momentos.
+                </p>
+
+                <img class="post-image"
+                src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"
+                alt="Paisagem bonita">
+
+                <div class="actions">
+                    <button onclick="likePost(this)">♡ Curtir <span>24</span></button>
+                    <button onclick="toggleComments(this)">💬 Comentar</button>
+                    <button>↗ Compartilhar</button>
+                </div>
+
+                <div class="comments">
+                    <input type="text" placeholder="Escreva um comentário..."
+                    onkeydown="if(event.key==='Enter') addComment(this)">
+                    <div class="comment-list"></div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="post-header">
+                    <div class="avatar">P</div>
+                    <div>
+                        <strong>Pedro Santos</strong><br>
+                        <small>Há 30 minutos</small>
+                    </div>
+                </div>
+
+                <p class="post-text">
+                    Começando um novo projeto! 🚀
+                    Que venham novos desafios e conquistas.
+                </p>
+
+                <div class="actions">
+                    <button onclick="likePost(this)">♡ Curtir <span>12</span></button>
+                    <button onclick="toggleComments(this)">💬 Comentar</button>
+                    <button>↗ Compartilhar</button>
+                </div>
+
+                <div class="comments">
+                    <input type="text" placeholder="Escreva um comentário..."
+                    onkeydown="if(event.key==='Enter') addComment(this)">
+                    <div class="comment-list"></div>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <!-- SUGESTÕES -->
+    <aside class="rightbar">
+        <h3>Talvez conheça</h3>
+
+        <div class="suggestion">
+            <div class="avatar">A</div>
+            <div>
+                <strong>Ana</strong><br>
+                <small>@ana</small>
+            </div>
+            <button class="follow" onclick="followUser(this)">+</button>
+        </div>
+
+        <div class="suggestion">
+            <div class="avatar">C</div>
+            <div>
+                <strong>Carlos</strong><br>
+                <small>@carlos</small>
+            </div>
+            <button class="follow" onclick="followUser(this)">+</button>
+        </div>
+
+        <div class="suggestion">
+            <div class="avatar">L</div>
+            <div>
+                <strong>Lucas</strong><br>
+                <small>@lucas</small>
+            </div>
+            <button class="follow" onclick="followUser(this)">+</button>
+        </div>
+    </aside>
+
+</div>
+
+<footer>
+    © 2026 Connect - Todos os direitos reservados.
+</footer>
+
+<script>
+function publishPost() {
+    const input = document.getElementById("postText");
+    const text = input.value.trim();
+
+    if (!text) {
+        alert("Escreva algo antes de publicar!");
+        return;
+    }
+
+    const post = document.createElement("article");
+    post.className = "card";
+
+    const header = document.createElement("div");
+    header.className = "post-header";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = "J";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = "Jonathan";
+
+    const time = document.createElement("small");
+    time.textContent = "Agora";
+
+    info.append(name, document.createElement("br"), time);
+    header.append(avatar, info);
+
+    const paragraph = document.createElement("p");
+    paragraph.className = "post-text";
+    paragraph.textContent = text;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const like = document.createElement("button");
+    like.textContent = "♡ Curtir ";
+
+    const count = document.createElement("span");
+    count.textContent = "0";
+    like.append(count);
+    like.onclick = () => likePost(like);
+
+    const comment = document.createElement("button");
+    comment.textContent = "💬 Comentar";
+    comment.onclick = () => toggleComments(comment);
+
+    const share = document.createElement("button");
+    share.textContent = "↗ Compartilhar";
+
+    actions.append(like, comment, share);
+
+    const comments = document.createElement("div");
+    comments.className = "comments";
+
+    const commentInput = document.createElement("input");
+    commentInput.placeholder = "Escreva um comentário...";
+    commentInput.onkeydown = (event) => {
+        if (event.key === "Enter") addComment(commentInput);
+    };
+
+    const commentList = document.createElement("div");
+    commentList.className = "comment-list";
+
+    comments.append(commentInput, commentList);
+    post.append(header, paragraph, actions, comments);
+
+    document.getElementById("posts").prepend(post);
+    input.value = "";
+}
+
+function likePost(button) {
+    const count = button.querySelector("span");
+    const liked = button.dataset.liked === "true";
+
+    button.dataset.liked = !liked;
+    button.style.color = liked ? "#666" : "#e64b79";
+    button.innerHTML = (liked ? "♡ Curtir " : "♥ Curtido ") +
+        "<span>" + (Number(count?.textContent || 0) + (liked ? -1 : 1)) + "</span>";
+}
+
+function toggleComments(button) {
+    const comments = button.closest(".card").querySelector(".comments");
+    comments.style.display =
+        comments.style.display === "block" ? "none" : "block";
+}
+
+function addComment(input) {
+    const value = input.value.trim();
+    if (!value) return;
+
+    const comment = document.createElement("p");
+    comment.textContent = "💬 Jonathan: " + value;
+    comment.style.padding = "8px 0";
+
+    input.nextElementSibling.appendChild(comment);
+    input.value = "";
+}
+
+function followUser(button) {
+    const following = button.textContent === "✓";
+    button.textContent = following ? "+" : "✓";
+    button.style.background = following ? "#eeeaff" : "#e3f8e9";
+}
+</script>
+
+</body>
+</html>
