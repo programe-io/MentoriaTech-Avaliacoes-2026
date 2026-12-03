@@ -1,12 +1,22 @@
 
-document.addEventListener("DOMContentLoaded", function() {
-    console.log("Meu Blog foi carregado com sucesso!");
+const menuButton = document.querySelector('.menu-toggle');
+const navLinks = document.querySelector('.nav-links');
 
-    const links = document.querySelectorAll("nav a");
+menuButton.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
 
-    links.forEach(function(link) {
-        link.addEventListener("click", function() {
-            console.log("Navegando pelo blog...");
-        });
+    const aberto = navLinks.classList.contains('active');
+
+    menuButton.setAttribute('aria-expanded', aberto);
+    menuButton.textContent = aberto ? '✕' : '☰';
+});
+
+// Fecha o menu ao clicar em um link
+
+document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.textContent = '☰';
     });
 });
