@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ccc;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #263445;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px 2px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            background: #1976d2;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .cadastrar {
+            background: #198754;
+            width: 100%;
+        }
+
+        .alterar {
+            background: #e69500;
+        }
+
+        .excluir {
+            background: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #263445;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 12px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+    <h1>📦 Controle de Estoque</h1>
+
+    <h2>Cadastrar Produto</h2>
+
+    <input type="number" id="codigo" placeholder="Código do produto">
+
+    <input type="text" id="descricao" placeholder="Descrição do produto">
+
+    <input type="number" id="quantidade" placeholder="Quantidade">
+
+    <input type="number" id="valor" placeholder="Valor do produto" step="0.01">
+
+    <button class="cadastrar" onclick="cadastrarProduto()">
+        Cadastrar Produto
+    </button>
+
+    <h2>Produtos Cadastrados</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody id="listaProdutos">
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+
+    let produtos = [];
+
+    // Cadastrar produto
+    function cadastrarProduto() {
+
+        let codigo = Number(document.getElementById("codigo").value);
+        let descricao = document.getElementById("descricao").value.trim();
+        let quantidade = Number(document.getElementById("quantidade").value);
+        let valor = Number(document.getElementById("valor").value);
+
+        if (
+            !codigo ||
+            !descricao ||
+            document.getElementById("quantidade").value === "" ||
+            document.getElementById("valor").value === "" ||
+            !Number.isInteger(codigo) ||
+            !Number.isInteger(quantidade) ||
+            quantidade < 0 ||
+            valor < 0 ||
+            !Number.isFinite(valor)
+        ) {
+            alert("Preencha os campos corretamente!");
+            return;
+        }
+
+        if (produtos.some(p => p.codigo === codigo)) {
+            alert("Este código já está cadastrado!");
+            return;
+        }
+
+        let produto = {
+            codigo: codigo,
+            descricao: descricao,
+            quantidade: quantidade,
+            valor: valor
+        };
+
+        produtos.push(produto);
+
+        limparCampos();
+        listarProdutos();
+
+        alert("Produto cadastrado com sucesso!");
+    }
+
+    // Listar produtos
+    function listarProdutos() {
+
+        let tabela = document.getElementById("listaProdutos");
+
+        tabela.innerHTML = "";
+
+        produtos.forEach((produto, index) => {
+
+            tabela.innerHTML += `
+                <tr>
+                    <td>${produto.codigo}</td>
+                    <td>${produto.descricao}</td>
+                    <td>${produto.quantidade}</td>
+                    <td>R$ ${produto.valor.toFixed(2)}</td>
+                    <td>
+                        <button class="alterar"
+                        onclick="alterarValor(${index})">
+                            Alterar Valor
+                        </button>
+
+                        <button class="alterar"
+                        onclick="alterarQuantidade(${index})">
+                            Alterar Qtd.
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        });
+    }
+
+    // Alterar valor
+    function alterarValor(index) {
+
+        let novoValor = prompt("Digite o novo valor:");
+
+        if (novoValor === null || novoValor.trim() === "") {
+            return;
+        }
+
+        novoValor = Number(novoValor);
+
+        if (!Number.isFinite(novoValor) || novoValor < 0) {
+            alert("Digite um valor válido!");
+            return;
+        }
+
+        produtos[index].valor = novoValor;
+
+        listarProdutos();
+
+        alert("Valor alterado com sucesso!");
+    }
+
+    // Alterar quantidade
+    function alterarQuantidade(index) {
+
+        let novaQuantidade = prompt("Digite a nova quantidade:");
+
+        if (novaQuantidade === null || novaQuantidade.trim() === "") {
+            return;
+        }
+
+        novaQuantidade = Number(novaQuantidade);
+
+        if (!Number.isInteger(novaQuantidade) || novaQuantidade < 0) {
+            alert("Digite uma quantidade válida!");
+            return;
+        }
+
+        produtos[index].quantidade = novaQuantidade;
+
+        listarProdutos();
+
+        alert("Quantidade alterada com sucesso!");
+    }
+
+    // Limpar campos
+    function limparCampos() {
+
+        document.getElementById("codigo").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("quantidade").value = "";
+        document.getElementById("valor").value = "";
+
+    }
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
