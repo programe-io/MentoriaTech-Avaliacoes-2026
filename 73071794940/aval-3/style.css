@@ -1,0 +1,417 @@
+
+/* ==========================================================
+   CALCULADORA DE IMC
+   Tema azul-petroleo e turquesa
+   ========================================================== */
+
+:root {
+    --fundo: #101b27;
+    --superficie: #1c2b3a;
+    --campo: #172635;
+
+    --texto: #f5f9fc;
+    --texto-suave: #b9d2df;
+
+    --borda: #405669;
+
+    --destaque: #18b6a4;
+    --destaque-hover: #119687;
+
+    --perigo: #ff626c;
+
+    --raio: 10px;
+
+    --sombra: 0 4px 15px rgba(0, 0, 0, 0.25);
+
+    /* Cores das classificacoes */
+
+    --cor-abaixo: #65baff;
+    --cor-normal: #35d6a0;
+    --cor-sobrepeso: #ffc15c;
+    --cor-obesidade: #ff747c;
+}
+
+
+/* ==========================================================
+   CONFIGURACOES GERAIS
+   ========================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 48px 16px;
+
+    background: var(--fundo);
+    color: var(--texto);
+
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    line-height: 1.5;
+}
+
+main {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+
+/* ==========================================================
+   TITULOS
+   ========================================================== */
+
+h1 {
+    margin: 0 0 24px;
+
+    color: #ffffff;
+
+    font-size: 1.9rem;
+    font-weight: 700;
+
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    margin: 0 0 16px;
+
+    color: #ffffff;
+
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+
+/* ==========================================================
+   CARDS
+   ========================================================== */
+
+.card {
+    margin-bottom: 24px;
+    padding: 24px;
+
+    background: var(--superficie);
+
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    box-shadow: var(--sombra);
+}
+
+
+/* ==========================================================
+   FORMULARIO
+   ========================================================== */
+
+form {
+    display: grid;
+
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+
+    gap: 16px;
+
+    align-items: end;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.campo label {
+    color: #f5f9fc;
+
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+
+/* ==========================================================
+   CAMPOS DE PREENCHIMENTO
+   ========================================================== */
+
+input {
+    width: 100%;
+
+    padding: 11px 12px;
+
+    background: var(--campo);
+
+    color: #ffffff;
+
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+input::placeholder {
+    color: #a9bdca;
+    opacity: 1;
+}
+
+input:focus {
+    outline: none;
+
+    border-color: var(--destaque);
+
+    box-shadow: 0 0 0 3px rgba(24, 182, 164, 0.22);
+}
+
+input.invalido {
+    border-color: var(--perigo);
+}
+
+
+/* ==========================================================
+   BOTOES
+   ========================================================== */
+
+.botoes {
+    grid-column: 1 / -1;
+
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    padding: 11px 20px;
+
+    border: 0;
+    border-radius: var(--raio);
+
+    background: var(--destaque);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: var(--destaque-hover);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(24, 182, 164, 0.45);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   MENSAGENS DE ERRO
+   ========================================================== */
+
+#erro {
+    margin: 16px 0 0;
+
+    color: #ff858b;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+/* ==========================================================
+   TABELA
+   ========================================================== */
+
+.tabela-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 12px 14px;
+
+    text-align: left;
+
+    border-bottom: 1px solid var(--borda);
+}
+
+
+/* Cabecalho */
+
+thead th {
+    color: #c6dce8;
+
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+
+/* Informacoes cadastradas */
+
+tbody td {
+    color: #f5f9fc;
+
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+
+/* Linhas da tabela */
+
+tbody tr {
+    background: transparent;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+
+/* Tabela sem cadastros */
+
+td.vazio {
+    padding: 28px 14px;
+
+    text-align: center;
+
+    color: #b9d2df;
+}
+
+
+/* ==========================================================
+   CLASSIFICACOES DO IMC
+   ========================================================== */
+
+.selo {
+    display: inline-block;
+
+    padding: 4px 10px;
+
+    border-radius: 999px;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+
+/* Abaixo do peso */
+
+.selo.abaixo {
+    color: var(--cor-abaixo);
+
+    background: rgba(101, 186, 255, 0.16);
+}
+
+
+/* Peso normal */
+
+.selo.normal {
+    color: var(--cor-normal);
+
+    background: rgba(53, 214, 160, 0.16);
+}
+
+
+/* Sobrepeso */
+
+.selo.sobrepeso {
+    color: var(--cor-sobrepeso);
+
+    background: rgba(255, 193, 92, 0.16);
+}
+
+
+/* Obesidade */
+
+.selo.obesidade {
+    color: var(--cor-obesidade);
+
+    background: rgba(255, 116, 124, 0.16);
+}
+
+
+/* ==========================================================
+   COLUNA ACOES - BOTAO EXCLUIR
+   ========================================================== */
+
+td.acoes {
+    text-align: center;
+}
+
+td.acoes button {
+    padding: 6px 12px;
+
+    background: rgba(255, 98, 108, 0.10);
+
+    color: #ff858b;
+
+    border: 1px solid rgba(255, 98, 108, 0.45);
+    border-radius: 7px;
+
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+td.acoes button:hover {
+    background: var(--perigo);
+
+    color: #ffffff;
+
+    border-color: var(--perigo);
+}
+
+
+/* ==========================================================
+   RESPONSIVIDADE
+   ========================================================== */
+
+@media (max-width: 640px) {
+
+    body {
+        padding: 28px 12px;
+    }
+
+    main {
+        max-width: 100%;
+    }
+
+    form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .campo-nome {
+        grid-column: 1 / -1;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 1.55rem;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+
+}
