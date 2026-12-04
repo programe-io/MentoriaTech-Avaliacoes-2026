@@ -1,6 +1,15 @@
 
+// ==========================================
+// PROJETO CRUD E ESTOQUE EM JAVASCRIPT
+// ==========================================
+
+// 1. CRIAÇÃO DA LISTA DE PRODUTOS
+
 let produtos = [];
 
+// ==========================================
+// 2. FUNÇÃO PARA VALIDAR PRODUTO
+// ==========================================
 
 function validarProduto(descricao, quantidade, valor) {
 
@@ -17,6 +26,9 @@ function validarProduto(descricao, quantidade, valor) {
     }
 }
 
+// ==========================================
+// 3. FUNÇÃO PARA CADASTRAR PRODUTO
+// ==========================================
 
 function cadastrarProduto(descricao, quantidade, valor) {
 
@@ -34,7 +46,9 @@ function cadastrarProduto(descricao, quantidade, valor) {
     console.log("Produto cadastrado com sucesso!");
 }
 
-
+// ==========================================
+// 4. FUNÇÃO PARA LISTAR PRODUTOS
+// ==========================================
 
 function listarProdutos() {
 
@@ -48,7 +62,9 @@ function listarProdutos() {
     console.log(produtos);
 }
 
-
+// ==========================================
+// 5. FUNÇÃO PARA ATUALIZAR VALOR
+// ==========================================
 
 function atualizarValor(codigoProduto, novoValor) {
 
@@ -73,7 +89,9 @@ function atualizarValor(codigoProduto, novoValor) {
     }
 }
 
-
+// ==========================================
+// 6. FUNÇÃO PARA ATUALIZAR QUANTIDADE
+// ==========================================
 
 function atualizarQuantidade(codigoProduto, novaQuantidade) {
 
@@ -97,7 +115,9 @@ function atualizarQuantidade(codigoProduto, novaQuantidade) {
     }
 }
 
-
+// ==========================================
+// 7. FUNÇÃO EXTRA: CALCULAR ESTOQUE
+// ==========================================
 
 function calcularEstoque() {
 
@@ -112,6 +132,9 @@ function calcularEstoque() {
     return total;
 }
 
+// ==========================================
+// 8. TESTANDO O SISTEMA
+// ==========================================
 
 try {
 
