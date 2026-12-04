@@ -1,219 +1,269 @@
-let produtos = JSON.parse(
-    localStorage.getItem("produtos")
+let tarefas = JSON.parse(
+    localStorage.getItem("tarefas")
 ) || [];
 
-const form = document.getElementById("produtoForm");
+const form = document.getElementById("tarefaForm");
 
+// Salvar informações no navegador
 function salvarDados() {
     localStorage.setItem(
-        "produtos",
-        JSON.stringify(produtos)
+        "tarefas",
+        JSON.stringify(tarefas)
     );
-}
+\}
 
+// Atualizar indicadores
 function atualizarDashboard() {
 
-    document.getElementById("totalProdutos").textContent =
-        produtos.length;
+    const total = tarefas.length;
 
-    const unidades = produtos.reduce(
-        (total, produto) => total + produto.quantidade, 0
-    );
-
-    document.getElementById("totalUnidades").textContent =
-        unidades;
-
-    const baixos = produtos.filter(
-        produto => produto.quantidade <= produto.minimo
+    const pendentes = tarefas.filter(
+        t => t.status === "Pendente"
     ).length;
 
-    document.getElementById("estoqueBaixo").textContent =
-        baixos;
+    const andamento = tarefas.filter(
+        t => t.status === "Em andamento"
+    ).length;
 
-    const valor = produtos.reduce(
-        (total, produto) =>
-            total + produto.quantidade * produto.preco,
-        0
-    );
+    const concluidas = tarefas.filter(
+        t => t.status === "Concluída"
+    ).length;
 
-    document.getElementById("valorEstoque").textContent =
-        valor.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
-}
+    document.getElementById("totalTarefas").textContent = total;
 
-function listarProdutos(filtro = "") {
+    document.getElementById("pendentes").textContent =
+        pendentes;
 
-    const tabela = document.getElementById("listaProdutos");
+    document.getElementById("andamento").textContent =
+        andamento;
 
-    tabela.innerHTML = "";
+    document.getElementById("concluidas").textContent =
+        concluidas;
+\}
 
-    const filtrados = produtos.filter(produto =>
-        produto.nome.toLowerCase().includes(filtro.toLowerCase())
-    );
+// Listar tarefas
+function listarTarefas() {
 
-    filtrados.forEach(produto => {
+    const lista = document.getElementById("listaTarefas");
 
-        const status =
-            produto.quantidade <= produto.minimo
-                ? "Estoque baixo"
-                : "Disponível";
+    const pesquisa = document.getElementById("pesquisa")
+        .value.toLowerCase();
 
-        const classe =
-            produto.quantidade <= produto.minimo
-                ? "status-baixo"
-                : "status-ok";
+    const filtro = document.getElementById("filtroStatus").value;
 
-        const linha = document.createElement("tr");
+    lista.innerHTML = "";
 
-        const criarCelula = (conteudo, classe = "") => {
-            const td = document.createElement("td");
-            td.textContent = conteudo;
+    const filtradas = tarefas.filter(tarefa => {
 
-            if (classe) td.className = classe;
+        const correspondePesquisa =
+            tarefa.titulo.toLowerCase().includes(pesquisa) ||
+            tarefa.descricao.toLowerCase().includes(pesquisa);
 
-            return td;
-        };
+        const correspondeStatus =
+            filtro === "Todas" || tarefa.status === filtro;
 
-        linha.appendChild(criarCelula(produto.nome));
-        linha.appendChild(criarCelula(produto.categoria));
-        linha.appendChild(criarCelula(produto.quantidade));
-        linha.appendChild(criarCelula(
-            produto.preco.toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL"
-            })
-        ));
+        return correspondePesquisa && correspondeStatus;
 
-        linha.appendChild(criarCelula(status, classe));
+    \});
 
-        const acoes = document.createElement("td");
+    if (filtradas.length === 0) {
 
-        const editar = document.createElement("button");
-        editar.textContent = "Editar";
-        editar.className = "btn-editar";
+        const mensagem = document.createElement("p");
+        mensagem.className = "vazia";
+        mensagem.textContent = "Nenhuma tarefa encontrada.";
 
-        editar.addEventListener("click", () => {
-            editarProduto(produto.id);
-        });
+        lista.appendChild(mensagem);
 
-        const excluir = document.createElement("button");
-        excluir.textContent = "Excluir";
-        excluir.className = "btn-excluir";
+    \}
 
-        excluir.addEventListener("click", () => {
-            excluirProduto(produto.id);
-        });
+    filtradas.forEach(tarefa => {
 
-        acoes.appendChild(editar);
-        acoes.appendChild(excluir);
+        const card = document.createElement("div");
 
-        linha.appendChild(acoes);
+        card.className = "task";
 
-        tabela.appendChild(linha);
+        if (tarefa.status === "Concluída") {
+            card.classList.add("concluida");
+        \}
 
-    });
+        const titulo = document.createElement("h3");
+        titulo.textContent = tarefa.titulo;
+
+        const descricao = document.createElement("p");
+        descricao.textContent = tarefa.descricao;
+
+        const informacoes = document.createElement("div");
+        informacoes.className = "task-info";
+
+        const data = document.createElement("span");
+        data.textContent = "📅 Vencimento: " +
+            tarefa.data.split("-").reverse().join("/");
+
+        const prioridade = document.createElement("span");
+
+        prioridade.textContent = "Prioridade: " +
+            tarefa.prioridade;
+
+        prioridade.className =
+            "prioridade-" + tarefa.prioridade
+                .normalize("NFD")
+                .replace(/[\\u0300-\\u036f]/g, "")
+                .toLowerCase();
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "Status: " + tarefa.status;
+
+        informacoes.appendChild(data);
+        informacoes.appendChild(prioridade);
+        informacoes.appendChild(status);
+
+        const acoes = document.createElement("div");
+        acoes.className = "task-actions";
+
+        const btnEditar = document.createElement("button");
+        btnEditar.textContent = "Editar";
+        btnEditar.className = "btn-editar";
+
+        btnEditar.addEventListener("click", () => {
+            editarTarefa(tarefa.id);
+        \});
+
+        const btnConcluir = document.createElement("button");
+
+        btnConcluir.textContent =
+            tarefa.status === "Concluída"
+                ? "Reabrir"
+                : "Concluir";
+
+        btnConcluir.className = "btn-concluir";
+
+        btnConcluir.addEventListener("click", () => {
+            concluirTarefa(tarefa.id);
+        \});
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.textContent = "Excluir";
+        btnExcluir.className = "btn-excluir";
+
+        btnExcluir.addEventListener("click", () => {
+            excluirTarefa(tarefa.id);
+        \});
+
+        acoes.appendChild(btnEditar);
+        acoes.appendChild(btnConcluir);
+        acoes.appendChild(btnExcluir);
+
+        card.appendChild(titulo);
+        card.appendChild(descricao);
+        card.appendChild(informacoes);
+        card.appendChild(acoes);
+
+        lista.appendChild(card);
+
+    \});
 
     atualizarDashboard();
-}
+\}
 
+// Cadastrar ou editar tarefa
 form.addEventListener("submit", function(event) {
 
     event.preventDefault();
 
-    const id = document.getElementById("produtoId").value;
+    const id = document.getElementById("tarefaId").value;
 
-    const nome = document.getElementById("nome").value.trim();
-    const categoria = document.getElementById("categoria").value.trim();
+    const titulo = document.getElementById("titulo")
+        .value.trim();
 
-    const quantidade = Number(
-        document.getElementById("quantidade").value
-    );
+    const descricao = document.getElementById("descricao")
+        .value.trim();
 
-    const preco = Number(
-        document.getElementById("preco").value
-    );
+    const data = document.getElementById("data").value;
 
-    const minimo = Number(
-        document.getElementById("minimo").value
-    );
+    const prioridade = document.getElementById("prioridade")
+        .value;
 
-    if (
-        !nome ||
-        !categoria ||
-        !Number.isInteger(quantidade) ||
-        quantidade < 0 ||
-        !Number.isFinite(preco) ||
-        preco < 0 ||
-        !Number.isInteger(minimo) ||
-        minimo < 0
-    ) {
-        alert("Preencha os campos corretamente!");
+    const status = document.getElementById("status").value;
+
+    if (!titulo || !descricao || !data) {
+        alert("Preencha todos os campos!");
         return;
-    }
+    \}
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    const dataSelecionada = new Date(data + "T00:00:00");
+
+    if (Number.isNaN(dataSelecionada.getTime())) {
+        alert("Informe uma data válida!");
+        return;
+    \}
+
+    const novaTarefa = {
+        id: id ? Number(id) : Date.now(),
+        titulo,
+        descricao,
+        data,
+        prioridade,
+        status
+    \};
 
     if (id) {
 
-        const indice = produtos.findIndex(
-            produto => produto.id === Number(id)
+        const indice = tarefas.findIndex(
+            tarefa => tarefa.id === Number(id)
         );
 
         if (indice !== -1) {
+            tarefas[indice] = novaTarefa;
+        \}
 
-            produtos[indice] = {
-                id: Number(id),
-                nome,
-                categoria,
-                quantidade,
-                preco,
-                minimo
-            };
+    \} else {
 
-        }
+        tarefas.push(novaTarefa);
 
-    } else {
-
-        const novoProduto = {
-            id: Date.now(),
-            nome,
-            categoria,
-            quantidade,
-            preco,
-            minimo
-        };
-
-        produtos.push(novoProduto);
-
-    }
+    \}
 
     salvarDados();
 
     form.reset();
 
-    document.getElementById("produtoId").value = "";
+    document.getElementById("tarefaId").value = "";
 
     document.getElementById("btnSalvar").textContent =
-        "Cadastrar Produto";
+        "Adicionar Tarefa";
 
-    listarProdutos();
+    listarTarefas();
 
-});
+\});
 
-function editarProduto(id) {
+// Editar tarefa
+function editarTarefa(id) {
 
-    const produto = produtos.find(
+    const tarefa = tarefas.find(
         item => item.id === id
     );
 
-    if (!produto) return;
+    if (!tarefa) return;
 
-    document.getElementById("produtoId").value = produto.id;
-    document.getElementById("nome").value = produto.nome;
-    document.getElementById("categoria").value = produto.categoria;
-    document.getElementById("quantidade").value = produto.quantidade;
-    document.getElementById("preco").value = produto.preco;
-    document.getElementById("minimo").value = produto.minimo;
+    document.getElementById("tarefaId").value = tarefa.id;
+
+    document.getElementById("titulo").value =
+        tarefa.titulo;
+
+    document.getElementById("descricao").value =
+        tarefa.descricao;
+
+    document.getElementById("data").value =
+        tarefa.data;
+
+    document.getElementById("prioridade").value =
+        tarefa.prioridade;
+
+    document.getElementById("status").value =
+        tarefa.status;
 
     document.getElementById("btnSalvar").textContent =
         "Salvar Alterações";
@@ -221,34 +271,56 @@ function editarProduto(id) {
     window.scrollTo({
         top: 0,
         behavior: "smooth"
-    });
+    \});
 
-}
+\}
 
-function excluirProduto(id) {
+// Concluir ou reabrir tarefa
+function concluirTarefa(id) {
+
+    const tarefa = tarefas.find(
+        item => item.id === id
+    );
+
+    if (!tarefa) return;
+
+    tarefa.status =
+        tarefa.status === "Concluída"
+            ? "Pendente"
+            : "Concluída";
+
+    salvarDados();
+
+    listarTarefas();
+
+\}
+
+// Excluir tarefa
+function excluirTarefa(id) {
 
     const confirmar = confirm(
-        "Deseja realmente excluir este produto?"
+        "Deseja realmente excluir esta tarefa?"
     );
 
     if (!confirmar) return;
 
-    produtos = produtos.filter(
-        produto => produto.id !== id
+    tarefas = tarefas.filter(
+        tarefa => tarefa.id !== id
     );
 
     salvarDados();
 
-    listarProdutos();
+    listarTarefas();
 
-}
+\}
 
-document.getElementById("pesquisa").addEventListener(
-    "input",
-    function() {
-        listarProdutos(this.value);
-    }
-);
+// Pesquisa de tarefas
+document.getElementById("pesquisa")
+    .addEventListener("input", listarTarefas);
 
-// Inicialização do sistema
-listarProdutos();
+// Filtro por status
+document.getElementById("filtroStatus")
+    .addEventListener("change", listarTarefas);
+
+// Inicializar sistema
+listarTarefas();$0
