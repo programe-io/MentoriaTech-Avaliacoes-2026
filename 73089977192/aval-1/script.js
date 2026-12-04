@@ -1,326 +1,193 @@
-let tarefas = JSON.parse(
-    localStorage.getItem("tarefas")
-) || [];
+const form = document.getElementById("anamneseForm");
 
-const form = document.getElementById("tarefaForm");
+const resultado = document.getElementById("resultado");
 
-// Salvar informações no navegador
-function salvarDados() {
-    localStorage.setItem(
-        "tarefas",
-        JSON.stringify(tarefas)
+const conteudoFicha = document.getElementById("conteudoFicha");
+
+// Capturar respostas de Sim ou Não
+function obterResposta(nome) {
+
+    const selecionado = document.querySelector(
+        `input[name="\${nome\}"]:checked`
     );
+
+    return selecionado ? selecionado.value : "Não informado";
 \}
 
-// Atualizar indicadores
-function atualizarDashboard() {
+// Criar parágrafo com segurança
+function criarCampo(titulo, valor) {
 
-    const total = tarefas.length;
+    const paragrafo = document.createElement("p");
 
-    const pendentes = tarefas.filter(
-        t => t.status === "Pendente"
-    ).length;
+    const strong = document.createElement("strong");
 
-    const andamento = tarefas.filter(
-        t => t.status === "Em andamento"
-    ).length;
+    strong.textContent = titulo + ": ";
 
-    const concluidas = tarefas.filter(
-        t => t.status === "Concluída"
-    ).length;
+    const texto = document.createTextNode(
+        valor.trim() || "Não informado"
+    );
 
-    document.getElementById("totalTarefas").textContent = total;
+    paragrafo.appendChild(strong);
+    paragrafo.appendChild(texto);
 
-    document.getElementById("pendentes").textContent =
-        pendentes;
-
-    document.getElementById("andamento").textContent =
-        andamento;
-
-    document.getElementById("concluidas").textContent =
-        concluidas;
+    return paragrafo;
 \}
 
-// Listar tarefas
-function listarTarefas() {
+// Criar seção da ficha
+function criarSecao(titulo, campos) {
 
-    const lista = document.getElementById("listaTarefas");
+    const secao = document.createElement("section");
 
-    const pesquisa = document.getElementById("pesquisa")
-        .value.toLowerCase();
+    const cabecalho = document.createElement("h3");
 
-    const filtro = document.getElementById("filtroStatus").value;
+    cabecalho.textContent = titulo;
 
-    lista.innerHTML = "";
+    secao.appendChild(cabecalho);
 
-    const filtradas = tarefas.filter(tarefa => {
-
-        const correspondePesquisa =
-            tarefa.titulo.toLowerCase().includes(pesquisa) ||
-            tarefa.descricao.toLowerCase().includes(pesquisa);
-
-        const correspondeStatus =
-            filtro === "Todas" || tarefa.status === filtro;
-
-        return correspondePesquisa && correspondeStatus;
-
+    campos.forEach(campo => {
+        secao.appendChild(campo);
     \});
 
-    if (filtradas.length === 0) {
-
-        const mensagem = document.createElement("p");
-        mensagem.className = "vazia";
-        mensagem.textContent = "Nenhuma tarefa encontrada.";
-
-        lista.appendChild(mensagem);
-
-    \}
-
-    filtradas.forEach(tarefa => {
-
-        const card = document.createElement("div");
-
-        card.className = "task";
-
-        if (tarefa.status === "Concluída") {
-            card.classList.add("concluida");
-        \}
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = tarefa.titulo;
-
-        const descricao = document.createElement("p");
-        descricao.textContent = tarefa.descricao;
-
-        const informacoes = document.createElement("div");
-        informacoes.className = "task-info";
-
-        const data = document.createElement("span");
-        data.textContent = "📅 Vencimento: " +
-            tarefa.data.split("-").reverse().join("/");
-
-        const prioridade = document.createElement("span");
-
-        prioridade.textContent = "Prioridade: " +
-            tarefa.prioridade;
-
-        prioridade.className =
-            "prioridade-" + tarefa.prioridade
-                .normalize("NFD")
-                .replace(/[\\u0300-\\u036f]/g, "")
-                .toLowerCase();
-
-        const status = document.createElement("span");
-        status.className = "status";
-        status.textContent = "Status: " + tarefa.status;
-
-        informacoes.appendChild(data);
-        informacoes.appendChild(prioridade);
-        informacoes.appendChild(status);
-
-        const acoes = document.createElement("div");
-        acoes.className = "task-actions";
-
-        const btnEditar = document.createElement("button");
-        btnEditar.textContent = "Editar";
-        btnEditar.className = "btn-editar";
-
-        btnEditar.addEventListener("click", () => {
-            editarTarefa(tarefa.id);
-        \});
-
-        const btnConcluir = document.createElement("button");
-
-        btnConcluir.textContent =
-            tarefa.status === "Concluída"
-                ? "Reabrir"
-                : "Concluir";
-
-        btnConcluir.className = "btn-concluir";
-
-        btnConcluir.addEventListener("click", () => {
-            concluirTarefa(tarefa.id);
-        \});
-
-        const btnExcluir = document.createElement("button");
-        btnExcluir.textContent = "Excluir";
-        btnExcluir.className = "btn-excluir";
-
-        btnExcluir.addEventListener("click", () => {
-            excluirTarefa(tarefa.id);
-        \});
-
-        acoes.appendChild(btnEditar);
-        acoes.appendChild(btnConcluir);
-        acoes.appendChild(btnExcluir);
-
-        card.appendChild(titulo);
-        card.appendChild(descricao);
-        card.appendChild(informacoes);
-        card.appendChild(acoes);
-
-        lista.appendChild(card);
-
-    \});
-
-    atualizarDashboard();
+    return secao;
 \}
 
-// Cadastrar ou editar tarefa
+// Gerar ficha
 form.addEventListener("submit", function(event) {
 
     event.preventDefault();
 
-    const id = document.getElementById("tarefaId").value;
+    const nome = document.getElementById("nome").value;
 
-    const titulo = document.getElementById("titulo")
-        .value.trim();
+    const nascimento = document.getElementById("nascimento").value;
 
-    const descricao = document.getElementById("descricao")
-        .value.trim();
+    const telefone = document.getElementById("telefone").value;
 
-    const data = document.getElementById("data").value;
+    const email = document.getElementById("email").value;
 
-    const prioridade = document.getElementById("prioridade")
-        .value;
+    const sexo = document.getElementById("sexo").value;
 
-    const status = document.getElementById("status").value;
+    const profissao = document.getElementById("profissao").value;
 
-    if (!titulo || !descricao || !data) {
-        alert("Preencha todos os campos!");
-        return;
-    \}
+    const historico = document.getElementById("historico").value;
 
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
+    const descricaoAlergia =
+        document.getElementById("descricaoAlergia").value;
 
-    const dataSelecionada = new Date(data + "T00:00:00");
+    const medicamentos =
+        document.getElementById("medicamentos").value;
 
-    if (Number.isNaN(dataSelecionada.getTime())) {
-        alert("Informe uma data válida!");
-        return;
-    \}
+    const queixa = document.getElementById("queixa").value;
 
-    const novaTarefa = {
-        id: id ? Number(id) : Date.now(),
-        titulo,
-        descricao,
-        data,
-        prioridade,
-        status
-    \};
+    const sintomas = document.getElementById("sintomas").value;
 
-    if (id) {
+    const inicioSintomas =
+        document.getElementById("inicioSintomas").value;
 
-        const indice = tarefas.findIndex(
-            tarefa => tarefa.id === Number(id)
-        );
+    const observacoes =
+        document.getElementById("observacoes").value;
 
-        if (indice !== -1) {
-            tarefas[indice] = novaTarefa;
-        \}
+    const doenca = obterResposta("doenca");
 
-    \} else {
+    const alergia = obterResposta("alergia");
 
-        tarefas.push(novaTarefa);
+    const medicamento = obterResposta("medicamento");
 
-    \}
-
-    salvarDados();
-
-    form.reset();
-
-    document.getElementById("tarefaId").value = "";
-
-    document.getElementById("btnSalvar").textContent =
-        "Adicionar Tarefa";
-
-    listarTarefas();
-
-\});
-
-// Editar tarefa
-function editarTarefa(id) {
-
-    const tarefa = tarefas.find(
-        item => item.id === id
+    // Verificar data de nascimento
+    const dataNascimento = new Date(
+        nascimento + "T00:00:00"
     );
 
-    if (!tarefa) return;
+    const hoje = new Date();
 
-    document.getElementById("tarefaId").value = tarefa.id;
+    if (dataNascimento > hoje) {
+        alert("A data de nascimento não pode ser futura.");
+        return;
+    \}
 
-    document.getElementById("titulo").value =
-        tarefa.titulo;
+    // Limpar resultado anterior
+    conteudoFicha.innerHTML = "";
 
-    document.getElementById("descricao").value =
-        tarefa.descricao;
+    // Informações pessoais
+    conteudoFicha.appendChild(
+        criarSecao("1. Dados Pessoais", [
 
-    document.getElementById("data").value =
-        tarefa.data;
+            criarCampo("Nome", nome),
 
-    document.getElementById("prioridade").value =
-        tarefa.prioridade;
+            criarCampo("Nascimento", nascimento),
 
-    document.getElementById("status").value =
-        tarefa.status;
+            criarCampo("Telefone", telefone),
 
-    document.getElementById("btnSalvar").textContent =
-        "Salvar Alterações";
+            criarCampo("E-mail", email),
 
-    window.scrollTo({
-        top: 0,
+            criarCampo("Sexo", sexo),
+
+            criarCampo("Profissão", profissao)
+
+        ])
+    );
+
+    // Histórico de saúde
+    conteudoFicha.appendChild(
+        criarSecao("2. Histórico de Saúde", [
+
+            criarCampo("Possui doença diagnosticada", doenca),
+
+            criarCampo("Histórico de saúde", historico),
+
+            criarCampo("Possui alergias", alergia),
+
+            criarCampo("Descrição das alergias", descricaoAlergia)
+
+        ])
+    );
+
+    // Medicamentos
+    conteudoFicha.appendChild(
+        criarSecao("3. Medicamentos", [
+
+            criarCampo("Faz uso de medicamentos", medicamento),
+
+            criarCampo("Medicamentos utilizados", medicamentos)
+
+        ])
+    );
+
+    // Sintomas
+    conteudoFicha.appendChild(
+        criarSecao("4. Sintomas e Queixas", [
+
+            criarCampo("Principal queixa", queixa),
+
+            criarCampo("Sintomas", sintomas),
+
+            criarCampo("Início dos sintomas", inicioSintomas)
+
+        ])
+    );
+
+    // Observações
+    conteudoFicha.appendChild(
+        criarSecao("5. Observações Gerais", [
+
+            criarCampo("Observações", observacoes)
+
+        ])
+    );
+
+    // Mostrar resultado
+    resultado.hidden = false;
+
+    resultado.scrollIntoView({
         behavior: "smooth"
     \});
 
-\}
+\});
 
-// Concluir ou reabrir tarefa
-function concluirTarefa(id) {
+// Limpar resultado ao limpar formulário
+form.addEventListener("reset", function() {
 
-    const tarefa = tarefas.find(
-        item => item.id === id
-    );
+    resultado.hidden = true;
 
-    if (!tarefa) return;
+    conteudoFicha.innerHTML = "";
 
-    tarefa.status =
-        tarefa.status === "Concluída"
-            ? "Pendente"
-            : "Concluída";
-
-    salvarDados();
-
-    listarTarefas();
-
-\}
-
-// Excluir tarefa
-function excluirTarefa(id) {
-
-    const confirmar = confirm(
-        "Deseja realmente excluir esta tarefa?"
-    );
-
-    if (!confirmar) return;
-
-    tarefas = tarefas.filter(
-        tarefa => tarefa.id !== id
-    );
-
-    salvarDados();
-
-    listarTarefas();
-
-\}
-
-// Pesquisa de tarefas
-document.getElementById("pesquisa")
-    .addEventListener("input", listarTarefas);
-
-// Filtro por status
-document.getElementById("filtroStatus")
-    .addEventListener("change", listarTarefas);
-
-// Inicializar sistema
-listarTarefas();$0
+\});$0
