@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram da Lorrane</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #fafafa;
+  color: #262626;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  height: 60px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-family: cursive;
+  font-size: 29px;
+  font-weight: bold;
+}
+
+.search {
+  background: #efefef;
+  border: none;
+  border-radius: 8px;
+  padding: 11px;
+  width: 220px;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  margin: 0 6px;
+}
+
+main {
+  max-width: 620px;
+  margin: 25px auto;
+}
+
+.stories {
+  display: flex;
+  gap: 22px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+
+.story {
+  text-align: center;
+  cursor: pointer;
+  min-width: 70px;
+}
+
+.story img {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 3px;
+  border: 3px solid #e1306c;
+}
+
+.story p {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.post {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  font-weight: bold;
+}
+
+.post-header img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-image {
+  width: 100%;
+  display: block;
+  max-height: 650px;
+  object-fit: cover;
+}
+
+.actions {
+  padding: 12px;
+}
+
+.actions button {
+  font-size: 27px;
+}
+
+.heart.liked {
+  color: #ed4956;
+}
+
+.post-info {
+  padding: 0 13px 14px;
+  font-size: 14px;
+}
+
+.post-info p {
+  margin-top: 8px;
+}
+
+.comment-area {
+  display: flex;
+  padding: 12px;
+  border-top: 1px solid #eee;
+}
+
+.comment-area input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.comment-area button {
+  color: #0095f6;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#storyModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #111;
+  color: white;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#storyModal img {
+  width: min(90vw, 420px);
+  height: min(75vh, 650px);
+  object-fit: contain;
+}
+
+#storyModal h2 {
+  margin-bottom: 15px;
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  color: white;
+  font-size: 18px;
+}
+
+.profile {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 25px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.profile img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media(max-width:650px) {
+  main {
+    margin: 12px;
+  }
+
+  .search {
+    width: 120px;
+  }
+
+  .logo {
+    font-size: 23px;
+  }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Instagram</div>
+
+  <input
+    class="search"
+    id="search"
+    placeholder="Pesquisar..."
+    oninput="searchPosts()"
+  >
+
+  <nav>
+    <button onclick="location.reload()">⌂</button>
+    <button onclick="newPost()">＋</button>
+    <button onclick="showProfile()">♙</button>
+  </nav>
+</header>
+
+<main>
+
+<section class="stories">
+
+  <div class="story" onclick="openStory('Seu story')">
+    <img
+      src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300"
+      alt="Seu story"
+    >
+    <p>Seu story</p>
+  </div>
+
+  <div class="story" onclick="openStory('MC Cabelinho')">
+    <img
+      src="https://felipehcampos.com.br/images/noticias/1726/3b09a7683900ff449766c0bd263c8dcf.webp"
+      alt="MC Cabelinho"
+    >
+    <p>mc_cabelinho</p>
+  </div>
+
+</section>
+
+<div id="profileArea"></div>
+
+<section id="feed">
+
+  <article class="post" data-search="mc cabelinho cantor música">
+
+    <div class="post-header">
+      <img src="https://felipehcampos.com.br/images/noticias/1726/3b09a7683900ff449766c0bd263c8dcf.webp" alt="">
+      mc_cabelinho
+    </div>
+
+    <img class="post-image"
+      src="https://felipehcampos.com.br/images/noticias/1726/3b09a7683900ff449766c0bd263c8dcf.webp"
+      alt="MC Cabelinho">
+
+    <div class="actions">
+      <button class="heart" onclick="likePost(this)">♡</button>
+      <button onclick="focusComment(this)">💬</button>
+      <button onclick="sharePost()">➤</button>
+      <button onclick="savePost(this)">♧</button>
+    </div>
+
+    <div class="post-info">
+      <strong class="likes">1.250 curtidas</strong>
+      <p><strong>mc_cabelinho</strong> ❤️ Só vivendo e fazendo história!</p>
+      <div class="comments"></div>
+    </div>
+
+    <div class="comment-area">
+      <input placeholder="Adicione um comentário...">
+      <button onclick="sendComment(this)">Publicar</button>
+    </div>
+
+  </article>
+
+  <article class="post" data-search="mc cabelinho show artista">
+
+    <div class="post-header">
+      <img src="https://media.assettype.com/dn/import/content/images/2024/12/mc-cabelinho0259-2-1.jpg?auto=format%2Ccompress%26enlarge=true%26fit=max%26h=675%26w=1200" alt="">
+      mc_cabelinho
+    </div>
+
+    <img class="post-image"
+      src="https://media.assettype.com/dn/import/content/images/2024/12/mc-cabelinho0259-2-1.jpg?auto=format%2Ccompress%26enlarge=true%26fit=max%26h=675%26w=1200"
+      alt="MC Cabelinho">
+
+    <div class="actions">
+      <button class="heart" onclick="likePost(this)">♡</button>
+      <button onclick="focusComment(this)">💬</button>
+      <button onclick="sharePost()">➤</button>
+      <button onclick="savePost(this)">♧</button>
+    </div>
+
+    <div class="post-info">
+      <strong class="likes">980 curtidas</strong>
+      <p><strong>mc_cabelinho</strong> 🎶 Música e boas energias!</p>
+      <div class="comments"></div>
+    </div>
+
+    <div class="comment-area">
+      <input placeholder="Adicione um comentário...">
+      <button onclick="sendComment(this)">Publicar</button>
+    </div>
+
+  </article>
+
+  <article class="post" data-search="mc cabelinho cantor">
+
+    <div class="post-header">
+      <img src="https://conteudo.imguol.com.br/c/entretenimento/00/2023/03/28/mc-cabelinho-como-hugo-de-vai-na-fe-1680024912966_v2_1x1.jpg" alt="">
+      mc_cabelinho
+    </div>
+
+    <img class="post-image"
+      src="https://conteudo.imguol.com.br/c/entretenimento/00/2023/03/28/mc-cabelinho-como-hugo-de-vai-na-fe-1680024912966_v2_1x1.jpg"
+      alt="MC Cabelinho">
+
+    <div class="actions">
+      <button class="heart" onclick="likePost(this)">♡</button>
+      <button onclick="focusComment(this)">💬</button>
+      <button onclick="sharePost()">➤</button>
+      <button onclick="savePost(this)">♧</button>
+    </div>
+
+    <div class="post-info">
+      <strong class="likes">2.100 curtidas</strong>
+      <p><strong>mc_cabelinho</strong> 🔥 Sempre em frente!</p>
+      <div class="comments"></div>
+    </div>
+
+    <div class="comment-area">
+      <input placeholder="Adicione um comentário...">
+      <button onclick="sendComment(this)">Publicar</button>
+    </div>
+
+  </article>
+
+</section>
+</main>
+
+<div id="storyModal">
+  <button class="close" onclick="closeStory()">✕ Fechar</button>
+  <h2 id="storyTitle"></h2>
+  <img id="storyImage" src="" alt="Story">
+  <p>Instagram • Stories</p>
+</div>
+
+<script>
+
+const mcPhoto =
+"https://felipehcampos.com.br/images/noticias/1726/3b09a7683900ff449766c0bd263c8dcf.webp";
+
+const myPhoto =
+"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=600";
+
+function likePost(button) {
+  const liked = button.classList.toggle("liked");
+  button.innerHTML = liked ? "♥" : "♡";
+
+  const likes = button.closest(".post").querySelector(".likes");
+
+  let number = Number(
+    likes.dataset.count || likes.textContent.replace(/\D/g, "")
+  );
+
+  number += liked ? 1 : -1;
+
+  likes.dataset.count = number;
+  likes.textContent = number.toLocaleString("pt-BR") + " curtidas";
+}
+
+function focusComment(button) {
+  button.closest(".post").querySelector(".comment-area input").focus();
+}
+
+function sendComment(button) {
+  const area = button.parentElement;
+  const input = area.querySelector("input");
+  const value = input.value.trim();
+
+  if (!value) {
+    alert("Digite um comentário primeiro!");
+    return;
+  }
+
+  const comments = area.previousElementSibling.querySelector(".comments");
+
+  const p = document.createElement("p");
+  const name = document.createElement("strong");
+
+  name.textContent = "Lorrane ";
+  p.appendChild(name);
+  p.appendChild(document.createTextNode(value));
+
+  comments.appendChild(p);
+  input.value = "";
+}
+
+function savePost(button) {
+  const saved = button.dataset.saved !== "true";
+
+  button.dataset.saved = saved;
+  button.innerHTML = saved ? "🔖" : "♧";
+
+  alert(saved ? "Publicação salva!" : "Publicação removida dos salvos!");
+}
+
+function sharePost() {
+  if (navigator.share) {
+    navigator.share({
+      title: "Instagram da Lorrane",
+      text: "Olha esta publicação!"
+    }).catch(() => {});
+  } else {
+    alert("Compartilhamento disponível no seu navegador!");
+  }
+}
+
+function searchPosts() {
+  const term = document.getElementById("search").value.toLowerCase();
+
+  document.querySelectorAll(".post").forEach(post => {
+    post.style.display =
+      post.dataset.search.includes(term) ? "block" : "none";
+  });
+
+  document.querySelectorAll(".story").forEach(story => {
+    story.style.display =
+      story.textContent.toLowerCase().includes(term) || term === ""
+      ? "block" : "none";
+  });
+}
+
+function openStory(person) {
+  const modal = document.getElementById("storyModal");
+
+  document.getElementById("storyTitle").textContent = person;
+
+  document.getElementById("storyImage").src =
+    person === "MC Cabelinho" ? mcPhoto : myPhoto;
+
+  modal.style.display = "flex";
+}
+
+function closeStory() {
+  document.getElementById("storyModal").style.display = "none";
+}
+
+function newPost() {
+  const caption = prompt("O que você quer publicar?");
+
+  if (!caption || !caption.trim()) return;
+
+  const post = document.createElement("article");
+  post.className = "post";
+  post.dataset.search = caption.toLowerCase();
+
+  const header = document.createElement("div");
+  header.className = "post-header";
+  header.textContent = "Lorrane";
+
+  const info = document.createElement("div");
+  info.className = "post-info";
+
+  const description = document.createElement("p");
+  description.textContent = caption;
+
+  info.appendChild(description);
+  post.appendChild(header);
+  post.appendChild(info);
+
+  document.getElementById("feed").prepend(post);
+
+  alert("Publicação criada!");
+}
+
+function showProfile() {
+  const area = document.getElementById("profileArea");
+
+  area.innerHTML = `
+    <section class="profile">
+      <img src="${myPhoto}" alt="Perfil de Lorrane">
+      <h2>Lorrane</h2>
+      <p>@lorrane</p>
+      <p>Bem-vindo ao meu Instagram! ❤️</p>
+      <p>Fotos • Música • Momentos</p>
+    </section>
+  `;
+
+  area.scrollIntoView({ behavior: "smooth" });
+}
+
+</script>
+
+</body>
+</html>
