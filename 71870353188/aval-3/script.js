@@ -1,7 +1,10 @@
 
+// CARRINHO DE COMPRAS
 let carrinho = [];
 
+// ADICIONAR PRODUTO
 function adicionar(nome, preco) {
+
     carrinho.push({
         nome: nome,
         preco: preco
@@ -12,13 +15,18 @@ function adicionar(nome, preco) {
     alert(nome + " foi adicionado ao carrinho!");
 }
 
+// REMOVER PRODUTO
 function remover(index) {
+
     carrinho.splice(index, 1);
+
     atualizarCarrinho();
 }
 
+// ATUALIZAR CARRINHO
 function atualizarCarrinho() {
-    const lista = document.getElementById("lista-carrinho");
+
+    const lista = document.getElementById("lista");
     const totalElemento = document.getElementById("total");
 
     lista.innerHTML = "";
@@ -29,60 +37,65 @@ function atualizarCarrinho() {
         lista.innerHTML = "<p>Seu carrinho está vazio.</p>";
     }
 
-    carrinho.forEach((produto, index) => {
-        total += produto.preco;
+    carrinho.forEach((item, index) => {
 
-        const item = document.createElement("div");
-        item.className = "item-carrinho";
+        total += item.preco;
 
-        const nome = document.createElement("span");
-        nome.textContent =
-            produto.nome + " - R$ " +
-            produto.preco.toFixed(2).replace(".", ",");
+        const produto = document.createElement("p");
 
-        const botao = document.createElement("button");
-        botao.textContent = "Remover";
-        botao.onclick = () => remover(index);
+        produto.innerHTML = `
+            <span>${item.nome} - R$ ${item.preco.toFixed(2).replace(".", ",")}</span>
+            <button onclick="remover(${index})">
+                Remover
+            </button>
+        `;
 
-        item.appendChild(nome);
-        item.appendChild(botao);
-
-        lista.appendChild(item);
+        lista.appendChild(produto);
     });
 
-    totalElemento.textContent =
-        total.toFixed(2).replace(".", ",");
+    totalElemento.innerText =
+        "Total: R$ " + total.toFixed(2).replace(".", ",");
 }
 
-function finalizarCompra() {
+// FINALIZAR PEDIDO
+function finalizar() {
+
     if (carrinho.length === 0) {
+
         alert("Seu carrinho está vazio!");
         return;
     }
 
+    let mensagem = "Olá! Gostaria de fazer um pedido:\n\n";
+
     let total = 0;
 
-    let mensagem = "Olá! Gostaria de fazer um pedido na DVD Mania:\n\n";
+    carrinho.forEach(item => {
 
-    carrinho.forEach(produto => {
         mensagem +=
-            produto.nome + " - R$ " +
-            produto.preco.toFixed(2).replace(".", ",") +
+            "• " + item.nome +
+            " - R$ " +
+            item.preco.toFixed(2).replace(".", ",") +
             "\n";
 
-        total += produto.preco;
+        total += item.preco;
     });
 
-    mensagem += "\nTotal: R$ " +
+    mensagem +=
+        "\nTotal do pedido: R$ " +
         total.toFixed(2).replace(".", ",");
 
-    mensagem += "\n\nGostaria de finalizar meu pedido!";
+    // COLOQUE SEU NÚMERO AQUI
+    const telefone = "5500000000000";
 
-    // Substitua pelo número da loja com código do país e DDD.
-    const telefone = "5511999999999";
+    const link =
+        "https://wa.me/" +
+        telefone +
+        "?text=" +
+        encodeURIComponent(mensagem);
 
-    const url = "https://wa.me/" + telefone +
-        "?text=" + encodeURIComponent(mensagem);
-
-    window.open(url, "_blank");
+    window.open(link, "_blank");
 }
+
+// INICIAR CARRINHO
+atualizarCarrinho();
