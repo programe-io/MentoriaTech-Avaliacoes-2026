@@ -1,127 +1,58 @@
+📚 Aprendendo gramática com humor!
 
-// GABARITO DA ATIVIDADE
+1. Explicação da frase
 
-const respostas = {
-    q1: "a",
-    q2: "b",
-    q3: "c",
-    q4: "b",
-    q5: "c"
-};
+Wesley deu caneco pro Kid Bengala.
 
-// EXPLICAÇÕES DAS RESPOSTAS
+Vamos identificar cada elemento da oração:
 
-const explicacoes = {
-    q1: "Aslan é o sujeito da oração.",
-    q2: "Deu é o verbo da frase.",
-    q3: "Caneco é o objeto direto.",
-    q4: "A Luiz é o objeto indireto.",
-    q5: "Dar é um verbo transitivo direto e indireto."
-};
+- Wesley: sujeito simples (quem realiza a ação).
+- Deu: verbo (indica a ação).
+- Caneco: objeto direto (complemento sem preposição).
+- Pro Kid Bengala: objeto indireto (complemento com preposição).
 
-// CORRIGIR AS PERGUNTAS
+2. Análise sintática
 
-document.getElementById("quiz").addEventListener("submit", function(event) {
+Palavra| Classificação
+Wesley| Sujeito simples
+Deu| Verbo transitivo direto e indireto
+Caneco| Objeto direto
+Pro Kid Bengala| Objeto indireto
 
-    event.preventDefault();
+3. Teste seus conhecimentos
 
-    let pontos = 0;
+1. Quem realizou a ação?
 
-    let total = 5;
+- Wesley
+- Caneco
+- Kid Bengala
 
-    let resultado = document.getElementById("resultado");
+2. Qual é o verbo da oração?
 
-    resultado.innerHTML = "";
+- Wesley
+- Deu
+- Caneco
 
-    for (let i = 1; i <= total; i++) {
+3. Qual é o objeto direto?
 
-        let resposta = document.querySelector(
-            `input[name="q${i}"]:checked`
-        );
+- Kid Bengala
+- Wesley
+- Caneco
 
-        let correta = respostas["q" + i];
+4. Qual é o objeto indireto?
 
-        let linha = document.createElement("p");
+- Deu
+- Pro Kid Bengala
+- Caneco
 
-        if (resposta === null) {
+5. Qual é a classificação do verbo "dar" nessa frase?
 
-            linha.textContent = "Questão " + i + ": Não respondida.";
+- Verbo intransitivo
+- Verbo transitivo direto
+- Verbo transitivo direto e indireto
 
-            linha.className = "errado";
+🏆 Conclusão
 
-        } else if (resposta.value === correta) {
+Através dessa frase, aprendemos a identificar o sujeito, o verbo, o objeto direto e o objeto indireto.
 
-            pontos++;
-
-            linha.textContent =
-                "Questão " + i + ": Correta! " +
-                explicacoes["q" + i];
-
-            linha.className = "correto";
-
-        } else {
-
-            linha.textContent =
-                "Questão " + i + ": Incorreta! " +
-                explicacoes["q" + i];
-
-            linha.className = "errado";
-
-        }
-
-        resultado.appendChild(linha);
-
-    }
-
-    // MOSTRAR NOTA
-
-    let titulo = document.createElement("h2");
-
-    titulo.textContent =
-        "Você acertou " + pontos + " de " + total + " questões!";
-
-    resultado.prepend(titulo);
-
-    // MENSAGEM FINAL
-
-    let mensagem = document.createElement("p");
-
-    if (pontos === 5) {
-
-        mensagem.textContent = "Parabéns! Nota máxima! 🏆";
-
-    } else if (pontos >= 3) {
-
-        mensagem.textContent = "Muito bem! Continue estudando! 📚";
-
-    } else {
-
-        mensagem.textContent = "Estude mais um pouco e tente novamente! 💪";
-
-    }
-
-    resultado.appendChild(mensagem);
-
-    // LIBERAR BOTÃO DE REFAZER
-
-    document.getElementById("refazer").hidden = false;
-
-    document.querySelector(".btn").disabled = true;
-
-});
-
-
-// REFAZER A ATIVIDADE
-
-function refazerQuiz() {
-
-    document.getElementById("quiz").reset();
-
-    document.getElementById("resultado").innerHTML = "";
-
-    document.getElementById("refazer").hidden = true;
-
-    document.querySelector(".btn").disabled = false;
-
-}
-
+Até os memes ensinam Português! 😂
