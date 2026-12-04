@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Estoque</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#1e293b}
+header{background:#172554;color:white;padding:22px}
+header h1{margin:0;font-size:24px}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.card h3{margin:0;color:#64748b;font-size:14px}
+.card strong{display:block;font-size:27px;margin-top:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+button{border:0;padding:11px 16px;border-radius:7px;cursor:pointer;background:#2563eb;color:white}
+button:hover{opacity:.85}
+button.danger{background:#dc2626}
+button.gray{background:#64748b}
+input,select{padding:11px;border:1px solid #cbd5e1;border-radius:7px;width:100%;margin:5px 0 12px}
+.form{display:none;margin-bottom:20px}
+.form.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:14px}
+th{background:#eaf0f8}
+.table-wrap{overflow-x:auto;border-radius:10px}
+.low{color:#dc2626;font-weight:bold}
+.good{color:#16a34a;font-weight:bold}
+.small-btn{padding:7px 9px;margin:2px}
+h2{font-size:19px}
+@media(max-width:600px){header h1{font-size:20px}th,td{padding:9px;font-size:12px}}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+<h1>📦 Sistema de Controle de Estoque</h1>
+<p>Gerenciamento de produtos e movimentações</p>
+</header>
+
+<div class="container">
+
+<div class="stats">
+<div class="card"><h3>Total de produtos</h3><strong id="total">0</strong></div>
+<div class="card"><h3>Unidades em estoque</h3><strong id="unidades">0</strong></div>
+<div class="card"><h3>Estoque baixo</h3><strong id="baixo">0</strong></div>
+<div class="card"><h3>Valor em estoque</h3><strong id="valor">R$ 0,00</strong></div>
+</div>
+
+<div class="actions">
+<button onclick="abrirFormulario()">+ Novo Produto</button>
+<button onclick="movimentar()">↕ Movimentar Estoque</button>
+<button class="gray" onclick="mostrarHistorico()">Histórico</button>
+</div>
+
+<div class="card form" id="formulario">
+<h2 id="tituloForm">Cadastrar Produto</h2>
+<input type="hidden" id="editId">
+<div class="grid">
+<div><label>Nome do produto</label><input id="nome" placeholder="Nome"></div>
+<div><label>Código</label><input id="codigo" placeholder="Código"></div>
+<div><label>Categoria</label><input id="categoria" placeholder="Categoria"></div>
+<div><label>Quantidade</label><input id="quantidade" type="number" min="0" placeholder="0"></div>
+<div><label>Estoque mínimo</label><input id="minimo" type="number" min="0" value="5"></div>
+<div><label>Preço unitário (R$)</label><input id="preco" type="number" min="0" step="0.01" placeholder="0.00"></div>
+</div>
+<button onclick="salvarProduto()">Salvar</button>
+<button class="gray" onclick="fecharFormulario()">Cancelar</button>
+</div>
+
+<div class="card form" id="movimento">
+<h2>Movimentar Estoque</h2>
+<label>Produto</label>
+<select id="produtoMov"></select>
+<label>Tipo de movimentação</label>
+<select id="tipoMov">
+<option value="entrada">Entrada</option>
+<option value="saida">Saída</option>
+</select>
+<label>Quantidade</label>
+<input type="number" id="qtdMov" min="1" placeholder="Quantidade">
+<button onclick="salvarMovimento()">Confirmar</button>
+<button class="gray" onclick="fecharMovimento()">Cancelar</button>
+</div>
+
+<div class="card">
+<h2>Produtos cadastrados</h2>
+<input id="busca" placeholder="🔎 Buscar produto..." oninput="renderizar()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Código</th><th>Produto</th><th>Categoria</th>
+<th>Qtd.</th><th>Preço</th><th>Status</th><th>Ações</th>
+</tr>
+</thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card" id="historico" style="display:none;margin-top:20px">
+<h2>Histórico de movimentações</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th></tr></thead>
+<tbody id="listaHistorico"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+let produtos=JSON.parse(localStorage.getItem("produtos"))||[];
+let historico=JSON.parse(localStorage.getItem("historico"))||[];
+let proximoId=Number(localStorage.getItem("proximoId"))||1;
+
+function persistir(){
+ localStorage.setItem("produtos",JSON.stringify(produtos));
+ localStorage.setItem("historico",JSON.stringify(historico));
+ localStorage.setItem("proximoId",proximoId);
+}
+
+function moeda(v){
+ return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function abrirFormulario(){
+ document.getElementById("formulario").classList.add("active");
+ document.getElementById("movimento").classList.remove("active");
+}
+
+function fecharFormulario(){
+ document.getElementById("formulario").classList.remove("active");
+}
+
+function salvarProduto(){
+ const id=document.getElementById("editId").value;
+ const nome=document.getElementById("nome").value.trim();
+ const codigo=document.getElementById("codigo").value.trim();
+ const categoria=document.getElementById("categoria").value.trim();
+ const quantidade=Number(document.getElementById("quantidade").value);
+ const minimo=Number(document.getElementById("minimo").value);
+ const preco=Number(document.getElementById("preco").value);
+
+ if(!nome||!codigo||!categoria||
+ !document.getElementById("quantidade").value||
+ !document.getElementById("minimo").value||
+ !document.getElementById("preco").value||
+ quantidade<0||minimo<0||preco<0){
+  alert("Preencha os campos corretamente.");
+  return;
+ }
+
+ if(produtos.some(p=>p.codigo.toLowerCase()===codigo.toLowerCase()&&String(p.id)!==id)){
+  alert("Este código já está cadastrado.");
+  return;
+ }
+
+ if(id){
+  let p=produtos.find(p=>p.id==id);
+  Object.assign(p,{nome,codigo,categoria,quantidade,minimo,preco});
+ }else{
+  produtos.push({id:proximoId++,nome,codigo,categoria,quantidade,minimo,preco});
+ }
+
+ persistir();
+ limparFormulario();
+ renderizar();
+ fecharFormulario();
+}
+
+function limparFormulario(){
+ ["editId","nome","codigo","categoria","quantidade","preco"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("minimo").value=5;
+ document.getElementById("tituloForm").textContent="Cadastrar Produto";
+}
+
+function editar(id){
+ const p=produtos.find(x=>x.id===id);
+ if(!p)return;
+ document.getElementById("editId").value=p.id;
+ document.getElementById("nome").value=p.nome;
+ document.getElementById("codigo").value=p.codigo;
+ document.getElementById("categoria").value=p.categoria;
+ document.getElementById("quantidade").value=p.quantidade;
+ document.getElementById("minimo").value=p.minimo;
+ document.getElementById("preco").value=p.preco;
+ document.getElementById("tituloForm").textContent="Editar Produto";
+ abrirFormulario();
+}
+
+function excluir(id){
+ if(!confirm("Deseja excluir este produto?"))return;
+ produtos=produtos.filter(p=>p.id!==id);
+ persistir();
+ renderizar();
+}
+
+function movimentar(){
+ if(!produtos.length){alert("Cadastre um produto primeiro.");return;}
+ document.getElementById("formulario").classList.remove("active");
+ document.getElementById("movimento").classList.add("active");
+ document.getElementById("produtoMov").innerHTML=produtos.map(p=>
+ `<option value="${p.id}">${p.nome} (${p.quantidade} unidades)</option>`
+ ).join("");
+}
+
+function fecharMovimento(){
+ document.getElementById("movimento").classList.remove("active");
+}
+
+function salvarMovimento(){
+ const id=Number(document.getElementById("produtoMov").value);
+ const tipo=document.getElementById("tipoMov").value;
+ const qtd=Number(document.getElementById("qtdMov").value);
+ const p=produtos.find(x=>x.id===id);
+
+ if(!p||!Number.isInteger(qtd)||qtd<=0){
+  alert("Informe uma quantidade válida.");
+  return;
+ }
+
+ if(tipo==="saida"&&qtd>p.quantidade){
+  alert("Estoque insuficiente!");
+  return;
+ }
+
+ p.quantidade+=tipo==="entrada"?qtd:-qtd;
+
+ historico.unshift({
+  data:new Date().toLocaleString("pt-BR"),
+  produto:p.nome,
+  tipo,
+  quantidade:qtd
+ });
+
+ persistir();
+ document.getElementById("qtdMov").value="";
+ fecharMovimento();
+ renderizar();
+ alert("Movimentação registrada!");
+}
+
+function mostrarHistorico(){
+ const h=document.getElementById("historico");
+ h.style.display=h.style.display==="none"?"block":"none";
+ document.getElementById("listaHistorico").innerHTML=historico.map(m=>
+ `<tr><td>${m.data}</td><td>${esc(m.produto)}</td>
+ <td>${m.tipo==="entrada"?"Entrada":"Saída"}</td>
+ <td>${m.quantidade}</td></tr>`
+ ).join("");
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function renderizar(){
+ const busca=document.getElementById("busca").value.toLowerCase();
+ const filtrados=produtos.filter(p=>
+ (p.nome+" "+p.codigo+" "+p.categoria).toLowerCase().includes(busca)
+ );
+
+ document.getElementById("lista").innerHTML=filtrados.map(p=>`
+ <tr>
+ <td>${esc(p.codigo)}</td>
+ <td>${esc(p.nome)}</td>
+ <td>${esc(p.categoria)}</td>
+ <td>${p.quantidade}</td>
+ <td>${moeda(p.preco)}</td>
+ <td class="${p.quantidade<=p.minimo?'low':'good'}">
+ ${p.quantidade<=p.minimo?"Estoque baixo":"Normal"}
+ </td>
+ <td>
+ <button class="small-btn" onclick="editar(${p.id})">Editar</button>
+ <button class="small-btn danger" onclick="excluir(${p.id})">Excluir</button>
+ </td>
+ </tr>`).join("");
+
+ document.getElementById("total").textContent=produtos.length;
+ document.getElementById("unidades").textContent=produtos.reduce((s,p)=>s+p.quantidade,0);
+ document.getElementById("baixo").textContent=produtos.filter(p=>p.quantidade<=p.minimo).length;
+ document.getElementById("valor").textContent=moeda(produtos.reduce((s,p)=>s+p.quantidade*p.preco,0));
+}
+
+renderizar();
+</script>
+</body>
+</html>
