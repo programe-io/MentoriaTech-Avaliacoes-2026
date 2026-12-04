@@ -1,5 +1,5 @@
 // =====================================================================
-//  PROJETO 2 - MINI FEED  (app.js)
+//  PROJETO 1 - MEU BLOG  (app.js)
 //  Arquivos: index.html + style.css + app.js (deixe os 3 na mesma pasta)
 // =====================================================================
 
@@ -10,26 +10,32 @@
 //  chaves nem o ponto e vírgula (;).
 // =====================================================================
 
-const NOME_DO_ALUNO = "mile.sales";                 // MUDE AQUI: o seu nome
-const NOME_DO_FEED = "style";                       // MUDE AQUI: nome da rede social
-const TEXTO_DO_RODAPE = "estiloso"; // MUDE AQUI
+const NOME_DO_ALUNO = "mille sales";                      // MUDE AQUI: o seu nome
+const NOME_DO_BLOG = "PONG";                             // MUDE AQUI: nome do blog
+const DESCRICAO_DO_BLOG = "farmar aura no ping pong"; // MUDE AQUI
+const TEXTO_DO_RODAPE = "farmapong";     // MUDE AQUI
 
-// MUDE AQUI: as postagens que já aparecem no feed.
-// Para criar uma nova, copie um bloco inteiro { ... } e coloque uma
-// vírgula depois do bloco anterior.
-// Dica: a imagem pode ser o endereço (link) de qualquer foto da internet.
-const POSTAGENS = [
+// MUDE AQUI: os posts. Troque título, data, categoria e texto.
+// Para criar um post novo, copie um bloco inteiro { ... }, e coloque
+// uma vírgula depois do bloco anterior.
+const POSTS = [
   {
-    autor: "Ana Souza",
-    tempo: "há 10 minutos",
-    texto: "Assisti a um filme incrível hoje! Recomendo para todo mundo.",
-    imagem: "https://picsum.photos/seed/feed1/600/320"
+    titulo: "Meu primeiro post",
+    data: "4/12/2026",
+    categoria: "ping pong",
+    texto: "Hoje comecei meu blog! Aqui vou contar o que estou aprendendo sobre ping pong."
   },
   {
-    autor: "Carlos Lima",
-    tempo: "há 1 hora",
-    texto: "Estudando HTML e CSS para criar o meu primeiro site.",
-    imagem: "https://picsum.photos/seed/feed2/600/320"
+    titulo: "Como estudar sobre",
+    data: "07/12/2026",
+    categoria: "Estudos",
+    texto: "Separo um horário para ver vídeos sobre jogadas e treino na escola toda sexta feira."
+  },
+  {
+    titulo: "Minha música favorita ",
+    data: "15/12/2026",
+    categoria: "Lazer",
+    texto: "escuto as mesmas músicas todo dia."
   }
 ];
 
@@ -39,121 +45,106 @@ const POSTAGENS = [
 
 
 // ---------- Escreve os textos fixos na página ----------
-document.title = NOME_DO_FEED;
-document.querySelector("h1").textContent = NOME_DO_FEED;
-document.getElementById("nome-usuario").textContent = NOME_DO_ALUNO;
-document.getElementById("avatar-usuario").textContent = NOME_DO_ALUNO.charAt(0).toUpperCase();
+document.title = NOME_DO_BLOG;
+document.querySelector("h1").textContent = NOME_DO_BLOG;
+document.getElementById("subtitulo").textContent = "Por " + NOME_DO_ALUNO;
+document.getElementById("descricao").textContent = DESCRICAO_DO_BLOG;
 document.getElementById("texto-rodape").textContent =
-  "© " + NOME_DO_FEED + " - " + NOME_DO_ALUNO + ". " + TEXTO_DO_RODAPE;
+  "© " + NOME_DO_BLOG + " - " + NOME_DO_ALUNO + ". " + TEXTO_DO_RODAPE;
 
-// ---------- Referências ----------
-const feed = document.getElementById("feed");
-const form = document.getElementById("form-post");
-const inputTexto = document.getElementById("input-texto");
-const erro = document.getElementById("erro");
+// ---------- Estado ----------
+let categoriaAtual = "Todas";
+const curtidas = {};   // guarda as curtidas de cada post (pelo título)
 
-function mostrarErro(mensagem) {
-  erro.textContent = mensagem;
-  erro.hidden = false;
+const listaPosts = document.getElementById("lista-posts");
+const listaCategorias = document.getElementById("lista-categorias");
+const aviso = document.getElementById("aviso");
+
+// ---------- Monta a lista de categorias ----------
+function montarCategorias() {
+  listaCategorias.innerHTML = "";
+  const nomes = ["Todas"];
+  for (const p of POSTS) {
+    if (!nomes.includes(p.categoria)) nomes.push(p.categoria);
+  }
+  for (const nome of nomes) {
+    const li = document.createElement("li");
+    const botao = document.createElement("button");
+    botao.textContent = nome;
+    botao.dataset.categoria = nome;
+    botao.className = "secundario" + (nome === categoriaAtual ? " ativo" : "");
+    li.appendChild(botao);
+    listaCategorias.appendChild(li);
+  }
 }
-function limparErro() {
-  erro.textContent = "";
-  erro.hidden = true;
-}
 
-// ---------- Cria um card de postagem ----------
-function criarPostagem(p) {
-  const art = document.createElement("article");
-  art.className = "card post";
-  art.dataset.curtidas = "0";
-  art.dataset.comentarios = "0";
+// ---------- Desenha os posts ----------
+function desenharPosts() {
+  listaPosts.innerHTML = "";
+  let mostrados = 0;
+  for (const p of POSTS) {
+    if (categoriaAtual !== "Todas" && p.categoria !== categoriaAtual) continue;
+    mostrados = mostrados + 1;
 
-  const cab = document.createElement("div");
-  cab.className = "post-header";
-  const av = document.createElement("div");
-  av.className = "avatar";
-  av.textContent = p.autor.charAt(0).toUpperCase();
-  const info = document.createElement("div");
-  const nome = document.createElement("strong");
-  nome.textContent = p.autor;
-  const tempo = document.createElement("span");
-  tempo.textContent = p.tempo;
-  info.appendChild(nome);
-  info.appendChild(tempo);
-  cab.appendChild(av);
-  cab.appendChild(info);
-  art.appendChild(cab);
+    const art = document.createElement("article");
+    art.className = "post";
 
-  const texto = document.createElement("div");
-  texto.className = "post-text";
-  texto.textContent = p.texto;
-  art.appendChild(texto);
+    const h3 = document.createElement("h3");
+    h3.textContent = p.titulo;
 
-  if (p.imagem) {
-    const img = document.createElement("img");
-    img.src = p.imagem;
-    img.alt = "Imagem da publicação de " + p.autor;
-    art.appendChild(img);
+    const info = document.createElement("div");
+    info.className = "info";
+    info.textContent = p.data + " - por " + NOME_DO_ALUNO;
+
+    const txt = document.createElement("p");
+    txt.textContent = p.texto;
+
+    const rodape = document.createElement("div");
+    rodape.className = "rodape-post";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = p.categoria;
+
+    const botao = document.createElement("button");
+    botao.dataset.titulo = p.titulo;
+    botao.textContent = "Curtir (" + (curtidas[p.titulo] || 0) + ")";
+
+    rodape.appendChild(tag);
+    rodape.appendChild(botao);
+    art.appendChild(h3);
+    art.appendChild(info);
+    art.appendChild(txt);
+    art.appendChild(rodape);
+    listaPosts.appendChild(art);
   }
 
-  const acoes = document.createElement("div");
-  acoes.className = "post-actions";
-  const bCurtir = document.createElement("button");
-  bCurtir.className = "curtir";
-  bCurtir.textContent = "Curtir (0)";
-  const bComentar = document.createElement("button");
-  bComentar.className = "comentar";
-  bComentar.textContent = "Comentar (0)";
-  acoes.appendChild(bCurtir);
-  acoes.appendChild(bComentar);
-  art.appendChild(acoes);
-
-  const comentarios = document.createElement("div");
-  comentarios.className = "comentarios";
-  art.appendChild(comentarios);
-
-  return art;
-}
-
-// ---------- Mostra as postagens iniciais ----------
-for (const p of POSTAGENS) {
-  feed.appendChild(criarPostagem(p));
-}
-
-// ---------- Publicar ----------
-form.addEventListener("submit", function (evento) {
-  evento.preventDefault();
-  const texto = inputTexto.value.trim();
-  if (texto.length < 3) {
-    mostrarErro("Escreva pelo menos 3 letras para publicar.");
-    return;
+  if (mostrados === 0) {
+    aviso.hidden = false;
+    aviso.textContent = "Nenhum post nessa categoria ainda.";
+  } else {
+    aviso.hidden = true;
+    aviso.textContent = "";
   }
-  limparErro();
-  const nova = criarPostagem({ autor: NOME_DO_ALUNO, tempo: "agora", texto: texto, imagem: "" });
-  feed.insertBefore(nova, feed.firstChild);
-  inputTexto.value = "";
-});
+}
 
-// ---------- Curtir e Comentar ----------
-feed.addEventListener("click", function (evento) {
+// ---------- Cliques ----------
+listaCategorias.addEventListener("click", function (evento) {
   const botao = evento.target.closest("button");
   if (!botao) return;
-  const post = botao.closest("article");
-
-  if (botao.classList.contains("curtir")) {
-    const jaCurtiu = botao.classList.toggle("curtido");
-    let n = Number(post.dataset.curtidas);
-    n = jaCurtiu ? n + 1 : n - 1;
-    post.dataset.curtidas = String(n);
-    botao.textContent = (jaCurtiu ? "Curtido (" : "Curtir (") + n + ")";
-  }
-
-  if (botao.classList.contains("comentar")) {
-    const n = Number(post.dataset.comentarios) + 1;
-    post.dataset.comentarios = String(n);
-    botao.textContent = "Comentar (" + n + ")";
-    const p = document.createElement("p");
-    p.textContent = NOME_DO_ALUNO + ": Muito legal!";
-    post.querySelector(".comentarios").appendChild(p);
-  }
+  categoriaAtual = botao.dataset.categoria;
+  montarCategorias();
+  desenharPosts();
 });
+
+listaPosts.addEventListener("click", function (evento) {
+  const botao = evento.target.closest("button");
+  if (!botao) return;
+  const titulo = botao.dataset.titulo;
+  curtidas[titulo] = (curtidas[titulo] || 0) + 1;
+  botao.textContent = "Curtir (" + curtidas[titulo] + ")";
+});
+
+// ---------- Começa ----------
+montarCategorias();
+desenharPosts();
