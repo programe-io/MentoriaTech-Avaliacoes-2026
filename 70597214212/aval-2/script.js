@@ -2,29 +2,26 @@
 let tarefas = [];
 let proximoCodigo = 1;
 
-const formulario = document.getElementById("formTarefa");
-const lista = document.getElementById("listaTarefas");
-const mensagem = document.getElementById("mensagem");
-
-formulario.addEventListener("submit", function(event) {
+// Cadastrar uma nova tarefa
+document.getElementById("formTarefa").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const titulo = document.getElementById("titulo").value.trim();
-    const prioridade = Number(document.getElementById("prioridade").value);
+    let titulo = document.getElementById("titulo").value.trim();
+    let prioridade = Number(document.getElementById("prioridade").value);
 
+    // Validar título
     if (titulo.length < 5) {
-        mensagem.textContent = "O título deve ter pelo menos 5 caracteres!";
-        mensagem.style.color = "red";
+        alert("O título deve ter no mínimo 5 caracteres!");
         return;
     }
 
-    if (![1, 2, 3].includes(prioridade)) {
-        mensagem.textContent = "Prioridade inválida!";
-        mensagem.style.color = "red";
+    // Validar prioridade
+    if (prioridade < 1 || prioridade > 3) {
+        alert("A prioridade deve ser entre 1 e 3!");
         return;
     }
 
-    const tarefa = {
+    let tarefa = {
         codigo: proximoCodigo++,
         titulo: titulo,
         prioridade: prioridade,
@@ -33,93 +30,136 @@ formulario.addEventListener("submit", function(event) {
 
     tarefas.push(tarefa);
 
-    mensagem.textContent = "Tarefa cadastrada com sucesso!";
-    mensagem.style.color = "green";
+    alert("Tarefa cadastrada com sucesso!");
 
-    formulario.reset();
+    document.getElementById("formTarefa").reset();
+
     listarTarefas();
 });
 
+// Listar as tarefas cadastradas
 function listarTarefas() {
+    let lista = document.getElementById("listaTarefas");
+
     lista.innerHTML = "";
 
     if (tarefas.length === 0) {
-        lista.textContent = "Nenhuma tarefa cadastrada.";
+        lista.innerHTML = "<p>Nenhuma tarefa cadastrada.</p>";
         return;
     }
 
     tarefas.forEach(function(tarefa) {
-        const div = document.createElement("div");
+
+        let div = document.createElement("div");
+
         div.className = "tarefa";
 
-        const titulo = document.createElement("h3");
-        titulo.textContent = tarefa.titulo;
-
         if (tarefa.concluida) {
-            titulo.classList.add("concluida");
+            div.classList.add("concluida");
         }
 
-        const codigo = document.createElement("p");
+        let titulo = document.createElement("h3");
+        titulo.textContent = tarefa.titulo;
+
+        let codigo = document.createElement("p");
         codigo.textContent = "Código: " + tarefa.codigo;
 
-        const prioridade = document.createElement("p");
+        let prioridade = document.createElement("p");
+
+        let nomesPrioridade = {
+            1: "Alta",
+            2: "Média",
+            3: "Baixa"
+        };
+
         prioridade.textContent =
-            "Prioridade: " +
-            (tarefa.prioridade === 1 ? "Alta" :
-             tarefa.prioridade === 2 ? "Média" : "Baixa");
+            "Prioridade: " + nomesPrioridade[tarefa.prioridade];
 
-        const status = document.createElement("p");
-        status.textContent = tarefa.concluida ?
-            "Status: Concluída" : "Status: Pendente";
+        let status = document.createElement("p");
 
-        const acoes = document.createElement("div");
-        acoes.className = "acoes";
-
-        const concluir = document.createElement("button");
-        concluir.textContent = tarefa.concluida ?
-            "Reabrir tarefa" : "Concluir";
-        concluir.onclick = function() {
-            tarefa.concluida = !tarefa.concluida;
-            listarTarefas();
-        };
-
-        const alterar = document.createElement("button");
-        alterar.textContent = "Alterar prioridade";
-        alterar.onclick = function() {
-            alterarPrioridade(tarefa.codigo);
-        };
-
-        acoes.appendChild(concluir);
-        acoes.appendChild(alterar);
+        status.textContent = tarefa.concluida
+            ? "Status: Concluída"
+            : "Status: Pendente";
 
         div.appendChild(titulo);
         div.appendChild(codigo);
         div.appendChild(prioridade);
         div.appendChild(status);
-        div.appendChild(acoes);
+
+        // Botão para concluir tarefa
+        if (!tarefa.concluida) {
+            let btnConcluir = document.createElement("button");
+
+            btnConcluir.textContent = "Concluir";
+
+            btnConcluir.addEventListener("click", function() {
+                concluirTarefa(tarefa.codigo);
+            });
+
+            div.appendChild(btnConcluir);
+        }
+
+        // Seleção de nova prioridade
+        let select = document.createElement("select");
+
+        select.className = "alterar";
+
+        select.innerHTML = `
+            <option value="1">1 - Alta</option>
+            <option value="2">2 - Média</option>
+            <option value="3">3 - Baixa</option>
+        `;
+
+        select.value = tarefa.prioridade;
+
+        let btnAlterar = document.createElement("button");
+
+        btnAlterar.textContent = "Alterar prioridade";
+
+        btnAlterar.addEventListener("click", function() {
+            alterarPrioridade(tarefa.codigo, Number(select.value));
+        });
+
+        div.appendChild(select);
+        div.appendChild(btnAlterar);
 
         lista.appendChild(div);
     });
 }
 
-function alterarPrioridade(codigo) {
-    const tarefa = tarefas.find(t => t.codigo === codigo);
+// Marcar tarefa como concluída
+function concluirTarefa(codigo) {
 
-    if (!tarefa) return;
+    let tarefa = tarefas.find(function(item) {
+        return item.codigo === codigo;
+    });
 
-    const novaPrioridade = Number(
-        prompt("Digite a nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa")
-    );
+    if (tarefa) {
+        tarefa.concluida = true;
 
-    if (![1, 2, 3].includes(novaPrioridade)) {
-        alert("Prioridade inválida! Escolha 1, 2 ou 3.");
+        alert("Tarefa concluída com sucesso!");
+
+        listarTarefas();
+    }
+}
+
+// Alterar prioridade da tarefa
+function alterarPrioridade(codigo, novaPrioridade) {
+
+    if (novaPrioridade < 1 || novaPrioridade > 3) {
+        alert("Prioridade inválida!");
         return;
     }
 
-    tarefa.prioridade = novaPrioridade;
+    let tarefa = tarefas.find(function(item) {
+        return item.codigo === codigo;
+    });
 
-    alert("Prioridade alterada com sucesso!");
-    listarTarefas();
+    if (tarefa) {
+        tarefa.prioridade = novaPrioridade;
+
+        alert("Prioridade alterada com sucesso!");
+
+        listarTarefas();
+    }
 }
-
-listarTarefas();
