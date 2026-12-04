@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Clone - Aula Tailwind</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #FAFAFA;
+    }
+    /* Animação sutil ao curtir com duplo clique */
+    @keyframes popHeart {
+      0% { transform: scale(0.5); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 0.95; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+    .animate-pop-heart {
+      animation: popHeart 0.75s ease-out forwards;
+    }
+    /* Ocultar barra de rolagem horizontal nos stories */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body class="bg-[#FAFAFA] text-gray-900 antialiased selection:bg-pink-100 selection:text-pink-900">
+
+  <!-- Barra de Navegação Superior (Sticky Header) -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      
+      <!-- Logo Instagram à esquerda -->
+      <a href="#" class="font-semibold text-xl tracking-tight text-gray-900 select-none shrink-0">
+        Instagram
+      </a>
+
+      <!-- Barra de Pesquisa Central (visível em telas maiores, fiel ao print) -->
+      <div class="hidden sm:flex items-center justify-center flex-1 max-w-xs mx-4">
+        <div class="relative w-full">
+          <input
+            id="searchInput"
+            type="text"
+            aria-label="Pesquisar"
+            placeholder=""
+            class="w-full h-9 bg-[#EFEFEF] focus:bg-gray-100 text-sm text-gray-800 rounded-lg px-3.5 outline-none transition-colors placeholder:text-gray-400"
+          />
+          <button
+            id="clearSearchBtn"
+            title="Limpar busca"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-semibold"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Ícones de Navegação à direita -->
+      <nav class="flex items-center space-x-4 sm:space-x-5 shrink-0">
+        <!-- Home (Casa) -->
+        <button onclick="showToast('Página inicial atualizada')" title="Início" class="text-gray-900 hover:opacity-70 transition-opacity p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </button>
+
+        <!-- Lupa (Pesquisa) -->
+        <button onclick="document.getElementById('searchInput')?.focus()" title="Pesquisar" class="text-gray-900 hover:opacity-70 transition-opacity p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+          </svg>
+        </button>
+
+        <!-- Adicionar (+) -->
+        <button onclick="showToast('Criar nova publicação')" title="Criar" class="text-gray-900 hover:opacity-70 transition-opacity p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <!-- Coração (Notificações) -->
+        <button onclick="showToast('Você não tem novas notificações')" title="Notificações" class="text-gray-900 hover:opacity-70 transition-opacity p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5C12 20.5 3.5 15 3.5 8.8A4.8 4.8 0 018.3 4c1.6 0 3 .8 3.7 2A4.7 4.7 0 0115.7 4a4.8 4.8 0 014.8 4.8c0 6.2-8.5 11.7-8.5 11.7z" />
+          </svg>
+        </button>
+
+        <!-- Perfil (Boneco contorno) -->
+        <button onclick="showToast('Perfil de frojho_dev')" title="Perfil" class="text-gray-900 hover:opacity-70 transition-opacity p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.75" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" />
+          </svg>
+        </button>
+
+        <!-- Círculo Gradiente no canto superior direito -->
+        <button
+          onclick="openStoryModal('frojho_dev')"
+          title="Seu status"
+          class="w-7 h-7 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 shadow-xs hover:scale-105 transition-transform shrink-0"
+        ></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Container Principal (Feed + Sidebar Direita) -->
+  <main class="max-w-[935px] mx-auto px-4 pt-6 pb-16 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+
+    <!-- Coluna da Esquerda: Stories e Feed de Posts (8 colunas no desktop) -->
+    <section class="md:col-span-7 lg:col-span-7 space-y-5 w-full max-w-[540px] mx-auto md:max-w-none">
+
+      <!-- Card de Stories -->
+      <div class="bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-center space-x-5 overflow-x-auto no-scrollbar">
+        
+        <!-- Story 1: Voce -->
+        <button onclick="showToast('Adicionar ao seu story')" class="flex flex-col items-center shrink-0 group focus:outline-none">
+          <div class="w-16 h-16 rounded-full bg-gray-100 border border-gray-200/80 flex items-center justify-center group-hover:bg-gray-200/70 transition-colors">
+            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+          </div>
+          <span class="text-xs text-gray-600 mt-1.5 font-normal">Voce</span>
+        </button>
+
+        <!-- Story 2: Joao -->
+        <button onclick="openStoryModal('Joao')" class="flex flex-col items-center shrink-0 group focus:outline-none">
+          <div class="p-[2.5px] rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 group-hover:scale-105 transition-transform">
+            <div class="bg-white p-[2px] rounded-full">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                onerror="this.src='https://placehold.co/150x150/e5e7eb/374151?text=Joao'"
+                alt="Avatar de Joao"
+                class="w-14 h-14 rounded-full object-cover bg-gray-100"
+              />
+            </div>
+          </div>
+          <span class="text-xs text-gray-700 mt-1.5 font-normal">Joao</span>
+        </button>
+
+        <!-- Story 3: Joao -->
+        <button onclick="openStoryModal('Joao')" class="flex flex-col items-center shrink-0 group focus:outline-none">
+          <div class="p-[2.5px] rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 group-hover:scale-105 transition-transform">
+            <div class="bg-white p-[2px] rounded-full">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                onerror="this.src='https://placehold.co/150x150/e5e7eb/374151?text=Joao'"
+                alt="Avatar de Joao"
+                class="w-14 h-14 rounded-full object-cover bg-gray-100"
+              />
+            </div>
+          </div>
+          <span class="text-xs text-gray-700 mt-1.5 font-normal">Joao</span>
+        </button>
+
+        <!-- Story 4: Joao -->
+        <button onclick="openStoryModal('Joao')" class="flex flex-col items-center shrink-0 group focus:outline-none">
+          <div class="p-[2.5px] rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 group-hover:scale-105 transition-transform">
+            <div class="bg-white p-[2px] rounded-full">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                onerror="this.src='https://placehold.co/150x150/e5e7eb/374151?text=Joao'"
+                alt="Avatar de Joao"
+                class="w-14 h-14 rounded-full object-cover bg-gray-100"
+              />
+            </div>
+          </div>
+          <span class="text-xs text-gray-700 mt-1.5 font-normal">Joao</span>
+        </button>
+
+      </div>
+
+      <!-- POST 1 -->
+      <article class="post-card bg-white border border-gray-200 rounded-lg overflow-hidden" data-caption="aprendendo layout responsivo com tailwind css! o segredo e comecar pelo mobile e ir expandindo. #tailwindcss #webdev frojho_dev parnaiba">
+        <!-- Cabeçalho do Post -->
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <div class="flex items-center space-x-3">
+            <div class="p-[1.5px] rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600">
+              <div class="bg-white p-[1.5px] rounded-full">
+                <img
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                  onerror="this.src='https://placehold.co/100x100/e5e7eb/374151?text=FD'"
+                  alt="frojho_dev"
+                  class="w-8 h-8 rounded-full object-cover"
+                />
+              </div>
+            </div>
+            <div class="leading-tight">
+              <h2 class="text-sm font-semibold text-gray-900 hover:underline cursor-pointer">frojho_dev</h2>
+              <p class="text-xs text-gray-500">Parnaiba, Pi</p>
+            </div>
+          </div>
+
+          <button onclick="showToast('Opções da publicação')" title="Mais opções" class="text-gray-700 hover:text-gray-900 p-1">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="1.6" />
+              <circle cx="12" cy="12" r="1.6" />
+              <circle cx="19" cy="12" r="1.6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Imagem do Post (Arte abstrata fiel às ondas roxas/rosas/ciano da captura de tela) -->
+        <div
+          ondblclick="handleDoubleTap(1)"
+          class="relative w-full aspect-[4/3.6] bg-indigo-900 select-none cursor-pointer overflow-hidden"
+        >
+          <!-- SVG vetorial fluido de altíssima qualidade replicando perfeitamente as ondas suaves rosa, pêssego, roxo e azul-ciano do print -->
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9B4DCA" />
+                <stop offset="45%" stop-color="#B042D8" />
+                <stop offset="100%" stop-color="#6B21A8" />
+              </linearGradient>
+              <linearGradient id="peachWave" x1="0%" y1="20%" x2="90%" y2="80%">
+                <stop offset="0%" stop-color="#F6B89E" />
+                <stop offset="40%" stop-color="#E889B5" />
+                <stop offset="80%" stop-color="#A855F7" />
+                <stop offset="100%" stop-color="#7E22CE" />
+              </linearGradient>
+              <linearGradient id="violetMid" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#D977B8" />
+                <stop offset="50%" stop-color="#8B3DFF" />
+                <stop offset="100%" stop-color="#4338CA" />
+              </linearGradient>
+              <linearGradient id="deepPurpleFold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6D28D9" />
+                <stop offset="60%" stop-color="#4C1D95" />
+                <stop offset="100%" stop-color="#312E81" />
+              </linearGradient>
+              <linearGradient id="cyanWave" x1="0%" y1="15%" x2="95%" y2="95%">
+                <stop offset="0%" stop-color="#67E8F9" />
+                <stop offset="45%" stop-color="#22D3EE" />
+                <stop offset="85%" stop-color="#0284C7" />
+                <stop offset="100%" stop-color="#2563EB" />
+              </linearGradient>
+              <filter id="softBlur" x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="12" />
+              </filter>
+            </defs>
+
+            <!-- Fundo Roxo Superior -->
+            <rect width="800" height="720" fill="url(#bgTop)" />
+
+            <!-- Camada Pêssego / Lilás Suave -->
+            <path d="M -40 160 C 160 110, 310 290, 520 270 C 660 255, 740 180, 840 190 L 840 540 L -40 540 Z" fill="url(#peachWave)" />
+
+            <!-- Sombra e Dobra Violeta -->
+            <path d="M -40 275 C 120 310, 260 390, 440 355 C 610 322, 710 245, 840 265 L 840 740 L -40 740 Z" fill="url(#violetMid)" />
+
+            <!-- Dobra Profunda Azul-Roxo à Direita -->
+            <path d="M 190 365 C 340 420, 490 485, 650 430 C 735 400, 790 360, 840 350 L 840 740 L 190 740 Z" fill="url(#deepPurpleFold)" />
+
+            <!-- Onda Ciano / Turquesa Inferior Esquerda -->
+            <path d="M -40 345 C 125 320, 255 415, 390 525 C 510 620, 620 675, 750 725 L -40 725 Z" fill="url(#cyanWave)" />
+
+            <!-- Brilho sutil de profundidade -->
+            <ellipse cx="220" cy="240" rx="260" ry="85" fill="#FDE68A" opacity="0.18" filter="url(#softBlur)" />
+          </svg>
+
+          <!-- Coração animado ao dar duplo clique na imagem -->
+          <div id="heartOverlay1" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0">
+            <svg class="w-24 h-24 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Rodapé e Interações do Post 1 -->
+        <div class="p-3.5">
+          <!-- Barra de Ícones (Curtir, Comentar, Compartilhar, Salvar) -->
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center space-x-4">
+              <!-- Botão Curtir -->
+              <button id="likeBtn1" onclick="toggleLike(1)" aria-label="Curtir" class="text-gray-900 hover:opacity-70 transition-transform active:scale-125">
+                <svg id="likeIcon1" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5C12 20.5 3.5 15 3.5 8.8A4.8 4.8 0 018.3 4c1.6 0 3 .8 3.7 2A4.7 4.7 0 0115.7 4a4.8 4.8 0 014.8 4.8c0 6.2-8.5 11.7-8.5 11.7z" />
+                </svg>
+              </button>
+
+              <!-- Botão Comentar -->
+              <button onclick="focusCommentInput(1)" aria-label="Comentar" class="text-gray-900 hover:opacity-70 transition-opacity">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.656 17.008a9.993 9.993 0 10-3.59 3.615L22 22l-1.344-4.992z" />
+                </svg>
+              </button>
+
+              <!-- Botão Compartilhar (Avião de papel) -->
+              <button onclick="copyPostLink()" aria-label="Compartilhar" class="text-gray-900 hover:opacity-70 transition-opacity">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 3L9.218 10.083M22 3l-6.5 18-3.782-8.917M22 3L2 9.5l7.218.583" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Botão Salvar (Bookmark) -->
+            <button id="saveBtn1" onclick="toggleSave(1)" aria-label="Salvar" class="text-gray-900 hover:opacity-70 transition-transform active:scale-110">
+              <svg id="saveIcon1" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Contagem de Curtidas -->
+          <div id="likesCount1" class="text-sm font-semibold text-gray-900 mb-1.5">
+            1.234 curtidas
+          </div>
+
+          <!-- Legenda exata do post -->
+          <p class="text-sm text-gray-900 leading-[1.45] mb-1.5">
+            <span class="font-semibold mr-1">frojho_dev</span>Aprendendo layout responsivo com Tailwind CSS! 🎨 O segredo é começar pelo mobile e ir expandindo. <span class="text-gray-800">#TailwindCSS #WebDev</span>
+          </p>
+
+          <!-- Lista dinâmica de novos comentários (caso o usuário adicione) -->
+          <div id="userComments1" class="space-y-1 mb-1"></div>
+
+          <!-- Ver comentários -->
+          <button id="viewCommentsBtn1" onclick="toggleCommentsDrawer(1)" class="block text-sm text-gray-400 hover:text-gray-600 mb-1.5 text-left">
+            Ver todos os 42 comentários
+          </button>
+
+          <!-- Timestamp -->
+          <div class="text-[10px] text-gray-400 uppercase tracking-wider">
+            HÁ 2 HORAS
+          </div>
+        </div>
+
+        <!-- Campo opcional expansível para adicionar comentário -->
+        <div id="commentBox1" class="hidden border-t border-gray-100 px-3.5 py-2.5 flex items-center gap-2 bg-gray-50/50">
+          <input
+            id="commentInput1"
+            type="text"
+            placeholder="Adicione um comentário..."
+            onkeydown="if(event.key==='Enter') submitComment(1)"
+            class="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder:text-gray-400"
+          />
+          <button onclick="submitComment(1)" class="text-xs font-semibold text-blue-500 hover:text-blue-700">
+            Publicar
+          </button>
+        </div>
+      </article>
+
+      <!-- POST 2 (Visível na parte inferior como no print, permitindo rolar a página) -->
+      <article class="post-card bg-white border border-gray-200 rounded-lg overflow-hidden" data-caption="explorando gradientes modernos e interfaces limpas com css. frojho_dev parnaiba">
+        <!-- Cabeçalho do Post 2 -->
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <div class="flex items-center space-x-3">
+            <div class="p-[1.5px] rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600">
+              <div class="bg-white p-[1.5px] rounded-full">
+                <img
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                  onerror="this.src='https://placehold.co/100x100/e5e7eb/374151?text=FD'"
+                  alt="frojho_dev"
+                  class="w-8 h-8 rounded-full object-cover"
+                />
+              </div>
+            </div>
+            <div class="leading-tight">
+              <h2 class="text-sm font-semibold text-gray-900 hover:underline cursor-pointer">frojho_dev</h2>
+              <p class="text-xs text-gray-500">Parnaiba, Pi</p>
+            </div>
+          </div>
+
+          <button onclick="showToast('Opções da publicação')" title="Mais opções" class="text-gray-700 hover:text-gray-900 p-1">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="1.6" />
+              <circle cx="12" cy="12" r="1.6" />
+              <circle cx="19" cy="12" r="1.6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Imagem do Post 2 (Ondas azul-violeta vibrantes) -->
+        <div
+          ondblclick="handleDoubleTap(2)"
+          class="relative w-full aspect-[4/3.6] bg-blue-900 select-none cursor-pointer overflow-hidden"
+        >
+          <svg class="w-full h-full object-cover" viewBox="0 0 800 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="post2Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3B82F6" />
+                <stop offset="50%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#7C3AED" />
+              </linearGradient>
+              <linearGradient id="post2Ribbon" x1="0%" y1="30%" x2="100%" y2="70%">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="55%" stop-color="#818CF8" />
+                <stop offset="100%" stop-color="#C084FC" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="720" fill="url(#post2Bg)" />
+            <path d="M -50 220 C 180 120, 390 360, 620 260 C 710 220, 770 180, 850 200 L 850 740 L -50 740 Z" fill="url(#post2Ribbon)" opacity="0.85" />
+            <path d="M -50 430 C 200 350, 420 530, 850 380 L 850 740 L -50 740 Z" fill="#1E1B4B" opacity="0.45" />
+          </svg>
+
+          <div id="heartOverlay2" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0">
+            <svg class="w-24 h-24 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Ações e Legenda Post 2 -->
+        <div class="p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center space-x-4">
+              <button id="likeBtn2" onclick="toggleLike(2)" aria-label="Curtir" class="text-gray-900 hover:opacity-70 transition-transform active:scale-125">
+                <svg id="likeIcon2" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5C12 20.5 3.5 15 3.5 8.8A4.8 4.8 0 018.3 4c1.6 0 3 .8 3.7 2A4.7 4.7 0 0115.7 4a4.8 4.8 0 014.8 4.8c0 6.2-8.5 11.7-8.5 11.7z" />
+                </svg>
+              </button>
+              <button onclick="focusCommentInput(2)" aria-label="Comentar" class="text-gray-900 hover:opacity-70 transition-opacity">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.656 17.008a9.993 9.993 0 10-3.59 3.615L22 22l-1.344-4.992z" />
+                </svg>
+              </button>
+              <button onclick="copyPostLink()" aria-label="Compartilhar" class="text-gray-900 hover:opacity-70 transition-opacity">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 3L9.218 10.083M22 3l-6.5 18-3.782-8.917M22 3L2 9.5l7.218.583" />
+                </svg>
+              </button>
+            </div>
+            <button id="saveBtn2" onclick="toggleSave(2)" aria-label="Salvar" class="text-gray-900 hover:opacity-70 transition-transform active:scale-110">
+              <svg id="saveIcon2" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+              </svg>
+            </button>
+          </div>
+          <div id="likesCount2" class="text-sm font-semibold text-gray-900 mb-1.5">892 curtidas</div>
+          <p class="text-sm text-gray-900 leading-[1.45] mb-1.5">
+            <span class="font-semibold mr-1">frojho_dev</span>Construindo interfaces modernas e rápidas no front-end. 🚀 #Frontend #UIUX
+          </p>
+          <div id="userComments2" class="space-y-1 mb-1"></div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wider">HÁ 5 HORAS</div>
+        </div>
+        <div id="commentBox2" class="hidden border-t border-gray-100 px-3.5 py-2.5 flex items-center gap-2 bg-gray-50/50">
+          <input
+            id="commentInput2"
+            type="text"
+            placeholder="Adicione um comentário..."
+            onkeydown="if(event.key==='Enter') submitComment(2)"
+            class="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder:text-gray-400"
+          />
+          <button onclick="submitComment(2)" class="text-xs font-semibold text-blue-500 hover:text-blue-700">Publicar</button>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Coluna da Direita: Perfil Atual, Sugestões e Rodapé (5 colunas no desktop) -->
+    <aside class="hidden md:block md:col-span-5 lg:col-span-5 pt-2 pl-2">
+      <div class="sticky top-20 max-w-[320px]">
+
+        <!-- Perfil do Usuário Logado -->
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center space-x-3.5">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+              onerror="this.src='https://placehold.co/150x150/e5e7eb/374151?text=JW'"
+              alt="Jonathan Willian"
+              class="w-14 h-14 rounded-full object-cover border border-gray-200"
+            />
+            <div class="leading-snug">
+              <div class="text-sm font-semibold text-gray-900 cursor-pointer hover:underline">frojho_dev</div>
+              <div class="text-sm text-gray-400">Jonathan Willian</div>
+            </div>
+          </div>
+          <button onclick="showToast('Alternar conta')" class="text-xs font-semibold text-[#0095F6] hover:text-blue-800 transition-colors">
+            Trocar
+          </button>
+        </div>
+
+        <!-- Cabeçalho de Sugestões -->
+        <div class="flex items-center justify-between mb-3.5">
+          <span class="text-sm font-semibold text-gray-500">Sugestões para voce</span>
+          <button onclick="showToast('Mostrando todas as sugestões')" class="text-xs font-semibold text-gray-900 hover:opacity-65 transition-opacity">
+            Ver Tudo
+          </button>
+        </div>
+
+        <!-- Lista de Sugestões (3 itens idênticos conforme o print) -->
+        <div class="space-y-3 mb-7">
+          
+          <!-- Sugestão 1 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                onerror="this.src='https://placehold.co/100x100/e5e7eb/374151?text=J'"
+                alt="joao"
+                class="w-8 h-8 rounded-full object-cover border border-gray-100"
+              />
+              <div class="leading-tight">
+                <div class="text-xs font-semibold text-gray-900 hover:underline cursor-pointer">joao</div>
+                <div class="text-[11px] text-gray-400">Sugerido para você</div>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-[#0095F6] hover:text-blue-800 transition-colors">
+              Seguir
+            </button>
+          </div>
+
+          <!-- Sugestão 2 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                onerror="this.src='https://placehold.co/100x100/e5e7eb/374151?text=J'"
+                alt="joao"
+                class="w-8 h-8 rounded-full object-cover border border-gray-100"
+              />
+              <div class="leading-tight">
+                <div class="text-xs font-semibold text-gray-900 hover:underline cursor-pointer">joao</div>
+                <div class="text-[11px] text-gray-400">Sugerido para você</div>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-[#0095F6] hover:text-blue-800 transition-colors">
+              Seguir
+            </button>
+          </div>
+
+          <!-- Sugestão 3 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                onerror="this.src='https://placehold.co/100x100/e5e7eb/374151?text=J'"
+                alt="joao"
+                class="w-8 h-8 rounded-full object-cover border border-gray-100"
+              />
+              <div class="leading-tight">
+                <div class="text-xs font-semibold text-gray-900 hover:underline cursor-pointer">joao</div>
+                <div class="text-[11px] text-gray-400">Sugerido para você</div>
+              </div>
+            </div>
+            <button onclick="toggleFollow(this)" class="text-xs font-semibold text-[#0095F6] hover:text-blue-800 transition-colors">
+              Seguir
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Links do Rodapé & Copyright -->
+        <footer class="text-[11px] text-[#C7C7C7] leading-[1.6] space-y-3.5 select-none">
+          <p>
+            <a href="#" class="hover:underline">Sobre</a> &bull;
+            <a href="#" class="hover:underline">Ajuda</a> &bull;
+            <a href="#" class="hover:underline">Imprensa</a> &bull;
+            <a href="#" class="hover:underline">API</a> &bull;
+            <a href="#" class="hover:underline">Carreiras</a> &bull;
+            <a href="#" class="hover:underline">Privacidade</a> &bull;
+            <a href="#" class="hover:underline">Termos</a> &bull;
+            <a href="#" class="hover:underline">Localizações</a> &bull;
+            <a href="#" class="hover:underline">Idioma</a>
+          </p>
+          <p class="uppercase tracking-tight">
+            &copy; 2026 INSTAGRAM CLONE - AULA TAILWIND
+          </p>
+        </footer>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Modal Interativo de Visualização de Story -->
+  <div id="storyModal" onclick="closeStoryModal(event)" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative w-full max-w-sm aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br from-purple-700 via-pink-600 to-amber-500 shadow-2xl flex flex-col justify-between p-4 text-white">
+      <!-- Barra de Progresso -->
+      <div>
+        <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden mb-3">
+          <div id="storyProgress" class="h-full bg-white w-0 transition-all duration-[4000ms] ease-linear"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2.5">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80"
+              onerror="this.src='https://placehold.co/80x80/ffffff/333333?text=J'"
+              alt="Story user"
+              class="w-8 h-8 rounded-full object-cover border border-white/60"
+            />
+            <span id="storyUserName" class="text-sm font-semibold">Joao</span>
+            <span class="text-xs text-white/75">2 h</span>
+          </div>
+          <button onclick="forceCloseStoryModal()" class="text-white/90 hover:text-white text-xl leading-none px-2">✕</button>
+        </div>
+      </div>
+
+      <!-- Conteúdo Central do Story -->
+      <div class="text-center px-4">
+        <p class="text-lg font-semibold drop-shadow">Estudando Tailwind CSS! 🚀</p>
+        <p class="text-xs text-white/85 mt-1">Mobile-first + Grid responsivo</p>
+      </div>
+
+      <!-- Resposta rápida -->
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          placeholder="Enviar mensagem..."
+          onkeydown="if(event.key==='Enter'){ forceCloseStoryModal(); showToast('Resposta enviada!'); }"
+          class="flex-1 bg-transparent border border-white/50 rounded-full px-4 py-2 text-xs text-white placeholder:text-white/75 outline-none"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback (Substitui qualquer alert) -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg opacity-0 transition-opacity duration-200">
+    Ação realizada
+  </div>
+
+  <script>
+    // Estado dos posts (curtidas e salvos)
+    const postsState = {
+      1: { liked: false, likes: 1234, saved: false, commentsCount: 42 },
+      2: { liked: false, likes: 892, saved: false, commentsCount: 19 }
+    };
+
+    // Formata número no padrão brasileiro (ex: 1234 -> 1.234)
+    function formatNumberPT(num) {
+      return num.toLocaleString('pt-BR');
+    }
+
+    // Alternar curtida no botão de coração
+    function toggleLike(postId) {
+      const state = postsState[postId];
+      state.liked = !state.liked;
+      state.likes += state.liked ? 1 : -1;
+
+      const icon = document.getElementById(`likeIcon${postId}`);
+      const countEl = document.getElementById(`likesCount${postId}`);
+
+      if (state.liked) {
+        icon.setAttribute('fill', '#ED4956');
+        icon.setAttribute('stroke', '#ED4956');
+      } else {
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('stroke', 'currentColor');
+      }
+
+      countEl.textContent = `${formatNumberPT(state.likes)} curtidas`;
+    }
+
+    // Duplo clique na foto para curtir com animação
+    function handleDoubleTap(postId) {
+      const state = postsState[postId];
+      if (!state.liked) {
+        toggleLike(postId);
+      }
+      const overlay = document.getElementById(`heartOverlay${postId}`);
+      overlay.classList.remove('animate-pop-heart');
+      void overlay.offsetWidth; // força reflow
+      overlay.classList.add('animate-pop-heart');
+    }
+
+    // Alternar salvar post (bookmark)
+    function toggleSave(postId) {
+      const state = postsState[postId];
+      state.saved = !state.saved;
+      const icon = document.getElementById(`saveIcon${postId}`);
+
+      if (state.saved) {
+        icon.setAttribute('fill', 'currentColor');
+        showToast('Publicação salva');
+      } else {
+        icon.setAttribute('fill', 'none');
+        showToast('Removido dos itens salvos');
+      }
+    }
+
+    // Abrir caixa de comentário
+    function focusCommentInput(postId) {
+      const box = document.getElementById(`commentBox${postId}`);
+      const input = document.getElementById(`commentInput${postId}`);
+      box.classList.remove('hidden');
+      input.focus();
+    }
+
+    function toggleCommentsDrawer(postId) {
+      focusCommentInput(postId);
+    }
+
+    // Publicar novo comentário
+    function submitComment(postId) {
+      const input = document.getElementById(`commentInput${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById(`userComments${postId}`);
+      const row = document.createElement('p');
+      row.className = 'text-sm text-gray-900';
+      row.innerHTML = `<span class="font-semibold mr-1">frojho_dev</span><span></span>`;
+      row.querySelector('span:last-child').textContent = text;
+      container.appendChild(row);
+
+      postsState[postId].commentsCount += 1;
+      const viewBtn = document.getElementById(`viewCommentsBtn${postId}`);
+      if (viewBtn) {
+        viewBtn.textContent = `Ver todos os ${postsState[postId].commentsCount} comentários`;
+      }
+
+      input.value = '';
+    }
+
+    // Alternar botão Seguir / Seguindo na barra lateral
+    function toggleFollow(btn) {
+      const isFollowing = btn.textContent.trim() === 'Seguindo';
+      if (isFollowing) {
+        btn.textContent = 'Seguir';
+        btn.classList.remove('text-gray-800');
+        btn.classList.add('text-[#0095F6]');
+      } else {
+        btn.textContent = 'Seguindo';
+        btn.classList.remove('text-[#0095F6]');
+        btn.classList.add('text-gray-800');
+        showToast('Você começou a seguir joao');
+      }
+    }
+
+    // Copiar link simulado
+    function copyPostLink() {
+      try {
+        const temp = document.createElement('input');
+        temp.value = window.location.href;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      showToast('Link da publicação copiado!');
+    }
+
+    // Modal de Story
+    let storyTimer = null;
+    function openStoryModal(username) {
+      const modal = document.getElementById('storyModal');
+      const progress = document.getElementById('storyProgress');
+      document.getElementById('storyUserName').textContent = username;
+
+      modal.classList.remove('hidden');
+      progress.style.transition = 'none';
+      progress.style.width = '0%';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          progress.style.transition = 'width 4s linear';
+          progress.style.width = '100%';
+        });
+      });
+
+      clearTimeout(storyTimer);
+      storyTimer = setTimeout(forceCloseStoryModal, 4100);
+    }
+
+    function closeStoryModal(event) {
+      if (event.target.id === 'storyModal') {
+        forceCloseStoryModal();
+      }
+    }
+
+    function forceCloseStoryModal() {
+      clearTimeout(storyTimer);
+      document.getElementById('storyModal').classList.add('hidden');
+    }
+
+    // Filtro de pesquisa em tempo real
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        clearSearchBtn.classList.toggle('hidden', query.length === 0);
+        document.querySelectorAll('.post-card').forEach((card) => {
+          const content = card.getAttribute('data-caption') || '';
+          card.style.display = content.includes(query) ? 'block' : 'none';
+        });
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        document.querySelectorAll('.post-card').forEach((card) => {
+          card.style.display = 'block';
+        });
+      });
+    }
+
+    // Sistema de Toast discreto
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+  </script>
+</body>
+</html>
