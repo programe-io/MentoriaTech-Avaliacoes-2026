@@ -1,26 +1,24 @@
 
 function calcularIMC() {
 
-    // Receber informações do paciente
-    let nome = prompt("Digite o nome do paciente:");
-    let peso = Number(prompt("Digite o peso em KG:"));
-    let altura = Number(prompt("Digite a altura em metros:"));
+    let nome = document.getElementById("nome").value;
+    let peso = Number(document.getElementById("peso").value);
+    let altura = Number(document.getElementById("altura").value);
 
-    // Validar informações
-    if (!nome || nome.trim() === "") {
-        alert("Digite um nome válido!");
+    if (nome.trim() === "") {
+        alert("Digite o nome do paciente!");
         return;
     }
 
-    if (peso <= 0 || altura <= 0 || !Number.isFinite(peso) || !Number.isFinite(altura)) {
+    if (peso <= 0 || altura <= 0 ||
+        document.getElementById("peso").value === "" ||
+        document.getElementById("altura").value === "") {
         alert("Digite um peso e uma altura válidos!");
         return;
     }
 
-    // Calcular IMC
     let imc = peso / (altura * altura);
 
-    // Classificar IMC
     let classificacao;
 
     if (imc < 18.5) {
@@ -33,16 +31,11 @@ function calcularIMC() {
         classificacao = "Obesidade";
     }
 
-    // Exibir resultado
-    alert(
-        "INFORMAÇÕES DO PACIENTE\n\n" +
-        "Nome: " + nome +
-        "\nPeso: " + peso + " kg" +
-        "\nAltura: " + altura + " m" +
-        "\nIMC: " + imc.toFixed(2) +
-        "\nClassificação: " + classificacao
-    );
+    document.getElementById("resultado").innerHTML = `
+        <p>Nome: ${nome}</p>
+        <p>Peso: ${peso} kg</p>
+        <p>Altura: ${altura} m</p>
+        <p>IMC: ${imc.toFixed(2)}</p>
+        <p>Classificação: ${classificacao}</p>
+    `;
 }
-
-// Executar função
-calcularIMC();
