@@ -10,11 +10,11 @@
 //  chaves nem o ponto e vírgula (;).
 // =====================================================================
 
-const NOME_DO_ALUNO = "isadora";                 // MUDE AQUI: o seu nome
-const USUARIO = "isa_silva123";                          // MUDE AQUI: @ do perfil
-const NOME_DA_REDE = "meu insta";                       // MUDE AQUI: nome da rede
+const NOME_DO_ALUNO = "Isadora";                 // MUDE AQUI: o seu nome
+const USUARIO = "isa_22";                          // MUDE AQUI: @ do perfil
+const NOME_DA_REDE = "Meu Insta";                       // MUDE AQUI: nome da rede
 const BIO = "Estudante de tecnologia. Aprendendo a programar!"; // MUDE AQUI
-const SEGUIDORES_INICIAIS = 1000;                        // MUDE AQUI: número
+const SEGUIDORES_INICIAIS = 1200;                        // MUDE AQUI: número
 const SEGUINDO = 80;                                    // MUDE AQUI: número
 
 // MUDE AQUI: as fotos do perfil. Cada foto tem um emoji, uma cor e uma legenda.
