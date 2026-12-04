@@ -1,58 +1,56 @@
-📚 Aprendendo gramática com humor!
+const perguntas = [
+      {
+          pergunta: "1. Quem realizou a ação?",
+              opcoes: ["Wesley", "Caneco", "Kid Bengala"],
+                  resposta: "Wesley"
+                    },
+                      {
+                          pergunta: "2. Qual é o verbo da oração?",
+                              opcoes: ["Wesley", "Deu", "Caneco"],
+                                  resposta: "Deu"
+                                    },
+                                      {
+                                          pergunta: "3. Qual é o objeto direto?",
+                                              opcoes: ["Kid Bengala", "Wesley", "Caneco"],
+                                                  resposta: "Caneco"
+                                                    },
+                                                      {
+                                                          pergunta: "4. Qual é o objeto indireto?",
+                                                              opcoes: ["Deu", "Pro Kid Bengala", "Caneco"],
+                                                                  resposta: "Pro Kid Bengala"
+                                                                    },
+                                                                      {
+                                                                          pergunta: "5. Qual é a classificação do verbo dar?",
+                                                                              opcoes: [
+                                                                                    "Verbo intransitivo",
+                                                                                          "Verbo transitivo direto",
+                                                                                                "Verbo transitivo direto e indireto"
+                                                                                                    ],
+                                                                                                        resposta: "Verbo transitivo direto e indireto"
+                                                                                                          }
+                                                                                                          ];
 
-1. Explicação da frase
+                                                                                                          let pontuacao = 0;
 
-Wesley deu caneco pro Kid Bengala.
+                                                                                                          perguntas.forEach((p) => {
+                                                                                                            let resposta = prompt(
+                                                                                                                p.pergunta + "\n\n" + p.opcoes.join("\n")
+                                                                                                                  );
 
-Vamos identificar cada elemento da oração:
+                                                                                                                    if (resposta &&
+                                                                                                                          p.opcoes.some(opcao =>
+                                                                                                                                  opcao.toLowerCase() === resposta.toLowerCase()
+                                                                                                                                        ) &&
+                                                                                                                                              resposta.toLowerCase() === p.resposta.toLowerCase()) {
+                                                                                                                                                  alert("Correto! 🎉");
+                                                                                                                                                      pontuacao++;
+                                                                                                                                                        } else {
+                                                                                                                                                            alert("Resposta incorreta! A resposta certa é: " + p.resposta);
+                                                                                                                                                              }
+                                                                                                                                                              });
 
-- Wesley: sujeito simples (quem realiza a ação).
-- Deu: verbo (indica a ação).
-- Caneco: objeto direto (complemento sem preposição).
-- Pro Kid Bengala: objeto indireto (complemento com preposição).
-
-2. Análise sintática
-
-Palavra| Classificação
-Wesley| Sujeito simples
-Deu| Verbo transitivo direto e indireto
-Caneco| Objeto direto
-Pro Kid Bengala| Objeto indireto
-
-3. Teste seus conhecimentos
-
-1. Quem realizou a ação?
-
-- Wesley
-- Caneco
-- Kid Bengala
-
-2. Qual é o verbo da oração?
-
-- Wesley
-- Deu
-- Caneco
-
-3. Qual é o objeto direto?
-
-- Kid Bengala
-- Wesley
-- Caneco
-
-4. Qual é o objeto indireto?
-
-- Deu
-- Pro Kid Bengala
-- Caneco
-
-5. Qual é a classificação do verbo "dar" nessa frase?
-
-- Verbo intransitivo
-- Verbo transitivo direto
-- Verbo transitivo direto e indireto
-
-🏆 Conclusão
-
-Através dessa frase, aprendemos a identificar o sujeito, o verbo, o objeto direto e o objeto indireto.
-
-Até os memes ensinam Português! 😂
+                                                                                                                                                              alert(
+                                                                                                                                                                "Fim do questionário! 🏆\nVocê acertou " +
+                                                                                                                                                                  pontuacao + " de " + perguntas.length + " questões."
+                                                                                                                                                                  );
+]
