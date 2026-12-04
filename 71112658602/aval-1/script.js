@@ -1,136 +1,83 @@
-const tabuleiro = document.getElementById("tabuleiro");
-const status = document.getElementById("status");
+const tabuleiro = document.getElementById("tabuleiro-xadrez");
+const informacao = document.getElementById("informacao");
 
-const pecas = [
-    ["♜","♞","♝","♛","♚","♝","♞","♜"],
-    ["♟","♟","♟","♟","♟","♟","♟","♟"],
-    ["","","","","","","",""],
-    ["","","","","","","",""],
-    ["","","","","","","",""],
-    ["","","","","","","",""],
-    ["♙","♙","♙","♙","♙","♙","♙","♙"],
-    ["♖","♘","♗","♕","♔","♗","♘","♖"]
-];
+const posicaoInicial = [
+    ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
+        ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
+            ["", "", "", "", "", "", "", ""],
+                ["", "", "", "", "", "", "", ""],
+                    ["", "", "", "", "", "", "", ""],
+                        ["", "", "", "", "", "", "", ""],
+                            ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
+                                ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"]
+                                ];
 
-let selecionada = null;
-let pontos = 0;
-let vitorias = 0;
-let nivel = 1;
-let segundos = 300;
-let intervalo = null;
+                                const movimentos = {
+                                    "♔": "O Rei pode se mover uma casa em qualquer direção.",
+                                        "♚": "O Rei pode se mover uma casa em qualquer direção.",
+                                            "♕": "A Dama pode se mover em linhas retas e diagonais.",
+                                                "♛": "A Dama pode se mover em linhas retas e diagonais.",
+                                                    "♖": "A Torre pode se mover na horizontal e na vertical.",
+                                                        "♜": "A Torre pode se mover na horizontal e na vertical.",
+                                                            "♗": "O Bispo pode se mover somente nas diagonais.",
+                                                                "♝": "O Bispo pode se mover somente nas diagonais.",
+                                                                    "♘": "O Cavalo se move em formato de L e pode saltar outras peças.",
+                                                                        "♞": "O Cavalo se move em formato de L e pode saltar outras peças.",
+                                                                            "♙": "O Peão avança uma casa e captura na diagonal.",
+                                                                                "♟": "O Peão avança uma casa e captura na diagonal."
+                                                                                };
 
-function criarTabuleiro() {
-    tabuleiro.innerHTML = "";
+                                                                                function criarTabuleiro() {
+                                                                                    tabuleiro.innerHTML = "";
 
-    for (let l = 0; l < 8; l++) {
-        for (let c = 0; c < 8; c++) {
-            const casa = document.createElement("div");
+                                                                                        for (let linha = 0; linha < 8; linha++) {
+                                                                                                for (let coluna = 0; coluna < 8; coluna++) {
 
-            casa.classList.add("casa");
+                                                                                                            const casa = document.createElement("button");
 
-            casa.classList.add(
-                (l + c) % 2 === 0 ? "clara" : "escura"
-            );
+                                                                                                                        casa.classList.add("casa");
 
-            casa.textContent = pecas[l][c];
+                                                                                                                                    if ((linha + coluna) % 2 === 0) {
+                                                                                                                                                    casa.classList.add("clara");
+                                                                                                                                                                } else {
+                                                                                                                                                                                casa.classList.add("escura");
+                                                                                                                                                                                            }
 
-            casa.addEventListener("click", () => selecionar(l, c, casa));
+                                                                                                                                                                                                        const peca = posicaoInicial[linha][coluna];
 
-            tabuleiro.appendChild(casa);
-        }
-    }
-}
+                                                                                                                                                                                                                    casa.textContent = peca;
 
-function selecionar(linha, coluna, casa) {
-    document.querySelectorAll(".casa").forEach(c => {
-        c.classList.remove("selecionada");
-    });
+                                                                                                                                                                                                                                casa.setAttribute(
+                                                                                                                                                                                                                                                "aria-label",
+                                                                                                                                                                                                                                                                peca ? "Peça " + peca : "Casa vazia"
+                                                                                                                                                                                                                                                                            );
 
-    casa.classList.add("selecionada");
+                                                                                                                                                                                                                                                                                        casa.addEventListener("click", function() {
+                                                                                                                                                                                                                                                                                                        selecionarPeca(casa, peca);
+                                                                                                                                                                                                                                                                                                                    });
 
-    selecionada = { linha, coluna };
+                                                                                                                                                                                                                                                                                                                                tabuleiro.appendChild(casa);
+                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                            }
 
-    const peca = pecas[linha][coluna];
+                                                                                                                                                                                                                                                                                                                                            function selecionarPeca(casa, peca) {
 
-    if (peca) {
-        status.textContent = "Peça selecionada: " + peca;
-    } else {
-        status.textContent = "Casa vazia selecionada.";
-    }
-}
+                                                                                                                                                                                                                                                                                                                                                document.querySelectorAll(".casa").forEach(function(item) {
+                                                                                                                                                                                                                                                                                                                                                        item.classList.remove("selecionada");
+                                                                                                                                                                                                                                                                                                                                                            });
 
-function iniciarDesafio(tipo) {
-    status.textContent = "Desafio selecionado: " + tipo;
+                                                                                                                                                                                                                                                                                                                                                                casa.classList.add("selecionada");
 
-    if (tipo === "Iniciante") {
-        pontos += 10;
-    } else if (tipo === "Intermediário") {
-        pontos += 20;
-    } else {
-        pontos += 30;
-    }
+                                                                                                                                                                                                                                                                                                                                                                    if (peca === "") {
+                                                                                                                                                                                                                                                                                                                                                                            informacao.innerHTML =
+                                                                                                                                                                                                                                                                                                                                                                                        "<strong>Casa vazia</strong><br>Selecione uma peça para conhecer seu movimento.";
+                                                                                                                                                                                                                                                                                                                                                                                                return;
+                                                                                                                                                                                                                                                                                                                                                                                                    }
 
-    atualizarPainel();
-}
+                                                                                                                                                                                                                                                                                                                                                                                                        informacao.innerHTML =
+                                                                                                                                                                                                                                                                                                                                                                                                                "<strong>Peça selecionada: " + peca + "</strong><br>" +
+                                                                                                                                                                                                                                                                                                                                                                                                                        movimentos[peca];
+                                                                                                                                                                                                                                                                                                                                                                                                                        }
 
-function atualizarPainel() {
-    document.getElementById("pontos").textContent = pontos;
-
-    document.getElementById("vitorias").textContent = vitorias;
-
-    nivel = Math.floor(pontos / 100) + 1;
-
-    document.getElementById("nivel").textContent = nivel;
-
-    document.getElementById("xpRanking").textContent = pontos + " XP";
-}
-
-function atualizarCronometro() {
-    const minutos = Math.floor(segundos / 60);
-    const restantes = segundos % 60;
-
-    document.getElementById("cronometro").textContent =
-        String(minutos).padStart(2, "0") + ":" +
-        String(restantes).padStart(2, "0");
-
-    if (segundos <= 0) {
-        clearInterval(intervalo);
-        intervalo = null;
-        status.textContent = "Tempo encerrado!";
-        return;
-    }
-
-    segundos--;
-}
-
-function iniciarJogo() {
-    if (intervalo) return;
-
-    if (segundos <= 0) {
-        status.textContent = "Reinicie a partida para jogar novamente.";
-        return;
-    }
-
-    status.textContent = "Partida iniciada! Bom jogo.";
-
-    atualizarCronometro();
-
-    intervalo = setInterval(atualizarCronometro, 1000);
-}
-
-function reiniciarJogo() {
-    clearInterval(intervalo);
-    intervalo = null;
-
-    segundos = 300;
-    selecionada = null;
-
-    document.getElementById("cronometro").textContent = "05:00";
-
-    status.textContent = "Partida reiniciada!";
-
-    criarTabuleiro();
-}
-
-criarTabuleiro();
-atualizarPainel();
+                                                                                                                                                                                                                                                                                                                                                                                                                        criarTabuleiro();
