@@ -1,31 +1,39 @@
 
-/* EFEITO DE BOAS-VINDAS */
-function mostrarMensagem() {
-    const mensagem = document.getElementById("mensagem");
+function calcularIMC() {
+    let peso = parseFloat(
+        document.getElementById("peso").value
+    );
 
-    mensagem.textContent = "🚀 Bem-vindo ao meu site!";
-    mensagem.style.opacity = "0";
+    let altura = parseFloat(
+        document.getElementById("altura").value
+    );
 
-    setTimeout(() => {
-        mensagem.style.transition = "opacity 0.8s ease";
-        mensagem.style.opacity = "1";
-    }, 100);
+    let resultado = document.getElementById("resultado");
+
+    if (!peso || !altura || peso <= 0 || altura <= 0) {
+        resultado.innerHTML = "Digite valores válidos!";
+        return;
+    }
+
+    let imc = peso / (altura * altura);
+
+    let classificacao = "";
+
+    if (imc < 18.5) {
+        classificacao = "Abaixo do peso";
+    } else if (imc < 25) {
+        classificacao = "Peso normal";
+    } else if (imc < 30) {
+        classificacao = "Sobrepeso";
+    } else if (imc < 35) {
+        classificacao = "Obesidade grau I";
+    } else if (imc < 40) {
+        classificacao = "Obesidade grau II";
+    } else {
+        classificacao = "Obesidade grau III";
+    }
+
+    resultado.innerHTML =
+        "Seu IMC é: " + imc.toFixed(2) +
+        "<br>Classificação: " + classificacao;
 }
-
-/* EFEITO NO TÍTULO */
-const titulo = document.querySelector("h1");
-
-if (titulo) {
-    titulo.addEventListener("mouseenter", () => {
-        titulo.style.transform = "scale(1.05)";
-        titulo.style.transition = "0.3s";
-    });
-
-    titulo.addEventListener("mouseleave", () => {
-        titulo.style.transform = "scale(1)";
-    });
-}
-
-/* MOSTRAR ANO ATUAL NO CONSOLE */
-console.log("Site iniciado com sucesso!");
-console.log("Ano atual:", new Date().getFullYear());
