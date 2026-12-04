@@ -110,12 +110,12 @@ function mostrarMensagem(texto, tipo) {
 function aoEnviar(idFormulario, acao, textoSucesso) {
   const formulario = document.getElementById(idFormulario);
 
-  formulario.addEventListener("submit", (evento) => {
-    evento.preventDefault(); // não recarrega a página
+  // usa o clique: alguns editores online bloqueiam o envio de formulários
+  formulario.querySelector("button").addEventListener("click", () => {
     try {
       acao();
       listarProdutos();
-      formulario.reset();
+      formulario.querySelectorAll("input").forEach((campo) => (campo.value = ""));
       mostrarMensagem(textoSucesso, "sucesso");
     } catch (erro) {
       mostrarMensagem(erro.message, "erro");
