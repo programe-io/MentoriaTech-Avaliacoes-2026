@@ -1,35 +1,31 @@
 
-function calcularIMC() {
-    let nome = prompt("Digite o nome do paciente:");
-    let peso = parseFloat(prompt("Digite o peso em kg:"));
-    let altura = parseFloat(prompt("Digite a altura em metros:"));
+let nome = prompt("Digite o nome do paciente:");
+let peso = Number(prompt("Digite o peso do paciente (kg):"));
+let altura = Number(prompt("Digite a altura do paciente (m):"));
 
-    if (!nome || isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
-        alert("Por favor, informe dados válidos!");
-        return;
-    }
+// Calculando o IMC
+let imc = peso / (altura * altura);
 
-    let imc = peso / (altura * altura);
+// Definindo a classificação
+let classificacao;
 
-    let classificacao;
-
-    if (imc < 18.5) {
-        classificacao = "Abaixo do peso";
-    } else if (imc < 25) {
-        classificacao = "Peso adequado";
-    } else if (imc < 30) {
-        classificacao = "Sobrepeso";
-    } else {
-        classificacao = "Obesidade";
-    }
-
-    alert(
-        "Paciente: " + nome +
-        "\nPeso: " + peso + " kg" +
-        "\nAltura: " + altura + " m" +
-        "\nIMC: " + imc.toFixed(2) +
-        "\nClassificação: " + classificacao
-    );
+if (imc < 18.5) {
+    classificacao = "Abaixo do peso";
+} else if (imc < 25) {
+    classificacao = "Peso normal";
+} else if (imc < 30) {
+    classificacao = "Sobrepeso";
+} else if (imc < 35) {
+    classificacao = "Obesidade grau I";
+} else if (imc < 40) {
+    classificacao = "Obesidade grau II";
+} else {
+    classificacao = "Obesidade grau III";
 }
 
-calcularIMC();
+// Exibindo os resultados
+console.log("Nome do paciente: " + nome);
+console.log("Peso: " + peso + " kg");
+console.log("Altura: " + altura + " m");
+console.log("IMC: " + imc.toFixed(2));
+console.log("Classificação: " + classificacao);
