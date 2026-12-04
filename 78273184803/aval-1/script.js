@@ -12,6 +12,8 @@ function adicionar(nome, preco) {
 
     atualizarCarrinho();
 
+    alert(nome + " adicionado ao carrinho!");
+
 }
 
 // REMOVER PRODUTO
@@ -20,6 +22,16 @@ function remover(index) {
     carrinho.splice(index, 1);
 
     atualizarCarrinho();
+
+}
+
+// FORMATAR PREÇO
+function formatarPreco(valor) {
+
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 
 }
 
@@ -50,13 +62,13 @@ function atualizarCarrinho() {
         const nome = document.createElement("span");
 
         nome.textContent =
-            `${item.nome} - ${formatarPreco(item.preco)}`;
+            item.nome + " - " + formatarPreco(item.preco);
 
         const botao = document.createElement("button");
 
         botao.textContent = "Remover";
 
-        botao.addEventListener("click", () => {
+        botao.addEventListener("click", function() {
             remover(index);
         });
 
@@ -72,28 +84,18 @@ function atualizarCarrinho() {
 
 }
 
-// FORMATAR PREÇO
-function formatarPreco(valor) {
-
-    return valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
-
-}
-
 // FINALIZAR PEDIDO
 function finalizar() {
 
     if (carrinho.length === 0) {
 
-        alert("Adicione algum produto ao carrinho!");
+        alert("Seu carrinho está vazio!");
 
         return;
 
     }
 
-    let mensagem = "Olá! Gostaria de fazer um pedido:\n\n";
+    let mensagem = "Olá! Gostaria de fazer um pedido na Urban Style:\n\n";
 
     let total = 0;
 
@@ -111,7 +113,7 @@ function finalizar() {
         "\nTotal do pedido: " +
         formatarPreco(total);
 
-    // COLOQUE SEU NÚMERO DE WHATSAPP
+    // COLOQUE SEU WHATSAPP AQUI
     const telefone = "5500000000000";
 
     const link =
@@ -124,8 +126,8 @@ function finalizar() {
 
 }
 
-// INICIAR
-document.addEventListener("DOMContentLoaded", () => {
+// INICIALIZAR
+document.addEventListener("DOMContentLoaded", function() {
 
     atualizarCarrinho();
 
