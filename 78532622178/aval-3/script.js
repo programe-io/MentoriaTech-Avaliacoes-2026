@@ -1,6 +1,6 @@
 
 // =====================================================================
-//  PROJETO 1 - MEU BLOG  (app.js)
+//  PROJETO 3 - PERFIL ESTILO INSTAGRAM  (app.js)
 //  Arquivos: index.html + style.css + app.js (deixe os 3 na mesma pasta)
 // =====================================================================
 
@@ -11,33 +11,23 @@
 //  chaves nem o ponto e vírgula (;).
 // =====================================================================
 
-const NOME_DO_ALUNO = "Seu Nome Aqui";                      // MUDE AQUI: o seu nome
-const NOME_DO_BLOG = "Meu Blog";                             // MUDE AQUI: nome do blog
-const DESCRICAO_DO_BLOG = "Um blog sobre o que eu gosto de estudar e aprender."; // MUDE AQUI
-const TEXTO_DO_RODAPE = "Todos os direitos reservados.";     // MUDE AQUI
+const NOME_DO_ALUNO = "Seu Nome Aqui";                 // MUDE AQUI: o seu nome
+const USUARIO = "seu_usuario";                          // MUDE AQUI: @ do perfil
+const NOME_DA_REDE = "Meu Insta";                       // MUDE AQUI: nome da rede
+const BIO = "Estudante de tecnologia. Aprendendo a programar!"; // MUDE AQUI
+const SEGUIDORES_INICIAIS = 120;                        // MUDE AQUI: número
+const SEGUINDO = 80;                                    // MUDE AQUI: número
 
-// MUDE AQUI: os posts. Troque título, data, categoria e texto.
-// Para criar um post novo, copie um bloco inteiro { ... }, e coloque
-// uma vírgula depois do bloco anterior.
-const POSTS = [
-  {
-    titulo: "Meu primeiro post",
-    data: "10/03/2026",
-    categoria: "Tecnologia",
-    texto: "Hoje comecei meu blog! Aqui vou contar o que estou aprendendo sobre HTML e CSS."
-  },
-  {
-    titulo: "Como organizo meus estudos",
-    data: "12/03/2026",
-    categoria: "Estudos",
-    texto: "Separo um horário fixo, desligo as notificações e estudo um assunto de cada vez."
-  },
-  {
-    titulo: "Minha música favorita da semana",
-    data: "15/03/2026",
-    categoria: "Lazer",
-    texto: "Escolher uma música nova toda semana me ajuda a relaxar depois da escola."
-  }
+// MUDE AQUI: as fotos do perfil. Cada foto tem um emoji, uma cor e uma legenda.
+// Para criar uma nova, copie um bloco inteiro { ... } e coloque uma
+// vírgula depois do bloco anterior.
+const FOTOS = [
+  { emoji: "🌅", cor: "#fde68a", legenda: "Pôr do sol" },
+  { emoji: "🍕", cor: "#fecaca", legenda: "Pizza com a turma" },
+  { emoji: "🐶", cor: "#bfdbfe", legenda: "Meu cachorro" },
+  { emoji: "⚽", cor: "#bbf7d0", legenda: "Jogo de domingo" },
+  { emoji: "🎧", cor: "#ddd6fe", legenda: "Playlist nova" },
+  { emoji: "📚", cor: "#fed7aa", legenda: "Dia de estudo" }
 ];
 
 // =====================================================================
@@ -46,107 +36,66 @@ const POSTS = [
 
 
 // ---------- Escreve os textos fixos na página ----------
-document.title = NOME_DO_BLOG;
-document.querySelector("h1").textContent = NOME_DO_BLOG;
-document.getElementById("subtitulo").textContent = "Por " + NOME_DO_ALUNO;
-document.getElementById("descricao").textContent = DESCRICAO_DO_BLOG;
-document.getElementById("texto-rodape").textContent =
-  "© " + NOME_DO_BLOG + " - " + NOME_DO_ALUNO + ". " + TEXTO_DO_RODAPE;
+document.title = NOME_DA_REDE + " - " + NOME_DO_ALUNO;
+document.getElementById("logo").textContent = NOME_DA_REDE;
+document.getElementById("usuario").textContent = USUARIO;
+document.getElementById("nome-completo").textContent = NOME_DO_ALUNO;
+document.getElementById("bio").textContent = BIO;
+document.getElementById("foto-perfil").textContent = NOME_DO_ALUNO.charAt(0).toUpperCase();
+document.getElementById("num-posts").textContent = String(FOTOS.length);
+document.getElementById("num-seguindo").textContent = String(SEGUINDO);
+document.getElementById("texto-rodape").textContent = "© " + NOME_DA_REDE + " - " + NOME_DO_ALUNO;
 
-// ---------- Estado ----------
-let categoriaAtual = "Todas";
-const curtidas = {};   // guarda as curtidas de cada post (pelo título)
+// ---------- Seguir / Deixar de seguir ----------
+const btnSeguir = document.getElementById("btn-seguir");
+const numSeguidores = document.getElementById("num-seguidores");
+let seguidores = SEGUIDORES_INICIAIS;
+let seguindo = false;
+numSeguidores.textContent = String(seguidores);
 
-const listaPosts = document.getElementById("lista-posts");
-const listaCategorias = document.getElementById("lista-categorias");
-const aviso = document.getElementById("aviso");
-
-// ---------- Monta a lista de categorias ----------
-function montarCategorias() {
-  listaCategorias.innerHTML = "";
-  const nomes = ["Todas"];
-  for (const p of POSTS) {
-    if (!nomes.includes(p.categoria)) nomes.push(p.categoria);
-  }
-  for (const nome of nomes) {
-    const li = document.createElement("li");
-    const botao = document.createElement("button");
-    botao.textContent = nome;
-    botao.dataset.categoria = nome;
-    botao.className = "secundario" + (nome === categoriaAtual ? " ativo" : "");
-    li.appendChild(botao);
-    listaCategorias.appendChild(li);
-  }
-}
-
-// ---------- Desenha os posts ----------
-function desenharPosts() {
-  listaPosts.innerHTML = "";
-  let mostrados = 0;
-  for (const p of POSTS) {
-    if (categoriaAtual !== "Todas" && p.categoria !== categoriaAtual) continue;
-    mostrados = mostrados + 1;
-
-    const art = document.createElement("article");
-    art.className = "post";
-
-    const h3 = document.createElement("h3");
-    h3.textContent = p.titulo;
-
-    const info = document.createElement("div");
-    info.className = "info";
-    info.textContent = p.data + " - por " + NOME_DO_ALUNO;
-
-    const txt = document.createElement("p");
-    txt.textContent = p.texto;
-
-    const rodape = document.createElement("div");
-    rodape.className = "rodape-post";
-
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = p.categoria;
-
-    const botao = document.createElement("button");
-    botao.dataset.titulo = p.titulo;
-    botao.textContent = "Curtir (" + (curtidas[p.titulo] || 0) + ")";
-
-    rodape.appendChild(tag);
-    rodape.appendChild(botao);
-    art.appendChild(h3);
-    art.appendChild(info);
-    art.appendChild(txt);
-    art.appendChild(rodape);
-    listaPosts.appendChild(art);
-  }
-
-  if (mostrados === 0) {
-    aviso.hidden = false;
-    aviso.textContent = "Nenhum post nessa categoria ainda.";
-  } else {
-    aviso.hidden = true;
-    aviso.textContent = "";
-  }
-}
-
-// ---------- Cliques ----------
-listaCategorias.addEventListener("click", function (evento) {
-  const botao = evento.target.closest("button");
-  if (!botao) return;
-  categoriaAtual = botao.dataset.categoria;
-  montarCategorias();
-  desenharPosts();
+btnSeguir.addEventListener("click", function () {
+  seguindo = !seguindo;
+  seguidores = seguindo ? seguidores + 1 : seguidores - 1;
+  numSeguidores.textContent = String(seguidores);
+  btnSeguir.textContent = seguindo ? "Seguindo" : "Seguir";
+  btnSeguir.classList.toggle("seguindo", seguindo);
 });
 
-listaPosts.addEventListener("click", function (evento) {
-  const botao = evento.target.closest("button");
-  if (!botao) return;
-  const titulo = botao.dataset.titulo;
-  curtidas[titulo] = (curtidas[titulo] || 0) + 1;
-  botao.textContent = "Curtir (" + curtidas[titulo] + ")";
+// ---------- Grade de fotos ----------
+const grade = document.getElementById("grade");
+const curtidasPorFoto = FOTOS.map(function () { return 0; });
+
+function desenharGrade() {
+  grade.innerHTML = "";
+  FOTOS.forEach(function (f, i) {
+    const div = document.createElement("div");
+    div.className = "foto" + (curtidasPorFoto[i] > 0 ? " curtida" : "");
+    div.style.background = f.cor;
+    div.dataset.indice = String(i);
+    div.textContent = f.emoji;
+
+    const leg = document.createElement("div");
+    leg.className = "legenda";
+    leg.textContent = f.legenda;
+
+    const cor = document.createElement("div");
+    cor.className = "coracao";
+    cor.textContent = "❤ " + curtidasPorFoto[i];
+
+    div.appendChild(cor);
+    div.appendChild(leg);
+    grade.appendChild(div);
+  });
+}
+
+// Clique em uma foto = curtir (clique de novo = descurtir)
+grade.addEventListener("click", function (evento) {
+  const foto = evento.target.closest(".foto");
+  if (!foto) return;
+  const i = Number(foto.dataset.indice);
+  curtidasPorFoto[i] = curtidasPorFoto[i] > 0 ? 0 : 1;
+  desenharGrade();
 });
 
-// ---------- Começa ----------
-montarCategorias();
-desenharPosts();
+desenharGrade();
 Exibindo app.js…
