@@ -1,83 +1,47 @@
 
-function calcularIMC() {
+// Receber os dados do paciente
+let nome = prompt("Digite o nome do paciente:");
+let peso = parseFloat(prompt("Digite o peso em KG:"));
+let altura = parseFloat(prompt("Digite a altura em metros:"));
 
-    // Receber os dados
-    let nome = document.getElementById("nome").value.trim();
-    let peso = Number(document.getElementById("peso").value);
-    let altura = Number(document.getElementById("altura").value);
+// Validar os dados
+if (!nome || isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+    alert("Erro! Informe dados válidos.");
+} else {
 
-    let resultado = document.getElementById("resultado");
-
-    // Validar informações
-    if (
-        nome === "" ||
-        document.getElementById("peso").value === "" ||
-        document.getElementById("altura").value === "" ||
-        peso <= 0 ||
-        altura <= 0
-    ) {
-        alert("Preencha todos os campos corretamente!");
-        return;
-    }
-
-    // Calcular IMC
+    // Calcular o IMC
     let imc = peso / (altura * altura);
 
-    // Classificar o IMC (referência adulta)
+    // Classificar o IMC
     let classificacao;
 
     if (imc < 18.5) {
         classificacao = "Abaixo do peso";
-    }
-    else if (imc < 25) {
+    } else if (imc < 25) {
         classificacao = "Peso adequado";
-    }
-    else if (imc < 30) {
+    } else if (imc < 30) {
         classificacao = "Sobrepeso";
-    }
-    else if (imc < 35) {
+    } else if (imc < 35) {
         classificacao = "Obesidade grau I";
-    }
-    else if (imc < 40) {
+    } else if (imc < 40) {
         classificacao = "Obesidade grau II";
-    }
-    else {
+    } else {
         classificacao = "Obesidade grau III";
     }
 
-    // Exibir resultado
-    resultado.innerHTML = `
-        <h2>Resultado do Paciente</h2>
+    // Exibir os resultados
+    alert(
+        "DADOS DO PACIENTE\n\n" +
+        "Nome: " + nome +
+        "\nPeso: " + peso + " kg" +
+        "\nAltura: " + altura + " m" +
+        "\nIMC: " + imc.toFixed(2) +
+        "\nClassificação: " + classificacao
+    );
 
-        <p><strong>Nome:</strong> ${nome}</p>
-
-        <p><strong>Peso:</strong> ${peso} kg</p>
-
-        <p><strong>Altura:</strong> ${altura} m</p>
-
-        <p>Seu IMC é:</p>
-
-        <div class="valor-imc">
-            ${imc.toFixed(2)}
-        </div>
-
-        <p class="classificacao">
-            Classificação: ${classificacao}
-        </p>
-
-        <p>O cálculo foi realizado com sucesso!</p>
-    `;
-}
-
-// Limpar informações
-function limparDados() {
-
-    document.getElementById("nome").value = "";
-    document.getElementById("peso").value = "";
-    document.getElementById("altura").value = "";
-
-    document.getElementById("resultado").innerHTML = `
-        <h2>Resultado do Paciente</h2>
-        <p>Preencha os dados para calcular o IMC.</p>
-    `;
+    console.log("Nome:", nome);
+    console.log("Peso:", peso, "kg");
+    console.log("Altura:", altura, "m");
+    console.log("IMC:", imc.toFixed(2));
+    console.log("Classificação:", classificacao);
 }
