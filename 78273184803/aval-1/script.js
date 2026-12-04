@@ -1,142 +1,132 @@
 
-const produtos = [
-    {
-        nome: "PC Gamer RTX",
-        preco: 4500,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=PC+Gamer"
-    },
-    {
-        nome: "PC Gamer RGB",
-        preco: 3800,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=PC+RGB"
-    },
-    {
-        nome: "Notebook Gamer",
-        preco: 5200,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Notebook"
-    },
-    {
-        nome: "Monitor 144Hz",
-        preco: 1100,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Monitor"
-    },
-    {
-        nome: "Teclado Mecânico",
-        preco: 250,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Teclado"
-    },
-    {
-        nome: "Mouse Gamer",
-        preco: 150,
-        imagem: "https://placehold.co/300x200/151e2d/00e5ff?text=Mouse"
-    }
-];
-
+// CARRINHO DE COMPRAS
 let carrinho = [];
 
-// FORMATAR PREÇO
-function formatarPreco(valor) {
-    return valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
+// ADICIONAR PRODUTO
+function adicionar(nome, preco) {
+
+    carrinho.push({
+        nome: nome,
+        preco: preco
     });
-}
-
-// MOSTRAR PRODUTOS
-function mostrarProdutos() {
-    const lista = document.getElementById("listaProdutos");
-
-    lista.innerHTML = "";
-
-    produtos.forEach((produto, index) => {
-        lista.innerHTML += `
-            <div class="card">
-                <img src="${produto.imagem}" alt="${produto.nome}">
-                <h3>${produto.nome}</h3>
-                <p>Produto de alta qualidade!</p>
-
-                <div class="preco">
-                    ${formatarPreco(produto.preco)}
-                </div>
-
-                <button class="botao" onclick="adicionar(${index})">
-                    Adicionar ao carrinho
-                </button>
-            </div>
-        `;
-    });
-}
-
-// ADICIONAR AO CARRINHO
-function adicionar(index) {
-    carrinho.push(produtos[index]);
 
     atualizarCarrinho();
 
-    alert("Produto adicionado ao carrinho!");
-}
-
-// ATUALIZAR CARRINHO
-function atualizarCarrinho() {
-    const itens = document.getElementById("itensCarrinho");
-    const total = document.getElementById("total");
-
-    if (carrinho.length === 0) {
-        itens.innerHTML = "Seu carrinho está vazio.";
-    } else {
-        itens.innerHTML = "";
-
-        carrinho.forEach((produto, index) => {
-            itens.innerHTML += `
-                <div class="item">
-                    <span>
-                        ${produto.nome} - ${formatarPreco(produto.preco)}
-                    </span>
-
-                    <button onclick="remover(${index})">
-                        ❌
-                    </button>
-                </div>
-            `;
-        });
-    }
-
-    const soma = carrinho.reduce(
-        (valor, produto) => valor + produto.preco,
-        0
-    );
-
-    total.innerText = "Total: " + formatarPreco(soma);
 }
 
 // REMOVER PRODUTO
 function remover(index) {
+
     carrinho.splice(index, 1);
+
     atualizarCarrinho();
+
 }
 
-// FINALIZAR COMPRA
-function finalizarCompra() {
+// ATUALIZAR CARRINHO
+function atualizarCarrinho() {
+
+    const lista = document.getElementById("lista");
+    const totalElemento = document.getElementById("total");
+
+    if (!lista || !totalElemento) return;
+
+    lista.innerHTML = "";
+
+    let total = 0;
+
     if (carrinho.length === 0) {
-        alert("Seu carrinho está vazio!");
-        return;
+        lista.innerHTML = "<p>Seu carrinho está vazio.</p>";
     }
 
-    const soma = carrinho.reduce(
-        (valor, produto) => valor + produto.preco,
-        0
-    );
+    carrinho.forEach((item, index) => {
 
-    alert(
-        "Pedido realizado com sucesso!\n" +
-        "Total: " + formatarPreco(soma) +
-        "\n\nEsta é uma simulação de compra."
-    );
+        total += item.preco;
 
-    carrinho = [];
-    atualizarCarrinho();
+        const produto = document.createElement("div");
+
+        produto.className = "item-carrinho";
+
+        const nome = document.createElement("span");
+
+        nome.textContent =
+            `${item.nome} - ${formatarPreco(item.preco)}`;
+
+        const botao = document.createElement("button");
+
+        botao.textContent = "Remover";
+
+        botao.addEventListener("click", () => {
+            remover(index);
+        });
+
+        produto.appendChild(nome);
+        produto.appendChild(botao);
+
+        lista.appendChild(produto);
+
+    });
+
+    totalElemento.textContent =
+        "Total: " + formatarPreco(total);
+
 }
 
-// INICIAR LOJA
-mostrarProdutos();
-atualizarCarrinho();
+// FORMATAR PREÇO
+function formatarPreco(valor) {
+
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+}
+
+// FINALIZAR PEDIDO
+function finalizar() {
+
+    if (carrinho.length === 0) {
+
+        alert("Adicione algum produto ao carrinho!");
+
+        return;
+
+    }
+
+    let mensagem = "Olá! Gostaria de fazer um pedido:\n\n";
+
+    let total = 0;
+
+    carrinho.forEach(item => {
+
+        mensagem +=
+            item.nome + " - " +
+            formatarPreco(item.preco) + "\n";
+
+        total += item.preco;
+
+    });
+
+    mensagem +=
+        "\nTotal do pedido: " +
+        formatarPreco(total);
+
+    // COLOQUE SEU NÚMERO DE WHATSAPP
+    const telefone = "5500000000000";
+
+    const link =
+        "https://wa.me/" +
+        telefone +
+        "?text=" +
+        encodeURIComponent(mensagem);
+
+    window.open(link, "_blank");
+
+}
+
+// INICIAR
+document.addEventListener("DOMContentLoaded", () => {
+
+    atualizarCarrinho();
+
+});
