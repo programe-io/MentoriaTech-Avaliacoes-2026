@@ -1,69 +1,75 @@
-// Lista (Array) de Produtos
-let produtos = [];
+/* Array que vai guardar o conjunto de todas as tarefas */
+let tarefas = [];
+let geradorCodigo = 0;
 
-function cadastrarProduto(descricao, quantidade, valor){
-    // Descricao deve ter no minimo 5 caracteres
-    if(descricao.length < 5){
-  throw new Error("Descricao deve ter no minimo 5 caracteres");
-}    
-    if(quantidade < 1){
-      throw new Error("Quantidade deve ser maior que zero");
-    }
-  if(valor < 0){
-    throw new Error("Valor deve maior igual a zero")
-  }
-
-   function cadastrarProduto(descricao, quantidade, valor){
-    validarProduto(descricao, quantidade, valor);
-     let novoProduto = {
-       "codigo": produtos.length + 1,
-       "descricao": descricao,
-       "quantidade": quantidade,
-       "valor": valor,
-     }
-     produtos.push(novoProduto);
-  }
-
-  function listarProdutos(){
-    console.log(produtos);
-  }
-
-function atualizarValor(codigoProduto, novoValor){
-  if(novoValor < 0){
-    throw new Error("Valor deve maior igual a zero")
-}
-  const produto = produtos.find(prod => prod.codigo === codigoProduto);
-  if(produto){
-    produto.valor = novoValor;
-}
-else{
-  throw new Error("Produto não encontrado");
-}
-}
-
-function atualizarQuantidade(codigoProduto, novaQuantidade){
-  if(novaQuantidade < 1){
-    throw new Error("Valor deve maior igual a zero")
-}
-    const produto = produtos.find(prod => prod.codigo === codigoProduto);
-  if(produto){
-    produto.quantidade += novaQuantidade;
-  }
-  else{
-    throw new Error("Produto não encontrado");
+function validarDadosTarefa(titulo, prioridade){
+  if(titulo.length < 5){
+    throw new Error('O titulo deve ter no minimo 5 caracteres')
+  } 
+  if(prioridade < 1 || prioridade > 3){
+    throw new Error('Informe uma prioridade entre 1 e 3')
   }
 }
 
 
+function buscarTarefa(codigoTarefa){
+  const tarefaBuscada = tarefas.find(t => t.codigo === codigoTarefa);
 
+   if(!tarefaBuscada){
+     throw new Error('Código de tarefa não encontrado'); 
+   }
+  return tarefaBuscada;
+}
+
+function cadastrarTarefa(titulo, prioridade){
+  validarDadosTarefa(titulo, prioridade);
+
+
+  let tarefa = {
+    'codigo': ++geradorCodigo,
+    'titulo': titulo,
+    'prioridade': prioridade, 
+    'status': true 
+  }
   
-  //----------------------------
-  listarProdutos();
-  cadastrarProduto("Cadeira Gamer", 12, 699.00);
-  cadastrarProduto("Mouse Logi", 38, 99.00);
-  listarProdutos();
-  atualizarValor(2, 97.00);
-  listarProdutos();
+  tarefas.push(tarefa);
+}
 
-  atualizarQuantidade(1, 3);
-  listarProdutos();
+
+function listartarefas(){
+  return tarefas;
+}
+
+ function concluirtarefa(codigo){
+   let tarefa = buscarTarefa(codigo);
+
+   if(tarefa.status === false){
+     throw new Error('Tarefa já estava como cnocluída'); 
+   }
+   tarefa.status = false;
+ }
+
+
+function alterarPrioridade(codigo, novaPrioridade){
+  let tarefa = buscarTarefa(codigo);
+  validarDadosTarefa(tarefa.titulo, novaPrioridade);
+
+  tarefa.prioridade = novaPrioridade;
+}
+
+
+
+
+
+
+
+cadastrarTarefa('Cadastrar Cliente',1);
+console.log(listarTarefas ());
+
+
+alterarPrioridade(1, 2);
+
+
+console.log(listarTarefas());{
+  
+}
