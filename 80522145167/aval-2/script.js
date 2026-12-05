@@ -1,4 +1,3 @@
-
 print("=== LEITOR DE NOTAS ===")
 
 nome = input("Digite o nome do aluno: ")
