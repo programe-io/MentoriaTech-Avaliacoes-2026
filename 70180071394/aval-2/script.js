@@ -1,131 +1,173 @@
-* {
-        box-sizing: border-box;
-        }
+let tarefas = [];
+let codigo = 0;
 
-        body {
-            margin: 0;
-                background: #f1f5f9;
-                    color: #172033;
-                        font-family: Arial, sans-serif;
-                        }
+const form = document.getElementById("form-tarefa");
 
-                        .container {
-                            width: 94%;
-                                max-width: 1100px;
-                                    margin: 35px auto;
-                                    }
+function validarDadosDaTarefa(titulo, prioridade) {
 
-                                    header, h1 {
-                                        text-align: center;
-                                        }
+    if (titulo.trim().length < 5) {
+            throw new Error("O título deve ter pelo menos 5 caracteres.");
+                }
 
-                                        .card {
-                                            background: white;
-                                                padding: 22px;
-                                                    border-radius: 14px;
-                                                        margin: 18px 0;
-                                                            box-shadow: 0 4px 18px #0001;
-                                                            }
+                    if (prioridade < 1 || prioridade > 3) {
+                            throw new Error("Prioridade inválida.");
+                                }
+                                }
 
-                                                            form {
-                                                                display: flex;
-                                                                    flex-wrap: wrap;
-                                                                        gap: 12px;
-                                                                        }
+                                function cadastrarTarefa(titulo, prioridade) {
 
-                                                                        input {
-                                                                            padding: 11px;
-                                                                                border: 1px solid #cbd5e1;
-                                                                                    border-radius: 8px;
+                                    validarDadosDaTarefa(titulo, prioridade);
+
+                                        const tarefa = {
+                                                codigo: ++codigo,
+                                                        titulo: titulo.trim(),
+                                                                prioridade,
+                                                                        status: true
+                                                                            };
+
+                                                                                tarefas.push(tarefa);
+                                                                                }
+
+                                                                                function listarTarefas() {
+                                                                                    return tarefas;
                                                                                     }
 
-                                                                                    button {
-                                                                                        background: #2563eb;
-                                                                                            color: white;
-                                                                                                border: none;
-                                                                                                    padding: 11px;
-                                                                                                        border-radius: 8px;
-                                                                                                            cursor: pointer;
-                                                                                                            }
+                                                                                    function buscarTarefa(codigoTarefa) {
 
-                                                                                                            table {
-                                                                                                                width: 100%;
-                                                                                                                    border-collapse: collapse;
-                                                                                                                        margin-top: 15px;
+                                                                                        const tarefa = tarefas.find(
+                                                                                                t => t.codigo === Number(codigoTarefa)
+                                                                                                    );
+
+                                                                                                        if (!tarefa) {
+                                                                                                                throw new Error("Tarefa não encontrada.");
+                                                                                                                    }
+
+                                                                                                                        return tarefa;
                                                                                                                         }
 
-                                                                                                                        th, td {
-                                                                                                                            padding: 12px;
-                                                                                                                                border-bottom: 1px solid #ddd;
-                                                                                                                                    text-align: left;
-                                                                                                                                    }
+                                                                                                                        function concluirTarefa(codigoTarefa) {
 
-                                                                                                                                    th {
-                                                                                                                                        background: #eff6ff;
-                                                                                                                                        }* {
-                                                                                                                                                box-sizing: border-box;
+                                                                                                                            const tarefa = buscarTarefa(codigoTarefa);
+
+                                                                                                                                if (!tarefa.status) {
+                                                                                                                                        throw new Error("Essa tarefa já foi concluída.");
+                                                                                                                                            }
+
+                                                                                                                                                tarefa.status = false;
                                                                                                                                                 }
 
-                                                                                                                                                body {
-                                                                                                                                                    margin: 0;
-                                                                                                                                                        background: #f1f5f9;
-                                                                                                                                                            color: #172033;
-                                                                                                                                                                font-family: Arial, sans-serif;
-                                                                                                                                                                }
+                                                                                                                                                function alterarPrioridade(codigoTarefa, novaPrioridade) {
 
-                                                                                                                                                                .container {
-                                                                                                                                                                    width: 94%;
-                                                                                                                                                                        max-width: 1100px;
-                                                                                                                                                                            margin: 35px auto;
-                                                                                                                                                                            }
+                                                                                                                                                    const tarefa = buscarTarefa(codigoTarefa);
 
-                                                                                                                                                                            header, h1 {
-                                                                                                                                                                                text-align: center;
-                                                                                                                                                                                }
+                                                                                                                                                        validarDadosDaTarefa(tarefa.titulo, novaPrioridade);
 
-                                                                                                                                                                                .card {
-                                                                                                                                                                                    background: white;
-                                                                                                                                                                                        padding: 22px;
-                                                                                                                                                                                            border-radius: 14px;
-                                                                                                                                                                                                margin: 18px 0;
-                                                                                                                                                                                                    box-shadow: 0 4px 18px #0001;
-                                                                                                                                                                                                    }
+                                                                                                                                                            tarefa.prioridade = novaPrioridade;
+                                                                                                                                                            }
 
-                                                                                                                                                                                                    form {
-                                                                                                                                                                                                        display: flex;
-                                                                                                                                                                                                            flex-wrap: wrap;
-                                                                                                                                                                                                                gap: 12px;
-                                                                                                                                                                                                                }
+                                                                                                                                                            function renderizarTarefas() {
 
-                                                                                                                                                                                                                input {
-                                                                                                                                                                                                                    padding: 11px;
-                                                                                                                                                                                                                        border: 1px solid #cbd5e1;
-                                                                                                                                                                                                                            border-radius: 8px;
-                                                                                                                                                                                                                            }
+                                                                                                                                                                const lista = document.getElementById("lista");
 
-                                                                                                                                                                                                                            button {
-                                                                                                                                                                                                                                background: #2563eb;
-                                                                                                                                                                                                                                    color: white;
-                                                                                                                                                                                                                                        border: none;
-                                                                                                                                                                                                                                            padding: 11px;
-                                                                                                                                                                                                                                                border-radius: 8px;
-                                                                                                                                                                                                                                                    cursor: pointer;
-                                                                                                                                                                                                                                                    }
+                                                                                                                                                                    lista.innerHTML = "";
 
-                                                                                                                                                                                                                                                    table {
-                                                                                                                                                                                                                                                        width: 100%;
-                                                                                                                                                                                                                                                            border-collapse: collapse;
-                                                                                                                                                                                                                                                                margin-top: 15px;
-                                                                                                                                                                                                                                                                }
+                                                                                                                                                                        tarefas.forEach(tarefa => {
 
-                                                                                                                                                                                                                                                                th, td {
-                                                                                                                                                                                                                                                                    padding: 12px;
-                                                                                                                                                                                                                                                                        border-bottom: 1px solid #ddd;
-                                                                                                                                                                                                                                                                            text-align: left;
-                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                const linha = document.createElement("tr");
 
-                                                                                                                                                                                                                                                                            th {
-                                                                                                                                                                                                                                                                                background: #eff6ff;
-                                                                                                                                                                                                                                                                                }
-                                                                                                                                        }
-}
+                                                                                                                                                                                        const dados = [
+                                                                                                                                                                                                    tarefa.codigo,
+                                                                                                                                                                                                                tarefa.titulo,
+                                                                                                                                                                                                                            ["", "Alta", "Média", "Baixa"][tarefa.prioridade],
+                                                                                                                                                                                                                                        tarefa.status ? "Em andamento" : "Concluída"
+                                                                                                                                                                                                                                                ];
+
+                                                                                                                                                                                                                                                        dados.forEach(dado => {
+
+                                                                                                                                                                                                                                                                    const td = document.createElement("td");
+                                                                                                                                                                                                                                                                                td.textContent = dado;
+                                                                                                                                                                                                                                                                                            linha.appendChild(td);
+
+                                                                                                                                                                                                                                                                                                    });
+
+                                                                                                                                                                                                                                                                                                            const acoes = document.createElement("td");
+
+                                                                                                                                                                                                                                                                                                                    const concluir = document.createElement("button");
+                                                                                                                                                                                                                                                                                                                            concluir.textContent = "Concluir";
+                                                                                                                                                                                                                                                                                                                                    concluir.disabled = !tarefa.status;
+
+                                                                                                                                                                                                                                                                                                                                            concluir.onclick = () => {
+                                                                                                                                                                                                                                                                                                                                                        executar(() => concluirTarefa(tarefa.codigo));
+                                                                                                                                                                                                                                                                                                                                                                };
+
+                                                                                                                                                                                                                                                                                                                                                                        const alterar = document.createElement("button");
+                                                                                                                                                                                                                                                                                                                                                                                alterar.textContent = "Alterar prioridade";
+
+                                                                                                                                                                                                                                                                                                                                                                                        alterar.onclick = () => {
+
+                                                                                                                                                                                                                                                                                                                                                                                                    const nova = prompt("Digite 1, 2 ou 3:");
+
+                                                                                                                                                                                                                                                                                                                                                                                                                if (nova !== null) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                executar(() => alterarPrioridade(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    tarefa.codigo,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Number(nova)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ));
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            };
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    acoes.append(concluir, alterar);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            linha.appendChild(acoes);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    lista.appendChild(linha);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        function executar(acao) {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            try {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    acao();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            document.getElementById("mensagem").textContent =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        "Operação realizada com sucesso.";
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                renderizarTarefas();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    } catch (erro) {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            document.getElementById("mensagem").textContent =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        erro.message;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            form.addEventListener("submit", event => {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                event.preventDefault();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    const titulo = document.getElementById("titulo").value;
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        const prioridade = Number(
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                document.getElementById("prioridade").value
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        try {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                cadastrarTarefa(titulo, prioridade);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        form.reset();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                document.getElementById("mensagem").textContent =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "Tarefa cadastrada!";
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    renderizarTarefas();
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } catch (erro) {
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                document.getElementById("mensagem").textContent =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            erro.message;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                renderizarTarefas();
