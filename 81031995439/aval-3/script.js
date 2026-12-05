@@ -1,7 +1,6 @@
 
 function curtir(botao) {
     let contador = botao.querySelector("span");
-
     let numero = Number(contador.textContent);
 
     numero++;
@@ -9,27 +8,25 @@ function curtir(botao) {
     contador.textContent = numero;
 }
 
-function criarPost() {
+function publicar() {
+    const nome = document.getElementById("nome").value.trim();
+    const texto = document.getElementById("texto").value.trim();
 
-    let nome = document.getElementById("nome").value.trim();
-    let mensagem = document.getElementById("mensagem").value.trim();
-    let foto = document.getElementById("foto").value.trim();
-
-    if (nome === "" || mensagem === "") {
-        alert("Preencha seu nome e sua mensagem!");
+    if (nome === "" || texto === "") {
+        alert("Digite seu nome e sua publicação!");
         return;
     }
 
-    let post = document.createElement("article");
+    const post = document.createElement("article");
     post.className = "post";
 
-    let titulo = document.createElement("h3");
-    titulo.textContent = nome + " 💜";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "⭐ " + nome;
 
-    let texto = document.createElement("p");
-    texto.textContent = mensagem;
+    const mensagem = document.createElement("p");
+    mensagem.textContent = texto;
 
-    let botao = document.createElement("button");
+    const botao = document.createElement("button");
     botao.innerHTML = '❤️ Curtir <span>0</span>';
 
     botao.onclick = function() {
@@ -37,39 +34,13 @@ function criarPost() {
     };
 
     post.appendChild(titulo);
-    post.appendChild(texto);
-
-    if (foto !== "") {
-        try {
-            let url = new URL(foto);
-
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error("URL inválida");
-            }
-
-            let imagem = document.createElement("img");
-            imagem.src = url.href;
-            imagem.alt = "Foto da publicação";
-
-            post.appendChild(imagem);
-        } catch {
-            alert("Digite um link de imagem válido!");
-            return;
-        }
-    }
-
+    post.appendChild(mensagem);
     post.appendChild(botao);
 
-    let feed = document.getElementById("lista-posts");
-
-    feed.prepend(post);
+    document.getElementById("feed").prepend(post);
 
     document.getElementById("nome").value = "";
-    document.getElementById("mensagem").value = "";
-    document.getElementById("foto").value = "";
+    document.getElementById("texto").value = "";
 
-    alert("Post publicado com sucesso! 💜");
+    alert("Sua publicação foi adicionada! 🚀");
 }
-
-
-
