@@ -17,7 +17,7 @@ document.getElementById("formIMC").addEventListener("submit", function(event) {
                                             return;
                                                 }
 
-                                                    // Validar o peso e a altura
+                                                    // Validar peso e altura
                                                         if (!Number.isFinite(peso) || !Number.isFinite(altura) ||
                                                                 peso <= 0 || altura <= 0) {
 
@@ -28,7 +28,7 @@ document.getElementById("formIMC").addEventListener("submit", function(event) {
                                                                                         // Calcular o IMC
                                                                                             let imc = peso / (altura * altura);
 
-                                                                                                // Definir a classificação
+                                                                                                // Definir classificação
                                                                                                     let classificacao;
 
                                                                                                         if (imc < 18.5) {
@@ -57,7 +57,7 @@ document.getElementById("formIMC").addEventListener("submit", function(event) {
 
                                                                                                                                                                                 }
 
-                                                                                                                                                                                    // Exibir o resultado
+                                                                                                                                                                                    // Exibir resultado
                                                                                                                                                                                         let resultado = document.getElementById("resultado");
 
                                                                                                                                                                                             resultado.innerHTML = `
