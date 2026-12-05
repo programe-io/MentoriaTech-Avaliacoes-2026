@@ -1,10 +1,14 @@
-// Entrada
-let numero = Number(prompt("Digite um número:"));
+function verificarVoto() {
+      const idade = Number(document.getElementById("idade").value);
+        const resultado = document.getElementById("resultado");
 
-// Processamento
-if (numero % 2 === 0) {
-    alert(`O número ${numero} é PAR ✅`);
-    } else {
-        alert(`O número ${numero} é ÍMPAR ❌`);
-        }
-        
+          if (idade < 16) {
+              resultado.textContent = "Não pode votar.";
+                } else if ((idade >= 16 && idade < 18) || idade > 70) {
+                    resultado.textContent = "Voto facultativo (opcional).";
+                      } else {
+                          resultado.textContent = "Voto obrigatório.";
+                            }
+                            }
+                            
+}
