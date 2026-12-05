@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organiza Estudos</title>
+    <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="brand">📚 <span>Organiza</span> Estudos</div>
+    <button id="addTop">+ Adicionar material</button>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>Olá! Vamos organizar seus estudos?</h1>
+        <p>Seus materiais em um só lugar, separados por disciplinas e assuntos.</p>
+    </section>
+
+    <div class="toolbar">
+        <input
+            id="search"
+            type="search"
+            placeholder="Buscar material por título, disciplina ou assunto..."
+        >
+
+        <select id="filter">
+            <option value="">Todas as disciplinas</option>
+            <option>Matemática</option>
+            <option>Português</option>
+            <option>Biologia</option>
+            <option>História</option>
+            <option>Outras</option>
+        </select>
+    </div>
+
+    <div class="section-head">
+        <h2>Minhas disciplinas</h2>
+    </div>
+
+    <section class="grid" id="subjects">
+
+        <article class="subject" data-subject="Matemática">
+            <div class="emoji">📐</div>
+            <strong>Matemática</strong>
+            <small>Exercícios e fórmulas</small>
+        </article>
+
+        <article class="subject" data-subject="Português">
+            <div class="emoji">📖</div>
+            <strong>Português</strong>
+            <small>Leitura e gramática</small>
+        </article>
+
+        <article class="subject" data-subject="Biologia">
+            <div class="emoji">🧬</div>
+            <strong>Biologia</strong>
+            <small>Resumos e conteúdos</small>
+        </article>
+
+        <article class="subject" data-subject="História">
+            <div class="emoji">🏛️</div>
+            <strong>História</strong>
+            <small>Datas e acontecimentos</small>
+        </article>
+
+    </section>
+
+    <div class="section-head">
+        <h2>Materiais recentes</h2>
+        <span class="muted" id="count">0 materiais</span>
+    </div>
+
+    <section class="grid" id="materials"></section>
+
+</main>
+
+<footer>
+    Organiza Estudos • Protótipo acadêmico •
+    Os dados ficam salvos neste navegador.
+</footer>
+
+<div class="modal" id="modal">
+
+    <form class="dialog" id="materialForm">
+
+        <h2>Adicionar material</h2>
+
+        <div class="field">
+            <label for="title">Nome do material *</label>
+            <input
+                id="title"
+                required
+                maxlength="80"
+                placeholder="Ex.: Resumo de equações"
+            >
+        </div>
+
+        <div class="field">
+            <label for="subject">Disciplina *</label>
+
+            <select id="subject" required>
+                <option value="">Selecione</option>
+                <option>Matemática</option>
+                <option>Português</option>
+                <option>Biologia</option>
+                <option>História</option>
+                <option>Outras</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="type">Tipo de material</label>
+
+            <select id="type">
+                <option>PDF</option>
+                <option>Vídeo</option>
+                <option>Imagem</option>
+                <option>Anotação</option>
+                <option>Link</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="url">Link ou endereço do arquivo</label>
+            <input
+                id="url"
+                type="url"
+                placeholder="https://..."
+            >
+        </div>
+
+        <div class="field">
+            <label for="notes">Assunto / observações</label>
+            <textarea
+                id="notes"
+                rows="3"
+                placeholder="Escreva um breve resumo..."
+            ></textarea>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="secondary" id="cancel">
+                Cancelar
+            </button>
+
+            <button type="submit">
+                Salvar material
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+
+const KEY = 'organiza-estudos-materiais-v1';
+
+let materials = JSON.parse(
+    localStorage.getItem(KEY) || '[]'
+);
+
+const $ = id => document.getElementById(id);
+
+const modal = $('modal');
+
+function save() {
+    localStorage.setItem(KEY, JSON.stringify(materials));
+    render();
+}
+
+function openModal(subject = '') {
+    $('materialForm').reset();
+    $('subject').value = subject;
+    modal.classList.add('open');
+    $('title').focus();
+}
+
+function closeModal() {
+    modal.classList.remove('open');
+}
+
+function safe(value) {
+    return String(value || '').replace(
+        /[&<>"']/g,
+        c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[c])
+    );
+}
+
+function render() {
+
+    const q = $('search').value.toLowerCase().trim();
+    const f = $('filter').value;
+
+    const list = materials.filter(m =>
+        (!f || m.subject === f) &&
+        [m.title, m.subject, m.type, m.notes]
+            .join(' ')
+            .toLowerCase()
+            .includes(q)
+    );
+
+    $('count').textContent =
+        `${list.length} ${
+            list.length === 1 ? 'material' : 'materiais'
+        }`;
+
+    $('materials').innerHTML = list.length
+        ? list.map(m => `
+            <article class="material">
+
+                <div>
+                    <h3>${safe(m.title)}</h3>
+
+                    <p>
+                        ${safe(m.subject)} • ${safe(m.type)}
+                    </p>
+
+                    <p>${safe(m.notes)}</p>
+
+                    ${
+                        m.url
+                        ? `<p>
+                            <a href="${safe(m.url)}"
+                               target="_blank"
+                               rel="noopener">
+                               Abrir material ↗
+                            </a>
+                           </p>`
+                        : ''
+                    }
+
+                    <span class="tag">
+                        ${safe(m.type)}
+                    </span>
+                </div>
+
+                <button
+                    class="danger"
+                    title="Excluir material"
+                    onclick="removeMaterial('${m.id}')">
+                    Excluir
+                </button>
+
+            </article>
+        `).join('')
+        : `
+            <div class="empty">
+                Nenhum material encontrado.
+                Clique em “Adicionar material” para começar.
+            </div>
+        `;
+}
+
+function removeMaterial(id) {
+
+    if (confirm('Deseja excluir este material?')) {
+
+        materials = materials.filter(m => m.id !== id);
+
+        save();
+    }
+}
+
+$('addTop').addEventListener(
+    'click',
+    () => openModal()
+);
+
+$('cancel').addEventListener(
+    'click',
+    closeModal
+);
+
+$('search').addEventListener(
+    'input',
+    render
+);
+
+$('filter').addEventListener(
+    'change',
+    render
+);
+
+document.querySelectorAll('.subject').forEach(card => {
+
+    card.addEventListener('click', () => {
+
+        const s = card.dataset.subject;
+
+        $('filter').value = s;
+
+        render();
+
+        document
+            .querySelector('.section-head:last-of-type')
+            .scrollIntoView({ behavior: 'smooth' });
+
+    });
+
+});
+
+$('materialForm').addEventListener('submit', e => {
+
+    e.preventDefault();
+
+    const item = {
+
+        id: Date.now().toString(),
+
+        title: $('title').value.trim(),
+
+        subject: $('subject').value,
+
+        type: $('type').value,
+
+        url: $('url').value.trim(),
+
+        notes: $('notes').value.trim(),
+
+        createdAt: new Date().toISOString()
+
+    };
+
+    materials.unshift(item);
+
+    save();
+
+    closeModal();
+
+    $('filter').value = '';
+
+    $('search').value = '';
+
+    render();
+
+});
+
+modal.addEventListener('click', e => {
+
+    if (e.target === modal) {
+        closeModal();
+    }
+
+});
+
+render();
+
+</script>
+
+</body>
+</html>
