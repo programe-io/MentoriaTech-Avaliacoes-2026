@@ -2,6 +2,6 @@
 const botao = document.querySelector("button");
 
 botao.addEventListener("click", () => {
-  alert("Olá! Você clicou no botão.");
+  alert("Olá! Que bom ter você por aqui.");
   });
   ```
