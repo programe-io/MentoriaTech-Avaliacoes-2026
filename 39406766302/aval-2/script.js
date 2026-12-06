@@ -1,132 +1,210 @@
 
 let tarefas = [];
-let codigo = 1;
+let geradorCodigo = 0;
 
-function cadastrarTarefa() {
-    let titulo = prompt("Digite o título da tarefa:");
-
-    if (titulo === null) return;
-
+// 1. VALIDAR DADOS DA TAREFA
+function validarDadosDaTarefa(titulo, prioridade) {
     if (titulo.trim().length < 5) {
-        alert("O título deve ter no mínimo 5 caracteres!");
-        return;
+        throw new Error("O título deve ter no mínimo 5 caracteres.");
     }
 
-    let prioridade = Number(prompt(
-        "Digite a prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
-    ));
-
-    if (![1, 2, 3].includes(prioridade)) {
-        alert("Prioridade inválida! Escolha entre 1 e 3.");
-        return;
-    }
-
-    let tarefa = {
-        codigo: codigo,
-        titulo: titulo,
-        prioridade: prioridade,
-        concluida: false
-    };
-
-    tarefas.push(tarefa);
-    codigo++;
-
-    alert("Tarefa cadastrada com sucesso!");
-}
-
-function listarTarefas() {
-    if (tarefas.length === 0) {
-        alert("Nenhuma tarefa cadastrada.");
-        return;
-    }
-
-    let lista = "LISTA DE TAREFAS:\n\n";
-
-    for (let tarefa of tarefas) {
-        lista += "Código: " + tarefa.codigo + "\n";
-        lista += "Título: " + tarefa.titulo + "\n";
-        lista += "Prioridade: " + tarefa.prioridade + "\n";
-        lista += "Status: " +
-            (tarefa.concluida ? "Concluída" : "Pendente") + "\n\n";
-    }
-
-    alert(lista);
-}
-
-function concluirTarefa() {
-    let cod = Number(prompt("Digite o código da tarefa:"));
-
-    let tarefa = tarefas.find(t => t.codigo === cod);
-
-    if (tarefa) {
-        tarefa.concluida = true;
-        alert("Tarefa concluída com sucesso!");
-    } else {
-        alert("Tarefa não encontrada!");
+    if (prioridade < 1 || prioridade > 3 || !Number.isInteger(prioridade)) {
+        throw new Error("A prioridade deve estar entre 1 e 3.");
     }
 }
 
-function alterarPrioridade() {
-    let cod = Number(prompt("Digite o código da tarefa:"));
-
-    let tarefa = tarefas.find(t => t.codigo === cod);
+// 2. BUSCAR TAREFA PELO CÓDIGO
+function buscarTarefa(codigo) {
+    let tarefa = tarefas.find(function(item) {
+        return item.codigo === codigo;
+    });
 
     if (!tarefa) {
-        alert("Tarefa não encontrada!");
-        return;
+        throw new Error("Tarefa não encontrada.");
     }
 
-    let prioridade = Number(prompt(
-        "Nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
-    ));
-
-    if (![1, 2, 3].includes(prioridade)) {
-        alert("Prioridade inválida!");
-        return;
-    }
-
-    tarefa.prioridade = prioridade;
-
-    alert("Prioridade alterada com sucesso!");
+    return tarefa;
 }
 
-// MENU PRINCIPAL
+// 3. CADASTRAR UMA NOVA TAREFA
+function cadastrarTarefa(titulo, prioridade) {
+    validarDadosDaTarefa(titulo, prioridade);
 
-let opcao;
+    geradorCodigo++;
 
-do {
-    opcao = prompt(
+    let novaTarefa = {
+        codigo: geradorCodigo,
+        titulo: titulo,
+        prioridade: prioridade,
+        status: true
+    };
+
+    tarefas.push(novaTarefa);
+
+    console.log("Tarefa cadastrada com sucesso!");
+    return novaTarefa;
+}
+
+// 4. LISTAR TODAS AS TAREFAS
+function listarTarefas() {
+    return tarefas;
+}
+
+// 5. CONCLUIR UMA TAREFA
+function concluirTarefa(codigo) {
+    let tarefa = buscarTarefa(codigo);
+
+    if (tarefa.status === false) {
+        throw new Error("Esta tarefa já foi concluída.");
+    }
+
+    tarefa.status = false;
+
+    console.log("Tarefa concluída com sucesso!");
+    return tarefa;
+}
+
+// 6. ALTERAR A PRIORIDADE
+function alterarPrioridade(codigo, novaPrioridade) {
+    let tarefa = buscarTarefa(codigo);
+
+    validarDadosDaTarefa(tarefa.titulo, novaPrioridade);
+
+    tarefa.prioridade = novaPrioridade;
+
+    console.log("Prioridade alterada com sucesso!");
+    return tarefa;
+}
+
+// 7. EXIBIR UMA TAREFA
+function exibirTarefa(tarefa) {
+    console.log("----------------------------");
+    console.log("Código: " + tarefa.codigo);
+    console.log("Título: " + tarefa.titulo);
+
+    let nomePrioridade = "";
+
+    if (tarefa.prioridade === 1) {
+        nomePrioridade = "Alta";
+    } else if (tarefa.prioridade === 2) {
+        nomePrioridade = "Média";
+    } else {
+        nomePrioridade = "Baixa";
+    }
+
+    console.log("Prioridade: " + nomePrioridade);
+    console.log("Status: " +
+        (tarefa.status ? "Em andamento" : "Concluída"));
+    console.log("----------------------------");
+}
+
+// 8. EXIBIR TODAS AS TAREFAS
+function exibirTodasAsTarefas() {
+    let lista = listarTarefas();
+
+    if (lista.length === 0) {
+        console.log("Nenhuma tarefa cadastrada.");
+        return;
+    }
+
+    console.log("LISTA DE TAREFAS:");
+
+    lista.forEach(function(tarefa) {
+        exibirTarefa(tarefa);
+    });
+}
+
+// 9. MENU PRINCIPAL
+function exibirMenu() {
+    return prompt(
         "GERENCIADOR DE TAREFAS\n\n" +
         "1 - Cadastrar tarefa\n" +
         "2 - Listar tarefas\n" +
-        "3 - Marcar tarefa como concluída\n" +
+        "3 - Concluir tarefa\n" +
         "4 - Alterar prioridade\n" +
-        "0 - Sair"
+        "5 - Buscar tarefa\n" +
+        "0 - Sair\n\n" +
+        "Escolha uma opção:"
     );
+}
 
-    switch (opcao) {
-        case "1":
-            cadastrarTarefa();
+// 10. EXECUTAR AS OPÇÕES DO MENU
+function executarOpcao(opcao) {
+    try {
+        switch (opcao) {
+            case "1":
+                let titulo = prompt("Digite o título da tarefa:");
+                if (titulo === null) return;
+
+                let prioridade = Number(prompt(
+                    "Digite a prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
+                ));
+
+                cadastrarTarefa(titulo, prioridade);
+                break;
+
+            case "2":
+                exibirTodasAsTarefas();
+                break;
+
+            case "3":
+                let codigoConclusao = Number(
+                    prompt("Digite o código da tarefa:")
+                );
+
+                concluirTarefa(codigoConclusao);
+                break;
+
+            case "4":
+                let codigoAlteracao = Number(
+                    prompt("Digite o código da tarefa:")
+                );
+
+                let novaPrioridade = Number(prompt(
+                    "Digite a nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
+                ));
+
+                alterarPrioridade(codigoAlteracao, novaPrioridade);
+                break;
+
+            case "5":
+                let codigoBusca = Number(
+                    prompt("Digite o código da tarefa:")
+                );
+
+                let tarefaEncontrada = buscarTarefa(codigoBusca);
+                exibirTarefa(tarefaEncontrada);
+                break;
+
+            case "0":
+                console.log("Sistema encerrado!");
+                break;
+
+            default:
+                console.log("Opção inválida!");
+        }
+
+    } catch (erro) {
+        console.log("Erro: " + erro.message);
+        alert(erro.message);
+    }
+}
+
+// 11. INICIAR O SISTEMA
+function iniciarSistema() {
+    let opcao = "";
+
+    while (opcao !== "0") {
+        opcao = exibirMenu();
+
+        if (opcao === null) {
             break;
+        }
 
-        case "2":
-            listarTarefas();
-            break;
-
-        case "3":
-            concluirTarefa();
-            break;
-
-        case "4":
-            alterarPrioridade();
-            break;
-
-        case "0":
-            alert("Sistema encerrado!");
-            break;
-
-        default:
-            alert("Opção inválida!");
+        executarOpcao(opcao);
     }
 
-} while (opcao !== "0" && opcao !== null);
+    console.log("Obrigado por utilizar o sistema!");
+}
+
+iniciarSistema();
