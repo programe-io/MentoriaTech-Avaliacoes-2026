@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Estoque</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+    <h1>📦 Cadastro de Produtos</h1>
+
+    <div>
+        <h3>Adicionar Produto</h3>
+        <label>Descrição:</label>
+        <input type="text" id="descricao" placeholder="Mínimo 5 letras">
+        
+        <label>Quantidade:</label>
+        <input type="number" id="quantidade">
+        
+        <label>Valor R$:</label>
+        <input type="number" step="0.01" id="valor">
+        
+        <button onclick="adicionarProduto()">Cadastrar</button>
+    </div>
+
+    <h3>Produtos Cadastrados</h3>
+    <div id="listaProdutos">
+        <p>Nenhum produto cadastrado.</p>
+    </div>
+
+    <script>
+    let produtos = [];
+
+    function validarProduto(desc, qtd, val) {
+        let erros = [];
+        if (desc.length < 5) erros.push("Descrição precisa ter pelo menos 5 caracteres");
+        if (qtd <= 0) erros.push("Quantidade deve ser maior que zero");
+        if (val <= 0) erros.push("Valor deve ser maior que zero");
+        return erros;
+    }
+
+    function adicionarProduto() {
+        let desc = document.getElementById('descricao').value;
+        let qtd = parseInt(document.getElementById('quantidade').value);
+        let val = parseFloat(document.getElementById('valor').value);
+        
+        let erros = validarProduto(desc, qtd, val);
+        if (erros.length > 0) { alert(erros.join('\n')); return; }
+        
+        produtos.push({
+            codigo: produtos.length + 1,
+            descricao: desc,
+            quantidade: qtd,
+            valor: val
+        });
+        
+        atualizarTela();
+        document.getElementById('descricao').value = '';
+        document.getElementById('quantidade').value = '';
+        document.getElementById('valor').value = '';
+    }
+
+    function atualizarTela() {
+        let lista = document.getElementById('listaProdutos');
+        if (produtos.length === 0) {
+            lista.innerHTML = '<p>Nenhum produto cadastrado.</p>';
+            return;
+        }
+        lista.innerHTML = '';
+        produtos.forEach(p => {
+            lista.innerHTML += `<p><strong>Código:</strong> ${p.codigo} — ${p.descricao} — Qtd: ${p.quantidade} — R$ ${p.valor.toFixed(2)}</p>`;
+        });
+    }
+    </script>
+<script src="script.js"></script></body>
+</html>
