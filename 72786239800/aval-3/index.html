@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnamnesePro — Ficha de Avaliação Clínica</title>
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-content">
+      <div class="brand">
+        <span class="brand-icon">🩺</span>
+        <div>
+          <h1>AnamnesePro</h1>
+          <p>Ficha de Avaliação &amp; Histórico do Paciente</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="btnNovaFicha">+ Nova Ficha</button>
+        <button class="btn btn-primary" id="btnImprimir">🖨️ Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Abas de Navegação -->
+    <div class="tabs no-print">
+      <button class="tab-btn active" data-tab="formulario">Preencher Ficha</button>
+      <button class="tab-btn" data-tab="registros">Fichas Salvas (<span id="contadorFichas">0</span>)</button>
+    </div>
+
+    <!-- Aba 1: Formulário de Anamnese -->
+    <section id="tab-formulario" class="tab-content active">
+      <form id="formAnamnese" class="anamnese-card">
+        <input type="hidden" id="fichaId">
+
+        <div class="print-header">
+          <h2>FICHA DE ANAMNESE CLÍNICA</h2>
+          <span id="dataAtendimentoPrint"></span>
+        </div>
+
+        <!-- 1. Identificação -->
+        <fieldset class="form-section">
+          <legend>1. Identificação do Paciente</legend>
+          <div class="form-row-3">
+            <div class="form-group span-2">
+              <label for="nomePaciente">Nome Completo *</label>
+              <input type="text" id="nomePaciente" required placeholder="Ex: Maria Clara Oliveira">
+            </div>
+            <div class="form-group">
+              <label for="dataNascimento">Data de Nascimento *</label>
+              <input type="date" id="dataNascimento" required>
+            </div>
+          </div>
+
+          <div class="form-row-4">
+            <div class="form-group">
+              <label for="idadePaciente">Idade</label>
+              <input type="text" id="idadePaciente" readonly placeholder="Automático">
+            </div>
+            <div class="form-group">
+              <label for="sexoPaciente">Sexo Biológico</label>
+              <select id="sexoPaciente">
+                <option value="Feminino">Feminino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="telefonePaciente">Telefone / WhatsApp *</label>
+              <input type="tel" id="telefonePaciente" required placeholder="(00) 00000-0000">
+            </div>
+            <div class="form-group">
+              <label for="profissaoPaciente">Profissão</label>
+              <input type="text" id="profissaoPaciente" placeholder="Ex: Professora">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. Queixa Principal -->
+        <fieldset class="form-section">
+          <legend>2. Queixa Principal e Histórico Atual</legend>
+          <div class="form-group">
+            <label for="queixaPrincipal">Queixa Principal / Motivo da Consulta *</label>
+            <textarea id="queixaPrincipal" rows="2" required placeholder="Descreva o motivo principal do atendimento..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="historicoDoenca">Histórico da Queixa Atual (Início, duração, fatores de melhora/piora)</label>
+            <textarea id="historicoDoenca" rows="2" placeholder="Ex: Sintomas iniciaram há 2 semanas..."></textarea>
+          </div>
+        </fieldset>
+
+        <!-- 3. Histórico Médico e Alergias -->
+        <fieldset class="form-section">
+          <legend>3. Histórico de Saúde &amp; Antecedentes</legend>
+          <div class="checkbox-grid">
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Hipertensão"> Hipertensão</label>
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Diabetes"> Diabetes</label>
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Asma / Bronquite"> Asma / Bronquite</label>
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Cardiopatia"> Cardiopatia</label>
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Distúrbio Tireoide"> Distúrbio da Tireoide</label>
+            <label class="check-item"><input type="checkbox" name="condicoes" value="Cirurgia Prévia"> Cirurgia Prévia</label>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="alergias">Alergias (Medicamentos, alimentos, substâncias)</label>
+              <input type="text" id="alergias" placeholder="Ex: Dipirona, frutos do mar (ou Nega alergias)">
+            </div>
+            <div class="form-group">
+              <label for="medicamentos">Medicamentos de Uso Contínuo</label>
+              <input type="text" id="medicamentos" placeholder="Ex: Losartana 50mg (ou Nenhum)">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 4. Hábitos de Vida -->
+        <fieldset class="form-section">
+          <legend>4. Hábitos de Vida</legend>
+          <div class="form-row-4">
+            <div class="form-group">
+              <label for="atividadeFisica">Atividade Física</label>
+              <select id="atividadeFisica">
+                <option value="Sedentário">Sedentário</option>
+                <option value="1 a 2x por semana">1 a 2x por semana</option>
+                <option value="3 a 5x por semana">3 a 5x por semana</option>
+                <option value="Diariamente">Diariamente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tabagismo">Tabagismo</label>
+              <select id="tabagismo">
+                <option value="Não fumante">Não fumante</option>
+                <option value="Ex-fumante">Ex-fumante</option>
+                <option value="Fumante">Fumante</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="etilismo">Consumo de Álcool</label>
+              <select id="etilismo">
+                <option value="Não consome">Não consome</option>
+                <option value="Socialmente">Socialmente</option>
+                <option value="Frequente">Frequente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="qualidadeSono">Qualidade do Sono</label>
+              <select id="qualidadeSono">
+                <option value="Boa">Boa (7-8h)</option>
+                <option value="Regular">Regular / Interrompido</option>
+                <option value="Insônia">Insônia / Ruim</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 5. Sinais Vitais & Antropometria -->
+        <fieldset class="form-section">
+          <legend>5. Avaliação Física &amp; Sinais Vitais</legend>
+          <div class="form-row-4">
+            <div class="form-group">
+              <label for="peso">Peso (kg)</label>
+              <input type="number" id="peso" step="0.1" min="0" placeholder="Ex: 70.5">
+            </div>
+            <div class="form-group">
+              <label for="altura">Altura (m)</label>
+              <input type="number" id="altura" step="0.01" min="0" placeholder="Ex: 1.75">
+            </div>
+            <div class="form-group">
+              <label for="imcResultado">IMC Calculado</label>
+              <input type="text" id="imcResultado" readonly placeholder="Automático">
+            </div>
+            <div class="form-group">
+              <label for="pressaoArterial">Pressão Arterial (mmHg)</label>
+              <input type="text" id="pressaoArterial" placeholder="Ex: 120/80">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="observacoesGerais">Observações / Conduta Profissional</label>
+            <textarea id="observacoesGerais" rows="3" placeholder="Anotações clínicas adicionais ou orientações..."></textarea>
+          </div>
+        </fieldset>
+
+        <div class="form-actions no-print">
+          <button type="reset" class="btn btn-secondary" id="btnLimparForm">Limpar Campos</button>
+          <button type="submit" class="btn btn-primary">💾 Salvar Ficha de Anamnese</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Aba 2: Fichas Salvas -->
+    <section id="tab-registros" class="tab-content no-print">
+      <div class="toolbar">
+        <input type="text" id="buscaPaciente" placeholder="Buscar ficha por nome do paciente ou queixa...">
+      </div>
+      <div id="listaFichas" class="records-list"></div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container no-print"></div>
+
+  <script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
