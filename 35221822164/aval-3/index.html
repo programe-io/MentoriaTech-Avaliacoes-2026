@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <main id="fichas-imc">
+  <header class="cabecalho">
+    <h1>Recepção Guiada</h1>
+    <p>Preencha a identificação e as medidas, depois revise a ficha antes de salvar.</p>
+  </header>
+  <p class="aviso">Projeto escolar. Use fichas fictícias. As faixas adultas são exibidas a partir de 20 anos.</p>
+
+  <div class="estrutura">
+    <section class="painel" aria-labelledby="titulo-form">
+      <h2 id="titulo-form">Nova ficha</h2>
+      <form id="form-ficha" novalidate>
+        <ol id="etapas" class="etapas" aria-label="Etapas">
+          <li>Identificação</li><li>Medidas</li><li>Revisão</li>
+        </ol>
+        <div data-etapa tabindex="-1"><div class="campos">
+          <label>Nome fictício <input name="nome" maxlength="50" placeholder="Ex.: Ana Exemplo" required></label>
+          <label>Idade (anos) <input name="idade" inputmode="numeric" placeholder="Ex.: 31" required></label>
+        </div></div>
+        <div data-etapa tabindex="-1" hidden><div class="campos">
+          <label>Altura (m) <input name="altura" inputmode="decimal" placeholder="Ex.: 1,70" required></label>
+          <label>Peso (kg) <input name="peso" inputmode="decimal" placeholder="Ex.: 65,0" required></label>
+  
+        </div></div>
+        <div data-etapa tabindex="-1" id="revisao" hidden></div>
+        <div class="acoes rodape-form">
+          <button type="button" id="voltar" class="secundario" hidden>Voltar</button>
+          <button type="button" id="avancar">Avançar</button>
+          <button type="submit" id="salvar-revisao" hidden>Salvar ficha</button>
+          <button type="button" id="cancelar" class="secundario">Cancelar</button>
+        </div>
+        <p id="erro" role="alert" hidden></p>
+      </form>
+      <p id="mensagem" role="status"></p>
+    </section>
+
+
+    <section class="painel" aria-labelledby="titulo-lista">
+      <div class="linha-titulo">
+        <h2 id="titulo-lista">Fichas cadastradas</h2>
+        <button id="carregar-exemplos" class="secundario" type="button">Carregar exemplos fictícios</button>
+      </div>
+      <div class="filtros">
+        <label>Buscar por nome ou código <input id="busca" type="search" placeholder="Ex.: Ana ou #1"></label>
+        <label>Classificação
+          <select id="filtro">
+            <option value="">Todas as classificações</option>
+            <option value="abaixo">Abaixo do peso</option>
+            <option value="normal">Peso normal</option>
+            <option value="sobrepeso">Sobrepeso</option>
+            <option value="grau1">Obesidade grau I</option>
+            <option value="grau2">Obesidade grau II</option>
+            <option value="grau3">Obesidade grau III</option>
+            <option value="sem-faixa">Sem faixa adulta</option>
+          </select>
+        </label>
+        <label>Ordenar por
+          <select id="ordem">
+            <option value="recente">Últimos cadastros</option>
+            <option value="nome">Nome (A–Z)</option>
+            <option value="imc">Maior IMC</option>
+          </select>
+        </label>
+      </div>
+      <p id="resumo-lista" aria-live="polite"></p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de fichas">
+        <table>
+          <thead><tr>
+            <th scope="col">Código</th><th scope="col">Nome</th><th scope="col">Idade</th>
+            <th scope="col">Altura</th><th scope="col">Peso</th><th scope="col">IMC</th>
+            <th scope="col">Classificação</th><th scope="col">Ações</th>
+          </tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="modal-ficha" aria-labelledby="titulo-modal">
+    <h2 id="titulo-modal" tabindex="-1">Ficha</h2>
+    <div id="conteudo-modal"></div>
+    <div class="acoes">
+      <button id="fechar-modal" type="button" class="secundario" autofocus>Fechar</button>
+      <button id="confirmar-exclusao" type="button" hidden>Confirmar exclusão</button>
+    </div>
+  </dialog>
+</main>
+
+  <script src="script.js"></script>
+  
+</body>
+</html>
