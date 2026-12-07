@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<!-- Faz o navegador respeitar a largura da tela do celular. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meu blog pessoal: gostos, hobbies, descobertas e
+  sonhos.">
+<title>mundinho da soso/ Sophia</title>
+<style>
+    /* 1. Estilos gerais. Altere estas cores para personalizar o blog. */
+    :root { --laranja:#ffb32c; --escuro:#172923; --verde:#22634b; --papel:#faf9f5;
+      --borda:#dedfd6; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:20px; }
+    body { margin:0; background:var(--papel); color:var(--escuro); font-family:Arial,
+      sans-serif; line-height:1.7; }
+    a { color:inherit; text-underline-offset:4px; }
+    a:hover { color:var(--verde); }
+    a:focus-visible,summary:focus-visible { outline:3px solid #2765cb;
+      outline-offset:5px; }
+    .container { width:min(1120px, calc(100% - 40px)); margin:auto; }
+    .pular { position:absolute; top:-80px; left:20px; background:white; padding:12px;
+      z-index:5; }
+    .pular:focus { top:10px; }
+    /* 2. Cabeçalho e menu com Flexbox. */
+    header { background:var(--laranja); }
+    .topo { display:flex; align-items:center; justify-content:space-between;
+      padding:20px 0; gap:20px; border-bottom:1px solid #17292340; }
+    .marca { text-decoration:none; font-size:23px; font-weight:800;
+      letter-spacing:-1px; }
+    .edicao { font-size:12px; text-transform:uppercase; letter-spacing:2px; }
+    .hero { padding:55px 0 60px; max-width:780px; }
+    .etiqueta { font-size:12px; font-weight:bold; text-transform:uppercase;
+      letter-spacing:2px; }
+    h1 { font-size:clamp(38px,6.5vw,76px); line-height:1.04; letter-spacing:-3px;
+      margin:18px 0; }
+    .hero p { max-width:510px; margin:0; font-size:18px; }
+    nav { background:var(--escuro); color:white; }
+    nav .container { display:flex; flex-wrap:wrap; gap:8px 30px; }
+    nav a { text-decoration:none; padding:15px 0; font-size:14px; }
+    nav a:hover { color:var(--laranja); }
+    /* 3. Conteúdo principal e barra lateral. */
+    .row { display:flex; align-items:flex-start; gap:48px; padding-block:45px 65px; }
+    main { flex:1; min-width:0; }
+    aside { flex:0 0 260px; }
+    .secao { display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--borda); margin-bottom:26px; padding-bottom:12px;
+      gap:12px; }
+    .secao h2 { margin:0; font-size:21px; }
+    .secao span { font-size:12px; color:#54645c; }
+    article { margin-bottom:36px; padding-bottom:32px; border-bottom:1px solid
+      var(--borda); }
+
+ 
+
+    .categoria { font-size:11px; letter-spacing:1.5px; color:var(--verde);
+      text-transform:uppercase; font-weight:bold; }
+    h2,h3 { line-height:1.25; }
+    article h3 { font-size:clamp(25px,3vw,33px); letter-spacing:-.7px; margin:10px 0;
+      }
+    .meta { font-size:12px; color:#54645c; margin-bottom:20px; }
+    article p { color:#425249; }
+    summary { cursor:pointer; font-weight:bold; color:var(--verde); width:fit-content;
+      padding:8px 0; }
+    details[open] { background:#f0f2eb; padding:12px 18px; border-radius:8px; }
+    code { background:#e2e7de; padding:2px 5px; border-radius:3px;
+      overflow-wrap:anywhere; }
+    /* IMAGENS: width:100% evita que ultrapassem a largura do celular.
+       object-fit:cover preenche o espaço. Use contain se quiser exibir a imagem
+         inteira. */
+    .foto-post { display:block; width:100%; height:260px; object-fit:cover;
+      border-radius:8px; background:#e3eadd; }
+    .foto-perfil { width:100px; height:100px; object-fit:cover; border-radius:50%; }
+    .gostos { padding-left:20px; font-size:14px; }
+    h1,h2,h3,p,a { overflow-wrap:break-word; }
+    @media(max-width:760px) { .foto-post { height:210px; } }
+    /* 4. Informações complementares. */
+    .perfil { border:1px solid var(--borda); padding:25px; border-radius:8px;
+      background:white; }
+    aside h2 { font-size:21px; margin:18px 0 12px; }
+    aside p { font-size:14px; color:#54645c; }
+    .links { list-style:none; padding:0; }
+    .links li { border-bottom:1px solid var(--borda); }
+    .links a { display:block; padding:12px 0; text-decoration:none; font-size:14px; }
+    .nota { padding:20px; border-radius:8px; background:#f6e9cc; margin-top:25px; }
+    .nota h3 { margin:0 0 10px; font-size:17px; }
+    .nota p { margin:0; }
+    footer { border-top:1px solid var(--borda); background:#ecefe7; }
+    footer .container { display:flex; justify-content:space-between;
+      align-items:center; gap:20px; padding-block:25px; font-size:13px; }
+    /* 5. Media query: em telas menores as colunas ficam empilhadas. */
+    @media (max-width:760px) {
+      .row { flex-direction:column; gap:25px; padding-top:28px; }
+      main,aside { width:100%; flex:auto; }
+      .hero { padding:35px 0 40px; }
+      .edicao { letter-spacing:1px; font-size:10px; }
+      h1 { letter-spacing:-1.7px; }
+      footer .container { flex-direction:column; align-items:flex-start; gap:5px; }
+    }
+    @media (max-width:380px) {
+      .container { width:calc(100% - 28px); }
+      .topo { flex-wrap:wrap; gap:4px; }
+      nav .container { gap:20px; }
+      .secao { flex-wrap:wrap; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+<!-- PERSONALIZE: troque nome, textos, cores e imagens.
+       Nas tags img, cole o endereço direto da imagem no src.
+       Mantenha as aspas e atualize a descrição no alt.
+       Salve como index.html e abra no navegador. -->
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header id="inicio">
+<div class="container">
+<!-- ALTERE: nome do blog, frase de apresentação e três interesses. -->
+<div class="topo">
+<a class="marca" href="#inicio">mundinho da Soso.</a>
+<span class="edicao">Música • Esporte • Jogos</span>
+</div>
+<div class="hero">
+<span class="etiqueta">Meu espaço na internet</span>
+<h1>Um pouco de mim,<br>do meu jeito.</h1>
+<p>Oi! Eu sou Soso. Aqui compartilho o que gosto de fazer, minhas descobertas e os
+  sonhos que quero realizar.</p>
+</div>
+</div>
+</header>
+<nav aria-label="Menu principal">
+<div class="container">
+<a href="#inicio">Início</a>
+<a href="#sobre">Sobre mim</a>
+<a href="#conteudo">Minhas postagens</a>
+<a href="#sonhos">Meus sonhos</a>
+</div>
+</nav>
+<div class="container row">
+<main id="conteudo" tabindex="-1">
+<div class="secao">
+<h2>Meu mundo em postagens</h2>
+<span>Gostos, histórias e descobertas</span>
+</div>
+<!-- POSTAGEM 1: escolha um hobby e conte por que ele é especial para você. -->
+<article id="hobby">
+<span class="categoria">Meu tempo livre</span>
+<h3>O que eu mais gosto de fazer</h3>
+<div class="meta">Por soso · <time datetime="2026-11-13">13 nov. 2026</time>
+</div>
+<!-- FOTO 1: cole o endereço direto de uma imagem do seu hobby no src. -->
+<img class="foto-post" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJtLkJ-d57i59ndVo-H-DUVsOUpdG7CABLtKDw4hAxiw&s=10" alt="Espaço reservado para
+  uma imagem do meu hobby">
+<p>No meu tempo livre, eu gosto de [ficar com o meu namorando vendo filme]. Essa atividade faz parte da
+  minha rotina porque [ele sem esta comigo].</p>
+<details>
+<summary>Mais sobre esse gosto</summary>
+<p>Comecei a me interessar por isso quando [eu vi uma amiga minha comeceu a jogar e eu conecei e adorei]. Um momento marcante
+  foi [quando eu comecei a jogar volei de novo ].</p>
+<p>Se alguém quiser experimentar, minha dica é [sempre jogue por amor ].</p>
+</details>
+</article>
+
+<!-- POSTAGEM 2: pode ser uma música, jogo, filme, série, livro ou esporte. -->
+<article id="favoritos">
+<span class="categoria">Meus favoritos</span>
+<h3>jogar volei e escutar musica</h3>
+<div class="meta">SOPHIA · <time datetime="2026-11-12">12 nov. 2026</time>
+</div>
+<!-- FOTO 2: cole o endereço direto de uma imagem do seu favorito no src. -->
+<img class="foto-post" src="https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1460/f_auto/primary/njxa7oadjweiphfczzye" alt="Espaço reservado para
+  uma imagem do meu favorito">
+<p>Hoje quero falar sobre [atraves da minha janela,volei,veihg].
+  Gosto muito porque [fala um pouco sobre mim e tal].</p>
+<details>
+<summary>Por que eu recomendo</summary>
+<p>O que mais me marcou foi [a musica te esperando ]. Eu indicaria para quem gosta
+  de [estar apaixonada por alguem ].</p>
+<p>Minha parte favorita é [e quando o casal se ver pela primeira vez].</p>
+</details>
+</article>
+<!-- POSTAGEM 3: conte um sonho, um lugar que quer conhecer ou algo que quer aprender.
+  -->
+<article id="sonhos">
+<span class="categoria">Planos e sonhosme formar em Direito, conquistar minha independência financeira, viajar pelo mundo, conhecer lugares incríveis, construir minha própria família e ter orgulho de tudo que conquistei. ❤️</span>
+<h3r</h3>
+<div class="meta">sophia · <time datetime="2026-11-11">11 nov. 2026</time>
+</div>
+<!-- FOTO 3: cole o endereço direto de uma imagem do seu sonho no src. -->
+<img class="foto-post" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXq4qavfoyOYc6RluYP6iCTx63cniaaNxhi8T79mdlUeAzgyNfZP7B0Xxe&s=10" alt="Espaço reservado para
+  uma imagem que represente meu sonho">Um dos meus sonhos
+< é [Meu sonho é me tornar advogada, defender os direitos das pessoas e lutar por justiça]. Escolhi esse objetivo porque p[acredito que todos merecem ter seus direitos respeitados e ser tratados com igualdade.].um </p>
+<details>
+<summary>Como quero chegar lá</summary>dedicar
+<p>Meu primeiro passo será [dedicar um tempo todos os dias para aprender algo novo, desenvolver minhas habilidades e buscar conhecimentos que contribuam para o meu futuro.]. Tambem quero aprender
+  [comunicação] para me aproximar desse objetivo.</p>
+<p>Quando imagino esse momento, penso em [complete com suas palavras].</p>
+</details>
+</article>
+</main>
+<aside aria-label="Meu perfil e meus interesses">
+<section class="perfil" id="sobre">
+<!-- PERFIL: cole o endereço direto de uma imagem que represente você. -->
+<img class="foto-perfil" src="COLE_AQUI_O_ENDERECO_DA_IMAGEM" alt="Espaço reservado
+  para minha foto de perfil">
+<h2>Oi! Sou Soso.</h2>
+<p>Sou estudante e gosto de fazer cartas pra falar como eu me sento. Quem me conhece sabe que eu sou [carinhosa com as pessoas ]. Criei este blog para compartilhar um pouco do meu mundo.</p>
+<a href="#conteudo">Veja minhas postagens ↗</a>
+</section>
+<section>
+<h2>Coisas que eu curto</h2>
+<!-- ALTERE: adicione seus gostos reais. Você pode criar mais itens li. -->
+<ul class="gostos">
+<li>Música:[feminina]</li>
+
+<li>Filme ou série: [escola de princesa]</li>
+<li>Comida: [bolo]</li>
+<li>Hobby: [fazer cartas para o meu namorando]</li>
+</ul>
+</section>
+<section>
+<h2>Explore meu blog</h2>
+<ul class="links">
+<li>
+<a href="#hobby">jogar volei↗</a>
+</li>
+<li>
+<a href="#favoritos">filme ↗</a>
+</li>
+<li>
+<a href="#sonhos">me formar em direito ↗</a>
+</li>
+</ul>
+</section>
+<section class="nota">
+<h3>"Sou uma pessoa sonhadora, determinada e cheia de vontade de conquistar meus objetivos." </h3>
+<p>“["Cada dia é uma nova oportunidade para ser melhor e realizar meus sonhos." ]”</p>
+</section>
+</aside>
+</div>
+<!-- ALTERE o nome no rodapé. -->
+<footer>
+<div class="container">
+<span>© 2026 Blog da Soso · Feito com a minha personalidade.</span>
+<a href="#inicio">Voltar ao topo ↑</a>
+</div>
+</footer>
+</body>
+</html>
+
