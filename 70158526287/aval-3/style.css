@@ -1,0 +1,221 @@
+/* ==========================================================
+   Lista de Tarefas do Dia
+   ========================================================== */
+
+:root {
+    --fundo: #eef2f6;
+    --superficie: #ffffff;
+    --texto: #1c2733;
+    --texto-suave: #6b7a8c;
+    --borda: #d5dde6;
+    --destaque: #1f5eff;
+    --destaque-hover: #1747c9;
+    --perigo: #d23a3a;
+    --sucesso: #1f9d6b;
+    --raio: 10px;
+    --sombra: 0 1px 2px rgba(28, 39, 51, 0.06), 0 6px 20px rgba(28, 39, 51, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fundo: #121820;
+        --superficie: #1b2430;
+        --texto: #e8edf3;
+        --texto-suave: #8fa0b3;
+        --borda: #2c3949;
+        --destaque: #5b8cff;
+        --destaque-hover: #7aa0ff;
+        --perigo: #ff6b6b;
+        --sucesso: #3ccf94;
+        --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 48px 16px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Conteúdo centralizado numa coluna estreita */
+h1,
+form,
+ul {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Formulário ---------- */
+
+form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    font: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input[type="text"]::placeholder {
+    color: var(--texto-suave);
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--destaque);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 25%, transparent);
+}
+
+button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--destaque);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+}
+
+button:hover {
+    background: var(--destaque-hover);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--destaque) 40%, transparent);
+    outline-offset: 2px;
+}
+
+/* ---------- Lista de tarefas ---------- */
+
+#lista-tarefas {
+    list-style: none;
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+}
+
+/* Lista vazia: não mostra a caixa */
+#lista-tarefas:empty {
+    display: none;
+}
+
+#lista-tarefas li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--borda);
+    word-break: break-word;
+    transition: background 0.15s;
+}
+
+#lista-tarefas li:last-child {
+    border-bottom: 0;
+}
+
+#lista-tarefas li:hover {
+    background: color-mix(in srgb, var(--destaque) 6%, transparent);
+}
+
+/* Checkbox (caso o JS crie um dentro do <li>) */
+#lista-tarefas input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--sucesso);
+    cursor: pointer;
+}
+
+/* Texto da tarefa (caso o JS use um <span>) */
+#lista-tarefas li span {
+    flex: 1;
+    cursor: pointer;
+}
+
+/* Tarefa concluída: use a classe "concluida" no <li> */
+#lista-tarefas li.concluida {
+    color: var(--texto-suave);
+}
+
+#lista-tarefas li.concluida span {
+    text-decoration: line-through;
+}
+
+/* Botão de remover dentro do <li> */
+#lista-tarefas li button {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--perigo);
+    border: 1px solid color-mix(in srgb, var(--perigo) 40%, transparent);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+#lista-tarefas li button:hover {
+    background: var(--perigo);
+    color: #fff;
+}
+
+/* ---------- Telas pequenas ---------- */
+
+@media (max-width: 480px) {
+    body {
+        padding: 28px 12px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    form {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
