@@ -1,59 +1,36 @@
-const form = document.getElementById('form-tarefa');
-const inputTarefa = document.getElementById('input-tarefa');
-const listaTarefas = document.getElementById('lista-tarefas');
-const contador = document.getElementById('contador');
-const btnLimpar = document.getElementById('btn-limpar');
-
-function atualizarContador() {
-  const totalPendentes = document.querySelectorAll('.item-tarefa:not(.concluida)').length;
-  contador.textContent = totalPendentes === 1 
-    ? '1 tarefa pendente' 
-    : `${totalPendentes} tarefas pendentes`;
-}
-
-function criarItemTarefa(texto) {
-  const li = document.createElement('li');
-  li.className = 'item-tarefa';
-
-  const span = document.createElement('span');
-  span.textContent = texto;
-  span.title = 'Clique para marcar como concluída';
-  span.addEventListener('click', () => {
-    li.classList.toggle('concluida');
-    atualizarContador();
+// Mudar tema claro / escuro
+document.getElementById("botaoTema").addEventListener("click", function() {
+  document.body.classList.toggle("escuro");
   });
 
-  const btnRemover = document.createElement('button');
-  btnRemover.textContent = 'Excluir';
-  btnRemover.className = 'btn-remover';
-  btnRemover.addEventListener('click', () => {
-    li.remove();
-    atualizarContador();
-  });
+  // Filtrar mentores por área
+  function filtrar(categoria) {
+    let mentores = document.querySelectorAll(".mentor");
+      mentores.forEach(function(m) {
+          if (categoria === "todos" || m.classList.contains(categoria)) {
+                m.style.display = "block";
+                    } else {
+                          m.style.display = "none";
+                              }
+                                });
+                                }
 
-  li.appendChild(span);
-  li.appendChild(btnRemover);
-  listaTarefas.appendChild(li);
-  atualizarContador();
-}
+                                // Agendar mentoria
+                                function agendar(nomeMentor) {
+                                  alert("Mentoria com " + nomeMentor + " solicitada com sucesso! ✅\nTe chamaremos no WhatsApp para confirmar o horário.");
+                                  }
 
-form.addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  const texto = inputTarefa.value.trim();
+                                  // Enviar formulário
+                                  document.getElementById("botaoEnviar").addEventListener("click", function() {
+                                    let nome = document.getElementById("nome").value;
+                                      let area = document.getElementById("area").value;
+                                        let mensagem = document.getElementById("mensagem");
 
-  if (texto !== '') {
-    criarItemTarefa(texto);
-    inputTarefa.value = '';
-    inputTarefa.focus();
-  }
-});
-
-btnLimpar.addEventListener('click', () => {
-  const concluidas = document.querySelectorAll('.item-tarefa.concluida');
-  concluidas.forEach((item) => item.remove());
-  atualizarContador();
-});
-
-// Tarefas iniciais de exemplo
-criarItemTarefa('Revisar código HTML, CSS e JavaScript');
-criarItemTarefa('Publicar atividade na plataforma de mentorias');
+                                          if (nome === "") {
+                                              mensagem.textContent = "Por favor, digite seu nome!";
+                                                  mensagem.style.color = "red";
+                                                    } else {
+                                                        mensagem.textContent = "Obrigado, " + nome + "! Sua solicitação de mentoria em " + area + " foi enviada. 🚀";
+                                                            mensagem.style.color = "green";
+                                                              }
+                                                              });
