@@ -1,1 +1,34 @@
-const boca = document.querySelector(".boca"); const blushes = document.querySelectorAll(".blush"); const olhos = document.querySelectorAll(".olho"); document.querySelectorAll(".batom").forEach(botao => { botao.addEventListener("click", () => { boca.style.backgroundColor = botao.dataset.cor; }); }); document.querySelectorAll(".blushBtn").forEach(botao => { botao.addEventListener("click", () => { blushes.forEach(blush => { blush.style.backgroundColor = botao.dataset.cor; }); }); }); document.querySelectorAll(".sombra").forEach(botao => { botao.addEventListener("click", () => { olhos.forEach(olho => { olho.style.boxShadow = `0 -12px 0 ${botao.dataset.cor}`; }); }); }); document.querySelector("#resetar").addEventListener("click", () => { boca.style.backgroundColor = "#e91e63"; blushes.forEach(blush => { blush.style.backgroundColor = ""; }); olhos.forEach(olho => { olho.style.boxShadow = "none"; }); }); 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Boneca com JavaScript</title>
+<style>
+  body {
+      font-family: Arial, sans-serif;
+          background-color: #ffeef5;
+              text-align: center;
+                  margin: 0;
+                      padding: 20px;
+                        }
+                          h1 { color: #d63384; font-size: 38px; }
+                            .boneca {
+                                background: white;
+                                    width: 360px;
+                                        margin: 20px auto;
+                                            padding: 20px;
+                                                border-radius: 25px;
+                                                    border: 3px solid #ff8fbc;
+                                                        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                                                          }
+                                                            .boneca img {
+                                                                width: 250px;
+                                                                    height: 250px;
+                                                                        object-fit: cover;
+                                                                            border-radius: 50%;
+                                                                                border: 5px solid #ff8fbc;
+                                                                                  }
+                                                                                    .boneca h2 { color: #ff4da6; }
+                                                                                      .boneca p { color: #555; font-size: 17px; }
+                                                                                        button {
+                                                                                            background
