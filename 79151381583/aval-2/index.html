@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Dinheiro - Controle Financeiro</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fff8f8;
+    color: #333;
+}
+
+header {
+    background: linear-gradient(120deg, #1c0da5, #4935d1);
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.boasvindas {
+    margin-bottom: 20px;
+}
+
+.boasvindas h2 {
+    color: #1f0699;
+    margin-bottom: 8px;
+}
+
+.saldos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 17px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.card h3 {
+    color: #777;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.valor {
+    font-size: 25px;
+    font-weight: bold;
+    color: #220a8f;
+}
+
+.entrada { color: #0b8c55; }
+.saida { color: #d81111; }
+
+.secoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+.painel {
+    background: #f1f1f1;
+    padding: 22px;
+    border-radius: 17px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.painel h2 {
+    color: #a52222;
+    margin-bottom: 17px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+button { cursor: pointer; }
+
+.botao {
+    background: #2a188d;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 9px;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+.botao:hover { background: #4935d1; }
+
+.historico { margin-top: 22px; }
+
+.movimento {
+    background: #f5f3fc;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.movimento small {
+    display: block;
+    color: #615b5b;
+    margin-top: 5px;
+}
+
+.excluir {
+    border: none;
+    background: #d33030;
+    color: white;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.meta { margin-top: 20px; }
+
+.barra {
+    width: 100%;
+    height: 15px;
+    background: #e7e3f5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 13px 0;
+}
+
+.progresso {
+    height: 100%;
+    width: 0%;
+    background: #1636a0;
+    transition: .3s;
+}
+
+.dica {
+    background: #f0edff;
+    border-left: 5px solid #a01d1d;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+.grafico { margin-top: 25px; }
+
+.barra-grafico {
+    height: 20px;
+    background: #310bdb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 8px 0 15px;
+}
+
+.preenchimento {
+    height: 100%;
+    width: 0%;
+    background: #0905ca;
+    transition: .3s;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #e62323;
+    font-size: 13px;
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <h1>💰 MEU DINHEIRO</h1>
+    <p>Organize seus gastos. Cuide do seu futuro!</p>
+</header>
+
+<div class="container">
+
+    <div class="boasvindas">
+        <h2>Olá! Bem-vindo ao seu controle financeiro 👋</h2>
+        <p>Acompanhe seu dinheiro e descubra como utilizá-lo melhor.</p>
+        <p><strong>💵 Sua entrada mensal inicial é de R$ 1.000,00.</strong></p>
+    </div>
+
+    <div class="saldos">
+
+        <div class="card">
+            <h3>💵 Saldo atual</h3>
+            <div class="valor" id="saldo">R$ 0,00</div>
+        </div>
+
+        <div class="card">
+            <h3>📈 Total de entradas</h3>
+            <div class="valor entrada" id="entradas">R$ 0,00</div>
+        </div>
+
+        <div class="card">
+            <h3>📉 Total de gastos</h3>
+            <div class="valor saida" id="gastos">R$ 0,00</div>
+        </div>
+
+    </div>
+
+    <div class="secoes">
+
+        <section class="painel">
+            <h2>➕ Nova movimentação</h2>
+
+            <label>Descrição:</label>
+            <input id="descricao" type="text"
+            placeholder="Ex: Compra de lanche">
+
+            <label>Valor (R$):</label>
+            <input id="valor" type="number"
+            min="0.01" step="0.01" placeholder="Ex: 25.00">
+
+            <label>Tipo de movimentação:</label>
+            <select id="tipo">
+                <option value="entrada">Entrada de dinheiro</option>
+                <option value="saida">Gasto</option>
+            </select>
+
+            <label>Categoria:</label>
+            <select id="categoria">
+                <option>Alimentação</option>
+                <option>Transporte</option>
+                <option>Lazer</option>
+                <option>Estudos</option>
+                <option>Compras</option>
+                <option>Contas</option>
+                <option>Outros</option>
+            </select>
+
+            <button class="botao" onclick="adicionar()">
+                Registrar movimentação
+            </button>
+        </section>
+
+        <section class="painel">
+            <h2>🎯 Minha meta de economia</h2>
+
+            <p>Quanto você deseja guardar?</p>
+
+            <input id="metaValor" type="number"
+            min="0.01" step="0.01"
+            placeholder="Digite sua meta em reais">
+
+            <button class="botao" onclick="definirMeta()">
+                Definir meta
+            </button>
+
+            <div class="meta">
+                <p id="textoMeta">Nenhuma meta definida.</p>
+
+                <div class="barra">
+                    <div class="progresso" id="progresso"></div>
+                </div>
+
+                <p id="porcentagem">0% alcançado</p>
+            </div>
+        </section>
+
+    </div>
+
+    <section class="painel historico">
+        <h2>📋 Histórico financeiro</h2>
+        <div id="historico">
+            <p>Nenhuma movimentação registrada.</p>
+        </div>
+    </section>
+
+    <section class="painel grafico">
+        <h2>📊 Para onde vai seu dinheiro?</h2>
+        <p>Distribuição dos gastos por categoria:</p>
+        <div id="grafico"></div>
+    </section>
+
+    <section class="dica" id="dica">
+        💡 Registre seus gastos para descobrir onde você pode economizar.
+    </section>
+
+</div>
+
+<footer>
+    MEU DINHEIRO | Projeto de Feira de Tecnologia
+</footer>
+
+<script>
+
+// ENTRADA INICIAL DE R$ 1.000,00
+
+const entradaInicial = {
+    descricao: "Entrada mensal",
+    valor: 1000,
+    tipo: "entrada",
+    categoria: "Outros",
+    data: new Date().toLocaleDateString("pt-BR")
+};
+
+// RECUPERAR DADOS SALVOS
+
+let movimentos = JSON.parse(localStorage.getItem("movimentos"));
+
+if (!Array.isArray(movimentos)) {
+    movimentos = [entradaInicial];
+}
+
+let meta = Number(localStorage.getItem("meta")) || 0;
+
+// FORMATAÇÃO DE VALORES
+
+function dinheiro(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// ADICIONAR MOVIMENTAÇÃO
+
+function adicionar() {
+
+    let descricao = document.getElementById("descricao").value.trim();
+    let valor = Number(document.getElementById("valor").value);
+    let tipo = document.getElementById("tipo").value;
+    let categoria = document.getElementById("categoria").value;
+
+    if (!descricao || !Number.isFinite(valor) || valor <= 0) {
+        alert("Preencha a descrição e informe um valor válido!");
+        return;
+    }
+
+    movimentos.push({
+        descricao,
+        valor,
+        tipo,
+        categoria,
+        data: new Date().toLocaleDateString("pt-BR")
+    });
+
+    salvar();
+
+    document.getElementById("descricao").value = "";
+    document.getElementById("valor").value = "";
+
+    atualizar();
+}
+
+// SALVAR DADOS
+
+function salvar() {
+    localStorage.setItem("movimentos", JSON.stringify(movimentos));
+    localStorage.setItem("meta", meta);
+}
+
+// ATUALIZAR RESUMO
+
+function atualizar() {
+
+    let entradas = movimentos
+        .filter(m => m.tipo === "entrada")
+        .reduce((soma, m) => soma + m.valor, 0);
+
+    let gastos = movimentos
+        .filter(m => m.tipo === "saida")
+        .reduce((soma, m) => soma + m.valor, 0);
+
+    let saldo = entradas - gastos;
+
+    document.getElementById("saldo").textContent = dinheiro(saldo);
+    document.getElementById("entradas").textContent = dinheiro(entradas);
+    document.getElementById("gastos").textContent = dinheiro(gastos);
+
+    mostrarHistorico();
+    mostrarGrafico(gastos);
+    atualizarMeta(saldo);
+    atualizarDica(entradas, gastos, saldo);
+}
+
+// HISTÓRICO
+
+function mostrarHistorico() {
+
+    let lista = document.getElementById("historico");
+    lista.innerHTML = "";
+
+    if (movimentos.length === 0) {
+        lista.textContent = "Nenhuma movimentação registrada.";
+        return;
+    }
+
+    movimentos.forEach((m, i) => {
+
+        let div = document.createElement("div");
+        div.className = "movimento";
+
+        let info = document.createElement("div");
+
+        let nome = document.createElement("strong");
+        nome.textContent = m.descricao;
+
+        let detalhe = document.createElement("small");
+        detalhe.textContent = m.categoria + " • " + m.data;
+
+        info.append(nome, detalhe);
+
+        let valor = document.createElement("strong");
+
+        valor.textContent =
+            (m.tipo === "entrada" ? "+ " : "- ") +
+            dinheiro(m.valor);
+
+        valor.style.color =
+            m.tipo === "entrada" ? "#239b65" : "#df5555";
+
+        let excluir = document.createElement("button");
+        excluir.textContent = "🗑";
+        excluir.className = "excluir";
+
+        excluir.onclick = () => {
+
+            if (confirm("Deseja excluir esta movimentação?")) {
+                movimentos.splice(i, 1);
+                salvar();
+                atualizar();
+            }
+        };
+
+        div.append(info, valor, excluir);
+        lista.appendChild(div);
+    });
+}
+
+// DEFINIR META
+
+function definirMeta() {
+
+    let valor = Number(document.getElementById("metaValor").value);
+
+    if (!Number.isFinite(valor) || valor <= 0) {
+        alert("Digite uma meta válida!");
+        return;
+    }
+
+    meta = valor;
+
+    salvar();
+    atualizar();
+
+    document.getElementById("metaValor").value = "";
+}
+
+// ATUALIZAR META
+
+function atualizarMeta(saldo) {
+
+    if (meta <= 0) {
+
+        document.getElementById("textoMeta").textContent =
+            "Nenhuma meta definida.";
+
+        document.getElementById("progresso").style.width = "0%";
+        document.getElementById("porcentagem").textContent =
+            "0% alcançado";
+
+        return;
+    }
+
+    let percentual = Math.max(
+        0,
+        Math.min((Math.max(0, saldo) / meta) * 100, 100)
+    );
+
+    document.getElementById("textoMeta").textContent =
+        "Meta: " + dinheiro(meta) +
+        " | Saldo: " + dinheiro(Math.max(0, saldo));
+
+    document.getElementById("progresso").style.width =
+        percentual + "%";
+
+    document.getElementById("porcentagem").textContent =
+        percentual.toFixed(1) + "% alcançado";
+}
+
+// GRÁFICO DE GASTOS
+
+function mostrarGrafico(total) {
+
+    let grafico = document.getElementById("grafico");
+    grafico.innerHTML = "";
+
+    let categorias = {};
+
+    movimentos
+        .filter(m => m.tipo === "saida")
+        .forEach(m => {
+            categorias[m.categoria] =
+                (categorias[m.categoria] || 0) + m.valor;
+        });
+
+    let nomes = Object.keys(categorias);
+
+    if (nomes.length === 0) {
+        grafico.textContent =
+            "Registre seus gastos para visualizar o gráfico.";
+        return;
+    }
+
+    nomes.forEach(nome => {
+
+        let percentual = total > 0
+            ? categorias[nome] / total * 100
+            : 0;
+
+        let titulo = document.createElement("p");
+        titulo.textContent =
+            nome + ": " + dinheiro(categorias[nome]);
+
+        let fundo = document.createElement("div");
+        fundo.className = "barra-grafico";
+
+        let barra = document.createElement("div");
+        barra.className = "preenchimento";
+        barra.style.width = percentual + "%";
+
+        fundo.appendChild(barra);
+        grafico.append(titulo, fundo);
+    });
+}
+
+// DICAS FINANCEIRAS
+
+function atualizarDica(entradas, gastos, saldo) {
+
+    let dica = document.getElementById("dica");
+
+    if (saldo < 0) {
+        dica.textContent =
+            "⚠️ Seus gastos estão maiores que suas entradas. Revise seu planejamento.";
+    } else if (gastos > entradas * 0.7 && entradas > 0) {
+        dica.textContent =
+            "💡 Observe quais categorias concentram seus gastos e avalie onde pode economizar.";
+    } else if (entradas > 0 && gastos === 0) {
+        dica.textContent =
+            "🌟 Você ainda não registrou gastos. Continue acompanhando seu dinheiro!";
+    } else {
+        dica.textContent =
+            "👏 Continue registrando suas movimentações e acompanhe seu progresso financeiro!";
+    }
+}
+
+// INICIAR APLICATIVO
+
+salvar();
+atualizar();
+
+</script>
+
+</body>
+</html>
