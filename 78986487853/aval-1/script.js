@@ -1,12 +1,12 @@
-let pontos = 0;
 
-let resposta = prompt("Qual é o jogo famoso que tem blocos e construção?");
+document.querySelectorAll(".actions span:first-child").forEach(coracao => {
+    coracao.addEventListener("click", () => {
+        coracao.classList.toggle("curtido");
 
-if (resposta.toLowerCase() === "minecraft") {
-    alert("Parabéns! Você acertou!");
-    pontos++;
-} else {
-    alert("Resposta incorreta! A resposta era Minecraft.");
-}
-
-alert("Sua pontuação foi: " + pontos + " ponto(s)!");
+        if (coracao.classList.contains("curtido")) {
+            coracao.textContent = "❤️";
+        } else {
+            coracao.textContent = "♡";
+        }
+    });
+});
