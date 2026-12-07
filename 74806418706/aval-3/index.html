@@ -1,78 +1,44 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Código JavaScript</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Prático: Controle de IMC</title>
+    <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
 <body>
-  <pre><code class="language-javascript">import java.util.Locale;
-import java.util.Scanner;
 
-public class ControleIMC {
+<main class="app-container">
+    <h1>🩺 Controle de IMC</h1>
 
-    public static void main(String[] args) {
-            Scanner scanner = new Scanner(System.in);
-                    scanner.useLocale(Locale.US); // Permite usar ponto decimal (ex: 1.75)
+    <form id="form-imc">
+        <div class="input-group">
+            <label for="nome">Nome do Paciente</label>
+            <input type="text" id="nome" placeholder="Ex: Carlos Eduardo" required>
+        </div>
 
-                            // 1. Receber o Nome do Paciente
-                                    System.out.print("Digite o nome do paciente: ");
-                                            String nome = scanner.nextLine().trim();
+        <div class="input-group">
+            <label for="peso">Peso (kg)</label>
+            <input type="number" id="peso" step="0.1" min="1" max="500" placeholder="Ex: 72.5" required>
+        </div>
 
-                                                    // 2. Receber PESO e ALTURA
-                                                            System.out.print("Digite o peso (em kg, ex: 70.5): ");
-                                                                    double peso = scanner.nextDouble();
+        <div class="input-group">
+            <label for="altura">Altura (m)</label>
+            <input type="number" id="altura" step="0.01" min="0.3" max="3" placeholder="Ex: 1.75" required>
+        </div>
 
-                                                                            System.out.print("Digite a altura (em metros, ex: 1.75): ");
-                                                                                    double altura = scanner.nextDouble();
+        <button type="submit">Calcular IMC</button>
+    </form>
 
-                                                                                            // Validação básica dos valores
-                                                                                                    if (peso &lt;= 0 || altura &lt;= 0) {
-                                                                                                                System.out.println("\nErro: Peso e altura devem ser valores maiores que zero.");
-                                                                                                                            scanner.close();
-                                                                                                                                        return;
-                                                                                                                                                }
+    <section class="resultado-card" id="resultado" aria-live="polite">
+        <h2 id="res-nome"></h2>
+        <div class="imc-valor" id="res-valor"></div>
+        <p class="info-texto" id="res-classificacao"></p>
+        <p class="info-texto" id="res-recomendacao"></p>
+    </section>
+</main>
 
-                                                                                                                                                        // 3. Calcular o IMC
-                                                                                                                                                                double imc = calcularIMC(peso, altura);
-                                                                                                                                                                        String classificacao = classificarIMC(imc);
-
-                                                                                                                                                                                // 4. Exibir informações a cerca do IMC do Paciente
-                                                                                                                                                                                        System.out.println("\n=== RELATÓRIO DE IMC ===");
-                                                                                                                                                                                                System.out.println("Paciente: " + nome);
-                                                                                                                                                                                                        System.out.printf(Locale.US, "Peso: %.2f kg%n", peso);
-                                                                                                                                                                                                                System.out.printf(Locale.US, "Altura: %.2f m%n", altura);
-                                                                                                                                                                                                                        System.out.printf(Locale.US, "IMC: %.2f%n", imc);
-                                                                                                                                                                                                                                System.out.println("Classificação: " + classificacao);
-                                                                                                                                                                                                                                        System.out.println("=========================");
-
-                                                                                                                                                                                                                                                scanner.close();
-                                                                                                                                                                                                                                                    }
-
-                                                                                                                                                                                                                                                        public static double calcularIMC(double peso, double altura) {
-                                                                                                                                                                                                                                                                return peso / (altura * altura);
-                                                                                                                                                                                                                                                                    }
-
-                                                                                                                                                                                                                                                                        public static String classificarIMC(double imc) {
-                                                                                                                                                                                                                                                                                if (imc &lt; 18.5) {
-                                                                                                                                                                                                                                                                                            return "Abaixo do peso";
-                                                                                                                                                                                                                                                                                                    } else if (imc &lt; 25.0) {
-                                                                                                                                                                                                                                                                                                                return "Peso normal";
-                                                                                                                                                                                                                                                                                                                        } else if (imc &lt; 30.0) {
-                                                                                                                                                                                                                                                                                                                                    return "Sobrepeso";
-                                                                                                                                                                                                                                                                                                                                            } else if (imc &lt; 35.0) {
-                                                                                                                                                                                                                                                                                                                                                        return "Obesidade grau I";
-                                                                                                                                                                                                                                                                                                                                                                } else if (imc &lt; 40.0) {
-                                                                                                                                                                                                                                                                                                                                                                            return "Obesidade grau II";
-                                                                                                                                                                                                                                                                                                                                                                                    } else {
-                                                                                                                                                                                                                                                                                                                                                                                                return "Obesidade grau III";
-                                                                                                                                                                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                                                                                                                                                                                                            </code></pre>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
-</body>
+<script src="script.js"></script>
+<script src="script.js"></script></body>
 </html>
