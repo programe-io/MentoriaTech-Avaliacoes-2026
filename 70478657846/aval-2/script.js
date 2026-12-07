@@ -1,0 +1,82 @@
+const readline = require('readline');
+
+// Configuração para ler entradas do teclado no terminal
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+// Função auxiliar para usar perguntas com async/await
+const perguntar = (texto) => {
+  return new Promise((resolve) => rl.question(texto, resolve));
+};
+
+// Banco de dados em memória
+let tarefas = [];
+let proximoCodigo = 1;
+
+// 1. Cadastrar nova tarefa
+async function cadastrarTarefa() {
+  console.log('\n--- CADASTRAR NOVA TAREFA ---');
+  
+  const titulo = await perguntar('Título da tarefa (mínimo 5 caracteres): ');
+  if (titulo.trim().length < 5) {
+    console.log('❌ Erro: O título deve ter no mínimo 5 caracteres.');
+    return;
+  }
+
+  const prioridadeInput = await perguntar('Prioridade [1 - Alta | 2 - Média | 3 - Baixa]: ');
+  const prioridade = Number(prioridadeInput);
+  if (![1, 2, 3].includes(prioridade)) {
+    console.log('❌ Erro: A prioridade deve ser 1, 2 ou 3.');
+    return;
+  }
+
+  const novaTarefa = {
+    codigo: proximoCodigo++,
+    titulo: titulo.trim(),
+    prioridade: prioridade,
+    concluida: false
+  };
+
+  tarefas.push(novaTarefa);
+  console.log(`✅ Tarefa "${novaTarefa.titulo}" cadastrada com sucesso! (Código: ${novaTarefa.codigo})`);
+}
+
+// 2. Listar tarefas cadastradas
+function listarTarefas() {
+  console.log('\n--- LISTA DE TAREFAS ---');
+  
+  if (tarefas.length === 0) {
+    console.log('Nenhuma tarefa cadastrada no momento.');
+    return;
+  }
+
+  const mapaPrioridade = { 1: 'Alta', 2: 'Média', 3: 'Baixa' };
+
+  tarefas.forEach((tarefa) => {
+    const status = tarefa.concluida ? '✅ Concluída' : '⏳ Pendente';
+    console.log(
+      `[${tarefa.codigo}] ${tarefa.titulo} | Prioridade: ${mapaPrioridade[tarefa.prioridade]} | Status: ${status}`
+    );
+  });
+}
+
+// 3. Marcar tarefa como concluída
+async function concluirTarefa() {
+  console.log('\n--- CONCLUIR TAREFA ---');
+  listarTarefas();
+  if (tarefas.length === 0) return;
+
+  const codigo = Number(await perguntar('\nDigite o código da tarefa para concluir: '));
+  const tarefa = tarefas.find((t) => t.codigo === codigo);
+
+  if (!tarefa) {
+    console.log('❌ Erro: Tarefa não encontrada.');
+    return;
+  }
+
+  if (tarefa.concluida) {
+    console.log('⚠️ Esta tarefa já está concluída.');
+    return;
+  }
