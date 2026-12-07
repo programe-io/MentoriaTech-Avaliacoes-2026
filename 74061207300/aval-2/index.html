@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio dos Pênaltis</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #10251b;
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  color: #39e879;
+}
+
+.campo {
+  width: 90%;
+  max-width: 450px;
+  height: 300px;
+  margin: 20px auto;
+  background: #248b43;
+  border: 5px solid white;
+  position: relative;
+  overflow: hidden;
+}
+
+.gol {
+  width: 65%;
+  height: 110px;
+  border: 5px solid white;
+  border-bottom: none;
+  margin: auto;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 65px;
+}
+
+.goleiro {
+  position: absolute;
+  top: 105px;
+  left: 43%;
+  font-size: 65px;
+  transition: 0.4s;
+}
+
+.bola {
+  position: absolute;
+  bottom: 25px;
+  left: 46%;
+  font-size: 35px;
+  transition: 0.5s;
+}
+
+button {
+  background: #39e879;
+  color: #10251b;
+  border: none;
+  padding: 14px 22px;
+  margin: 6px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: white;
+}
+
+#resultado {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 15px;
+}
+
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<h1>⚽ DESAFIO DOS PÊNALTIS</h1>
+
+<h2>Gols: <span id="gols">0</span></h2>
+<h3>Chutes: <span id="chutes">0</span>/5</h3>
+
+<div class="campo">
+
+  <div class="gol">
+    🥅
+  </div>
+
+  <div class="goleiro" id="goleiro">🧤</div>
+
+  <div class="bola" id="bola">⚽</div>
+
+</div>
+
+<h3>Escolha onde chutar:</h3>
+
+<button onclick="chutar('esquerda')">⬅ Esquerda</button>
+<button onclick="chutar('centro')">⬆ Centro</button>
+<button onclick="chutar('direita')">Direita ➡</button>
+
+<div id="resultado">Prepare-se para cobrar!</div>
+
+<button onclick="reiniciar()">🔄 Reiniciar jogo</button>
+
+<script>
+
+let gols = 0;
+let chutes = 0;
+let jogando = true;
+
+function chutar(direcao) {
+
+  if (!jogando || chutes >= 5) return;
+
+  chutes++;
+
+  let goleiro = document.getElementById("goleiro");
+  let bola = document.getElementById("bola");
+  let resultado = document.getElementById("resultado");
+
+  let defesa = ["esquerda", "centro", "direita"];
+  let escolha = defesa[Math.floor(Math.random() * 3)];
+
+  goleiro.style.left =
+    escolha === "esquerda" ? "5%" :
+    escolha === "centro" ? "43%" : "82%";
+
+  bola.style.left =
+    direcao === "esquerda" ? "15%" :
+    direcao === "centro" ? "46%" : "78%";
+
+  bola.style.bottom = "175px";
+
+  if (direcao !== escolha) {
+    gols++;
+    resultado.innerHTML = "⚽ GOOOOOL!";
+  } else {
+    resultado.innerHTML = "🧤 DEFENDEU!";
+  }
+
+  document.getElementById("gols").innerText = gols;
+  document.getElementById("chutes").innerText = chutes;
+
+  if (chutes === 5) {
+    jogando = false;
+
+    setTimeout(() => {
+      resultado.innerHTML =
+        "🏆 FIM DE JOGO! Você marcou " + gols + " gols!";
+    }, 600);
+  }
+
+  setTimeout(() => {
+    if (chutes < 5) {
+      bola.style.bottom = "25px";
+    }
+  }, 600);
+}
+
+function reiniciar() {
+  gols = 0;
+  chutes = 0;
+  jogando = true;
+
+  document.getElementById("gols").innerText = 0;
+  document.getElementById("chutes").innerText = 0;
+  document.getElementById("resultado").innerText =
+    "Prepare-se para cobrar!";
+
+  document.getElementById("goleiro").style.left = "43%";
+  document.getElementById("bola").style.left = "46%";
+  document.getElementById("bola").style.bottom = "25px";
+}
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
