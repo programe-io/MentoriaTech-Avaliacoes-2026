@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZ BATTLE</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #09051c, #171044, #071a35);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(15, 12, 45, 0.96);
+    border: 1px solid #8b5cf6;
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 0 30px #6939d5;
+    text-align: center;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: #a78bfa;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+h2 {
+    color: #c4b5fd;
+    margin-bottom: 15px;
+}
+
+p {
+    margin: 12px 0;
+    color: #ddd6fe;
+}
+
+button, input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+button {
+    background: linear-gradient(90deg, #7c3aed, #2563eb);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 15px #8b5cf6;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+input {
+    background: #211b4b;
+    color: white;
+    border: 1px solid #6d55bb;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+.option {
+    background: #292052;
+    border: 1px solid #7556c7;
+    text-align: left;
+}
+
+.option.correct {
+    background: #166534;
+}
+
+.option.wrong {
+    background: #991b1b;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 0;
+    color: #c4b5fd;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+#timer {
+    color: #facc15;
+}
+
+#feedback {
+    min-height: 28px;
+    font-weight: bold;
+}
+
+ol {
+    text-align: left;
+    padding-left: 25px;
+    margin-top: 15px;
+}
+
+li {
+    padding: 8px;
+    border-bottom: 1px solid #453775;
+}
+
+.small {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 20px;
+}
+
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+<section id="home" class="screen active">
+    <h1>QUIZ BATTLE</h1>
+    <h2>⚡ A Batalha dos Conhecimentos ⚡</h2>
+    <p>Teste seus conhecimentos, ganhe pontos e conquiste o primeiro lugar!</p>
+    <button onclick="showScreen('register')">COMEÇAR JOGO</button>
+    <button onclick="showRanking()">🏆 VER RANKING</button>
+</section>
+
+<section id="register" class="screen">
+    <h1>QUIZ BATTLE</h1>
+    <h2>Quem vai jogar?</h2>
+    <input id="playerName" type="text" maxlength="18" placeholder="Digite seu apelido">
+    <button onclick="savePlayer()">CONTINUAR</button>
+    <button onclick="showScreen('home')">VOLTAR</button>
+</section>
+
+<section id="categories" class="screen">
+    <h2>Escolha uma categoria</h2>
+    <button onclick="selectCategory('Tecnologia')">💻 Tecnologia</button>
+    <button onclick="selectCategory('Cultura Pop')">🎬 Cultura Pop</button>
+    <button onclick="selectCategory('Ciências')">🔬 Ciências</button>
+    <button onclick="selectCategory('Mundo')">🌎 Mundo</button>
+    <button onclick="selectCategory('Games')">🎮 Games</button>
+    <button onclick="selectCategory('Conhecimentos Gerais')">🧠 Conhecimentos Gerais</button>
+</section>
+
+<section id="difficulty" class="screen">
+    <h2>Escolha a dificuldade</h2>
+    <p>Quanto maior a dificuldade, mais pontos você ganha por acerto!</p>
+    <button onclick="startGame('Fácil')">🟢 Fácil</button>
+    <button onclick="startGame('Médio')">🟡 Médio</button>
+    <button onclick="startGame('Difícil')">🔴 Difícil</button>
+</section>
+
+<section id="game" class="screen">
+    <div class="info">
+        <span id="questionNumber">Pergunta 1/5</span>
+        <span id="timer">⏱ 15s</span>
+        <span id="score">⭐ 0</span>
+    </div>
+
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+</section>
+
+<section id="result" class="screen">
+    <h1>🏆 FIM DE JOGO!</h1>
+    <h2 id="resultName"></h2>
+    <p id="finalScore"></p>
+    <p id="resultMessage"></p>
+    <button onclick="playAgain()">JOGAR NOVAMENTE</button>
+    <button onclick="showRanking()">VER RANKING</button>
+    <button onclick="showScreen('home')">MENU INICIAL</button>
+</section>
+
+<section id="ranking" class="screen">
+    <h1>🏆 RANKING</h1>
+    <ol id="rankingList"></ol>
+    <button onclick="showScreen('home')">VOLTAR AO INÍCIO</button>
+</section>
+
+</div>
+
+<script>
+
+// BANCO DE PERGUNTAS
+
+const questionBank = {
+    "Tecnologia": [
+        {q:"O que significa HTML?",a:["HyperText Markup Language","High Tech Modern Language","Home Tool Markup Language","Hyper Transfer Main Link"],c:0},
+        {q:"Qual empresa criou o Windows?",a:["Apple","Microsoft","Google","Samsung"],c:1},
+        {q:"Qual destes é um navegador?",a:["Excel","Chrome","Photoshop","PowerPoint"],c:1},
+        {q:"O que é inteligência artificial?",a:["Um tipo de computador","Tecnologia que simula capacidades inteligentes","Um jogo eletrônico","Uma rede social"],c:1},
+        {q:"Qual componente é conhecido como cérebro do computador?",a:["Monitor","Teclado","Processador","Mouse"],c:2},
+        {q:"O que é Wi-Fi?",a:["Uma conexão sem fio","Um aplicativo de fotos","Um tipo de tela","Um teclado"],c:0},
+        {q:"Qual linguagem é usada para estilizar páginas web?",a:["HTML","CSS","Python","SQL"],c:1},
+        {q:"O que significa CPU?",a:["Central Processing Unit","Computer Personal User","Control Program Unit","Central Power Utility"],c:0},
+        {q:"Qual destes é um sistema operacional?",a:["Windows","Google Chrome","Instagram","YouTube"],c:0},
+        {q:"O que é um algoritmo?",a:["Uma sequência de instruções","Uma peça do computador","Um tipo de vírus","Uma rede social"],c:0},
+        {q:"Qual linguagem é muito usada para criar interatividade em sites?",a:["JavaScript","HTML apenas","CSS apenas","XML"],c:0},
+        {q:"O que é armazenamento em nuvem?",a:["Guardar arquivos em servidores online","Guardar arquivos no teclado","Um tipo de monitor","Uma pasta impressa"],c:0},
+        {q:"Qual unidade é normalmente usada para medir dados digitais?",a:["Litro","Byte","Metro","Watt"],c:1},
+        {q:"O que é código-fonte?",a:["Instruções escritas em uma linguagem de programação","Uma imagem","Um cabo de rede","Uma senha"],c:0},
+        {q:"Qual destes é um dispositivo de entrada?",a:["Monitor","Impressora","Teclado","Caixa de som"],c:2}
+    ],
+
+    "Cultura Pop": [
+        {q:"Qual personagem é conhecido como Homem-Aranha?",a:["Peter Parker","Bruce Wayne","Clark Kent","Tony Stark"],c:0},
+        {q:"Em qual filme aparecem Elsa e Anna?",a:["Moana","Frozen","Enrolados","Valente"],c:1},
+        {q:"Qual é o nome do bruxo de Hogwarts?",a:["Percy Jackson","Harry Potter","Frodo","Sherlock Holmes"],c:1},
+        {q:"Qual personagem vive na Fenda do Biquíni?",a:["Patrick","Bob Esponja","Nemo","Shrek"],c:1},
+        {q:"Qual é o nome da boneca famosa da Mattel?",a:["Polly","Barbie","Minnie","Hello Kitty"],c:1},
+        {q:"Qual é o nome do reino de Elsa e Anna?",a:["Arendelle","Atlântida","Nárnia","Gotham"],c:0},
+        {q:"Quem é o melhor amigo de Shrek?",a:["Burro","Gato de Botas","Fiona","Dragão"],c:0},
+        {q:"Qual herói usa um escudo com uma estrela?",a:["Thor","Capitão América","Hulk","Homem de Ferro"],c:1},
+        {q:"Qual personagem amarelo é um Pokémon?",a:["Pikachu","Charmander","Bulbasaur","Squirtle"],c:0},
+        {q:"Qual filme tem o personagem Simba?",a:["Aladdin","O Rei Leão","Tarzan","Dumbo"],c:1},
+        {q:"Qual é o nome da escola de Harry Potter?",a:["Hogwarts","Nárnia","Nevermore","Starfleet"],c:0},
+        {q:"Qual personagem é conhecido por usar um laço da verdade?",a:["Mulher-Maravilha","Viúva Negra","Supergirl","Batgirl"],c:0},
+        {q:"Em qual universo aparece o personagem Homem de Ferro?",a:["Marvel","DC","Star Wars","Pokémon"],c:0},
+        {q:"Qual é o nome do boneco de neve de Frozen?",a:["Sven","Olaf","Kristoff","Hans"],c:1},
+        {q:"Qual personagem é famoso por dizer que é o ogro Shrek?",a:["Shrek","Fiona","Burro","Gato de Botas"],c:0}
+    ],
+
+    "Ciências": [
+        {q:"Qual planeta é conhecido como planeta vermelho?",a:["Vênus","Marte","Júpiter","Saturno"],c:1},
+        {q:"Qual órgão bombeia o sangue?",a:["Pulmão","Cérebro","Coração","Estômago"],c:2},
+        {q:"Qual é a fórmula química da água?",a:["CO2","H2O","O2","NaCl"],c:1},
+        {q:"Qual estrela ilumina a Terra?",a:["Lua","Sirius","Sol","Vênus"],c:2},
+        {q:"Qual gás as plantas absorvem na fotossíntese?",a:["Oxigênio","Nitrogênio","Gás carbônico","Hidrogênio"],c:2},
+        {q:"Quantos planetas existem no Sistema Solar?",a:["7","8","9","10"],c:1},
+        {q:"Qual é o maior órgão do corpo humano?",a:["Coração","Pele","Fígado","Pulmão"],c:1},
+        {q:"Qual é o estado físico do gelo?",a:["Líquido","Gasoso","Sólido","Plasma"],c:2},
+        {q:"Qual animal é um mamífero?",a:["Tubarão","Golfinho","Crocodilo","Sapo"],c:1},
+        {q:"Qual parte da planta absorve água do solo?",a:["Folha","Flor","Raiz","Fruto"],c:2},
+        {q:"Qual é o símbolo químico do oxigênio?",a:["O","Ox","Og","X"],c:0},
+        {q:"Qual planeta é famoso por seus anéis?",a:["Mercúrio","Saturno","Marte","Terra"],c:1},
+        {q:"Como se chama a mudança de líquido para gasoso?",a:["Fusão","Evaporação","Solidificação","Condensação"],c:1},
+        {q:"Qual órgão é responsável por filtrar o sangue e produzir urina?",a:["Rim","Estômago","Pulmão","Pâncreas"],c:0},
+        {q:"Qual é a principal fonte de energia da Terra?",a:["Lua","Sol","Vento","Mar"],c:1}
+    ],
+
+    "Mundo": [
+        {q:"Qual é o maior país do mundo em território?",a:["Brasil","Canadá","Rússia","China"],c:2},
+        {q:"Qual é a capital da França?",a:["Roma","Paris","Lisboa","Madri"],c:1},
+        {q:"Em qual continente fica o Egito?",a:["Ásia","Europa","África","Oceania"],c:2},
+        {q:"Qual é o maior oceano do planeta?",a:["Atlântico","Índico","Ártico","Pacífico"],c:3},
+        {q:"Qual é a moeda oficial do Japão?",a:["Euro","Dólar","Iene","Peso"],c:2},
+        {q:"Qual é a capital do Brasil?",a:["Rio de Janeiro","São Paulo","Brasília","Salvador"],c:2},
+        {q:"Em qual continente fica a Argentina?",a:["África","América do Sul","Europa","Ásia"],c:1},
+        {q:"Qual país tem formato de bota?",a:["Itália","Alemanha","Canadá","Índia"],c:0},
+        {q:"Qual é a capital de Portugal?",a:["Porto","Lisboa","Coimbra","Braga"],c:1},
+        {q:"Qual é a língua mais falada no Brasil?",a:["Inglês","Espanhol","Português","Francês"],c:2},
+        {q:"Qual é o menor continente em área?",a:["Europa","Oceania","África","América"],c:1},
+        {q:"Em qual país ficam as pirâmides de Gizé?",a:["México","Egito","Grécia","Índia"],c:1},
+        {q:"Qual é a capital da Argentina?",a:["Santiago","Lima","Buenos Aires","Montevidéu"],c:2},
+        {q:"Qual país é conhecido pela Torre Eiffel?",a:["França","Itália","Espanha","Bélgica"],c:0},
+        {q:"Em qual continente fica o Japão?",a:["Europa","Ásia","África","Oceania"],c:1}
+    ],
+
+    "Games": [
+        {q:"Qual personagem é o principal de Minecraft?",a:["Steve","Mario","Sonic","Link"],c:0},
+        {q:"Qual empresa criou o PlayStation?",a:["Microsoft","Sony","Nintendo","Sega"],c:1},
+        {q:"Qual jogo tem personagens chamados impostores?",a:["Roblox","Among Us","Minecraft","FIFA"],c:1},
+        {q:"Qual personagem é famoso por coletar anéis?",a:["Mario","Sonic","Kirby","Pikachu"],c:1},
+        {q:"Qual é o nome da princesa de Super Mario?",a:["Zelda","Peach","Daisy","Lara"],c:1},
+        {q:"Qual jogo permite construir experiências com blocos?",a:["Minecraft","FIFA","The Sims","Among Us"],c:0},
+        {q:"Qual é o principal personagem da série The Legend of Zelda?",a:["Mario","Link","Sonic","Kirby"],c:1},
+        {q:"Qual empresa criou o jogo Mario?",a:["Sony","Nintendo","Microsoft","Sega"],c:1},
+        {q:"Qual jogo é conhecido por partidas de batalha real?",a:["Fortnite","Tetris","Pac-Man","Sudoku"],c:0},
+        {q:"Qual personagem azul é famoso nos videogames?",a:["Sonic","Mario","Donkey Kong","Yoshi"],c:0},
+        {q:"Qual jogo tem blocos que caem e precisam ser encaixados?",a:["Tetris","Roblox","Minecraft","The Sims"],c:0},
+        {q:"Qual destes jogos é de simulação de vida?",a:["The Sims","Pac-Man","Street Fighter","Tetris"],c:0},
+        {q:"Qual personagem da Nintendo é um dinossauro verde?",a:["Yoshi","Kirby","Luigi","Bowser"],c:0},
+        {q:"Qual jogo é famoso por suas batalhas entre equipes e construção?",a:["Fortnite","Animal Crossing","Tetris","Just Dance"],c:0},
+        {q:"Qual personagem costuma acompanhar Mario?",a:["Luigi","Sonic","Link","Pikachu"],c:0}
+    ],
+
+    "Conhecimentos Gerais": [
+        {q:"Quantos dias tem uma semana?",a:["5","6","7","8"],c:2},
+        {q:"Qual é o idioma oficial do Brasil?",a:["Espanhol","Português","Inglês","Francês"],c:1},
+        {q:"Quantos lados tem um hexágono?",a:["5","6","7","8"],c:1},
+        {q:"Qual animal é conhecido como rei da selva?",a:["Tigre","Elefante","Leão","Girafa"],c:2},
+        {q:"Qual é o resultado de 9 x 8?",a:["64","72","81","88"],c:1},
+        {q:"Quantos meses tem um ano?",a:["10","11","12","13"],c:2},
+        {q:"Qual é o primeiro mês do ano?",a:["Janeiro","Março","Junho","Dezembro"],c:0},
+        {q:"Quantas horas tem um dia?",a:["12","18","24","30"],c:2},
+        {q:"Qual é o maior animal terrestre?",a:["Girafa","Elefante africano","Rinoceronte","Hipopótamo"],c:1},
+        {q:"Qual é o resultado de 12 x 5?",a:["50","55","60","65"],c:2},
+        {q:"Quantas cores tem o arco-íris tradicionalmente?",a:["5","6","7","8"],c:2},
+        {q:"Qual é o material principal usado para fabricar papel comum?",a:["Madeira","Ferro","Vidro","Plástico"],c:0},
+        {q:"Qual é o esporte jogado com uma cesta e uma bola?",a:["Vôlei","Basquete","Tênis","Natação"],c:1},
+        {q:"Qual é o nome do satélite natural da Terra?",a:["Marte","Lua","Sol","Vênus"],c:1},
+        {q:"Quantos minutos tem uma hora?",a:["30","45","60","90"],c:2}
+    ]
+};
+
+// CONTROLE DO JOGO
+
+let player = "";
+let category = "";
+let difficulty = "Fácil";
+let questions = [];
+let currentQuestion = 0;
+let points = 0;
+let timeLeft = 15;
+let timerInterval;
+let answered = false;
+
+// Guarda as perguntas já utilizadas em cada categoria
+let usedQuestions = JSON.parse(
+    localStorage.getItem("quizUsedQuestions") || "{}"
+);
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function savePlayer() {
+    const name = document.getElementById("playerName").value.trim();
+
+    if (!name) {
+        alert("Digite seu apelido para continuar!");
+        return;
+    }
+
+    player = name;
+    showScreen("categories");
+}
+
+function selectCategory(selected) {
+    category = selected;
+    showScreen("difficulty");
+}
+
+// EMBARALHA AS PERGUNTAS
+
+function shuffle(array) {
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+// ESCOLHE PERGUNTAS SEM REPETIR ENTRE RODADAS
+
+function startGame(level) {
+    difficulty = level;
+
+    const allQuestions = questionBank[category];
+
+    if (!usedQuestions[category]) {
+        usedQuestions[category] = [];
+    }
+
+    let availableQuestions = allQuestions.filter(
+        (_, index) => !usedQuestions[category].includes(index)
+    );
+
+    // Se não houver 5 perguntas disponíveis, reinicia o banco
+    if (availableQuestions.length < 5) {
+        usedQuestions[category] = [];
+        availableQuestions = [...allQuestions];
+    }
+
+    // Embaralha e seleciona 5 perguntas diferentes
+    const selectedQuestions = shuffle(
+        availableQuestions.map(question => ({
+            ...question,
+            originalIndex: allQuestions.indexOf(question)
+        }))
+    ).slice(0, 5);
+
+    // Registra as perguntas usadas
+    selectedQuestions.forEach(question => {
+        usedQuestions[category].push(question.originalIndex);
+    });
+
+    localStorage.setItem(
+        "quizUsedQuestions",
+        JSON.stringify(usedQuestions)
+    );
+
+    questions = selectedQuestions;
+
+    currentQuestion = 0;
+    points = 0;
+
+    showScreen("game");
+    loadQuestion();
+}
+
+// MOSTRA A PERGUNTA
+
+function loadQuestion() {
+    clearInterval(timerInterval);
+    answered = false;
+
+    if (currentQuestion >= questions.length) {
+        finishGame();
+        return;
+    }
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Pergunta ${currentQuestion + 1}/5`;
+
+    document.getElementById("score").textContent = `⭐ ${points}`;
+    document.getElementById("question").textContent = q.q;
+    document.getElementById("feedback").textContent = "";
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    // Também embaralha a ordem das alternativas
+    const shuffledAnswers = shuffle(
+        q.a.map((answer, index) => ({
+            text: answer,
+            correct: index === q.c
+        }))
+    );
+
+    shuffledAnswers.forEach(answer => {
+        const button = document.createElement("button");
+
+        button.textContent = answer.text;
+        button.className = "option";
+
+        button.onclick = () => checkAnswer(answer.correct, button);
+
+        answers.appendChild(button);
+    });
+
+    startTimer();
+}
+
+// CRONÔMETRO
+
+function startTimer() {
+    timeLeft = 15;
+
+    document.getElementById("timer").textContent = "⏱ 15s";
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+
+        document.getElementById("timer").textContent =
+            `⏱ ${timeLeft}s`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            answered = true;
+
+            document.getElementById("feedback").textContent =
+                "⏰ Tempo esgotado!";
+
+            disableAnswers();
+
+            setTimeout(nextQuestion, 1200);
+        }
+    }, 1000);
+}
+
+// CONFERE A RESPOSTA
+
+function checkAnswer(isCorrect, button) {
+    if (answered) return;
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    if (isCorrect) {
+        button.classList.add("correct");
+
+        const multiplier =
+            difficulty === "Fácil" ? 1 :
+            difficulty === "Médio" ? 1.5 : 2;
+
+        const earned = Math.round(
+            (100 + timeLeft * 5) * multiplier
+        );
+
+        points += earned;
+
+        document.getElementById("feedback").textContent =
+            `✅ Resposta correta! +${earned} pontos`;
+
+    } else {
+        button.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "❌ Resposta incorreta!";
+    }
+
+    document.getElementById("score").textContent = `⭐ ${points}`;
+
+    disableAnswers();
+
+    setTimeout(nextQuestion, 1500);
+}
+
+function disableAnswers() {
+    document.querySelectorAll(".option").forEach(button => {
+        button.disabled = true;
+    });
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    loadQuestion();
+}
+
+// RESULTADO
+
+function finishGame() {
+    clearInterval(timerInterval);
+
+    document.getElementById("resultName").textContent =
+        `Parabéns, ${player}!`;
+
+    document.getElementById("finalScore").textContent =
+        `Sua pontuação: ${points} pontos`;
+
+    let message = "Continue treinando para melhorar sua pontuação!";
+
+    if (points >= 1000) {
+        message = "🔥 Incrível! Você é um verdadeiro mestre!";
+    } else if (points >= 500) {
+        message = "👏 Muito bem! Você mandou muito bem!";
+    }
+
+    document.getElementById("resultMessage").textContent = message;
+
+    saveRanking();
+    showScreen("result");
+}
+
+// SALVA O RANKING
+
+function saveRanking() {
+    let ranking = JSON.parse(
+        localStorage.getItem("quizRanking") || "[]"
+    );
+
+    ranking.push({
+        name: player,
+        score: points
+    });
+
+    ranking.sort((a, b) => b.score - a.score);
+
+    ranking = ranking.slice(0, 10);
+
+    localStorage.setItem(
+        "quizRanking",
+        JSON.stringify(ranking)
+    );
+}
+
+// MOSTRA O RANKING
+
+function showRanking() {
+    let ranking = JSON.parse(
+        localStorage.getItem("quizRanking") || "[]"
+    );
+
+    const list = document.getElementById("rankingList");
+
+    list.innerHTML = "";
+
+    if (ranking.length === 0) {
+        list.innerHTML =
+            "<li>Ainda não existem jogadores no ranking.</li>";
+    } else {
+        ranking.forEach((item, index) => {
+            const li = document.createElement("li");
+
+            li.textContent =
+                `${index + 1}º - ${item.name}: ${item.score} pontos`;
+
+            list.appendChild(li);
+        });
+    }
+
+    showScreen("ranking");
+}
+
+function playAgain() {
+    showScreen("categories");
+}
+
+</script>
+
+</body>
+</html>
