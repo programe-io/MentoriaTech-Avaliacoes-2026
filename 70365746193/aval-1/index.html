@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estoque</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        h2 {
+            color: #2563eb;
+        }
+
+        input, button {
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        input {
+            width: 95%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .formulario {
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .mensagem {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+    <h1>Sistema de Controle de Estoque</h1>
+
+    <div class="formulario">
+        <h2>Cadastrar Produto</h2>
+
+        <input type="text" id="codigo" placeholder="Código do produto">
+        <input type="text" id="descricao" placeholder="Descrição do produto">
+        <input type="number" id="quantidade" placeholder="Quantidade" min="0">
+        <input type="number" id="valor" placeholder="Valor do produto" min="0" step="0.01">
+
+        <button onclick="cadastrarProduto()">
+            Cadastrar Produto
+        </button>
+    </div>
+
+    <hr>
+
+    <h2>Produtos Cadastrados</h2>
+
+    <button onclick="listarProdutos()">
+        Listar Produtos
+    </button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Descrição</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
+
+        <tbody id="listaProdutos"></tbody>
+    </table>
+
+    <hr>
+
+    <h2>Alterar Valor do Produto</h2>
+
+    <input type="text" id="codigoValor" placeholder="Código do produto">
+    <input type="number" id="novoValor" placeholder="Novo valor" min="0" step="0.01">
+
+    <button onclick="alterarValor()">
+        Alterar Valor
+    </button>
+
+    <hr>
+
+    <h2>Alterar Quantidade do Produto</h2>
+
+    <input type="text" id="codigoQuantidade" placeholder="Código do produto">
+    <input type="number" id="novaQuantidade" placeholder="Nova quantidade" min="0">
+
+    <button onclick="alterarQuantidade()">
+        Alterar Quantidade
+    </button>
+
+    <p class="mensagem" id="mensagem"></p>
+
+</div>
+
+<script>
+
+    // Array para armazenar os produtos
+    let produtos = [];
+
+    // Função para cadastrar produto
+    function cadastrarProduto() {
+
+        let codigo = document.getElementById("codigo").value.trim();
+        let descricao = document.getElementById("descricao").value.trim();
+        let quantidade = Number(document.getElementById("quantidade").value);
+        let valor = Number(document.getElementById("valor").value);
+
+        if (
+            codigo === "" ||
+            descricao === "" ||
+            document.getElementById("quantidade").value === "" ||
+            document.getElementById("valor").value === "" ||
+            !Number.isInteger(quantidade) ||
+            quantidade < 0 ||
+            !Number.isFinite(valor) ||
+            valor < 0
+        ) {
+            alert("Preencha todos os campos corretamente!");
+            return;
+        }
+
+        // Verifica se o código já existe
+        let existe = produtos.find(p => p.codigo === codigo);
+
+        if (existe) {
+            alert("Já existe um produto com esse código!");
+            return;
+        }
+
+        let produto = {
+            codigo: codigo,
+            descricao: descricao,
+            quantidade: quantidade,
+            valor: valor
+        };
+
+        produtos.push(produto);
+
+        alert("Produto cadastrado com sucesso!");
+
+        // Limpa os campos
+        document.getElementById("codigo").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("quantidade").value = "";
+        document.getElementById("valor").value = "";
+
+        listarProdutos();
+    }
+
+    // Função para listar produtos
+    function listarProdutos() {
+
+        let tabela = document.getElementById("listaProdutos");
+
+        tabela.innerHTML = "";
+
+        produtos.forEach(produto => {
+
+            let linha = `
+                <tr>
+                    <td>${produto.codigo}</td>
+                    <td>${produto.descricao}</td>
+                    <td>${produto.quantidade}</td>
+                    <td>${produto.valor.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL"
+                    })}</td>
+                </tr>
+            `;
+
+            tabela.innerHTML += linha;
+
+        });
+    }
+
+    // Função para alterar valor
+    function alterarValor() {
+
+        let codigo = document.getElementById("codigoValor").value.trim();
+        let novoValor = document.getElementById("novoValor").value;
+
+        if (codigo === "" || novoValor === "" ||
+            !Number.isFinite(Number(novoValor)) ||
+            Number(novoValor) < 0) {
+            alert("Informe o código e um valor válido!");
+            return;
+        }
+
+        let produto = produtos.find(p => p.codigo === codigo);
+
+        if (produto) {
+
+            produto.valor = Number(novoValor);
+
+            alert("Valor alterado com sucesso!");
+
+            listarProdutos();
+
+        } else {
+
+            alert("Produto não encontrado!");
+
+        }
+    }
+
+    // Função para alterar quantidade
+    function alterarQuantidade() {
+
+        let codigo = document.getElementById("codigoQuantidade").value.trim();
+        let novaQuantidade = document.getElementById("novaQuantidade").value;
+
+        if (
+            codigo === "" ||
+            novaQuantidade === "" ||
+            !Number.isInteger(Number(novaQuantidade)) ||
+            Number(novaQuantidade) < 0
+        ) {
+            alert("Informe o código e uma quantidade válida!");
+            return;
+        }
+
+        let produto = produtos.find(p => p.codigo === codigo);
+
+        if (produto) {
+
+            produto.quantidade = Number(novaQuantidade);
+
+            alert("Quantidade alterada com sucesso!");
+
+            listarProdutos();
+
+        } else {
+
+            alert("Produto não encontrado!");
+
+        }
+    }
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
