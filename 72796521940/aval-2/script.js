@@ -1,151 +1,73 @@
-const sales = document.getElementById("salesChart");
+const formulario = document.getElementById("formulario");
 
-new Chart(sales, {
-    type: "line",
+formulario.addEventListener("submit", function(event) {
 
-    data: {
-        labels: [
-            "Jan", "Fev", "Mar",
-            "Abr", "Mai", "Jun"
-        ],
+    event.preventDefault();
 
-        datasets: [{
-            label: "Vendas",
-            data: [120, 190, 150, 250, 220, 350],
-            borderColor: "#2563eb",
-            backgroundColor: "rgba(37,99,235,0.15)",
-            fill: true,
-            tension: 0.4
-        \}]
-    \},
+    // Capturando os dados
+    const nome = document.getElementById("nome").value;
+    const idade = Number(document.getElementById("idade").value);
+    const altura = Number(document.getElementById("altura").value);
+    const peso = Number(document.getElementById("peso").value);
 
-    options: {
-        responsive: true,
-        maintainAspectRatio: true
-    \}
-\});
+    const objetivo = document.getElementById("objetivo").value;
+    const frequencia = document.getElementById("frequencia").value;
 
-
-/* GRÁFICO DE DISTRIBUIÇÃO */
-
-const pie = document.getElementById("pieChart");
-
-new Chart(pie, {
-    type: "doughnut",
-
-    data: {
-        labels: ["Produtos", "Serviços", "Outros"],
-
-        datasets: [{
-            data: [55, 30, 15],
-            backgroundColor: [
-                "#2563eb",
-                "#38bdf8",
-                "#f59e0b"
-            ]
-        \}]
-    \},
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: true
-    \}
-\});
-
-
-/* ADICIONAR USUÁRIO */
-
-function addUser() {
-
-    const name = prompt("Digite o nome do usuário:");
-
-    if (!name || !name.trim()) {
-        alert("Nome inválido!");
+    // Validação
+    if (
+        !nome.trim() ||
+        !Number.isFinite(idade) ||
+        !Number.isFinite(altura) ||
+        !Number.isFinite(peso) ||
+        idade <= 0 ||
+        altura < 0.5 || altura > 2.5 ||
+        peso <= 0 || peso > 500
+    ) {
+        alert("Verifique os dados preenchidos!");
         return;
     \}
 
-    const email = prompt("Digite o email do usuário:");
+    // Cálculo do IMC
+    const imc = peso / (altura * altura);
 
-    if (!email || !email.trim()) {
-        alert("Email inválido!");
-        return;
+    let classificacao;
+
+    if (imc < 18.5) {
+        classificacao = "Abaixo do peso";
+    \} else if (imc < 25) {
+        classificacao = "Peso adequado";
+    \} else if (imc < 30) {
+        classificacao = "Sobrepeso";
+    \} else if (imc < 35) {
+        classificacao = "Obesidade grau I";
+    \} else if (imc < 40) {
+        classificacao = "Obesidade grau II";
+    \} else {
+        classificacao = "Obesidade grau III";
     \}
 
-    const table = document.getElementById("userTable");
+    // Exibindo os resultados
+    document.getElementById("resNome").textContent = nome;
+    document.getElementById("resIdade").textContent = idade + " anos";
+    document.getElementById("resAltura").textContent = altura + " metros";
+    document.getElementById("resPeso").textContent = peso + " kg";
+    document.getElementById("resObjetivo").textContent = objetivo;
+    document.getElementById("resFrequencia").textContent = frequencia;
 
-    const row = document.createElement("tr");
+    document.getElementById("valorIMC").textContent =
+        imc.toFixed(2);
 
-    const nameCell = document.createElement("td");
-    nameCell.textContent = name.trim();
+    document.getElementById("classificacao").textContent =
+        idade >= 18
+            ? classificacao
+            : "Classificação adulta não aplicável. Consulte referências específicas para a idade.";
 
-    const emailCell = document.createElement("td");
-    emailCell.textContent = email.trim();
+    // Mostrando o painel
+    document.getElementById("painel").style.display = "block";
 
-    const statusCell = document.createElement("td");
-    const status = document.createElement("span");
-    status.className = "status";
-    status.textContent = "Ativo";
-    statusCell.appendChild(status);
-
-    const actionCell = document.createElement("td");
-    const button = document.createElement("button");
-
-    button.className = "delete";
-    button.textContent = "Excluir";
-    button.onclick = function() {
-        deleteUser(button);
-    \};
-
-    actionCell.appendChild(button);
-
-    row.append(
-        nameCell,
-        emailCell,
-        statusCell,
-        actionCell
-    );
-
-    table.appendChild(row);
-
-    alert("Usuário cadastrado com sucesso!");
-
-\}
-
-
-/* EXCLUIR USUÁRIO */
-
-function deleteUser(button) {
-
-    const confirmation = confirm(
-        "Deseja realmente excluir este usuário?"
-    );
-
-    if (confirmation) {
-        button.closest("tr").remove();
-    \}
-
-\}
-
-
-/* PESQUISAR USUÁRIO */
-
-document.getElementById("search")
-.addEventListener("input", function() {
-
-    const search = this.value.toLowerCase();
-
-    const rows = document.querySelectorAll(
-        "#userTable tr"
-    );
-
-    rows.forEach(row => {
-
-        const text = row.textContent.toLowerCase();
-
-        row.style.display = text.includes(search)
-            ? ""
-            : "none";
-
+    // Rolando até o resultado
+    document.getElementById("painel").scrollIntoView({
+        behavior: "smooth"
     \});
 
 \});$0
