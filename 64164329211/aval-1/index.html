@@ -1,65 +1,1055 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loja Simples</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitalCare | Controle do IMC</title>
+
+  <style>
+    :root {
+      --navy: #123047;
+      --blue: #167d9a;
+      --teal: #20b6a6;
+      --bg: #f3f7fa;
+      --white: #ffffff;
+      --text: #203345;
+      --muted: #6d7d8c;
+      --line: #e2eaf0;
+      --danger: #d94d5c;
+      --shadow: 0 12px 32px rgba(22, 55, 78, .08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+    }
+
+    aside {
+      background: linear-gradient(180deg, #123047, #17445b);
+      color: white;
+      padding: 25px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 35px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--teal);
+      color: var(--navy);
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 10px;
+      margin-top: 4px;
+      color: #b7d5df;
+    }
+
+    .nav-label {
+      color: #9dbbc8;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .nav-item {
+      padding: 13px;
+      border-radius: 10px;
+      color: #d4e4eb;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .nav-item.active {
+      background: rgba(255,255,255,.13);
+      color: white;
+    }
+
+    main {
+      min-width: 0;
+      padding: 30px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+    }
+
+    .topbar h2 {
+      margin: 6px 0 0;
+      font-size: 29px;
+    }
+
+    .profile {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .welcome {
+      background: linear-gradient(115deg, #176d89, #1ba99f);
+      color: white;
+      border-radius: 18px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: #e0f7f4;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 12px;
+      font-size: 28px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, .85fr) minmax(0, 1.5fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-head p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    form {
+      padding: 20px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #d9e4eb;
+      border-radius: 9px;
+      padding: 12px;
+      outline: none;
+      background: #fbfdfe;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(22,125,154,.12);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary, .secondary {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .primary {
+      width: 100%;
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary {
+      background: #eaf5f7;
+      color: #12677c;
+    }
+
+    .cancel {
+      display: none;
+    }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .result-box {
+      display: none;
+      margin: 0 20px 20px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #edf8f7;
+      border: 1px solid #ccece6;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-number {
+      font-size: 30px;
+      color: #126d69;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+
+    .result-class {
+      display: inline-block;
+      background: #d2f0e9;
+      color: #126d69;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .result-box p {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #4c6e70;
+    }
+
+    .records-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .records-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .records-head p {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search {
+      width: 180px;
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 570px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 10px;
+      color: #7c8c99;
+      text-transform: uppercase;
+      padding: 13px;
+      background: #fbfcfd;
+    }
+
+    td {
+      border-top: 1px solid #edf1f4;
+      padding: 13px;
+      font-size: 12px;
+    }
+
+    .bmi {
+      font-weight: bold;
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .good {
+      color: #14785d;
+      background: #def6eb;
+    }
+
+    .warn {
+      color: #94630a;
+      background: #fff0cc;
+    }
+
+    .high {
+      color: #a3424c;
+      background: #ffe3e5;
+    }
+
+    .info {
+      color: #3f6696;
+      background: #e3edff;
+    }
+
+    .action-btn {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #486173;
+      font-size: 11px;
+    }
+
+    .delete {
+      color: var(--danger);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .notice {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fffaf0;
+      border: 1px solid #f2e5c5;
+      border-radius: 12px;
+      color: #7b6330;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    footer {
+      padding-top: 22px;
+      color: #82919d;
+      font-size: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #173f54;
+      color: white;
+      padding: 13px 17px;
+      border-radius: 10px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 1050px) {
+      .app {
+        grid-template-columns: 190px minmax(0, 1fr);
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      aside {
+        padding: 15px;
+      }
+
+      .nav-label, .nav-item {
+        display: none;
+      }
+
+      main {
+        padding: 20px 14px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat:last-child {
+        grid-column: span 2;
+      }
+
+      .field-row {
+        gap: 8px;
+      }
+
+      .tools {
+        width: 100%;
+      }
+
+      .search {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  </style>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="style.css" rel="stylesheet"></head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
 <body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">+</div>
+        <div>
+          <h1>VitalCare</h1>
+          <small>GESTÃO DE SAÚDE</small>
+        </div>
+      </div>
 
-<header>
-    <h1>🛍️ Loja Simples</h1>
-    <nav>
-        <a href="#" style="color: white; text-decoration: none; font-weight: bold;">Início</a>
-    </nav>
-</header>
+      <div class="nav-label">MENU PRINCIPAL</div>
+      <div class="nav-item active">▦ Painel de controle</div>
+      <div class="nav-item">♙ Pacientes</div>
+      <div class="nav-item">♡ Controle do IMC</div>
+      <div class="nav-item">▤ Relatórios</div>
+    </aside>
 
-<main>
+    <main>
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Visão geral • Saúde</div>
+          <h2>Controle do IMC</h2>
+        </div>
+        <div class="profile">Administrador • Área de demonstração</div>
+      </header>
 
-<div class="produtos">
+      <section class="welcome">
+        <h3>Gestão de pacientes simplificada</h3>
+        <p>Cadastre informações, calcule o IMC e acompanhe os registros em um só lugar. Os dados ficam salvos neste navegador.</p>
+      </section>
 
-    <article class="produto">
-        <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=300&auto=format&fit=crop&q=60" alt="Camiseta">
-        <h2>Camiseta</h2>
-        <p>R$ 50,00</p>
-        <button onclick="adicionar('Camiseta',50)">Comprar</button>
-    </article>
+      <section class="stats">
+        <div class="stat">
+          <span>Pacientes cadastrados</span>
+          <strong id="totalPatients">0</strong>
+        </div>
+        <div class="stat">
+          <span>Média de IMC adulto</span>
+          <strong id="averageBmi">—</strong>
+        </div>
+        <div class="stat">
+          <span>Último cadastro</span>
+          <strong id="lastPatient">Nenhum</strong>
+        </div>
+      </section>
 
-    <article class="produto">
-        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&auto=format&fit=crop&q=60" alt="Tênis">
-        <h2>Tênis</h2>
-        <p>R$ 200,00</p>
-        <button onclick="adicionar('Tênis',200)">Comprar</button>
-    </article>
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h3 id="formTitle">Cadastrar paciente</h3>
+            <p>Preencha os campos para calcular o IMC.</p>
+          </div>
 
-    <article class="produto">
-        <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=300&auto=format&fit=crop&q=60" alt="Boné">
-        <h2>Boné</h2>
-        <p>R$ 40,00</p>
-        <button onclick="adicionar('Boné',40)">Comprar</button>
-    </article>
+          <form id="patientForm">
+            <div class="field">
+              <label for="name">Nome completo *</label>
+              <input id="name" type="text" maxlength="90"
+                     placeholder="Nome do paciente" required>
+            </div>
 
-</div>
+            <div class="field">
+              <label for="age">Idade *</label>
+              <input id="age" type="number" min="1" max="120"
+                     placeholder="Idade em anos" required>
+            </div>
 
-<aside class="carrinho">
-    <h2>Carrinho</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="weight">Peso (kg) *</label>
+                <input id="weight" type="number" min="1" max="500"
+                       step="0.1" placeholder="70,0" required>
+              </div>
+              <div class="field">
+                <label for="height">Altura (m) *</label>
+                <input id="height" type="number" min="0.5" max="2.7"
+                       step="0.01" placeholder="1,70" required>
+              </div>
+            </div>
 
-    <ul id="lista"></ul>
+            <div class="form-actions">
+              <button class="primary" id="submitBtn" type="submit">
+                + Cadastrar e calcular
+              </button>
+              <button class="secondary cancel" id="cancelEdit" type="button">
+                Cancelar
+              </button>
+            </div>
+          </form>
 
-    <h3>Total: R$ <span id="total">0.00</span></h3>
+          <div class="result-box" id="resultBox" aria-live="polite">
+            <strong>RESULTADO DO IMC</strong>
+            <div class="result-number" id="resultNumber">—</div>
+            <span class="result-class" id="resultClass">—</span>
+            <p id="resultNote"></p>
+          </div>
+        </section>
 
-    <button onclick="finalizar()">Finalizar Compra</button>
-</aside>
+        <section class="panel">
+          <div class="records-head">
+            <div>
+              <h3>Pacientes cadastrados</h3>
+              <p>Consulte, edite ou remova um registro.</p>
+            </div>
+            <div class="tools">
+              <input class="search" id="search" type="search"
+                     placeholder="Buscar paciente..." aria-label="Buscar paciente">
+              <button class="secondary" id="exportBtn" type="button">
+                Exportar CSV
+              </button>
+            </div>
+          </div>
 
-</main>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Idade</th>
+                  <th>Peso</th>
+                  <th>Altura</th>
+                  <th>IMC</th>
+                  <th>Classificação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="patientRows"></tbody>
+            </table>
 
-<footer>
-    <p>&copy; 2026 Loja Simples. Todos os direitos reservados.</p>
-</footer>
+            <div class="empty" id="emptyState">
+              Nenhum paciente cadastrado. Use o formulário para adicionar um registro.
+            </div>
+          </div>
+        </section>
+      </div>
 
-<script src="script.js"></script>
+      <div class="notice">
+        <strong>Importante:</strong> este sistema é demonstrativo. A interpretação
+        do IMC para crianças e adolescentes depende da idade e do sexo. O IMC
+        não substitui uma avaliação profissional de saúde.
+      </div>
 
-<script src="script.js"></script></body>
+      <footer>
+        © 2026 VitalCare • Projeto escolar demonstrativo
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "vitalcare_pacientes_v1";
+    let patients = loadPatients();
+    let editingId = null;
+    let toastTimer;
+
+    const form = document.getElementById("patientForm");
+    const nameInput = document.getElementById("name");
+    const ageInput = document.getElementById("age");
+    const weightInput = document.getElementById("weight");
+    const heightInput = document.getElementById("height");
+    const searchInput = document.getElementById("search");
+    const rows = document.getElementById("patientRows");
+    const emptyState = document.getElementById("emptyState");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadPatients() {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePatients() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(patients)
+        );
+      } catch {
+        showToast("Não foi possível salvar neste navegador.");
+      }
+    }
+
+    // Fórmula: IMC = peso / (altura x altura)
+    function calculateBmi(weight, height) {
+      return weight / (height * height);
+    }
+
+    function getClassification(bmi, age) {
+      if (age < 20) {
+        return {
+          label: "Avaliação específica",
+          css: "info",
+          note: "Para menores de 20 anos, a classificação depende da idade e do sexo. Consulte um profissional de saúde."
+        };
+      }
+
+      if (bmi < 18.5) {
+        return {
+          label: "Abaixo do peso",
+          css: "warn",
+          note: "Faixa de referência adulta abaixo de 18,5. O resultado deve ser avaliado no contexto individual."
+        };
+      }
+
+      if (bmi < 25) {
+        return {
+          label: "Faixa adequada",
+          css: "good",
+          note: "Faixa de referência adulta de 18,5 a 24,9. O IMC é apenas um indicador inicial."
+        };
+      }
+
+      if (bmi < 30) {
+        return {
+          label: "Sobrepeso",
+          css: "warn",
+          note: "Faixa de referência adulta de 25 a 29,9. O IMC isolado não determina o estado de saúde."
+        };
+      }
+
+      return {
+        label: "Obesidade",
+        css: "high",
+        note: "Faixa de referência adulta de 30 ou mais. Procure orientação profissional para uma avaliação completa."
+      };
+    }
+
+    function formatNumber(value, decimals = 1) {
+      return Number(value).toLocaleString("pt-BR", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function initials(name) {
+      return name.trim().split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function showResult(patient) {
+      const bmi = calculateBmi(patient.weight, patient.height);
+      const classification = getClassification(bmi, patient.age);
+
+      document.getElementById("resultNumber").textContent =
+        formatNumber(bmi, 2);
+
+      document.getElementById("resultClass").textContent =
+        classification.label;
+
+      document.getElementById("resultNote").textContent =
+        classification.note;
+
+      resultBox.classList.add("show");
+    }
+
+    function resetForm() {
+      form.reset();
+      editingId = null;
+
+      document.getElementById("formTitle").textContent =
+        "Cadastrar paciente";
+
+      document.getElementById("submitBtn").textContent =
+        "+ Cadastrar e calcular";
+
+      document.getElementById("cancelEdit").style.display = "none";
+    }
+
+    function renderPatients() {
+      const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+
+      const filtered = patients.filter(patient =>
+        patient.name.toLocaleLowerCase("pt-BR").includes(query)
+      );
+
+      rows.innerHTML = "";
+      emptyState.style.display = filtered.length ? "none" : "block";
+
+      if (!filtered.length && patients.length) {
+        emptyState.textContent = "Nenhum resultado encontrado.";
+      } else {
+        emptyState.textContent =
+          "Nenhum paciente cadastrado. Use o formulário para adicionar um registro.";
+      }
+
+      filtered.slice().reverse().forEach(patient => {
+        const bmi = calculateBmi(patient.weight, patient.height);
+        const classification = getClassification(bmi, patient.age);
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${escapeHtml(patient.name)}</td>
+          <td>${patient.age} anos</td>
+          <td>${formatNumber(patient.weight)} kg</td>
+          <td>${formatNumber(patient.height, 2)} m</td>
+          <td class="bmi">${formatNumber(bmi, 2)}</td>
+          <td>
+            <span class="pill ${classification.css}">
+              ${escapeHtml(classification.label)}
+            </span>
+          </td>
+          <td>
+            <button class="action-btn"
+              type="button"
+              data-action="edit"
+              data-id="${patient.id}">Editar</button>
+
+            <button class="action-btn delete"
+              type="button"
+              data-action="delete"
+              data-id="${patient.id}">Apagar</button>
+          </td>
+        `;
+
+        rows.appendChild(tr);
+      });
+
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("totalPatients").textContent =
+        patients.length;
+
+      const adults = patients.filter(p => p.age >= 20);
+
+      const average = adults.length
+        ? adults.reduce((sum, p) =>
+            sum + calculateBmi(p.weight, p.height), 0
+          ) / adults.length
+        : null;
+
+      document.getElementById("averageBmi").textContent =
+        average === null ? "—" : formatNumber(average, 1);
+
+      const last = patients.length
+        ? patients[patients.length - 1].name
+        : "Nenhum";
+
+      document.getElementById("lastPatient").textContent =
+        last.length > 18 ? last.slice(0, 16) + "…" : last;
+    }
+
+    // Cadastro e atualização de pacientes
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const age = Number(ageInput.value);
+      const weight = Number(weightInput.value);
+      const height = Number(heightInput.value);
+
+      if (
+        !name ||
+        !Number.isFinite(age) || age < 1 || age > 120 ||
+        !Number.isFinite(weight) || weight <= 0 || weight > 500 ||
+        !Number.isFinite(height) || height < 0.5 || height > 2.7
+      ) {
+        showToast("Confira os dados informados e tente novamente.");
+        return;
+      }
+
+      const patient = {
+        id: editingId ||
+          (Date.now().toString(36) +
+           Math.random().toString(36).slice(2, 7)),
+        name,
+        age,
+        weight,
+        height
+      };
+
+      if (editingId) {
+        const index = patients.findIndex(p => p.id === editingId);
+
+        if (index >= 0) {
+          patients[index] = patient;
+        }
+
+        showToast("Cadastro atualizado com sucesso.");
+      } else {
+        patients.push(patient);
+        showToast("Paciente cadastrado com sucesso.");
+      }
+
+      savePatients();
+      renderPatients();
+      showResult(patient);
+      resetForm();
+    });
+
+    // Editar e apagar pacientes
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+
+      if (!button) return;
+
+      const patient = patients.find(
+        p => p.id === button.dataset.id
+      );
+
+      if (!patient) return;
+
+      if (button.dataset.action === "edit") {
+        editingId = patient.id;
+
+        nameInput.value = patient.name;
+        ageInput.value = patient.age;
+        weightInput.value = patient.weight;
+        heightInput.value = patient.height;
+
+        document.getElementById("formTitle").textContent =
+          "Editar paciente";
+
+        document.getElementById("submitBtn").textContent =
+          "Salvar alterações";
+
+        document.getElementById("cancelEdit").style.display =
+          "block";
+
+        showResult(patient);
+      }
+
+      if (button.dataset.action === "delete") {
+        const confirmed = confirm(
+          `Deseja apagar o cadastro de ${patient.name}?`
+        );
+
+        if (!confirmed) return;
+
+        patients = patients.filter(p => p.id !== patient.id);
+
+        savePatients();
+        renderPatients();
+
+        if (editingId === patient.id) {
+          resetForm();
+        }
+
+        showToast("Cadastro removido.");
+      }
+    });
+
+    // Cancelar edição
+    document.getElementById("cancelEdit")
+      .addEventListener("click", () => {
+        resetForm();
+        showToast("Edição cancelada.");
+      });
+
+    // Pesquisar pacientes pelo nome
+    searchInput.addEventListener("input", renderPatients);
+
+    // Exportar relatório para CSV
+    document.getElementById("exportBtn")
+      .addEventListener("click", () => {
+        if (!patients.length) {
+          showToast("Cadastre um paciente antes de exportar.");
+          return;
+        }
+
+        const header = [
+          "Nome", "Idade", "Peso (kg)",
+          "Altura (m)", "IMC", "Classificação"
+        ];
+
+        const csvRows = patients.map(patient => {
+          const bmi = calculateBmi(
+            patient.weight,
+            patient.height
+          );
+
+          const classification = getClassification(
+            bmi,
+            patient.age
+          ).label;
+
+          return [
+            patient.name,
+            patient.age,
+            patient.weight,
+            patient.height,
+            bmi.toFixed(2),
+            classification
+          ];
+        });
+
+        const csv = [header, ...csvRows]
+          .map(row =>
+            row.map(value =>
+              `"${String(value).replace(/"/g, '""')}"`
+            ).join(";")
+          )
+          .join("\r\n");
+
+        const blob = new Blob(
+          ["\uFEFF" + csv],
+          { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "relatorio_controle_imc.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+        showToast("Relatório CSV exportado.");
+      });
+
+    // Carregar registros ao abrir o site
+    renderPatients();
+  </script>
+</body>
 </html>
