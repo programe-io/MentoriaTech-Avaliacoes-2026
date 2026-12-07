@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaShop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f3f8;color:#222}
+header{background:#174ee8;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+nav{background:#1239a8;padding:13px;text-align:center;color:white}
+.banner{background:linear-gradient(120deg,#1645c7,#5990ff);color:white;padding:45px 20px;text-align:center}
+.banner h2{font-size:32px}
+.container{padding:20px;max-width:1100px;margin:auto}
+.produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.produto{background:white;padding:15px;border-radius:12px;text-align:center;box-shadow:0 3px 12px #0001}
+.produto img{width:100%;height:170px;object-fit:cover;border-radius:8px}
+.preco{color:#174ee8;font-size:22px;font-weight:bold}
+button{background:#174ee8;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer}
+button:hover{background:#1037a5}
+#carrinho{background:white;padding:20px;margin-top:25px;border-radius:12px}
+footer{background:#172033;color:white;text-align:center;padding:20px;margin-top:30px}
+.aviso{background:#fff2cc;padding:12px;border-radius:8px;font-size:13px}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+<h1>🛍️ MegaShop</h1>
+<p>Sua loja de demonstração</p>
+</header>
+
+<nav>INÍCIO | PRODUTOS | CARRINHO</nav>
+
+<section class="banner">
+<h2>Bem-vindo à MegaShop!</h2>
+<p>Confira nossos produtos e ofertas especiais.</p>
+</section>
+
+<div class="container">
+<h2>🔥 Produtos em destaque</h2>
+<div class="produtos" id="produtos"></div>
+
+<div id="carrinho">
+<h2>🛒 Meu carrinho</h2>
+<div id="itens">Nenhum produto adicionado.</div>
+<h3 id="total">Total: R$ 0,00</h3>
+<button onclick="finalizar()">Finalizar demonstração</button>
+</div>
+
+<p class="aviso">Loja fictícia para demonstração. Não recebe pagamentos reais.</p>
+</div>
+
+<footer>
+<p>© 2026 MegaShop - Loja demonstrativa</p>
+</footer>
+
+<script>
+const produtos=[
+{nome:"Fone Bluetooth",preco:89.90,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"},
+{nome:"Tênis Esportivo",preco:159.90,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"},
+{nome:"Relógio Moderno",preco:129.90,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
+{nome:"Mochila",preco:99.90,img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500"}
+];
+
+let carrinho=[];
+
+function dinheiro(valor){
+return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function mostrarProdutos(){
+document.getElementById("produtos").innerHTML=
+produtos.map((p,i)=>`
+<div class="produto">
+<img src="${p.img}" alt="${p.nome}">
+<h3>${p.nome}</h3>
+<p class="preco">${dinheiro(p.preco)}</p>
+<button onclick="adicionar(${i})">Comprar</button>
+</div>
+`).join("");
+}
+
+function adicionar(i){
+carrinho.push(produtos[i]);
+atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+let total=0;
+let html="";
+
+carrinho.forEach((p,i)=>{
+total+=p.preco;
+html+=`
+<p>${p.nome} - ${dinheiro(p.preco)}
+<button onclick="remover(${i})">X</button></p>
+`;
+});
+
+document.getElementById("itens").innerHTML=
+html || "Nenhum produto adicionado.";
+
+document.getElementById("total").innerText=
+"Total: "+dinheiro(total);
+}
+
+function remover(i){
+carrinho.splice(i,1);
+atualizarCarrinho();
+}
+
+function finalizar(){
+alert("Compra de demonstração! Nenhum pagamento foi realizado.");
+}
+
+mostrarProdutos();
+</script>
+
+</body>
+</html>
