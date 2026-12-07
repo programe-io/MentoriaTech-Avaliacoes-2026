@@ -1,0 +1,801 @@
+!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Feed | Ellen</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eadcff, #f9eaff, #d9c2ff);
+    color: #45205e;
+    overflow-x: hidden;
+}
+
+header {
+    background: linear-gradient(90deg, #6f2da8, #a45bd3, #d49aff);
+    color: white;
+    padding: 28px 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px #8b55aa66;
+}
+
+header h1 {
+    font-size: 32px;
+    letter-spacing: 3px;
+}
+
+header p {
+    margin-top: 8px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+/* PERFIL */
+
+.perfil {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    box-shadow: 0 5px 20px #74409a30;
+    animation: aparecer 1s ease;
+}
+
+.foto-perfil {
+    width: 155px;
+    height: 155px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 6px solid #c78aff;
+    box-shadow: 0 0 18px #bd75ff;
+}
+
+.perfil h2 {
+    color: #813bb0;
+    margin-bottom: 10px;
+    font-size: 27px;
+}
+
+.perfil p {
+    margin: 8px 0;
+}
+
+/* MARCAS */
+
+.marcas {
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 5px 20px #74409a20;
+}
+
+.marcas h2 {
+    color: #813bb0;
+    margin-bottom: 20px;
+}
+
+.grade-marcas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 17px;
+}
+
+.marca {
+    background: #f4e7ff;
+    border-radius: 17px;
+    padding: 12px;
+    transition: .3s;
+}
+
+.marca:hover {
+    transform: translateY(-7px) scale(1.04);
+    background: #e8ceff;
+}
+
+.marca img {
+    width: 100%;
+    height: 115px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.marca strong {
+    display: block;
+    margin-top: 9px;
+    color: #71339c;
+}
+
+/* PUBLICAÇÕES */
+
+.feed {
+    margin-top: 35px;
+}
+
+.titulo {
+    text-align: center;
+    color: #813bb0;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.post {
+    background: white;
+    border-radius: 22px;
+    padding: 20px;
+    margin: 22px 0;
+    box-shadow: 0 5px 20px #74409a25;
+    animation: aparecer .8s ease;
+}
+
+.post-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.mini-foto {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #c78aff;
+}
+
+.post-topo strong {
+    color: #813bb0;
+}
+
+.post-topo p {
+    font-size: 12px;
+    color: #9676a7;
+    margin-top: 4px;
+}
+
+.post > p {
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.post-imagem {
+    width: 100%;
+    max-height: 430px;
+    object-fit: cover;
+    border-radius: 15px;
+    margin: 10px 0;
+}
+
+.acoes {
+    display: flex;
+    gap: 12px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+
+.acoes button {
+    border: none;
+    background: #f0ddff;
+    color: #71339c;
+    padding: 10px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.acoes button:hover {
+    background: #dfbdff;
+    transform: scale(1.05);
+}
+
+.acoes button.curtiu {
+    background: #e9b8f5;
+    color: #9c176e;
+}
+
+/* COMENTÁRIOS */
+
+.comentarios {
+    background: #faf4ff;
+    border-radius: 15px;
+    padding: 12px;
+    margin-top: 12px;
+}
+
+.comentario {
+    padding: 8px 0;
+    border-bottom: 1px solid #ead8f5;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.comentario:last-child {
+    border: none;
+}
+
+.comentar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.comentar input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #d7b4f0;
+    border-radius: 20px;
+    outline: none;
+}
+
+.comentar button,
+.publicar button {
+    background: #873db5;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+/* CRIAR POST */
+
+.publicar {
+    background: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-top: 30px;
+    box-shadow: 0 5px 20px #74409a20;
+}
+
+.publicar h2 {
+    color: #813bb0;
+    margin-bottom: 12px;
+}
+
+.publicar textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid #d7b4f0;
+    border-radius: 15px;
+    resize: vertical;
+    font-family: Arial;
+    outline: none;
+}
+
+.publicar button {
+    margin-top: 12px;
+}
+
+/* BRILHOS */
+
+.brilho {
+    position: fixed;
+    color: white;
+    font-size: 22px;
+    animation: flutuar 5s infinite ease-in-out;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes flutuar {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+    50% {
+        transform: translateY(-30px) rotate(25deg);
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #71339c;
+}
+
+@media(max-width: 600px) {
+    .perfil {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    .foto-perfil {
+        width: 135px;
+        height: 135px;
+    }
+
+    .comentar {
+        flex-wrap: wrap;
+    }
+
+    .comentar input {
+        width: 100%;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="brilho" style="top:15%;left:8%">✦</div>
+<div class="brilho" style="top:40%;right:8%">✧</div>
+<div class="brilho" style="top:70%;left:5%">✦</div>
+<div class="brilho" style="top:85%;right:12%">✧</div>
+
+<header>
+    <h1>♡ MINI FEED ♡</h1>
+    <p>Um cantinho de beleza, criatividade e maquiagem!</p>
+</header>
+
+<main class="container">
+
+    <!-- PERFIL -->
+
+    <section class="perfil">
+
+        <img class="foto-perfil"
+        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+        alt="Foto de perfil da boneca">
+
+        <div>
+            <h2>Ellen ✨</h2>
+            <p>🌷 Perfil de maquiagem e criatividade</p>
+            <p>💜 Apaixonada por bonecas e beleza</p>
+            <p>🎨 Testando maquiagens artísticas ultimamente!</p>
+            <p>📸 Compartilhando inspirações e novidades</p>
+        </div>
+
+    </section>
+
+    <!-- MARCAS -->
+
+    <section class="marcas">
+
+        <h2>✦ Marcas favoritas ✦</h2>
+
+        <div class="grade-marcas">
+
+            <div class="marca">
+                <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-aIuzTwnC6ssR37C2x3vezQbj0frcCSQwfnq-6lWVJA&s"
+                alt="Imagem da marca Dior">
+                <strong>DIOR</strong>
+            </div>
+
+            <div class="marca">
+                <img
+                src="https://www.chanel.com/puls-img/1793891181803-vl-holiday-2026-model-gf-margaret-ww-dotcom-mp-mob_3200x3000.jpg"
+                alt="Imagem da Chanel">
+                <strong>CHANEL</strong>
+            </div>
+
+            <div class="marca">
+                <img
+                src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1b/f1/23/42/love-makeup-every-girl.jpg?w=1200&h=-1&s=1"
+                alt="Imagem de maquiagem">
+                <strong>MAKEUP</strong>
+            </div>
+
+            <div class="marca">
+                <img
+                src="https://www.notebookcheck.info/fileadmin/_processed_/b/0/csm_IMG_7624_cada6a7387.jpg"
+                alt="Imagem de maquiagem MAC">
+                <strong>MAC</strong>
+            </div>
+
+            <div class="marca">
+                <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvyaO3FR_ROxTfsIF0oDVBBObiRpWG_DXpzgc_rATWULeUmc9B7KMvBUvQ&s=10"
+                alt="Imagem de maquiagem NYX">
+                <strong>NYX</strong>
+            </div>
+
+            <div class="marca">
+                <img
+                src="https://www.sephora.com.br/on/demandware.static/-/Sites/pt_BR/dw02725612/fenty-beauty4.jpg"
+                alt="Imagem Fenty Beauty">
+                <strong>FENTY BEAUTY</strong>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FEED -->
+
+    <section class="feed">
+
+        <h2 class="titulo">♡ Publicações ♡</h2>
+
+        <div id="listaPosts">
+
+            <!-- POST 1 -->
+
+            <article class="post">
+
+                <div class="post-topo">
+                    <img class="mini-foto"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+                    alt="Boneca">
+
+                    <div>
+                        <strong>Ellen</strong>
+                        <p>Há 2 horas</p>
+                    </div>
+                </div>
+
+                <p>
+                    💜 Estou testando maquiagens artísticas ultimamente!
+                    Cada ideia nova vira uma inspiração diferente. ✨
+                </p>
+
+                <img class="post-imagem"
+                src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=1000"
+                alt="Produtos de maquiagem">
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ♡ Curtir <span>24</span>
+                    </button>
+
+                    <button onclick="focarComentario(this)">
+                        💬 Comentar
+                    </button>
+                </div>
+
+                <div class="comentarios">
+                    <div class="comentario">
+                        <strong>Marina:</strong> Que inspiração linda! 💜
+                    </div>
+
+                    <div class="comentario">
+                        <strong>Laura:</strong> Amei essa ideia! ✨
+                    </div>
+
+                    <div class="comentario">
+                        <strong>Gabi:</strong> Quero ver os próximos looks!
+                    </div>
+                </div>
+
+                <div class="comentar">
+                    <input type="text" placeholder="Escreva um comentário...">
+                    <button onclick="adicionarComentario(this)">Enviar</button>
+                </div>
+
+            </article>
+
+            <!-- POST 2 -->
+
+            <article class="post">
+
+                <div class="post-topo">
+                    <img class="mini-foto"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+                    alt="Boneca">
+
+                    <div>
+                        <strong>Ellen</strong>
+                        <p>Ontem</p>
+                    </div>
+                </div>
+
+                <p>
+                    🌸 Minha inspiração de hoje é uma maquiagem delicada,
+                    com tons lilás e muito brilho!
+                </p>
+
+                <img class="post-imagem"
+                src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1000"
+                alt="Maquiagem e pincéis">
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ♡ Curtir <span>38</span>
+                    </button>
+
+                    <button onclick="focarComentario(this)">
+                        💬 Comentar
+                    </button>
+                </div>
+
+                <div class="comentarios">
+                    <div class="comentario">
+                        <strong>Manu:</strong> Lilás é perfeito! 💜
+                    </div>
+
+                    <div class="comentario">
+                        <strong>Ana:</strong> Amei essa inspiração!
+                    </div>
+                </div>
+
+                <div class="comentar">
+                    <input type="text" placeholder="Escreva um comentário...">
+                    <button onclick="adicionarComentario(this)">Enviar</button>
+                </div>
+
+            </article>
+
+            <!-- POST 3 -->
+
+            <article class="post">
+
+                <div class="post-topo">
+                    <img class="mini-foto"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+                    alt="Boneca">
+
+                    <div>
+                        <strong>Ellen</strong>
+                        <p>Há 3 dias</p>
+                    </div>
+                </div>
+
+                <p>
+                    💄 Um pouquinho das marcas que me inspiram.
+                    Gosto de conhecer produtos, cores e estilos diferentes!
+                </p>
+
+                <img class="post-imagem"
+                src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1000"
+                alt="Coleção de cosméticos">
+
+                <div class="acoes">
+                    <button onclick="curtir(this)">
+                        ♡ Curtir <span>51</span>
+                    </button>
+
+                    <button onclick="focarComentario(this)">
+                        💬 Comentar
+                    </button>
+                </div>
+
+                <div class="comentarios">
+                    <div class="comentario">
+                        <strong>Luiza:</strong> Adoro conhecer marcas novas!
+                    </div>
+
+                    <div class="comentario">
+                        <strong>Clara:</strong> Muito lindo esse post! 🌷
+                    </div>
+                </div>
+
+                <div class="comentar">
+                    <input type="text" placeholder="Escreva um comentário...">
+                    <button onclick="adicionarComentario(this)">Enviar</button>
+                </div>
+
+            </article>
+
+        </div>
+    </section>
+
+    <!-- NOVA PUBLICAÇÃO -->
+
+    <section class="publicar">
+
+        <h2>✧ Criar publicação</h2>
+
+        <textarea id="textoNovo"
+        placeholder="O que você está pensando?"></textarea>
+
+        <button onclick="publicar()">Publicar ✨</button>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>♡ Mini Feed da Ellen | Feito com criatividade ♡</p>
+</footer>
+
+<script>
+
+// CURTIDAS
+
+function curtir(botao) {
+
+    const numero = botao.querySelector("span");
+    let quantidade = Number(numero.textContent);
+
+    if (botao.classList.contains("curtiu")) {
+
+        quantidade--;
+        botao.classList.remove("curtiu");
+        botao.innerHTML = '♡ Curtir <span>' + quantidade + '</span>';
+
+    } else {
+
+        quantidade++;
+        botao.classList.add("curtiu");
+        botao.innerHTML = '♥ Curtido <span>' + quantidade + '</span>';
+
+    }
+}
+
+// FOCAR NO CAMPO DE COMENTÁRIO
+
+function focarComentario(botao) {
+
+    const campo = botao.closest(".post")
+    .querySelector(".comentar input");
+
+    campo.focus();
+}
+
+// ADICIONAR COMENTÁRIO
+
+function adicionarComentario(botao) {
+
+    const post = botao.closest(".post");
+    const area = post.querySelector(".comentarios");
+    const campo = botao.previousElementSibling;
+    const texto = campo.value.trim();
+
+    if (texto === "") {
+        alert("Escreva um comentário primeiro!");
+        return;
+    }
+
+    const novo = document.createElement("div");
+    novo.className = "comentario";
+
+    const nome = document.createElement("strong");
+    nome.textContent = "Você: ";
+
+    novo.appendChild(nome);
+    novo.appendChild(document.createTextNode(texto));
+
+    area.appendChild(novo);
+
+    campo.value = "";
+
+}
+
+// CRIAR PUBLICAÇÃO
+
+function publicar() {
+
+    const campo = document.getElementById("textoNovo");
+    const texto = campo.value.trim();
+
+    if (texto === "") {
+        alert("Escreva algo para publicar!");
+        return;
+    }
+
+    const post = document.createElement("article");
+    post.className = "post";
+
+    post.innerHTML = `
+        <div class="post-topo">
+            <img class="mini-foto"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+            alt="Boneca">
+
+            <div>
+                <strong>Ellen</strong>
+                <p>Agora</p>
+            </div>
+        </div>
+
+        <p class="texto-publicacao"></p>
+
+        <div class="acoes">
+            <button onclick="curtir(this)">
+                ♡ Curtir <span>0</span>
+            </button>
+
+            <button onclick="focarComentario(this)">
+                💬 Comentar
+            </button>
+        </div>
+
+        <div class="comentarios"></div>
+
+        <div class="comentar">
+            <input type="text" placeholder="Escreva um comentário...">
+            <button onclick="adicionarComentario(this)">Enviar</button>
+        </div>
+    `;
+
+    post.querySelector(".texto-publicacao").textContent = texto;
+
+    document.getElementById("listaPosts").prepend(post);
+
+    campo.value = "";
+
+}
+
+</script>
+
+</body>
+</html>
+
+<!-- NOVA PUBLICAÇÃO COM FOTO DO PINTEREST -->
+
+<article class="post">
+
+    <div class="post-topo">
+        <img class="mini-foto"
+        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7NSG9o5eEELQXP5iipvDv3c9pYF_w3lvHfg&s"
+        alt="Foto da boneca">
+
+        <div>
+            <strong>Ellen</strong>
+            <p>Agora</p>
+        </div>
+    </div>
+
+    <p>
+        💜 Mais uma inspiração para o meu feed!
+        Amei essa imagem e quis compartilhar com vocês. ✨🌷
+    </p>
+
+    <img class="post-imagem"
+    src="https://i.pinimg.com/736x/88/cd/02/88cd0205b6bb0891c52deb767fb7cc02.jpg"
+    alt="Nova publicação">
+
+    <div class="acoes">
+        <button onclick="curtir(this)">
+            ♡ Curtir <span>32</span>
+        </button>
+
+        <button onclick="focarComentario(this)">
+            💬 Comentar
+        </button>
+    </div>
+
+    <div class="comentarios">
+        <div class="comentario">
+            <strong>Marina:</strong> Que imagem linda! 💜
+        </div>
+
+        <div class="comentario">
+            <strong>Gabi:</strong> Amei essa inspiração! ✨
+        </div>
+
+        <div class="comentario">
+            <strong>Laura:</strong> Ficou perfeita no feed! 🌸
+        </div>
+    </div>
+
+    <div class="comentar">
+        <input type="text" placeholder="Escreva um comentário...">
+        <button onclick="adicionarComentario(this)">Enviar</button>
+    </div>
+
+</article>
+
