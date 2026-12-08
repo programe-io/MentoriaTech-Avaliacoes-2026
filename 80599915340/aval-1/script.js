@@ -1,4 +1,8 @@
 
-alert("Bem-vindo ao site sobre Internet e Web!");
+const botao = document.getElementById("botao");
+const mensagem = document.getElementById("mensagem");
 
-console.log("Site carregado com sucesso!");
+botao.addEventListener("click", function() {
+    mensagem.textContent = "Parabéns! Você aprendeu HTML e CSS!";
+    });
+    
