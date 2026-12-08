@@ -1,153 +1,105 @@
+let posts = [
+        {
+                titulo: "Meu primeiro post!",
+                        conteudo: "Olá! Este é meu primeiro blog. Aqui vou compartilhar várias ideias e novidades.",
+                                curtidas: 0,
+                                        comentarios: []
+                                            },
+                                                {
+                                                        titulo: "Tecnologia e inovação",
+                                                                conteudo: "A tecnologia está transformando o mundo e criando novas possibilidades!",
+                                                                        curtidas: 0,
+                                                                                comentarios: []
+                                                                                    }
+                                                                                    ];
 
-// ADICIONAR NOVA PUBLICAÇÃO
-function adicionarPost() {
-    const input = document.getElementById("postInput");
-    const texto = input.value.trim();
+                                                                                    function mostrarPosts() {
+                                                                                        const lista = document.getElementById("listaPosts");
+                                                                                            const busca = document.getElementById("pesquisa").value.toLowerCase();
 
-    if (texto === "") {
-        alert("Digite alguma coisa antes de publicar!");
-        return;
-    }
+                                                                                                lista.innerHTML = "";
 
-    const feed = document.querySelector(".feed");
+                                                                                                    posts.forEach((post, index) => {
+                                                                                                            if (
+                                                                                                                        !post.titulo.toLowerCase().includes(busca) &&
+                                                                                                                                    !post.conteudo.toLowerCase().includes(busca)
+                                                                                                                                            ) return;
 
-    const novoPost = document.createElement("article");
-    novoPost.className = "post";
+                                                                                                                                                    lista.innerHTML += `
+                                                                                                                                                                <article class="post">
+                                                                                                                                                                                <h3>${escapar(post.titulo)}</h3>
+                                                                                                                                                                                                <p>${escapar(post.conteudo)}</p>
 
-    const data = new Date().toLocaleString("pt-BR", {
-        dateStyle: "short",
-        timeStyle: "short"
-    });
+                                                                                                                                                                                                                <button onclick="curtir(${index})">
+                                                                                                                                                                                                                                    ❤️ ${post.curtidas}
+                                                                                                                                                                                                                                                    </button>
 
-    novoPost.innerHTML = `
-        <div class="post-header">
-            <img src="https://i.pravatar.cc/120?img=12" alt="João">
-            <div>
-                <h3>João da Silva</h3>
-                <p>Desenvolvedor Web</p>
-                <small>${data}</small>
-            </div>
-            <button class="more">•••</button>
-        </div>
+                                                                                                                                                                                                                                                                    <button onclick="comentar(${index})">
+                                                                                                                                                                                                                                                                                        💬 Comentar
+                                                                                                                                                                                                                                                                                                        </button>
 
-        <div class="post-content">
-            <p></p>
-        </div>
+                                                                                                                                                                                                                                                                                                                        <div class="comment-list">
+                                                                                                                                                                                                                                                                                                                                            ${post.comentarios.map(c =>
+                                                                                                                                                                                                                                                                                                                                                                    `<p>💬 ${escapar(c)}</p>`
+                                                                                                                                                                                                                                                                                                                                                                                        ).join("")}
+                                                                                                                                                                                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                    </article>
+                                                                                                                                                                                                                                                                                                                                                                                                                            `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                });
+                                                                                                                                                                                                                                                                                                                                                                                                                                }
 
-        <div class="post-stats">
-            <span>👍 <span class="likes-count">0</span> curtidas</span>
-            <span>0 comentários</span>
-        </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                function escapar(texto) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                    return texto.replace(/[&<>"']/g, letra => ({
+                                                                                                                                                                                                                                                                                                                                                                                                                                            "&": "&amp;",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    "<": "&lt;",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            ">": "&gt;",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    '"': "&quot;",
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "'": "&#39;"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                })[letra]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
 
-        <div class="post-actions">
-            <button class="like-btn" onclick="curtir(this)">
-                👍 Curtir
-            </button>
-            <button onclick="comentar(this)">
-                💬 Comentar
-            </button>
-            <button onclick="compartilhar(this)">
-                🔁 Compartilhar
-            </button>
-        </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                function criarPost() {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    const titulo = document.getElementById("titulo").value.trim();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        const conteudo = document.getElementById("conteudo").value.trim();
 
-        <div class="comments"></div>
-    `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            if (!titulo || !conteudo) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    alert("Preencha o título e o conteúdo!");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            return;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
 
-    novoPost.querySelector(".post-content p").textContent = texto;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    posts.unshift({
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            titulo,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    conteudo,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            curtidas: 0,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    comentarios: []
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
 
-    feed.insertBefore(novoPost, feed.children[1]);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            document.getElementById("titulo").value = "";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                document.getElementById("conteudo").value = "";
 
-    input.value = "";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    mostrarPosts();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    }
 
-    alert("Publicação realizada com sucesso!");
-}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    function curtir(index) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        posts[index].curtidas++;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            mostrarPosts();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
 
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            function comentar(index) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                const comentario = prompt("Escreva seu comentário:");
 
-// CURTIR E DESCURTIR
-function curtir(botao) {
-    const post = botao.closest(".post");
-    const contador = post.querySelector(".likes-count");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if (comentario && comentario.trim()) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            posts[index].comentarios.push(comentario.trim());
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    mostrarPosts();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
 
-    let quantidade = parseInt(contador.textContent);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        document.getElementById("pesquisa").addEventListener("input", mostrarPosts);
 
-    if (botao.classList.contains("liked")) {
-        quantidade--;
-        botao.classList.remove("liked");
-        botao.innerHTML = "👍 Curtir";
-    } else {
-        quantidade++;
-        botao.classList.add("liked");
-        botao.innerHTML = "👍 Curtido";
-    }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        document.getElementById("darkMode").addEventListener("click", () => {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            document.body.classList.toggle("dark");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
 
-    contador.textContent = quantidade;
-}
-
-
-// COMENTAR PUBLICAÇÃO
-function comentar(botao) {
-    const post = botao.closest(".post");
-    const comentarios = post.querySelector(".comments");
-
-    const comentario = prompt("Digite seu comentário:");
-
-    if (comentario === null || comentario.trim() === "") {
-        return;
-    }
-
-    const novoComentario = document.createElement("div");
-    novoComentario.className = "comment-item";
-
-    const nome = document.createElement("strong");
-    nome.textContent = "João da Silva";
-
-    const texto = document.createElement("p");
-    texto.textContent = comentario.trim();
-
-    novoComentario.append(nome, texto);
-    comentarios.appendChild(novoComentario);
-
-    const contador = post.querySelector(".post-stats span:last-child");
-
-    const quantidade = comentarios.querySelectorAll(".comment-item").length;
-
-    contador.textContent = quantidade + " comentários";
-}
-
-
-// COMPARTILHAR PUBLICAÇÃO
-function compartilhar(botao) {
-    const post = botao.closest(".post");
-    const texto = post.querySelector(".post-content p").textContent;
-
-    if (navigator.share) {
-        navigator.share({
-            title: "Mini LinkedIn",
-            text: texto
-        }).catch(() => {});
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(texto)
-            .then(() => alert("Texto copiado para compartilhar!"))
-            .catch(() => alert("Não foi possível copiar o texto."));
-    } else {
-        alert("Compartilhamento não disponível neste navegador.");
-    }
-}
-
-
-// CONECTAR COM USUÁRIOS
-function conectar(botao) {
-    if (botao.classList.contains("connected")) {
-        return;
-    }
-
-    botao.textContent = "✓ Conectado";
-    botao.classList.add("connected");
-    botao.disabled = true;
-
-    botao.style.color = "#777";
-    botao.style.borderColor = "#aaa";
-
-    alert("Conexão realizada com sucesso!");
-}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            mostrarPosts();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+]
