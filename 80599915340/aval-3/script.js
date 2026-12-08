@@ -1,8 +1,13 @@
 
-const botao = document.getElementById("botao");
-const mensagem = document.getElementById("mensagem");
+console.log("Meu Blog iniciado com sucesso!");
 
-botao.addEventListener("click", function() {
-    mensagem.textContent = "Parabéns! Você aprendeu HTML e CSS!";
-    });
-    
+alert("Bem-vindo ao Meu Blog!");
+
+const posts = document.querySelectorAll("article");
+
+posts.forEach(function(post) {
+    post.addEventListener("click", function() {
+            post.style.border = "2px solid #1769aa";
+                });
+                });
+                
