@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto clone ig</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <style>
+        /* Gradiente clássico ao redor dos Stories */
+        .borda-story {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        }
+        /* Esconder barra de rolagem horizontal nos Stories */
+        .sem-scroll::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="min-h-screen bg-gray-800 text-gray-100">
+
+    <!-- Cabeçalho fixo (baseado no seu código) -->
+    <header class="sticky top-0 z-50 bg-gray-800 border-b border-gray-600">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center justify-between h-14 relative">
+                <h1 class="text-xl font-semibold text-gray-100">Instagram</h1>
+
+                <!-- Botão de menu -->
+                <button onclick="alternarMenu()" class="text-2xl text-gray-100 p-1 rounded hover:bg-gray-700 cursor-pointer">
+                    <i class="bx bx-menu"></i>
+                </button>
+
+                <!-- Menu dropdown simples -->
+                <div id="menu-dropdown" class="hidden absolute right-0 top-12 w-44 bg-gray-900 border border-gray-700 rounded-lg shadow-lg py-1 text-sm">
+                    <a href="#" class="block px-4 py-2 hover:bg-gray-800">Configurações</a>
+                    <a href="#" class="block px-4 py-2 hover:bg-gray-800">Itens salvos</a>
+                    <a href="#" class="block px-4 py-2 text-red-400 hover:bg-gray-800">Sair</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-5xl mx-auto px-4 py-4 pb-20">
+        <div class="flex gap-8">
+            <div class="flex-1 max-w-lg mx-auto">
+
+                <!-- Seção de Stories -->
+                <section class="bg-gray-900 border border-gray-700 rounded-lg p-4 mb-4">
+                    <div id="lista-stories" class="flex gap-4 overflow-x-auto sem-scroll">
+                        <!-- Os stories serão inseridos aqui via JS -->
+                    </div>
+                </section>
+
+                <!-- Feed de Publicações -->
+                <div id="lista-posts" class="space-y-4">
+                    <!-- Os posts serão inseridos aqui via JS -->
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="fixed bottom-0 inset-x-0 bg-gray-800 border-t border-gray-600 z-50">
+        <div class="max-w-lg mx-auto flex justify-around items-center h-14 text-2xl">
+            <button onclick="selecionarAba(this)" class="aba-nav text-white p-2 cursor-pointer" title="Início">
+                <i class="bx bxs-home"></i>
+            </button>
+            <button onclick="selecionarAba(this)" class="aba-nav text-gray-400 hover:text-gray-200 p-2 cursor-pointer" title="Explorar">
+                <i class="bx bx-search"></i>
+            </button>
+            <button onclick="selecionarAba(this)" class="aba-nav text-gray-400 hover:text-gray-200 p-2 cursor-pointer" title="Novo Post">
+                <i class="bx bx-plus-circle"></i>
+            </button>
+            <button onclick="selecionarAba(this)" class="aba-nav text-gray-400 hover:text-gray-200 p-2 cursor-pointer" title="Perfil">
+                <i class="bx bx-user-circle"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Lógica Simples em JavaScript -->
+    <script>
+        // 1. Dados dos Stories
+        const stories = [
+            { nome: "Seu story", foto: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&q=80" },
+            { nome: "camila", foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80" },
+            { nome: "lucas_dev", foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80" },
+            { nome: "julia.viaja", foto: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&q=80" },
+            { nome: "rafael", foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=80" },
+            { nome: "cafe.br", foto: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&q=80" }
+        ];
+
+        // 2. Dados dos Posts
+        const posts = [
+            {
+                id: 0,
+                usuario: "julia.viaja",
+                avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&q=80",
+                imagem: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
+                curtidas: 124,
+                curtido: false,
+                salvo: false,
+                legenda: "Fim de tarde incrível nas montanhas! 🌄"
+            },
+            {
+                id: 1,
+                usuario: "lucas_dev",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80",
+                imagem: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80",
+                curtidas: 89,
+                curtido: true,
+                salvo: false,
+                legenda: "Estudando HTML, Tailwind CSS e JavaScript hoje 💻☕"
+            },
+            {
+                id: 2,
+                usuario: "cafe.br",
+                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&q=80",
+                imagem: "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=800&q=80",
+                curtidas: 215,
+                curtido: false,
+                salvo: true,
+                legenda: "Hora da pausa para um café especial ☕✨"
+            }
+        ];
+
+        // Desenha os Stories na tela
+        function mostrarStories() {
+            const container = document.getElementById("lista-stories");
+            container.innerHTML = stories.map(story => `
+                <div class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="p-0.5 rounded-full borda-story">
+                        <img src="${story.foto}" alt="${story.nome}" class="w-14 h-14 rounded-full object-cover border-2 border-gray-900">
+                    </div>
+                    <span class="text-xs text-gray-300 mt-1">${story.nome}</span>
+                </div>
+            `).join("");
+        }
+
+        // Desenha os Posts na tela
+        function mostrarPosts() {
+            const container = document.getElementById("lista-posts");
+            container.innerHTML = posts.map((post, index) => `
+                <article class="bg-gray-900 border border-gray-700 rounded-lg overflow-hidden">
+                    
+                    <!-- Cabeçalho do Post -->
+                    <div class="flex items-center justify-between p-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${post.avatar}" alt="${post.usuario}" class="w-8 h-8 rounded-full object-cover">
+                            <span class="text-sm font-semibold">${post.usuario}</span>
+                        </div>
+                        <i class="bx bx-dots-horizontal-rounded text-xl text-gray-400"></i>
+                    </div>
+
+                    <!-- Foto do Post (Duplo clique curte) -->
+                    <img 
+                        src="${post.imagem}" 
+                        alt="Post de ${post.usuario}" 
+                        ondblclick="curtirDuploClique(${index})"
+                        class="w-full max-h-96 object-cover cursor-pointer select-none"
+                    >
+
+                    <!-- Botões de Ação e Legenda -->
+                    <div class="p-3">
+                        <div class="flex items-center justify-between text-2xl mb-2">
+                            <div class="flex items-center gap-4">
+                                <button onclick="alternarCurtida(${index})" class="cursor-pointer ${post.curtido ? 'text-red-500' : 'text-gray-100'}">
+                                    <i class="bx ${post.curtido ? 'bxs-heart' : 'bx-heart'}"></i>
+                                </button>
+                                <button class="text-gray-100 cursor-pointer">
+                                    <i class="bx bx-send"></i>
+                                </button>
+                            </div>
+                            <button onclick="alternarSalvar(${index})" class="cursor-pointer ${post.salvo ? 'text-yellow-400' : 'text-gray-100'}">
+                                <i class="bx ${post.salvo ? 'bxs-bookmark' : 'bx-bookmark'}"></i>
+                            </button>
+                        </div>
+
+                        <!-- Curtidas e Legenda -->
+                        <p class="text-sm font-semibold mb-1">${post.curtidas} curtidas</p>
+                        <p class="text-sm text-gray-200">
+                            <span class="font-semibold mr-1">${post.usuario}</span>${post.legenda}
+                        </p>
+                    </div>
+
+                </article>
+            `).join("");
+        }
+
+        // Funções de Interação
+        function alternarCurtida(index) {
+            posts[index].curtido = !posts[index].curtido;
+            posts[index].curtidas += posts[index].curtido ? 1 : -1;
+            mostrarPosts();
+        }
+
+        function curtirDuploClique(index) {
+            if (!posts[index].curtido) {
+                posts[index].curtido = true;
+                posts[index].curtidas += 1;
+                mostrarPosts();
+            }
+        }
+
+        function alternarSalvar(index) {
+            posts[index].salvo = !posts[index].salvo;
+            mostrarPosts();
+        }
+
+        function alternarMenu() {
+            document.getElementById("menu-dropdown").classList.toggle("hidden");
+        }
+
+        function selecionarAba(botaoClicado) {
+            document.querySelectorAll(".aba-nav").forEach(btn => {
+                btn.classList.remove("text-white");
+                btn.classList.add("text-gray-400");
+            });
+            botaoClicado.classList.remove("text-gray-400");
+            botaoClicado.classList.add("text-white");
+        }
+
+        // Inicializa a página
+        mostrarStories();
+        mostrarPosts();
+    </script>
+
+</body>
+</html>
