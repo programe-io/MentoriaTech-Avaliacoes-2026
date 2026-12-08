@@ -1,11 +1,17 @@
-exemplo1.js
+true
+false
 
-A extensão .js é importante porque identifica o arquivo como um arquivo JavaScript.
-Em seguida, é apresentado um primeiro exemplo simples de código:
+A aula aborda dois grupos principais de comparação.
+O primeiro grupo envolve igualdade e diferença:
 
-console.log("Olá, mundo");
+== // igualdade simples
+=== // igualdade estrita
+!= // diferença simples
+!== // diferença estrita
 
-Esse comando imprime uma mensagem na saída do programa.
-Para executar o arquivo pelo terminal, utiliza-se o Node.js:
+O segundo grupo envolve comparações numéricas:
 
-node exemplo1.js
+> // maior que
+< // menor que
+>= // maior ou igual a
+<= // menor ou igual a
