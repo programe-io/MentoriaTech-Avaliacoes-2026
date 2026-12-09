@@ -1,87 +1,82 @@
-CSS
+let produtos = [];
+let proximoCodigo = 1;
 
+function validarProduto(descricao, quantidade, valor) {
+  if (!descricao || descricao.trim() === "") {
+      console.log("Descrição inválida!");
+          return false;
+            }
+              if (quantidade < 0 || isNaN(quantidade)) {
+                  console.log("Quantidade inválida!");
+                      return false;
+                        }
+                          if (valor < 0 || isNaN(valor)) {
+                              console.log("Valor inválido!");
+                                  return false;
+                                    }
+                                      return true;
+                                      }
 
-body{
-  margin: 0;
-  background: #eef2ff;
-  font-family: Verdana, sans-serif;
-  display: flex;
-  justify-content: center;
-  padding: 20px 10px;
-\}
-.painel{
-  background: #ffffff;
-  width: 100%;
-  max-width: 580px;
-  padding: 22px;
-  border-radius: 18px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-\}
-header{ text-align: center; \}
-header h1{
-  margin: 0;
-  color: #1e40af;
-  font-size: 26px;
-\}
-header p{ color: #64748b; \}
-label{
-  display: block;
-  margin-top: 16px;
-  font-weight: bold;
-  color: #1e293b;
-  font-size: 14px;
-\}
-input{
-  width: 100%;
-  padding: 11px;
-  margin-top: 6px;
-  border: 2px solid #c7d2fe;
-  border-radius: 10px;
-  font-size: 15px;
-\}
-input:focus{
-  outline: none;
-  border-color: #f97316;
-\}
-small{ color: #94a3b8; \}
-button{
-  width: 100%;
-  margin-top: 18px;
-  padding: 13px;
-  background: #f97316;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-\}
-button:hover{ background: #ea580c; \}
-canvas{
-  width: 100%;
-  margin-top: 18px;
-  background: #f8fafc;
-  border: 2px dashed #cbd5e1;
-  border-radius: 12px;
-\}
-#resposta{
-  margin-top: 15px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  padding: 16px;
-  border-radius: 12px;
-\}
-#resposta h2{ margin: 0; color: #c2410c; \}
-.oculto{ display: none; \}
-table{
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 13px;
-\}
-td, th{
-  border: 1px solid #e2e8f0;
-  padding: 6px;
-  text-align: center;
-\}
-th{ background: #1e40af; color: white; \}$0
+                                      function cadastrarProduto(descricao, quantidade, valor) {
+                                        if (!validarProduto(descricao, quantidade, valor)) {
+                                            return;
+                                              }
+
+                                                let produto = {
+                                                    codigo: proximoCodigo,
+                                                        descricao: descricao,
+                                                            quantidade: quantidade,
+                                                                valor: valor
+                                                                  };
+
+                                                                    produtos.push(produto);
+                                                                      proximoCodigo++;
+                                                                        console.log("Produto cadastrado: ", produto);
+                                                                        }
+
+                                                                        function listarProdutos() {
+                                                                          if (produtos.length === 0) {
+                                                                              console.log("Nenhum produto cadastrado.");
+                                                                                  return;
+                                                                                    }
+                                                                                      console.log("--- Lista de Produtos ---");
+                                                                                        for (let p of produtos) {
+                                                                                            console.log(`Código: ${p.codigo} | Descrição: ${p.descricao} | Quantidade: ${p.quantidade} | Valor: R$ ${p.valor}`);
+                                                                                              }
+                                                                                              }
+
+                                                                                              function atualizarValor(codigoProduto, novoValor) {
+                                                                                                let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                  if (!produto) {
+                                                                                                      console.log("Produto não encontrado!");
+                                                                                                          return;
+                                                                                                            }
+                                                                                                              if (novoValor < 0 || isNaN(novoValor)) {
+                                                                                                                  console.log("Novo valor inválido!");
+                                                                                                                      return;
+                                                                                                                        }
+                                                                                                                          produto.valor = novoValor;
+                                                                                                                            console.log("Valor atualizado: ", produto);
+                                                                                                                            }
+
+                                                                                                                            function atualizarQuantidade(codigoProduto, novaQuantidade) {
+                                                                                                                              let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                                                if (!produto) {
+                                                                                                                                    console.log("Produto não encontrado!");
+                                                                                                                                        return;
+                                                                                                                                          }
+                                                                                                                                            if (novaQuantidade < 0 || isNaN(novaQuantidade)) {
+                                                                                                                                                console.log("Nova quantidade inválida!");
+                                                                                                                                                    return;
+                                                                                                                                                      }
+                                                                                                                                                        produto.quantidade = novaQuantidade;
+                                                                                                                                                          console.log("Quantidade atualizada: ", produto);
+                                                                                                                                                          }
+
+                                                                                                                                                          // Teste:
+                                                                                                                                                          cadastrarProduto("Arroz", 10, 25.50);
+                                                                                                                                                          cadastrarProduto("Feijão", 5, 12.00);
+                                                                                                                                                          listarProdutos();
+                                                                                                                                                          atualizarValor(1, 30.00);
+                                                                                                                                                          atualizarQuantidade(2, 8);
+                                                                                                                                                          listarProdutos();

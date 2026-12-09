@@ -6,34 +6,88 @@
   <link href="style.css" rel="stylesheet">
 </head>
 <body>
-  HTML
+  let produtos = [];
+let proximoCodigo = 1;
 
+function validarProduto(descricao, quantidade, valor) {
+  if (!descricao || descricao.trim() === "") {
+      console.log("Descrição inválida!");
+          return false;
+            }
+              if (quantidade < 0 || isNaN(quantidade)) {
+                  console.log("Quantidade inválida!");
+                      return false;
+                        }
+                          if (valor < 0 || isNaN(valor)) {
+                              console.log("Valor inválido!");
+                                  return false;
+                                    }
+                                      return true;
+                                      }
 
+                                      function cadastrarProduto(descricao, quantidade, valor) {
+                                        if (!validarProduto(descricao, quantidade, valor)) {
+                                            return;
+                                              }
 
-<main class="painel">
-  <header>
-    <h1>Diâmetro do Grafo</h1>
-    <p>Qual é o maior caminho mínimo da rede?</p>
-  </header>
+                                                let produto = {
+                                                    codigo: proximoCodigo,
+                                                        descricao: descricao,
+                                                            quantidade: quantidade,
+                                                                valor: valor
+                                                                  };
 
-  <label>Digite os vértices:</label>
-  <input id="campoVertices" value="A,B,C,D,E,F" />
+                                                                    produtos.push(produto);
+                                                                      proximoCodigo++;
+                                                                        console.log("Produto cadastrado: ", produto);
+                                                                        }
 
-  <label>Digite as arestas:</label>
-  <input id="campoArestas" value="A-B,B-C,C-D,D-E,E-F,A-F,B-E" />
-  <small>Exemplo: A-B, B-C, C-D</small>
+                                                                        function listarProdutos() {
+                                                                          if (produtos.length === 0) {
+                                                                              console.log("Nenhum produto cadastrado.");
+                                                                                  return;
+                                                                                    }
+                                                                                      console.log("--- Lista de Produtos ---");
+                                                                                        for (let p of produtos) {
+                                                                                            console.log(`Código: ${p.codigo} | Descrição: ${p.descricao} | Quantidade: ${p.quantidade} | Valor: R$ ${p.valor}`);
+                                                                                              }
+                                                                                              }
 
-  <button onclick="executar()">Calcular e Desenhar</button>
+                                                                                              function atualizarValor(codigoProduto, novoValor) {
+                                                                                                let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                  if (!produto) {
+                                                                                                      console.log("Produto não encontrado!");
+                                                                                                          return;
+                                                                                                            }
+                                                                                                              if (novoValor < 0 || isNaN(novoValor)) {
+                                                                                                                  console.log("Novo valor inválido!");
+                                                                                                                      return;
+                                                                                                                        }
+                                                                                                                          produto.valor = novoValor;
+                                                                                                                            console.log("Valor atualizado: ", produto);
+                                                                                                                            }
 
-  <canvas id="tela" width="520" height="300"></canvas>
+                                                                                                                            function atualizarQuantidade(codigoProduto, novaQuantidade) {
+                                                                                                                              let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                                                if (!produto) {
+                                                                                                                                    console.log("Produto não encontrado!");
+                                                                                                                                        return;
+                                                                                                                                          }
+                                                                                                                                            if (novaQuantidade < 0 || isNaN(novaQuantidade)) {
+                                                                                                                                                console.log("Nova quantidade inválida!");
+                                                                                                                                                    return;
+                                                                                                                                                      }
+                                                                                                                                                        produto.quantidade = novaQuantidade;
+                                                                                                                                                          console.log("Quantidade atualizada: ", produto);
+                                                                                                                                                          }
 
-  <section id="resposta" class="oculto">
-    <h2 id="valorDiametro"></h2>
-    <p id="valorPar"></p>
-    <p id="valorExplicacao"></p>
-    <div id="tabela"></div>
-  </section>
-</main>$0
+                                                                                                                                                          // Teste:
+                                                                                                                                                          cadastrarProduto("Arroz", 10, 25.50);
+                                                                                                                                                          cadastrarProduto("Feijão", 5, 12.00);
+                                                                                                                                                          listarProdutos();
+                                                                                                                                                          atualizarValor(1, 30.00);
+                                                                                                                                                          atualizarQuantidade(2, 8);
+                                                                                                                                                          listarProdutos();
   <script src="script.js"></script>
   
 </body>
