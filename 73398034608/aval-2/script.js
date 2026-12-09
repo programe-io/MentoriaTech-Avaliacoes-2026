@@ -1,91 +1,82 @@
-JavaScript
+let produtos = [];
+let proximoCodigo = 1;
 
+function validarProduto(descricao, quantidade, valor) {
+  if (!descricao || descricao.trim() === "") {
+      console.log("Descrição inválida!");
+          return false;
+            }
+              if (quantidade < 0 || isNaN(quantidade)) {
+                  console.log("Quantidade inválida!");
+                      return false;
+                        }
+                          if (valor < 0 || isNaN(valor)) {
+                              console.log("Valor inválido!");
+                                  return false;
+                                    }
+                                      return true;
+                                      }
 
-function bfs(inicio, adj){
-  let dist = {\};
-  let fila = [inicio];
-  dist[inicio] = 0;
-  let visitado = new Set([inicio]);
+                                      function cadastrarProduto(descricao, quantidade, valor) {
+                                        if (!validarProduto(descricao, quantidade, valor)) {
+                                            return;
+                                              }
 
-  while(fila.length > 0){
-    let atual = fila.shift();
-    for(let vizinho of adj[atual]){
-      if(!visitado.has(vizinho)){
-        visitado.add(vizinho);
-        dist[vizinho] = dist[atual] + 1;
-        fila.push(vizinho);
-      \}
-    \}
-  \}
-  return dist;
-\}
+                                                let produto = {
+                                                    codigo: proximoCodigo,
+                                                        descricao: descricao,
+                                                            quantidade: quantidade,
+                                                                valor: valor
+                                                                  };
 
-function analisarGrafo(){
-  let vertices = document.getElementById("nos").value
-    .split(",").map(v => v.trim()).filter(v => v !== "");
+                                                                    produtos.push(produto);
+                                                                      proximoCodigo++;
+                                                                        console.log("Produto cadastrado: ", produto);
+                                                                        }
 
-  let arestas = document.getElementById("ligacoes").value
-    .split(",").map(a => a.trim()).filter(a => a !== "");
+                                                                        function listarProdutos() {
+                                                                          if (produtos.length === 0) {
+                                                                              console.log("Nenhum produto cadastrado.");
+                                                                                  return;
+                                                                                    }
+                                                                                      console.log("--- Lista de Produtos ---");
+                                                                                        for (let p of produtos) {
+                                                                                            console.log(`Código: ${p.codigo} | Descrição: ${p.descricao} | Quantidade: ${p.quantidade} | Valor: R$ ${p.valor}`);
+                                                                                              }
+                                                                                              }
 
-  let adj = {\};
-  vertices.forEach(v => adj[v] = []);
+                                                                                              function atualizarValor(codigoProduto, novoValor) {
+                                                                                                let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                  if (!produto) {
+                                                                                                      console.log("Produto não encontrado!");
+                                                                                                          return;
+                                                                                                            }
+                                                                                                              if (novoValor < 0 || isNaN(novoValor)) {
+                                                                                                                  console.log("Novo valor inválido!");
+                                                                                                                      return;
+                                                                                                                        }
+                                                                                                                          produto.valor = novoValor;
+                                                                                                                            console.log("Valor atualizado: ", produto);
+                                                                                                                            }
 
-  for(let a of arestas){
-    let partes = a.split(/[- ]+/);
-    let x = partes[0], y = partes[1];
-    if(adj[x] && adj[y]){
-      if(!adj[x].includes(y)) adj[x].push(y);
-      if(!adj[y].includes(x)) adj[y].push(x);
-    \}
-  \}
+                                                                                                                            function atualizarQuantidade(codigoProduto, novaQuantidade) {
+                                                                                                                              let produto = produtos.find(p => p.codigo === codigoProduto);
+                                                                                                                                if (!produto) {
+                                                                                                                                    console.log("Produto não encontrado!");
+                                                                                                                                        return;
+                                                                                                                                          }
+                                                                                                                                            if (novaQuantidade < 0 || isNaN(novaQuantidade)) {
+                                                                                                                                                console.log("Nova quantidade inválida!");
+                                                                                                                                                    return;
+                                                                                                                                                      }
+                                                                                                                                                        produto.quantidade = novaQuantidade;
+                                                                                                                                                          console.log("Quantidade atualizada: ", produto);
+                                                                                                                                                          }
 
-  let excentricidades = {\};
-  let maiorDist = 0;
-  let parDistante = "";
-  let grafoConexo = true;
-  let textoDist = "";
-
-  for(let v of vertices){
-    let d = bfs(v, adj);
-    let maiorDesseVertice = 0;
-
-    for(let outro of vertices){
-      if(d[outro] === undefined){
-        grafoConexo = false;
-      \} else {
-        if(d[outro] > maiorDesseVertice) maiorDesseVertice = d[outro];
-        if(d[outro] > maiorDist && v < outro){
-          // só conta uma vez, evita duplicar
-        \}
-        if(d[outro] > maiorDist){
-          maiorDist = d[outro];
-          parDistante = v + " ↔ " + outro;
-        \}
-      \}
-    \}
-    excentricidades[v] = maiorDesseVertice;
-    textoDist += `<br>Excentricidade de <b>\${v\}</b>: \${maiorDesseVertice\}`;
-  \}
-
-  let saida = document.getElementById("saida");
-  saida.classList.remove("escondido");
-
-  if(!grafoConexo){
-    document.getElementById("tituloDiametro").innerText = "Grafo desconexo!";
-    document.getElementById("textoPar").innerText = "Não existe caminho entre todos os vértices, então o diâmetro não pode ser calculado.";
-    document.getElementById("textoRaio").innerText = "";
-    document.getElementById("textoCentro").innerText = "";
-    document.getElementById("listaDistancias").innerHTML = "";
-    return;
-  \}
-
-  // Raio = menor excentricidade | Centro = vértice(s) com excentricidade = raio
-  let raio = Math.min(...Object.values(excentricidades));
-  let centro = Object.keys(excentricidades).filter(v => excentricidades[v] === raio);
-
-  document.getElementById("tituloDiametro").innerHTML = "Diâmetro: <b>" + maiorDist + "</b>";
-  document.getElementById("textoPar").innerHTML = "Par mais distante: <b>" + parDistante + "</b><br>No pior caso, a informação precisa de <b>" + maiorDist + "</b> passos pelo menor caminho.";
-  document.getElementById("textoRaio").innerHTML = "Raio do grafo: <b>" + raio + "</b>";
-  document.getElementById("textoCentro").innerHTML = "Centro do grafo: <b>" + centro.join(", ") + "</b>";
-  document.getElementById("listaDistancias").innerHTML = "<b>Excentricidades:</b>" + textoDist;
-\}$0
+                                                                                                                                                          // Teste:
+                                                                                                                                                          cadastrarProduto("Arroz", 10, 25.50);
+                                                                                                                                                          cadastrarProduto("Feijão", 5, 12.00);
+                                                                                                                                                          listarProdutos();
+                                                                                                                                                          atualizarValor(1, 30.00);
+                                                                                                                                                          atualizarQuantidade(2, 8);
+                                                                                                                                                          listarProdutos();
