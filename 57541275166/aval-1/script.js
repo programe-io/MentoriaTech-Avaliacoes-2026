@@ -1,3 +1,7 @@
+// ==========================================
+// PROJETO CRUD E CONTROLE DE ESTOQUE
+// ==========================================
+
 // 1. LISTA DE PRODUTOS
 alert("JavaScript carregado com sucesso!");
 let produtos = [];
