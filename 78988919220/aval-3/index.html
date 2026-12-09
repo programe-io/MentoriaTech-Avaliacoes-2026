@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Clone — Olivia Rodrigo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 text-gray-900 min-h-screen flex flex-col items-center">
+
+  <!-- Cabeçalho fixo no topo -->
+  <header class="w-full max-w-md bg-white border-b border-gray-200 sticky top-0 z-20 px-4 py-3 flex items-center justify-between">
+    <h1 class="text-xl font-bold italic tracking-tight">Instagram</h1>
+    <div class="flex items-center gap-4 text-gray-800">
+      <button id="btn-nova-postagem" type="button" title="Nova postagem" class="hover:opacity-70 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
+      <button type="button" title="Mensagens" class="hover:opacity-70 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Container principal (estilo mobile feed) -->
+  <main class="w-full max-w-md bg-white flex-1 shadow-sm pb-16">
+
+    <!-- Faixa de Stories -->
+    <section aria-label="Stories" class="border-b border-gray-200 px-3 py-3">
+      <div id="stories-container" class="flex gap-4 overflow-x-auto"></div>
+    </section>
+
+    <!-- Feed de postagens -->
+    <section id="feed-container" aria-label="Feed de publicações" class="divide-y divide-gray-200"></section>
+
+  </main>
+
+  <!-- Barra de navegação inferior -->
+  <nav class="w-full max-w-md bg-white border-t border-gray-200 fixed bottom-0 z-20 px-6 py-2.5 flex items-center justify-between text-gray-800">
+    <button type="button" title="Início" class="p-1">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+      </svg>
+    </button>
+    <button type="button" title="Buscar" class="p-1 text-gray-500 hover:text-gray-900">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+      </svg>
+    </button>
+    <button type="button" title="Perfil" class="p-1">
+      <span class="block w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 p-0.5">
+        <img
+          src="https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/873988_v9_bc.jpg"
+          alt="Olivia Rodrigo"
+          class="w-full h-full rounded-full object-cover bg-white"
+        />
+      </span>
+    </button>
+  </nav>
+
+  <script>
+    const oliviaPhotos = {
+      portrait: "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/873988_v9_bc.jpg",
+      live: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Olivia_Rodrigo_%40_Theatre_at_Ace_Hotel_10_09_2023_%2853423418101%29.jpg/960px-Olivia_Rodrigo_%40_Theatre_at_Ace_Hotel_10_09_2023_%2853423418101%29.jpg",
+      cup: "https://voguesg.s3.ap-southeast-1.amazonaws.com/wp-content/uploads/2024/09/23145945/olivia-with-cup-banner-crop.jpg"
+    };
+
+    const stories = [
+      { user: "olivia.rodrigo", label: "Seu story", avatar: oliviaPhotos.portrait, isUser: true },
+      { user: "olivia.rodrigo", label: "Olivia Rodrigo", avatar: oliviaPhotos.live },
+      { user: "olivia.rodrigo", label: "Olivia Tour", avatar: oliviaPhotos.cup },
+      { user: "olivia.rodrigo", label: "Olivia Live", avatar: oliviaPhotos.portrait }
+    ];
+
+    const posts = [
+      {
+        id: 1,
+        name: "Olivia Rodrigo",
+        user: "olivia.rodrigo",
+        location: "Theatre at Ace Hotel",
+        avatar: oliviaPhotos.portrait,
+        image: oliviaPhotos.live,
+        likes: 2450,
+        liked: false,
+        caption: "Noite especial cantando ao vivo — Olivia Rodrigo.",
+        comments: ["Perfeita demais!", "A melhor apresentação!"]
+      },
+      {
+        id: 2,
+        name: "Olivia Rodrigo",
+        user: "olivia.rodrigo",
+        location: "Bastidores",
+        avatar: oliviaPhotos.portrait,
+        image: oliviaPhotos.cup,
+        likes: 1890,
+        liked: false,
+        caption: "Bastidores do dia com a Olivia Rodrigo.",
+        comments: ["Amo esse estilo!"]
+      }
+    ];
+
+    const storiesContainer = document.getElementById("stories-container");
+    const feedContainer = document.getElementById("feed-container");
+
+    function renderStories() {
+      storiesContainer.innerHTML = stories.map((story) => `
+        <button type="button" class="flex flex-col items-center shrink-0 w-16 group">
+          <div class="w-16 h-16 rounded-full p-0.5 ${story.isUser ? "bg-gray-300" : "bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600"}">
+            <div class="w-full h-full rounded-full bg-white p-0.5">
+              <img src="${story.avatar}" alt="${story.label}" class="w-full h-full rounded-full object-cover" />
+            </div>
+          </div>
+          <span class="text-xs text-gray-700 truncate w-full text-center mt-1">${story.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function toggleLike(postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    function addComment(event, postId) {
+      event.preventDefault();
+      const input = event.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+      post.comments.push(text);
+      input.value = "";
+      renderFeed();
+    }
+
+    function renderFeed() {
+      feedContainer.innerHTML = posts.map((post) => `
+        <article class="pb-4">
+          <!-- Topo do post -->
+          <div class="flex items-center justify-between px-3 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <img src="${post.avatar}" alt="${post.name}" class="w-8 h-8 rounded-full object-cover border border-gray-200" />
+              <div class="leading-tight">
+                <p class="text-sm font-semibold">${post.name}</p>
+                <p class="text-[11px] text-gray-500">${post.user} · ${post.location}</p>
+              </div>
+            </div>
+            <span class="text-gray-500 font-bold px-2">•••</span>
+          </div>
+
+          <!-- Imagem principal -->
+          <div class="w-full aspect-square bg-gray-100 overflow-hidden">
+            <img src="${post.image}" alt="${post.name}" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- Ações -->
+          <div class="px-3 pt-3 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <button type="button" onclick="toggleLike(${post.id})" aria-label="Curtir" class="hover:scale-105 transition">
+                <svg class="w-6 h-6 ${post.liked ? "fill-red-500 text-red-500" : "fill-none text-gray-800"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </button>
+              <button type="button" aria-label="Comentar" class="text-gray-800 hover:opacity-70">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </button>
+            </div>
+            <span class="text-xs text-gray-400">Salvar</span>
+          </div>
+
+          <!-- Curtidas, legenda e comentários -->
+          <div class="px-3 pt-2 space-y-1.5 text-sm">
+            <p class="font-semibold">${post.likes} curtidas</p>
+            <p>
+              <span class="font-semibold mr-1.5">${post.name}</span>
+              <span>${post.caption}</span>
+            </p>
+            ${post.comments.map((c) => `
+              <p class="text-xs text-gray-600"><span class="font-semibold text-gray-800">fã</span> ${c}</p>
+            `).join("")}
+
+            <form onsubmit="addComment(event, ${post.id})" class="pt-2 flex items-center gap-2 border-t border-gray-100 mt-2">
+              <input
+                type="text"
+                placeholder="Adicione um comentário..."
+                class="flex-1 text-xs bg-transparent focus:outline-none py-1"
+              />
+              <button type="submit" class="text-xs font-semibold text-blue-500 hover:text-blue-700">Publicar</button>
+            </form>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("btn-nova-postagem").addEventListener("click", () => {
+      const caption = prompt("Digite a legenda da nova postagem da Olivia Rodrigo:");
+      if (!caption || !caption.trim()) return;
+
+      posts.unshift({
+        id: Date.now(),
+        name: "Olivia Rodrigo",
+        user: "olivia.rodrigo",
+        location: "Agora mesmo",
+        avatar: oliviaPhotos.portrait,
+        image: oliviaPhotos.live,
+        likes: 1,
+        liked: true,
+        caption: caption.trim(),
+        comments: []
+      });
+      renderFeed();
+    });
+
+    renderStories();
+    renderFeed();
+  </script>
+</body>
+</html>
