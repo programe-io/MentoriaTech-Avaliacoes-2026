@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMC Trading Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080d16;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 65px;
+    background: #101827;
+    border-bottom: 1px solid #263449;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #00d9a5;
+}
+
+.status {
+    color: #00d9a5;
+    font-size: 13px;
+}
+
+.container {
+    padding: 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #111c2c;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.card small {
+    color: #8493a8;
+}
+
+.card h2 {
+    margin-top: 10px;
+    font-size: 23px;
+}
+
+.green { color: #00d9a5; }
+.red { color: #ff5364; }
+.blue { color: #45a7ff; }
+.yellow { color: #f4c95d; }
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 15px;
+}
+
+.chart-box {
+    background: #111c2c;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 15px;
+    min-width: 0;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+select, button {
+    background: #1c2a3e;
+    color: white;
+    border: 1px solid #34445c;
+    border-radius: 5px;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00a982;
+}
+
+canvas {
+    width: 100%;
+    height: 430px;
+    display: block;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.panel {
+    background: #111c2c;
+    border: 1px solid #263449;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.panel h3 {
+    margin-bottom: 15px;
+    font-size: 15px;
+}
+
+.signal {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    background: #1b293a;
+    font-size: 13px;
+}
+
+.signal strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #9baabe;
+    margin-top: 15px;
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+footer {
+    text-align: center;
+    color: #607086;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 850px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 480px) {
+    .dashboard {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .container {
+        padding: 10px;
+    }
+
+    canvas {
+        height: 350px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="logo">SMC PRO</div>
+    <div class="status">● MERCADO SIMULADO</div>
+</header>
+
+<div class="container">
+
+    <div class="dashboard">
+
+        <div class="card">
+            <small>TENDÊNCIA</small>
+            <h2 class="green" id="trend">BULLISH</h2>
+        </div>
+
+        <div class="card">
+            <small>ESTRUTURA</small>
+            <h2 class="blue" id="structure">BOS</h2>
+        </div>
+
+        <div class="card">
+            <small>LIQUIDEZ</small>
+            <h2 class="yellow" id="liquidity">SWEEP</h2>
+        </div>
+
+        <div class="card">
+            <small>ÚLTIMO SINAL</small>
+            <h2 class="green" id="signal">BUY</h2>
+        </div>
+
+    </div>
+
+    <div class="main">
+
+        <div class="chart-box">
+
+            <div class="chart-header">
+                <div>
+                    <h3>BTC/USDT - Smart Money Concepts</h3>
+                    <small style="color:#8493a8">
+                        Análise de estrutura de mercado
+                    </small>
+                </div>
+
+                <select id="timeframe">
+                    <option value="1">1 Minuto</option>
+                    <option value="5">5 Minutos</option>
+                    <option value="15">15 Minutos</option>
+                    <option value="60">1 Hora</option>
+                </select>
+
+                <button onclick="generateData()">
+                    Atualizar
+                </button>
+            </div>
+
+            <canvas id="chart"></canvas>
+
+            <div class="legend">
+                <span><i class="dot" style="background:#00d9a5"></i>Bullish</span>
+                <span><i class="dot" style="background:#ff5364"></i>Bearish</span>
+                <span><i class="dot" style="background:#45a7ff"></i>BOS</span>
+                <span><i class="dot" style="background:#f4c95d"></i>FVG</span>
+                <span><i class="dot" style="background:#b16cff"></i>Order Block</span>
+            </div>
+
+        </div>
+
+        <div class="sidebar">
+
+            <div class="panel">
+                <h3>ESTRUTURA SMC</h3>
+
+                <div class="signal">
+                    <strong class="green">BOS</strong>
+                    Quebra de estrutura
+                </div>
+
+                <div class="signal">
+                    <strong class="blue">CHoCH</strong>
+                    Mudança de caráter
+                </div>
+
+                <div class="signal">
+                    <strong class="yellow">FVG</strong>
+                    Fair Value Gap
+                </div>
+
+                <div class="signal">
+                    <strong style="color:#b16cff">ORDER BLOCK</strong>
+                    Zona institucional estimada
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>ANÁLISE DO MERCADO</h3>
+
+                <p style="font-size:13px;margin-bottom:12px">
+                    Direção:
+                    <strong id="direction" class="green">Alta</strong>
+                </p>
+
+                <p style="font-size:13px;margin-bottom:12px">
+                    Último preço:
+                    <strong id="price">--</strong>
+                </p>
+
+                <p style="font-size:13px">
+                    Sinal:
+                    <strong id="marketSignal" class="green">BUY</strong>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    SMC PRO - Smart Money Concepts | Projeto demonstrativo
+</footer>
+
+<script>
+
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+let candles = [];
+
+function generateData() {
+
+    candles = [];
+
+    let price = 95000;
+
+    for (let i = 0; i < 65; i++) {
+
+        let open = price;
+
+        let movement = (Math.random() - 0.46) * 500;
+
+        let close = open + movement;
+
+        let high = Math.max(open, close) + Math.random() * 180;
+
+        let low = Math.min(open, close) - Math.random() * 180;
+
+        candles.push({
+            open,
+            close,
+            high,
+            low
+        });
+
+        price = close;
+    }
+
+    analyzeMarket();
+    drawChart();
+}
+
+function analyzeMarket() {
+
+    let last = candles[candles.length - 1];
+
+    let previous = candles[candles.length - 2];
+
+    let bullish = last.close > previous.high;
+
+    let bearish = last.close < previous.low;
+
+    let trend = candles[64].close > candles[54].close;
+
+    document.getElementById("trend").innerText =
+        trend ? "BULLISH" : "BEARISH";
+
+    document.getElementById("trend").className =
+        trend ? "green" : "red";
+
+    document.getElementById("structure").innerText =
+        bullish ? "BOS ↑" :
+        bearish ? "BOS ↓" : "RANGE";
+
+    document.getElementById("signal").innerText =
+        trend ? "BUY" : "SELL";
+
+    document.getElementById("signal").className =
+        trend ? "green" : "red";
+
+    document.getElementById("direction").innerText =
+        trend ? "Alta" : "Baixa";
+
+    document.getElementById("direction").className =
+        trend ? "green" : "red";
+
+    document.getElementById("price").innerText =
+        last.close.toFixed(2);
+
+    document.getElementById("marketSignal").innerText =
+        trend ? "BUY" : "SELL";
+
+    document.getElementById("marketSignal").className =
+        trend ? "green" : "red";
+}
+
+function drawChart() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const width = rect.width;
+    const height = rect.height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const max = Math.max(...candles.map(c => c.high));
+    const min = Math.min(...candles.map(c => c.low));
+
+    const padding = 30;
+
+    function getY(price) {
+        return padding +
+            ((max - price) / (max - min)) *
+            (height - padding * 2);
+    }
+
+    // Grade
+    ctx.strokeStyle = "#263449";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i < 6; i++) {
+
+        let y = padding + i * (height - padding * 2) / 5;
+
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+    }
+
+    // Candles
+    const spacing = width / candles.length;
+
+    candles.forEach((c, i) => {
+
+        const x = i * spacing + spacing / 2;
+
+        const color =
+            c.close >= c.open ? "#00d9a5" : "#ff5364";
+
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+
+        // Wick
+        ctx.beginPath();
+        ctx.moveTo(x, getY(c.high));
+        ctx.lineTo(x, getY(c.low));
+        ctx.stroke();
+
+        // Body
+        let top = getY(Math.max(c.open, c.close));
+        let bottom = getY(Math.min(c.open, c.close));
+
+        ctx.fillRect(
+            x - spacing * 0.3,
+            top,
+            spacing * 0.6,
+            Math.max(2, bottom - top)
+        );
+    });
+
+    // Order Block demonstrativo
+    let ob = candles[40];
+
+    ctx.fillStyle = "rgba(177,108,255,0.13)";
+
+    ctx.fillRect(
+        0,
+        getY(ob.high),
+        width,
+        getY(ob.low) - getY(ob.high)
+    );
+
+    ctx.fillStyle = "#b16cff";
+    ctx.font = "11px Arial";
+    ctx.fillText("ORDER BLOCK", 10, getY(ob.high) - 5);
+
+    // FVG demonstrativo
+    for (let i = 2; i < candles.length; i++) {
+
+        let first = candles[i - 2];
+        let third = candles[i];
+
+        if (third.low > first.high) {
+
+            ctx.fillStyle = "rgba(244,201,93,0.18)";
+
+            ctx.fillRect(
+                (i - 2) * spacing,
+                getY(third.low),
+                spacing * 2,
+                getY(first.high) - getY(third.low)
+            );
+        }
+    }
+
+    // Preço atual
+    let last = candles[candles.length - 1];
+
+    ctx.strokeStyle = "#00d9a5";
+    ctx.setLineDash([5, 5]);
+
+    ctx.beginPath();
+    ctx.moveTo(0, getY(last.close));
+    ctx.lineTo(width, getY(last.close));
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#00d9a5";
+    ctx.fillText(
+        last.close.toFixed(2),
+        width - 75,
+        getY(last.close) - 8
+    );
+}
+
+window.addEventListener("resize", drawChart);
+
+document.getElementById("timeframe")
+.addEventListener("change", generateData);
+
+generateData();
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
