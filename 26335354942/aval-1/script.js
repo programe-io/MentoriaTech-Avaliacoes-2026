@@ -1,134 +1,171 @@
 
-let produtos = JSON.parse(localStorage.getItem("produtos")) || [];
+// Carregar tarefas salvas no navegador
+let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
 
-// Cadastrar produto
-document.getElementById("formProduto").addEventListener("submit", function(event) {
+// Cadastrar nova tarefa
+document.getElementById("formTarefa").addEventListener("submit", function(event) {
+
     event.preventDefault();
 
-    const codigo = Number(document.getElementById("codigo").value);
-    const descricao = document.getElementById("descricao").value;
-    const quantidade = Number(document.getElementById("quantidade").value);
-    const valor = Number(document.getElementById("valor").value);
+    let codigo = Number(document.getElementById("codigo").value);
+    let titulo = document.getElementById("titulo").value.trim();
+    let prioridade = Number(document.getElementById("prioridade").value);
 
-    // Verificar se o código já existe
-    if (produtos.some(produto => produto.codigo === codigo)) {
+    // Validar título
+    if (titulo.length < 5) {
+        alert("O título deve ter no mínimo 5 caracteres!");
+        return;
+    }
+
+    // Validar prioridade
+    if (![1, 2, 3].includes(prioridade)) {
+        alert("A prioridade deve ser 1, 2 ou 3!");
+        return;
+    }
+
+    // Verificar código repetido
+    if (tarefas.some(tarefa => tarefa.codigo === codigo)) {
         alert("Este código já está cadastrado!");
         return;
     }
 
-    const produto = {
-        codigo,
-        descricao,
-        quantidade,
-        valor
+    // Criar objeto da tarefa
+    let tarefa = {
+        codigo: codigo,
+        titulo: titulo,
+        prioridade: prioridade,
+        concluida: false
     };
 
-    produtos.push(produto);
+    // Adicionar tarefa
+    tarefas.push(tarefa);
 
-    salvarProdutos();
+    salvarTarefas();
 
     this.reset();
 
-    alert("Produto cadastrado com sucesso!");
+    alert("Tarefa cadastrada com sucesso!");
+
 });
 
-// Salvar no localStorage
-function salvarProdutos() {
-    localStorage.setItem("produtos", JSON.stringify(produtos));
-    listarProdutos();
+
+// Salvar tarefas no localStorage
+function salvarTarefas() {
+
+    localStorage.setItem("tarefas", JSON.stringify(tarefas));
+
+    listarTarefas();
+
 }
 
-// Listar produtos
-function listarProdutos() {
-    const lista = document.getElementById("listaProdutos");
+
+// Listar tarefas cadastradas
+function listarTarefas() {
+
+    let lista = document.getElementById("listaTarefas");
 
     lista.innerHTML = "";
 
-    produtos.forEach((produto, index) => {
+    tarefas.forEach((tarefa, index) => {
+
+        let status = tarefa.concluida
+            ? "Concluída"
+            : "Pendente";
+
+        let classeStatus = tarefa.concluida
+            ? "concluida"
+            : "pendente";
+
+        let prioridadeTexto = {
+            1: "Alta",
+            2: "Média",
+            3: "Baixa"
+        };
+
         lista.innerHTML += `
             <tr>
-                <td>${produto.codigo}</td>
-                <td>${produto.descricao}</td>
-                <td>${produto.quantidade}</td>
-                <td>R$ ${produto.valor.toFixed(2)}</td>
+
+                <td>${tarefa.codigo}</td>
+
+                <td>${tarefa.titulo}</td>
+
+                <td>
+                    ${tarefa.prioridade} -
+                    ${prioridadeTexto[tarefa.prioridade]}
+                </td>
+
+                <td class="${classeStatus}">
+                    ${status}
+                </td>
 
                 <td>
                     <div class="acoes">
-                        <button class="btn-editar"
-                            onclick="alterarValor(${index})">
-                            Alterar Valor
+
+                        <button
+                            class="btn-concluir"
+                            onclick="marcarConcluida(${index})"
+                            ${tarefa.concluida ? "disabled" : ""}>
+                            Concluir
                         </button>
 
-                        <button class="btn-editar"
-                            onclick="alterarQuantidade(${index})">
-                            Alterar Quantidade
+                        <button
+                            class="btn-prioridade"
+                            onclick="alterarPrioridade(${index})">
+                            Alterar Prioridade
                         </button>
 
-                        <button class="btn-excluir"
-                            onclick="excluirProduto(${index})">
-                            Excluir
-                        </button>
                     </div>
                 </td>
+
             </tr>
         `;
+
     });
+
 }
 
-// Alterar valor do produto
-function alterarValor(index) {
-    let novoValor = prompt("Digite o novo valor do produto:");
 
-    if (novoValor === null || novoValor.trim() === "") {
+// Marcar tarefa como concluída
+function marcarConcluida(index) {
+
+    tarefas[index].concluida = true;
+
+    salvarTarefas();
+
+    alert("Tarefa marcada como concluída!");
+
+}
+
+
+// Alterar prioridade da tarefa
+function alterarPrioridade(index) {
+
+    let novaPrioridade = prompt(
+        "Digite a nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
+    );
+
+    if (novaPrioridade === null || novaPrioridade.trim() === "") {
         return;
     }
 
-    novoValor = Number(novoValor);
+    novaPrioridade = Number(novaPrioridade);
 
-    if (!Number.isFinite(novoValor) || novoValor < 0) {
-        alert("Digite um valor válido!");
+    // Validar nova prioridade
+    if (![1, 2, 3].includes(novaPrioridade)) {
+
+        alert("Prioridade inválida! Digite 1, 2 ou 3.");
+
         return;
     }
 
-    produtos[index].valor = novoValor;
+    tarefas[index].prioridade = novaPrioridade;
 
-    salvarProdutos();
+    salvarTarefas();
 
-    alert("Valor alterado com sucesso!");
+    alert("Prioridade alterada com sucesso!");
+
 }
 
-// Alterar quantidade do produto
-function alterarQuantidade(index) {
-    let novaQuantidade = prompt("Digite a nova quantidade:");
 
-    if (novaQuantidade === null || novaQuantidade.trim() === "") {
-        return;
-    }
-
-    novaQuantidade = Number(novaQuantidade);
-
-    if (!Number.isInteger(novaQuantidade) || novaQuantidade < 0) {
-        alert("Digite uma quantidade válida!");
-        return;
-    }
-
-    produtos[index].quantidade = novaQuantidade;
-
-    salvarProdutos();
-
-    alert("Quantidade alterada com sucesso!");
-}
-
-// Excluir produto
-function excluirProduto(index) {
-    if (confirm("Deseja realmente excluir este produto?")) {
-        produtos.splice(index, 1);
-
-        salvarProdutos();
-
-        alert("Produto excluído com sucesso!");
-    }
-}
-
-// Mostrar produtos ao abrir a página
-listarProdutos();
+// Mostrar tarefas ao abrir a página
+listarTarefas();
