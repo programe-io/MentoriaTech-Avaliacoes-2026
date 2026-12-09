@@ -1,1 +1,20 @@
-https://go.programe.io/programa-de-mentorias/playground-avaliacoes?aval=3&discipline=7c5fd08a-764d-4e6d-ab53-99845add0a33
+
+// Mensagem de boas-vindas
+alert("Bem-vindo ao meu site!");
+
+// Função para mudar o texto
+function mudarTexto() {
+    document.getElementById("texto").innerHTML =
+            "Você clicou no botão!";
+            }
+
+            // Função para mudar a cor do fundo
+            function mudarCor() {
+                document.body.style.backgroundColor = "#202030";
+                }
+
+                // Função para mostrar uma mensagem
+                function mostrarMensagem() {
+                    alert("Obrigado por visitar meu site!");
+                    }
+                    
