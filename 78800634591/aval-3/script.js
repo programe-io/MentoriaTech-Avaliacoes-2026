@@ -1,56 +1,33 @@
-const perguntas = [
-      {
-          pergunta: "1. Quem realizou a ação?",
-              opcoes: ["Wesley", "Caneco", "Kid Bengala"],
-                  resposta: "Wesley"
-                    },
-                      {
-                          pergunta: "2. Qual é o verbo da oração?",
-                              opcoes: ["Wesley", "Deu", "Caneco"],
-                                  resposta: "Deu"
-                                    },
-                                      {
-                                          pergunta: "3. Qual é o objeto direto?",
-                                              opcoes: ["Kid Bengala", "Wesley", "Caneco"],
-                                                  resposta: "Caneco"
-                                                    },
-                                                      {
-                                                          pergunta: "4. Qual é o objeto indireto?",
-                                                              opcoes: ["Deu", "Pro Kid Bengala", "Caneco"],
-                                                                  resposta: "Pro Kid Bengala"
-                                                                    },
-                                                                      {
-                                                                          pergunta: "5. Qual é a classificação do verbo dar?",
-                                                                              opcoes: [
-                                                                                    "Verbo intransitivo",
-                                                                                          "Verbo transitivo direto",
-                                                                                                "Verbo transitivo direto e indireto"
-                                                                                                    ],
-                                                                                                        resposta: "Verbo transitivo direto e indireto"
-                                                                                                          }
-                                                                                                          ];
+// Botão de seguir
+let seguindo = false;
+let seguidores = 850;
 
-                                                                                                          let pontuacao = 0;
+function seguir() {
+    const botao = document.querySelector("button");
+        const numeroSeguidores = document.querySelector(".estatisticas span:nth-child(2)");
 
-                                                                                                          perguntas.forEach((p) => {
-                                                                                                            let resposta = prompt(
-                                                                                                                p.pergunta + "\n\n" + p.opcoes.join("\n")
-                                                                                                                  );
+            if (!seguindo) {
+                    seguidores++;
+                            botao.textContent = "Seguindo";
+                                    botao.style.background = "#777";
+                                            seguindo = true;
+                                                } else {
+                                                        seguidores--;
+                                                                botao.textContent = "Seguir";
+                                                                        botao.style.background = "#0095f6";
+                                                                                seguindo = false;
+                                                                                    }
 
-                                                                                                                    if (resposta &&
-                                                                                                                          p.opcoes.some(opcao =>
-                                                                                                                                  opcao.toLowerCase() === resposta.toLowerCase()
-                                                                                                                                        ) &&
-                                                                                                                                              resposta.toLowerCase() === p.resposta.toLowerCase()) {
-                                                                                                                                                  alert("Correto! 🎉");
-                                                                                                                                                      pontuacao++;
-                                                                                                                                                        } else {
-                                                                                                                                                            alert("Resposta incorreta! A resposta certa é: " + p.resposta);
-                                                                                                                                                              }
-                                                                                                                                                              });
+                                                                                        numeroSeguidores.innerHTML =
+                                                                                                `<b>${seguidores}</b> seguidores`;
+                                                                                                }
 
-                                                                                                                                                              alert(
-                                                                                                                                                                "Fim do questionário! 🏆\nVocê acertou " +
-                                                                                                                                                                  pontuacao + " de " + perguntas.length + " questões."
-                                                                                                                                                                  );
-]
+                                                                                                // Curtir publicações
+                                                                                                document.querySelectorAll(".publicacoes img").forEach(function (foto) {
+                                                                                                    foto.addEventListener("dblclick", function () {
+                                                                                                            alert("❤️ Você curtiu a publicação de asllan");
+                                                                                                                });
+                                                                                                                });
+
+                                                                                                                // Mensagem de boas-vindas
+                                                                                                                console.log("Bem-vindo ao Insta de asllan!");botao.textContent
