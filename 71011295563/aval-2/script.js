@@ -1,54 +1,33 @@
-const texto =
-"Estudante de Desenvolvimento de Sistemas • Apaixonada por Tecnologia e Astronomia";
 
-let i = 0;
+// Abrir e fechar o menu
+const menuBtn = document.getElementById("menuBtn");
+const menu = document.getElementById("menu");
 
-function escreverTexto() {
-    if(i < texto.length){
-        document.getElementById("textoDigitando").innerHTML += texto.charAt(i);
-        i++;
-        setTimeout(escreverTexto, 50);
-    }
-}
+menuBtn.addEventListener("click", () => {
+    menu.classList.toggle("active");
 
-escreverTexto();
+    menuBtn.textContent = menu.classList.contains("active")
+        ? "✕"
+        : "☰";
+});
 
-function mostrarMensagem(){
-    alert(
-        "Olá! Sou Valina Rosendo. Obrigada por visitar meu portfólio!"
-    );
-}
-
-function mudarCor(){
-    document.body.classList.toggle("tema-claro");
-}
-
-function mostrarData(){
-    const data = new Date();
-
-    document.getElementById("resultado").innerHTML =
-    "Data e hora atual: " + data.toLocaleString("pt-BR");
-}
-
-window.addEventListener("scroll", () => {
-
-    const cards = document.querySelectorAll(".card");
-
-    cards.forEach(card => {
-
-        const posicao = card.getBoundingClientRect().top;
-
-        if(posicao < window.innerHeight - 100){
-            card.style.opacity = "1";
-            card.style.transform = "translateY(0)";
-        }
-
+// Fechar o menu ao clicar em um link
+document.querySelectorAll(".menu a").forEach(link => {
+    link.addEventListener("click", () => {
+        menu.classList.remove("active");
+        menuBtn.textContent = "☰";
     });
-
 });
 
-document.querySelectorAll(".card").forEach(card => {
-    card.style.opacity = "0";
-    card.style.transform = "translateY(50px)";
-    card.style.transition = "0.8s";
+// Alternar tema claro e escuro
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    themeBtn.textContent =
+        document.body.classList.contains("dark") ? "☀️" : "🌙";
 });
+
+// Mensagem no console
+console.log("Bem-vindo ao portfólio de Valina Rosendo!");
