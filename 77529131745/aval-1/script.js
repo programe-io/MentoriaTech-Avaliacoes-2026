@@ -1,14 +1,31 @@
+const form = document.getElementById('form-aluno');
+const listaAlunos = document.getElementById('lista-alunos');
 
-function enviar(numero) {
-  const campo = document.getElementById("link" + numero);
-  const status = document.getElementById("status" + numero);
-  const link = campo.value.trim();
+form.addEventListener('submit', function(evento) {
+  evento.preventDefault(); // Evita que a página recarregue
 
-  if (link === "") {
-    status.textContent = "Digite o link da avaliação!";
-    status.style.color = "red";
-  } else {
-    status.textContent = "Link enviado com sucesso!";
-    status.style.color = "green";
-  }
+  // Captura os valores digitados
+  const nome = document.getElementById('nome').value.trim();
+  const matricula = document.getElementById('matricula').value.trim();
+  const curso = document.getElementById('curso').value;
+
+  // Cria uma nova linha na tabela
+  const linha = document.createElement('tr');
+
+  linha.innerHTML = `
+    <td>${matricula}</td>
+    <td>${nome}</td>
+    <td>${curso}</td>
+    <td><button class="btn-excluir" onclick="removerAluno(this)">Excluir</button></td>
+  `;
+
+  // Adiciona a linha na tabela e limpa o formulário
+  listaAlunos.appendChild(linha);
+  form.reset();
+});
+
+// Função para remover o aluno da lista
+function removerAluno(botao) {
+  const linha = botao.parentElement.parentElement;
+  linha.remove();
 }
