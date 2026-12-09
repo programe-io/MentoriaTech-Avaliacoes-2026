@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Feed</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 500px; }
+    
+    /* Caixa de criação de post */
+    .post-box { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .post-box input, .post-box textarea { width: 100%; border: 1px solid #ddd; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
+    .post-box textarea { resize: vertical; min-height: 80px; }
+    .post-box button { background: #1877f2; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; }
+    .post-box button:hover { background: #166fe5; }
+
+    /* Cards do Feed */
+    .post { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .author { font-weight: bold; color: #1c1e21; }
+    .time { font-size: 12px; color: #65676b; }
+    .content { color: #1c1e21; line-height: 1.4; margin-bottom: 12px; white-space: pre-wrap; }
+    
+    /* Ações */
+    .actions { display: flex; gap: 10px; border-top: 1px solid #eee; padding-top: 10px; }
+    .btn-action { background: none; border: none; color: #65676b; cursor: pointer; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 6px; }
+    .btn-action:hover { background: #f2f2f2; }
+    .btn-action.liked { color: #e0245e; }
+    .btn-delete { margin-left: auto; color: #dc3545; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Formulário de Novo Post -->
+  <div class="post-box">
+    <input type="text" id="author" placeholder="Seu nome" value="Usuário">
+    <textarea id="content" placeholder="No que você está pensando?"></textarea>
+    <button onclick="addPost()">Publicar</button>
+  </div>
+
+  <!-- Lista de Posts -->
+  <div id="feed"></div>
+</div>
+
+<script>
+  // Dados iniciais (simulação)
+  let posts = [
+    { id: 1, author: 'Maria Silva', content: 'Bem-vindo ao meu mini feed! 🚀', likes: 3, liked: false, time: 'Agora mesmo' },
+    { id: 2, author: 'João Pedro', content: 'Testando a funcionalidade de curtidas e criação de posts.', likes: 1, liked: true, time: 'Há 10 min' }
+  ];
+
+  function renderFeed() {
+    const feed = document.getElementById('feed');
+    feed.innerHTML = '';
+
+    posts.forEach(post => {
+      const postEl = document.createElement('div');
+      postEl.className = 'post';
+      postEl.innerHTML = `
+        <div class="post-header">
+          <span class="author">${escapeHTML(post.author)}</span>
+          <span class="time">${post.time}</span>
+        </div>
+        <div class="content">${escapeHTML(post.content)}</div>
+        <div class="actions">
+          <button class="btn-action ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+            ${post.liked ? '❤️' : '🤍'} Curtir (${post.likes})
+          </button>
+          <button class="btn-action btn-delete" onclick="deletePost(${post.id})">Excluir</button>
+        </div>
+      `;
+      feed.appendChild(postEl);
+    });
+  }
+
+  function addPost() {
+    const authorInput = document.getElementById('author');
+    const contentInput = document.getElementById('content');
+    
+    const author = authorInput.value.trim() || 'Anônimo';
+    const content = contentInput.value.trim();
+
+    if (!content) return alert('Escreva algo antes de publicar!');
+
+    const newPost = {
+      id: Date.now(),
+      author,
+      content,
+      likes: 0,
+      liked: false,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    posts.unshift(newPost); // Adiciona no topo do feed
+    contentInput.value = '';
+    renderFeed();
+  }
+
+  function toggleLike(id) {
+    const post = posts.find(p => p.id === id);
+    if (post) {
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+  }
+
+  function deletePost(id) {
+    posts = posts.filter(p => p.id !== id);
+    renderFeed();
+  }
+
+  // Evita injeção de código HTML malicioso (XSS)
+  function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+
+  // Inicializa o feed
+  renderFeed();
+</script>
+
+</body>
+</html>
