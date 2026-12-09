@@ -1,0 +1,668 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f4f9;
+    color: #333;
+}
+
+/* MENU LATERAL */
+
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    background: #172554;
+    color: white;
+    position: fixed;
+    padding: 25px 18px;
+}
+
+.sidebar h2 {
+    margin-bottom: 8px;
+}
+
+.sidebar p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-bottom: 35px;
+}
+
+.sidebar nav a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 14px 10px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+.sidebar nav a:hover {
+    background: #2563eb;
+}
+
+/* CONTEÚDO */
+
+.conteudo {
+    margin-left: 230px;
+    padding: 30px;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #64748b;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000010;
+    border-left: 5px solid #2563eb;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #172554;
+}
+
+.card.alerta {
+    border-left-color: #eab308;
+}
+
+/* PAINÉIS */
+
+.painel {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.painel h2 {
+    color: #172554;
+    margin-bottom: 22px;
+}
+
+/* FORMULÁRIOS */
+
+.linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.campo {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+    background: white;
+}
+
+input:focus, select:focus {
+    border-color: #2563eb;
+}
+
+/* BOTÕES */
+
+.btn {
+    background: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+/* TABELAS */
+
+#pesquisa {
+    margin-bottom: 18px;
+}
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+th {
+    background: #f8fafc;
+    color: #172554;
+}
+
+.status {
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.normal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.baixo {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.esgotado {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.acao {
+    border: none;
+    padding: 7px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.excluir {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.subtitulo {
+    margin: 25px 0 15px;
+    color: #172554;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    font-size: 13px;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar p {
+        margin-bottom: 15px;
+    }
+
+    .conteudo {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .linha {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 400px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+// =================================
+// SISTEMA DE CONTROLE DE ESTOQUE
+// =================================
+
+let produtos = JSON.parse(
+    localStorage.getItem("produtosEstoque") || "[]"
+);
+
+let movimentacoes = JSON.parse(
+    localStorage.getItem("movimentacoesEstoque") || "[]"
+);
+
+const formProduto = document.getElementById("formProduto");
+const formMovimento = document.getElementById("formMovimento");
+
+// Proteção básica ao inserir textos na tabela
+function escapar(texto) {
+    return String(texto).replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
+
+// Formatação de moeda
+function moeda(valor) {
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// Salvar dados
+function salvarDados() {
+    localStorage.setItem(
+        "produtosEstoque",
+        JSON.stringify(produtos)
+    );
+
+    localStorage.setItem(
+        "movimentacoesEstoque",
+        JSON.stringify(movimentacoes)
+    );
+}
+
+// =================================
+// CADASTRAR PRODUTO
+// =================================
+
+formProduto.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const codigo = document.getElementById("codigo").value.trim();
+    const nome = document.getElementById("nome").value.trim();
+    const categoria = document.getElementById("categoria").value.trim();
+    const preco = Number(document.getElementById("preco").value);
+    const quantidade = Number(document.getElementById("quantidade").value);
+    const minimo = Number(document.getElementById("minimo").value);
+
+    if (
+        !codigo || !nome || !categoria ||
+        !Number.isFinite(preco) || preco <= 0 ||
+        !Number.isSafeInteger(quantidade) || quantidade < 0 ||
+        !Number.isSafeInteger(minimo) || minimo < 0
+    ) {
+        alert("Preencha os campos com valores válidos!");
+        return;
+    }
+
+    const existe = produtos.some(
+        produto => produto.codigo.toLowerCase() === codigo.toLowerCase()
+    );
+
+    if (existe) {
+        alert("Este código já está cadastrado!");
+        return;
+    }
+
+    const produto = {
+        id: Date.now() + Math.random(),
+        codigo,
+        nome,
+        categoria,
+        preco,
+        quantidade,
+        minimo
+    };
+
+    produtos.push(produto);
+
+    salvarDados();
+    atualizarSistema();
+
+    formProduto.reset();
+
+    alert("Produto cadastrado com sucesso!");
+});
+
+// =================================
+// EXIBIR PRODUTOS
+// =================================
+
+function mostrarProdutos(filtro = "") {
+
+    const tabela = document.getElementById("listaProdutos");
+
+    const encontrados = produtos.filter(produto => {
+        const texto = (
+            produto.nome + " " +
+            produto.codigo + " " +
+            produto.categoria
+        ).toLowerCase();
+
+        return texto.includes(filtro.toLowerCase());
+    });
+
+    tabela.innerHTML = "";
+
+    if (encontrados.length === 0) {
+        tabela.innerHTML = `
+            <tr>
+                <td colspan="7">Nenhum produto encontrado.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    encontrados.forEach(produto => {
+
+        let status = "Normal";
+        let classe = "normal";
+
+        if (produto.quantidade === 0) {
+            status = "Esgotado";
+            classe = "esgotado";
+        } else if (produto.quantidade <= produto.minimo) {
+            status = "Estoque baixo";
+            classe = "baixo";
+        }
+
+        tabela.innerHTML += `
+            <tr>
+                <td>${escapar(produto.codigo)}</td>
+                <td>${escapar(produto.nome)}</td>
+                <td>${escapar(produto.categoria)}</td>
+                <td>${moeda(produto.preco)}</td>
+                <td>${produto.quantidade}</td>
+                <td>
+                    <span class="status ${classe}">
+                        ${status}
+                    </span>
+                </td>
+                <td>
+                    <button
+                        class="acao excluir"
+                        data-id="${produto.id}"
+                        data-acao="excluir">
+                        Excluir
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+// =================================
+// EXCLUIR PRODUTO
+// =================================
+
+document.getElementById("listaProdutos").addEventListener(
+    "click",
+    function(event) {
+
+        const botao = event.target.closest("[data-acao='excluir']");
+
+        if (!botao) return;
+
+        const id = Number(botao.dataset.id);
+
+        if (!confirm("Deseja realmente excluir este produto?")) {
+            return;
+        }
+
+        produtos = produtos.filter(produto => produto.id !== id);
+
+        salvarDados();
+        atualizarSistema();
+    }
+);
+
+// =================================
+// PESQUISAR PRODUTOS
+// =================================
+
+document.getElementById("pesquisa").addEventListener(
+    "input",
+    function() {
+        mostrarProdutos(this.value);
+    }
+);
+
+// =================================
+// ATUALIZAR DASHBOARD
+// =================================
+
+function atualizarDashboard() {
+
+    const totalProdutos = produtos.length;
+
+    const totalUnidades = produtos.reduce(
+        (total, produto) => total + produto.quantidade,
+        0
+    );
+
+    const valorTotal = produtos.reduce(
+        (total, produto) =>
+            total + produto.preco * produto.quantidade,
+        0
+    );
+
+    const baixoEstoque = produtos.filter(
+        produto => produto.quantidade <= produto.minimo
+    ).length;
+
+    document.getElementById("totalProdutos").textContent =
+        totalProdutos;
+
+    document.getElementById("totalUnidades").textContent =
+        totalUnidades;
+
+    document.getElementById("valorEstoque").textContent =
+        moeda(valorTotal);
+
+    document.getElementById("estoqueBaixo").textContent =
+        baixoEstoque;
+}
+
+// =================================
+// MOVIMENTAÇÃO DE ESTOQUE
+// =================================
+
+formMovimento.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const id = Number(
+        document.getElementById("produtoMovimento").value
+    );
+
+    const tipo = document.getElementById("tipoMovimento").value;
+
+    const quantidade = Number(
+        document.getElementById("quantidadeMovimento").value
+    );
+
+    const produto = produtos.find(item => item.id === id);
+
+    if (
+        !produto ||
+        !Number.isSafeInteger(quantidade) ||
+        quantidade <= 0
+    ) {
+        alert("Selecione um produto e informe uma quantidade válida.");
+        return;
+    }
+
+    if (tipo === "saida" && quantidade > produto.quantidade) {
+        alert("Quantidade insuficiente no estoque!");
+        return;
+    }
+
+    if (tipo === "entrada") {
+        if (!Number.isSafeInteger(produto.quantidade + quantidade)) {
+            alert("Quantidade acima do limite permitido.");
+            return;
+        }
+
+        produto.quantidade += quantidade;
+
+    } else {
+        produto.quantidade -= quantidade;
+    }
+
+    movimentacoes.unshift({
+        produto: produto.nome,
+        tipo: tipo,
+        quantidade: quantidade,
+        data: new Date().toLocaleString("pt-BR")
+    });
+
+    // Mantém as últimas 100 movimentações
+    movimentacoes = movimentacoes.slice(0, 100);
+
+    salvarDados();
+    atualizarSistema();
+
+    formMovimento.reset();
+
+    alert("Movimentação registrada com sucesso!");
+});
+
+// =================================
+// ATUALIZAR LISTA DE PRODUTOS
+// =================================
+
+function atualizarSelecao() {
+
+    const select = document.getElementById("produtoMovimento");
+
+    select.innerHTML = `
+        <option value="">Selecione um produto</option>
+    `;
+
+    produtos.forEach(produto => {
+
+        select.innerHTML += `
+            <option value="${produto.id}">
+                ${escapar(produto.nome)} - Estoque: ${produto.quantidade}
+            </option>
+        `;
+    });
+}
+
+// =================================
+// HISTÓRICO DE MOVIMENTAÇÕES
+// =================================
+
+function mostrarHistorico() {
+
+    const tabela = document.getElementById("historico");
+
+    tabela.innerHTML = "";
+
+    if (movimentacoes.length === 0) {
+        tabela.innerHTML = `
+            <tr>
+                <td colspan="4">Nenhuma movimentação registrada.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    movimentacoes.forEach(movimento => {
+
+        const cor = movimento.tipo === "entrada"
+            ? "normal"
+            : "esgotado";
+
+        const tipo = movimento.tipo === "entrada"
+            ? "Entrada"
+            : "Saída";
+
+        tabela.innerHTML += `
+            <tr>
+                <td>${escapar(movimento.data)}</td>
+                <td>${escapar(movimento.produto)}</td>
+                <td>
+                    <span class="status ${cor}">
+                        ${tipo}
+                    </span>
+                </td>
+                <td>${movimento.quantidade}</td>
+            </tr>
+        `;
+    });
+}
+
+// =================================
+// ATUALIZAR TODO O SISTEMA
+// =================================
+
+function atualizarSistema() {
+
+    atualizarDashboard();
+
+    mostrarProdutos(
+        document.getElementById("pesquisa").value
+    );
+
+    atualizarSelecao();
+
+    mostrarHistorico();
+}
+
+// INICIALIZAÇÃO
+atualizarSistema();
