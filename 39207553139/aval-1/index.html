@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estoque</title>
+    <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="sidebar">
+    <h2>📦 EstoquePro</h2>
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#cadastro">Cadastrar Produto</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#movimentacoes">Movimentações</a>
+    </nav>
+</div>
+
+<main class="main">
+
+    <header>
+        <div>
+            <h1>Sistema de Estoque</h1>
+            <p>Gerencie seus produtos e movimentações.</p>
+        </div>
+        <span id="dataAtual"></span>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard">
+        <h2>Visão geral</h2>
+
+        <div class="cards">
+            <div class="card">
+                <span>Total de produtos</span>
+                <h2 id="totalProdutos">0</h2>
+            </div>
+
+            <div class="card">
+                <span>Unidades em estoque</span>
+                <h2 id="totalUnidades">0</h2>
+            </div>
+
+            <div class="card">
+                <span>Estoque baixo</span>
+                <h2 id="estoqueBaixo">0</h2>
+            </div>
+
+            <div class="card">
+                <span>Valor em estoque</span>
+                <h2 id="valorEstoque">R$ 0,00</h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- CADASTRO -->
+    <section id="cadastro">
+        <div class="painel">
+            <h2 id="tituloFormulario">Cadastrar produto</h2>
+
+            <form id="formProduto">
+
+                <input type="hidden" id="produtoId">
+
+                <div class="form-grid">
+                    <div>
+                        <label>Nome do produto *</label>
+                        <input type="text" id="nome" required>
+                    </div>
+
+                    <div>
+                        <label>Código / SKU *</label>
+                        <input type="text" id="codigo" required>
+                    </div>
+
+                    <div>
+                        <label>Categoria</label>
+                        <input type="text" id="categoria">
+                    </div>
+
+                    <div>
+                        <label>Quantidade *</label>
+                        <input type="number" id="quantidade" min="0" required>
+                    </div>
+
+                    <div>
+                        <label>Estoque mínimo</label>
+                        <input type="number" id="minimo" min="0" value="5">
+                    </div>
+
+                    <div>
+                        <label>Preço de compra (R$)</label>
+                        <input type="number" id="compra" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div>
+                        <label>Preço de venda (R$)</label>
+                        <input type="number" id="venda" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div>
+                        <label>Fornecedor</label>
+                        <input type="text" id="fornecedor">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSalvar">
+                    Cadastrar produto
+                </button>
+
+                <button type="button" class="btn-cancelar"
+                    id="btnCancelar" hidden onclick="cancelarEdicao()">
+                    Cancelar edição
+                </button>
+
+            </form>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="produtos">
+        <div class="painel">
+            <h2>Lista de produtos</h2>
+
+            <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar por nome, código ou categoria..."
+            >
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Código</th>
+                            <th>Categoria</th>
+                            <th>Quantidade</th>
+                            <th>Preço venda</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaProdutos"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- MOVIMENTAÇÕES -->
+    <section id="movimentacoes">
+        <div class="painel">
+            <h2>Movimentação de estoque</h2>
+
+            <form id="formMovimento">
+
+                <div class="form-grid">
+                    <div>
+                        <label>Produto</label>
+                        <select id="produtoMovimento" required>
+                            <option value="">Selecione um produto</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Tipo de movimentação</label>
+                        <select id="tipoMovimento" required>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Quantidade</label>
+                        <input type="number" id="quantidadeMovimento"
+                            min="1" required>
+                    </div>
+
+                    <div>
+                        <label>Observação</label>
+                        <input type="text" id="observacao"
+                            placeholder="Ex.: compra, venda, devolução">
+                    </div>
+                </div>
+
+                <button type="submit">Registrar movimentação</button>
+            </form>
+
+            <h3>Histórico de movimentações</h3>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Produto</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historico"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Sistema de Controle de Estoque © 2026
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
