@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEED DA TURMA</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #add8e6;
+            color: #222;
+        }
+
+        /* CABEÇALHO */
+        header {
+            background: #000;
+            color: white;
+            padding: 18px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topo {
+            max-width: 1050px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 23px;
+        }
+
+        header input {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            width: 220px;
+        }
+
+        /* MENU */
+        nav {
+            background: #222;
+            padding: 12px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #87ceeb;
+        }
+
+        /* CONTEÚDO */
+        .container {
+            max-width: 1050px;
+            margin: 25px auto;
+            padding: 10px;
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+
+        .feed {
+            flex: 1;
+            min-width: 0;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .painel {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px #78909c;
+        }
+
+        /* PERFIL */
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: #000;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .perfil h2 {
+            font-size: 19px;
+        }
+
+        .perfil p {
+            color: #555;
+            margin-top: 5px;
+        }
+
+        /* STORIES */
+        .titulo {
+            margin-bottom: 15px;
+            color: #000;
+        }
+
+        .stories {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .story {
+            text-align: center;
+            min-width: 65px;
+            cursor: pointer;
+        }
+
+        .story-foto {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #000, #2196f3);
+            padding: 3px;
+            margin: auto;
+        }
+
+        .story-foto span {
+            width: 100%;
+            height: 100%;
+            background: #d9f1fa;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .story p {
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* PUBLICAR */
+        textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 12px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+            margin: 12px 0;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 13px;
+            background: #000;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        /* PUBLICAÇÕES */
+        .publicacao {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px #78909c;
+        }
+
+        .post-topo {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .post-topo .avatar {
+            width: 42px;
+            height: 42px;
+            font-size: 14px;
+        }
+
+        .usuario {
+            font-weight: bold;
+        }
+
+        .local {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        /* IMAGENS ILUSTRATIVAS */
+        .foto-post {
+            height: 330px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .foto1 {
+            background: linear-gradient(135deg, #164e63, #2196f3, #000);
+        }
+
+        .foto2 {
+            background: linear-gradient(135deg, #000, #1565c0, #64b5f6);
+        }
+
+        .foto3 {
+            background: linear-gradient(135deg, #0d47a1, #000, #42a5f5);
+        }
+
+        .foto-post .emoji {
+            font-size: 65px;
+            margin-bottom: 12px;
+        }
+
+        /* AÇÕES */
+        .acoes {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 15px 5px;
+        }
+
+        .acoes button {
+            background: transparent;
+            color: #000;
+            font-size: 22px;
+            padding: 5px;
+        }
+
+        .acoes button:hover {
+            color: #1976d2;
+        }
+
+        .acoes .salvar {
+            margin-left: auto;
+        }
+
+        .curtidas {
+            padding: 5px 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .legenda {
+            padding: 8px 15px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .comentarios {
+            padding: 0 15px 15px;
+        }
+
+        .comentario {
+            background: #eaf6fa;
+            border-radius: 7px;
+            padding: 9px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .campo-comentario {
+            display: flex;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .campo-comentario input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid #bbb;
+            border-radius: 7px;
+        }
+
+        /* LATERAL */
+        aside {
+            width: 260px;
+            flex-shrink: 0;
+        }
+
+        .sugestao {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .sugestao .avatar {
+            width: 38px;
+            height: 38px;
+            font-size: 12px;
+        }
+
+        .sugestao span {
+            flex: 1;
+            font-size: 13px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .seguir {
+            font-size: 12px;
+            padding: 7px;
+        }
+
+        /* RODAPÉ */
+        footer {
+            background: #000;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 30px;
+        }
+
+        /* CELULAR */
+        @media (max-width: 750px) {
+            .container {
+                display: block;
+                padding: 10px;
+            }
+
+            aside {
+                display: none;
+            }
+
+            .topo {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            header input {
+                width: 100%;
+            }
+
+            .foto-post {
+                height: 270px;
+            }
+
+            nav a {
+                margin: 0 7px;
+                font-size: 13px;
+            }
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header id="inicio">
+        <div class="topo">
+            <h1>FEED DA TURMA</h1>
+            <input
+                type="search"
+                id="pesquisa"
+                placeholder="Pesquisar publicações..."
+                oninput="pesquisarPosts()"
+            >
+        </div>
+    </header>
+
+    <!-- MENU -->
+    <nav>
+        <a href="#inicio">Início</a>
+        <a href="#stories">Stories</a>
+        <a href="#publicacoes">Publicações</a>
+        <a href="#perfil">Perfil</a>
+    </nav>
+
+    <main class="container">
+
+        <div class="feed">
+
+            <!-- PERFIL -->
+            <section class="painel perfil" id="perfil">
+                <div class="avatar">VE</div>
+
+                <div>
+                    <h2>VITOR EMANUEL</h2>
+                    <p>@vitor.emanuel</p>
+                    <p>GOSTO DE JOGAR BOLA E JOGOS</p>
+                </div>
+            </section>
+
+            <!-- STORIES -->
+            <section class="painel" id="stories">
+                <h3 class="titulo">Stories</h3>
+
+                <div class="stories">
+
+                    <div class="story" onclick="abrirStory('Seu story')">
+                        <div class="story-foto"><span>+</span></div>
+                        <p>Seu story</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Bia')">
+                        <div class="story-foto"><span>B</span></div>
+                        <p>Bia</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Caio')">
+                        <div class="story-foto"><span>C</span></div>
+                        <p>Caio</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Duda')">
+                        <div class="story-foto"><span>D</span></div>
+                        <p>Duda</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Enzo')">
+                        <div class="story-foto"><span>E</span></div>
+                        <p>Enzo</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Lia')">
+                        <div class="story-foto"><span>L</span></div>
+                        <p>Lia</p>
+                    </div>
+
+                    <div class="story" onclick="abrirStory('Ravi')">
+                        <div class="story-foto"><span>R</span></div>
+                        <p>Ravi</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- CAMPO DE PUBLICAÇÃO -->
+            <section class="painel" id="publicar">
+                <h3>O que você está pensando?</h3>
+
+                <textarea
+                    id="novaLegenda"
+                    placeholder="Escreva sua publicação..."
+                ></textarea>
+
+                <button onclick="publicarPost()">Publicar</button>
+            </section>
+
+            <!-- PUBLICAÇÕES -->
+            <section id="publicacoes">
+
+                <!-- PUBLICAÇÃO 1 -->
+                <article class="publicacao">
+                    <div class="post-topo">
+                        <div class="avatar">VE</div>
+
+                        <div>
+                            <p class="usuario">@vitor.emanuel</p>
+                            <p class="local">VITOR EMANUEL</p>
+                        </div>
+                    </div>
+
+                    <div class="foto-post foto1">
+                        <span class="emoji">⚽</span>
+                        <span>MEU DIA</span>
+                    </div>
+
+                    <div class="acoes">
+                        <button onclick="curtir(this)">♡</button>
+                        <button onclick="comentar(this)">▢</button>
+                        <button onclick="compartilhar(this)">➤</button>
+                        <button class="salvar" onclick="salvar(this)">♧</button>
+                    </div>
+
+                    <p class="curtidas">12 curtidas</p>
+
+                    <p class="legenda">
+                        <strong>@vitor.emanuel</strong>
+                        Meu dia — Compartilhando um momento especial!
+                    </p>
+
+                    <div class="comentarios"></div>
+                </article>
+
+                <!-- PUBLICAÇÃO 2 -->
+                <article class="publicacao">
+                    <div class="post-topo">
+                        <div class="avatar">VE</div>
+
+                        <div>
+                            <p class="usuario">@vitor.emanuel</p>
+                            <p class="local">VITOR EMANUEL</p>
+                        </div>
+                    </div>
+
+                    <div class="foto-post foto2">
+                        <span class="emoji">🎮</span>
+                        <span>MEUS JOGOS</span>
+                    </div>
+
+                    <div class="acoes">
+                        <button onclick="curtir(this)">♡</button>
+                        <button onclick="comentar(this)">▢</button>
+                        <button onclick="compartilhar(this)">➤</button>
+                        <button class="salvar" onclick="salvar(this)">♧</button>
+                    </div>
+
+                    <p class="curtidas">8 curtidas</p>
+
+                    <p class="legenda">
+                        <strong>@vitor.emanuel</strong>
+                        Meus jogos — Gosto de jogar e me divertir!
+                    </p>
+
+                    <div class="comentarios"></div>
+                </article>
+
+                <!-- PUBLICAÇÃO 3 -->
+                <article class="publicacao">
+                    <div class="post-topo">
+                        <div class="avatar">VE</div>
+
+                        <div>
+                            <p class="usuario">@vitor.emanuel</p>
+                            <p class="local">VITOR EMANUEL</p>
+                        </div>
+                    </div>
+
+                    <div class="foto-post foto3">
+                        <span class="emoji">🏆</span>
+                        <span>MEU SONHO</span>
+                    </div>
+
+                    <div class="acoes">
+                        <button onclick="curtir(this)">♡</button>
+                        <button onclick="comentar(this)">▢</button>
+                        <button onclick="compartilhar(this)">➤</button>
+                        <button class="salvar" onclick="salvar(this)">♧</button>
+                    </div>
+
+                    <p class="curtidas">5 curtidas</p>
+
+                    <p class="legenda">
+                        <strong>@vitor.emanuel</strong>
+                        Meu sonho — Sempre buscando aprender coisas novas!
+                    </p>
+
+                    <div class="comentarios"></div>
+                </article>
+
+            </section>
+        </div>
+
+        <!-- LATERAL: SUGESTÕES -->
+        <aside>
+            <section class="painel">
+                <div class="perfil">
+                    <div class="avatar">VE</div>
+                    <div>
+                        <strong>VITOR EMANUEL</strong>
+                        <p>@vitor.emanuel</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="painel">
+                <h3>Sugestões para você</h3>
+
+                <div class="sugestao">
+                    <div class="avatar">B</div>
+                    <span>@bia.desenha</span>
+                    <button class="seguir" onclick="seguir(this)">Seguir</button>
+                </div>
+
+                <div class="sugestao">
+                    <div class="avatar">C</div>
+                    <span>@caio.dev</span>
+                    <button class="seguir" onclick="seguir(this)">Seguir</button>
+                </div>
+            </section>
+        </aside>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <p>FEED DA TURMA © Todos os direitos reservados.</p>
+        <p>Feito por <strong>VITOR EMANUEL</strong>.</p>
+    </footer>
+
+    <script>
+
+        // CURTIR PUBLICAÇÃO
+        function curtir(botao) {
+            let publicacao = botao.closest(".publicacao");
+            let contador = publicacao.querySelector(".curtidas");
+            let numero = parseInt(contador.textContent);
+
+            if (botao.textContent === "♡") {
+                botao.textContent = "♥";
+                botao.style.color = "red";
+                contador.textContent = (numero + 1) + " curtidas";
+            } else {
+                botao.textContent = "♡";
+                botao.style.color = "black";
+                contador.textContent = (numero - 1) + " curtidas";
+            }
+        }
+
+        // COMENTAR PUBLICAÇÃO
+        function comentar(botao) {
+            let publicacao = botao.closest(".publicacao");
+            let area = publicacao.querySelector(".comentarios");
+
+            let campo = document.createElement("div");
+            campo.className = "campo-comentario";
+
+            let input = document.createElement("input");
+            input.placeholder = "Escreva um comentário...";
+
+            let enviar = document.createElement("button");
+            enviar.textContent = "Enviar";
+
+            enviar.onclick = function() {
+                if (input.value.trim() === "") {
+                    alert("Digite um comentário!");
+                    return;
+                }
+
+                let novo = document.createElement("div");
+                novo.className = "comentario";
+                novo.textContent = "VITOR EMANUEL: " + input.value;
+
+                area.appendChild(novo);
+                campo.remove();
+            };
+
+            campo.appendChild(input);
+            campo.appendChild(enviar);
+            area.appendChild(campo);
+            input.focus();
+        }
+
+        // COMPARTILHAR PUBLICAÇÃO
+        async function compartilhar(botao) {
+            let publicacao = botao.closest(".publicacao");
+            let legenda = publicacao.querySelector(".legenda").textContent;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: "FEED DA TURMA",
+                        text: legenda
+                    });
+                } else {
+                    await navigator.clipboard.writeText(legenda);
+                    alert("Texto copiado para compartilhar!");
+                }
+            } catch (erro) {
+                alert("Não foi possível compartilhar agora.");
+            }
+        }
+
+        // SALVAR PUBLICAÇÃO
+        function salvar(botao) {
+            if (botao.textContent === "♧") {
+                botao.textContent = "✓";
+                botao.style.color = "blue";
+                alert("Publicação salva!");
+            } else {
+                botao.textContent = "♧";
+                botao.style.color = "black";
+                alert("Publicação removida dos salvos.");
+            }
+        }
+
+        // SEGUIR AMIGO
+        function seguir(botao) {
+            if (botao.textContent === "Seguir") {
+                botao.textContent = "Seguindo";
+                botao.style.background = "#1976d2";
+            } else {
+                botao.textContent = "Seguir";
+                botao.style.background = "#000";
+            }
+        }
+
+        // STORIES
+        function abrirStory(nome) {
+            alert("Você abriu o story de " + nome + "!");
+        }
+
+        // CRIAR NOVA PUBLICAÇÃO
+        function publicarPost() {
+            let texto = document.getElementById("novaLegenda").value;
+
+            if (texto.trim() === "") {
+                alert("Escreva alguma coisa antes de publicar!");
+                return;
+            }
+
+            let artigo = document.createElement("article");
+            artigo.className = "publicacao";
+
+            let topo = document.createElement("div");
+            topo.className = "post-topo";
+            topo.innerHTML = `
+                <div class="avatar">VE</div>
+                <div>
+                    <p class="usuario">@vitor.emanuel</p>
+                    <p class="local">VITOR EMANUEL · agora</p>
+                </div>
+            `;
+
+            let legenda = document.createElement("p");
+            legenda.className = "legenda";
+            legenda.textContent = "VITOR EMANUEL: " + texto;
+
+            let acoes = document.createElement("div");
+            acoes.className = "acoes";
+            acoes.innerHTML = `
+                <button onclick="curtir(this)">♡</button>
+                <button onclick="comentar(this)">▢</button>
+                <button onclick="compartilhar(this)">➤</button>
+                <button class="salvar" onclick="salvar(this)">♧</button>
+            `;
+
+            let curtidas = document.createElement("p");
+            curtidas.className = "curtidas";
+            curtidas.textContent = "0 curtidas";
+
+            let comentarios = document.createElement("div");
+            comentarios.className = "comentarios";
+
+            artigo.appendChild(topo);
+            artigo.appendChild(legenda);
+            artigo.appendChild(acoes);
+            artigo.appendChild(curtidas);
+            artigo.appendChild(comentarios);
+
+            document.getElementById("publicacoes").prepend(artigo);
+            document.getElementById("novaLegenda").value = "";
+        }
+
+        // PESQUISAR PUBLICAÇÕES
+        function pesquisarPosts() {
+            let pesquisa = document.getElementById("pesquisa")
+                .value.toLowerCase();
+
+            let posts = document.querySelectorAll("#publicacoes .publicacao");
+
+            posts.forEach(function(post) {
+                let texto = post.textContent.toLowerCase();
+
+                post.style.display =
+                    texto.includes(pesquisa) ? "block" : "none";
+            });
+        }
+
+    </script>
+
+</body>
+</html>
