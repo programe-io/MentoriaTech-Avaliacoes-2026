@@ -1,170 +1,245 @@
+// 1. LISTA DE PRODUTOS
+alert("JavaScript carregado com sucesso!");
 let produtos = [];
+let proximoCodigo = 1;
+let codigoEmEdicao = null;
 
+// 2. ELEMENTOS HTML
 
+const formulario = document.getElementById("form-produto");
+const descricao = document.getElementById("descricao");
+const quantidade = document.getElementById("quantidade");
+const valor = document.getElementById("valor");
+const listaProdutos = document.getElementById("lista-produtos");
+const valorTotal = document.getElementById("valor-total");
+const mensagemVazia = document.getElementById("mensagem-vazia");
+const tituloFormulario = document.getElementById("titulo-formulario");
+const btnSalvar = document.getElementById("btn-salvar");
+const btnCancelar = document.getElementById("btn-cancelar");
 
-function validarProduto(descricao, quantidade, valor) {
+// 3. VALIDAR PRODUTO
 
-    if (typeof descricao !== "string" || descricao.trim().length < 5) {
-        throw new Error("Descrição deve ter no mínimo cinco caracteres.");
+function validarProduto(nome, qtd, preco) {
+    if (nome.trim().length < 5) {
+        throw new Error("O nome deve ter pelo menos cinco caracteres.");
     }
 
-    if (!Number.isInteger(quantidade) || quantidade < 1) {
-        throw new Error("Quantidade deve ser maior que zero.");
+    if (!Number.isInteger(qtd) || qtd < 1) {
+        throw new Error("A quantidade deve ser maior que zero.");
     }
 
-    if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
-        throw new Error("Valor deve ser maior ou igual a zero.");
+    if (!Number.isFinite(preco) || preco < 0) {
+        throw new Error("O valor deve ser maior ou igual a zero.");
     }
 }
 
+// 4. CADASTRAR PRODUTO
 
-function cadastrarProduto(descricao, quantidade, valor) {
+function cadastrarProduto(nome, qtd, preco) {
+    validarProduto(nome, qtd, preco);
 
-    validarProduto(descricao, quantidade, valor);
-
-    let novoProduto = {
-        codigo: produtos.length + 1,
-        descricao: descricao.trim(),
-        quantidade: quantidade,
-        valor: valor
+    const novoProduto = {
+        codigo: proximoCodigo++,
+        descricao: nome.trim(),
+        quantidade: qtd,
+        valor: preco
     };
 
     produtos.push(novoProduto);
 
-    console.log("Produto cadastrado com sucesso!");
+    atualizarTela();
 }
 
+// 5. LISTAR PRODUTOS
 
 function listarProdutos() {
+    listaProdutos.replaceChildren();
 
-    console.log("\n===== LISTA DE PRODUTOS =====");
-
-    if (produtos.length === 0) {
-        console.log("Nenhum produto cadastrado.");
-        return;
-    }
-
-    console.log(produtos);
-}
-
-
-
-function atualizarValor(codigoProduto, novoValor) {
-
-    if (typeof novoValor !== "number" ||
-        !Number.isFinite(novoValor) || novoValor < 0) {
-        throw new Error("Valor inválido.");
-    }
-
-    const produto = produtos.find(prod =>
-        prod.codigo === codigoProduto
-    );
-
-    if (!produto) {
-        throw new Error("Produto não encontrado.");
-    }
-
-    produto.valor = novoValor;
-
-    console.log("Valor atualizado com sucesso!");
-}
-
-
-
-function atualizarQuantidade(codigoProduto, novaQuantidade) {
-
-    if (!Number.isInteger(novaQuantidade) || novaQuantidade < 1) {
-        throw new Error("Quantidade inválida.");
-    }
-
-    const produto = produtos.find(prod =>
-        prod.codigo === codigoProduto
-    );
-
-    if (!produto) {
-        throw new Error("Produto não encontrado.");
-    }
-
-    produto.quantidade += novaQuantidade;
-
-    console.log("Quantidade atualizada com sucesso!");
-}
-
-
-
-function calcularEstoque() {
-
-    let total = 0;
+    mensagemVazia.hidden = produtos.length !== 0;
 
     produtos.forEach(produto => {
-        total += produto.quantidade * produto.valor;
+        const linha = document.createElement("tr");
+
+        const dados = [
+            produto.codigo,
+            produto.descricao,
+            produto.quantidade,
+            formatarMoeda(produto.valor)
+        ];
+
+        dados.forEach(dado => {
+            const celula = document.createElement("td");
+            celula.textContent = dado;
+            linha.appendChild(celula);
+        });
+
+        const acoes = document.createElement("td");
+
+        const editar = document.createElement("button");
+        editar.textContent = "Editar";
+        editar.className = "btn-editar";
+        editar.dataset.action = "editar";
+        editar.dataset.id = produto.codigo;
+
+        const excluir = document.createElement("button");
+        excluir.textContent = "Excluir";
+        excluir.className = "btn-excluir";
+        excluir.dataset.action = "excluir";
+        excluir.dataset.id = produto.codigo;
+
+        acoes.append(editar, excluir);
+        linha.appendChild(acoes);
+
+        listaProdutos.appendChild(linha);
     });
-
-    console.log("Valor total do estoque: R$ " + total.toFixed(2));
-
-    return total;
 }
 
+// 6. EDITAR PRODUTO
 
-try {
+function editarProduto(codigo) {
+    const produto = produtos.find(p => p.codigo === codigo);
 
-    console.log("===== CADASTRANDO PRODUTOS =====");
+    if (!produto) return;
 
-    cadastrarProduto("Teclado", 10, 89.90);
-    cadastrarProduto("Mouse", 15, 49.90);
-    cadastrarProduto("Monitor", 5, 799.90);
+    codigoEmEdicao = codigo;
 
-    console.log("\n===== PRODUTOS CADASTRADOS =====");
+    descricao.value = produto.descricao;
+    quantidade.value = produto.quantidade;
+    valor.value = produto.valor;
 
-    listarProdutos();
+    tituloFormulario.textContent = "Editar Produto";
+    btnSalvar.textContent = "Salvar Alterações";
+    btnCancelar.hidden = false;
 
-    console.log("\n===== ATUALIZANDO VALOR =====");
-
-    atualizarValor(2, 59.90);
-
-    console.log("\n===== ATUALIZANDO QUANTIDADE =====");
-
-    atualizarQuantidade(1, 5);
-
-    console.log("\n===== CADASTRANDO IMPRESSORA =====");
-
-    cadastrarProduto("Impressora", 8, 450.00);
-
-    console.log("\n===== ATUALIZANDO PREÇO =====");
-
-    atualizarValor(4, 500.00);
-
-    console.log("\n===== ADICIONANDO QUANTIDADE =====");
-
-    atualizarQuantidade(4, 2);
-
-    console.log("\n===== ESTOQUE FINAL =====");
-
-    listarProdutos();
-
-    console.log("\n===== VALOR TOTAL DO ESTOQUE =====");
-
-    calcularEstoque();
-
-    
-
-    const resultado = document.createElement("pre");
-
-    resultado.textContent =
-        "PROJETO CRUD E ESTOQUE EM JAVASCRIPT\n\n" +
-        produtos.map(produto =>
-            "Código: " + produto.codigo +
-            " | Produto: " + produto.descricao +
-            " | Quantidade: " + produto.quantidade +
-            " | Valor: R$ " + produto.valor.toFixed(2)
-        ).join("\n") +
-        "\n\nValor total do estoque: R$ " +
-        calcularEstoque().toFixed(2);
-
-    document.body.appendChild(resultado);
-
-} catch (erro) {
-
-    console.log("ERRO: " + erro.message);
-
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
+
+// 7. EXCLUIR PRODUTO
+
+function excluirProduto(codigo) {
+    const produto = produtos.find(p => p.codigo === codigo);
+
+    if (!produto) return;
+
+    const confirmar = confirm(
+        `Deseja excluir o produto ${produto.descricao}?`
+    );
+
+    if (!confirmar) return;
+
+    produtos = produtos.filter(p => p.codigo !== codigo);
+
+    atualizarTela();
+}
+
+// 8. CALCULAR VALOR TOTAL
+
+function calcularEstoque() {
+    return produtos.reduce((total, produto) => {
+        return total + produto.quantidade * produto.valor;
+    }, 0);
+}
+
+// 9. FORMATAR MOEDA
+
+function formatarMoeda(numero) {
+    return numero.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// 10. ATUALIZAR A TELA
+
+function atualizarTela() {
+    listarProdutos();
+
+    valorTotal.textContent = formatarMoeda(
+        calcularEstoque()
+    );
+}
+
+// 11. LIMPAR FORMULÁRIO
+
+function limparFormulario() {
+    formulario.reset();
+
+    codigoEmEdicao = null;
+
+    tituloFormulario.textContent = "Cadastrar Produto";
+    btnSalvar.textContent = "Cadastrar Produto";
+    btnCancelar.hidden = true;
+}
+
+// 12. ENVIAR FORMULÁRIO
+
+formulario.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    try {
+        const nome = descricao.value;
+        const qtd = Number(quantidade.value);
+       const preco = Number(
+    valor.value.trim().replace(",", ".")
+);
+        validarProduto(nome, qtd, preco);
+
+        if (codigoEmEdicao === null) {
+            cadastrarProduto(nome, qtd, preco);
+
+            alert("Produto cadastrado com sucesso!");
+        } else {
+            const produto = produtos.find(
+                p => p.codigo === codigoEmEdicao
+            );
+
+            if (!produto) {
+                throw new Error("Produto não encontrado.");
+            }
+
+            produto.descricao = nome.trim();
+            produto.quantidade = qtd;
+            produto.valor = preco;
+
+            atualizarTela();
+
+            alert("Produto atualizado com sucesso!");
+        }
+
+        limparFormulario();
+
+    } catch (erro) {
+        alert("Erro: " + erro.message);
+    }
+});
+
+// 13. AÇÕES DE EDIÇÃO E EXCLUSÃO
+
+listaProdutos.addEventListener("click", function(event) {
+    const botao = event.target.closest("button");
+
+    if (!botao) return;
+
+    const codigo = Number(botao.dataset.id);
+
+    if (botao.dataset.action === "editar") {
+        editarProduto(codigo);
+    }
+
+    if (botao.dataset.action === "excluir") {
+        excluirProduto(codigo);
+    }
+});
+
+// 14. CANCELAR EDIÇÃO
+
+btnCancelar.addEventListener("click", limparFormulario);
+
+// 15. INICIALIZAR SISTEMA
+
+atualizarTela();
+
+console.log("Sistema de estoque iniciado com sucesso!");
