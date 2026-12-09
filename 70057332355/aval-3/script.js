@@ -1,111 +1,38 @@
-// Array que armazena as tarefas
-let tarefas = [];
+function calcularIMC() {
 
-// Função responsável por atualizar a tela
-function render() {
-    const lista = document.getElementById("lista");
+    let nome = document.getElementById("nome").value.trim();
+    let peso = parseFloat(document.getElementById("peso").value);
+    let altura = parseFloat(document.getElementById("altura").value);
 
-    // 1. Limpar o container
-    lista.innerHTML = "";
+    let resultado = document.getElementById("resultado");
 
-    // 2. Percorrer o Array
-    tarefas.forEach(function(tarefa) {
-
-        // 3. Criar elementos HTML
-        const div = document.createElement("div");
-        div.className = tarefa.concluida
-            ? "tarefa concluida"
-            : "tarefa";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = tarefa.titulo;
-
-        const codigo = document.createElement("p");
-        codigo.textContent = "Código: " + tarefa.codigo;
-
-        const prioridade = document.createElement("p");
-        prioridade.textContent =
-            "Prioridade: " + tarefa.prioridade;
-
-        const status = document.createElement("p");
-        status.className = "status";
-        status.textContent = tarefa.concluida
-            ? "Concluída"
-            : "Pendente";
-
-        const botao = document.createElement("button");
-        botao.textContent = "Concluir";
-
-        botao.onclick = function() {
-            concluirTarefa(tarefa.codigo);
-        };
-
-        const remover = document.createElement("button");
-        remover.textContent = "Remover";
-
-        remover.onclick = function() {
-            removerTarefa(tarefa.codigo);
-        };
-
-        // 4. Inserir os elementos no DOM
-        div.append(titulo, codigo, prioridade, status, botao, remover);
-        lista.appendChild(div);
-    });
-}
-
-// Cadastrar uma nova tarefa
-function cadastrarTarefa() {
-    const codigo = Number(document.getElementById("codigo").value);
-    const titulo = document.getElementById("titulo").value.trim();
-    const prioridade = Number(document.getElementById("prioridade").value);
-
-    if (!Number.isInteger(codigo) || codigo <= 0) {
-        alert("Digite um código válido.");
+    if (nome === "" || isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+        resultado.innerHTML = "<p>Preencha todos os campos corretamente!</p>";
         return;
     }
 
-    if (titulo.length < 5) {
-        alert("O título precisa ter pelo menos 5 caracteres.");
-        return;
+    let imc = peso / (altura * altura);
+
+    let classificacao = "";
+
+    if (imc < 18.5) {
+        classificacao = "Abaixo do peso";
+    } else if (imc < 25) {
+        classificacao = "Peso adequado";
+    } else if (imc < 30) {
+        classificacao = "Sobrepeso";
+    } else if (imc < 35) {
+        classificacao = "Obesidade grau I";
+    } else if (imc < 40) {
+        classificacao = "Obesidade grau II";
+    } else {
+        classificacao = "Obesidade grau III";
     }
 
-    if (tarefas.some(t => t.codigo === codigo)) {
-        alert("Esse código já está cadastrado.");
-        return;
-    }
-
-    // Alterar o Array
-    tarefas.push({
-        codigo: codigo,
-        titulo: titulo,
-        prioridade: prioridade,
-        concluida: false
-    });
-
-    // Atualizar a tela
-    render();
-
-    document.getElementById("codigo").value = "";
-    document.getElementById("titulo").value = "";
+    resultado.innerHTML = `
+        <h2>Resultado</h2>
+        <p>Paciente: ${nome.replace(/[&<>"']/g, "")}</p>
+        <p>IMC: ${imc.toFixed(2)}</p>
+        <p>Classificação: ${classificacao}</p>
+    `;
 }
-
-// Concluir uma tarefa
-function concluirTarefa(codigo) {
-    const tarefa = tarefas.find(t => t.codigo === codigo);
-
-    if (tarefa) {
-        tarefa.concluida = true;
-        render();
-    }
-}
-
-// Remover uma tarefa
-function removerTarefa(codigo) {
-    tarefas = tarefas.filter(t => t.codigo !== codigo);
-
-    // Atualizar a tela
-    render();
-}
-
-// Renderização inicial
-render();
