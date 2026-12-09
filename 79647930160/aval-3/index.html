@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anna.sccp1910</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #000000;
+      color: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 56px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #262626;
+      display: flex;
+      justify-content: center;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .logo span {
+      color: #dadada;
+    }
+
+    .new-post-btn {
+      background: #ffffff;
+      color: #971818;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .feed-container {
+      width: 100%;
+      max-width: 470px;
+      padding: 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      margin: 0 12px;
+      background: #130707;
+      border: 1px solid #262626;
+      border-radius: 14px;
+    }
+
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
+      color: #000000;
+      font-weight: 900;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-handle {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .profile-bio {
+      color: #b3b3b3;
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+
+    .composer {
+      display: none;
+      background: #111111;
+      border: 1px solid #2b2b2b;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 0 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer.open {
+      display: flex;
+    }
+
+    .composer input,
+    .composer textarea {
+      width: 100%;
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 1px solid #333333;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .composer textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      background: #262626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .post {
+      background: #000000;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #000000;
+    }
+
+    .username {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .sub {
+      font-size: 0.75rem;
+      color: #a8a8a8;
+    }
+
+    .post-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #121212;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .post-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px 6px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .icon-btn.liked {
+      color: #ff3040;
+    }
+
+    .likes {
+      padding: 0 12px 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .caption {
+      padding: 0 12px 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .caption span.user {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .comments {
+      padding: 0 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: #e5e5e5;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      padding: 4px 12px 0;
+      border-top: 1px solid #181818;
+    }
+
+    .comment-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.86rem;
+      padding: 6px 0;
+      outline: none;
+    }
+
+    .comment-form button {
+      background: none;
+      border: none;
+      color: #d4af37;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">Anna<span>.sccp1910</span></div>
+      <button class="new-post-btn" id="toggleComposer">+ Novo post</button>
+    </div>
+  </header>
+
+  <main class="feed-container">
+    <section class="profile-box">
+      <div class="profile-avatar">A</div>
+      <div>
+        <div class="profile-handle">Anna.sccp1910</div>
+        <div class="profile-bio">Corinthians🖤🤍</div>
+      </div>
+    </section>
+
+    <form class="composer" id="composer">
+      <input type="text" id="userInput" value="Anna.sccp1910" required />
+      <input type="text" id="imgInput" placeholder="Nome do arquivo na pasta (ex.: foto1.jpg) ou link" required />
+      <textarea id="captionInput" placeholder="Escreva a legenda do post..." required></textarea>
+      <div class="composer-actions">
+        <button type="button" class="btn-cancel" id="cancelBtn">Cancelar</button>
+        <button type="submit" class="new-post-btn">Publicar</button>
+      </div>
+    </form>
+
+    <section id="feed"></section>
+  </main>
+
+  <script>
+    const KEY = "anna_sccp1910_mini_insta_v2";
+
+    const foto1 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#0b0b0b"/>
+        <rect x="0" y="0" width="160" height="600" fill="#ffffff"/>
+        <rect x="320" y="0" width="160" height="600" fill="#ffffff"/>
+        <rect x="640" y="0" width="160" height="600" fill="#ffffff"/>
+        <rect x="110" y="210" width="580" height="180" rx="18" fill="#000000" stroke="#d4af37" stroke-width="4"/>
+        <text x="400" y="290" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle">ANNA.SCCP1910</text>
+        <text x="400" y="345" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#d4af37" text-anchor="middle">TODO PODEROSO TIMÃO • 1910</text>
+      </svg>
+    `);
+
+    const foto2 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#141414"/>
+            <stop offset="100%" stop-color="#050505"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#bg)"/>
+        <circle cx="400" cy="250" r="110" fill="none" stroke="#ffffff" stroke-width="10"/>
+        <circle cx="400" cy="250" r="92" fill="none" stroke="#d4af37" stroke-width="3"/>
+        <text x="400" y="266" font-family="Arial, sans-serif" font-size="52" font-weight="bold" fill="#ffffff" text-anchor="middle">1910</text>
+        <text x="400" y="425" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle">MINI FEED • MENTORIA TECH</text>
+        <text x="400" y="468" font-family="Arial, sans-serif" font-size="20" fill="#d4af37" text-anchor="middle">PRETO &amp; BRANCO • FOCO TOTAL</text>
+      </svg>
+    `);
+
+    const defaultPosts = [
+      {
+        id: "1",
+        user: "Anna.sccp1910",
+        sub: "Mentoria Tech • Mini Feed Social",
+        image: foto1,
+        caption: "Meu mini Instagram com o usuário Anna.sccp1910! Vai Corinthians 🖤🤍",
+        likes: 1910,
+        liked: false,
+        saved: false,
+        comments: ["Ficou demais!", "Vai Corinthians!"]
+      },
+      {
+        id: "2",
+        user: "Anna.sccp1910",
+        sub: "HTML • CSS • Prática",
+        image: foto2,
+        caption: "Feed rodando liso no navegador com curtir, salvar e comentários.",
+        likes: 191,
+        liked: false,
+        saved: false,
+        comments: ["Bem limpo o layout!"]
+      }
+    ];
+
+    function getPosts() {
+      const data = localStorage.getItem(KEY);
+      return data ? JSON.parse(data) : defaultPosts;
+    }
+
+    function setPosts(posts) {
+      localStorage.setItem(KEY, JSON.stringify(posts));
+    }
+
+    function renderFeed() {
+      const posts = getPosts();
+      const feedEl = document.getElementById("feed");
+
+      feedEl.innerHTML = posts.map((post) => {
+        const initial = (post.user || "A").charAt(0).toUpperCase();
+        return `
+          <article class="post">
+            <div class="post-header">
+              <div class="avatar">${esc(initial)}</div>
+              <div>
+                <div class="username">${esc(post.user)}</div>
+                <div class="sub">${esc(post.sub || "Anna.sccp1910")}</div>
+              </div>
+            </div>
+
+            <div class="post-media" ondblclick="toggleLike('${post.id}')">
+              <img src="${esc(post.image)}" alt="Post de ${esc(post.user)}" />
+            </div>
+
+            <div class="actions">
+              <button class="icon-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')" title="Curtir">
+                ${post.liked ? "♥" : "♡"}
+              </button>
+              <button class="icon-btn" onclick="focusComment('${post.id}')" title="Comentar">💬</button>
+              <button class="icon-btn" onclick="toggleSave('${post.id}')" title="Salvar" style="margin-left:auto;">
+                ${post.saved ? "🔖" : "🏷️"}
+              </button>
+            </div>
+
+            <div class="likes">${post.likes} curtidas</div>
+
+            <div class="caption">
+              <span class="user">${esc(post.user)}</span>${esc(post.caption)}
+            </div>
+
+            <div class="comments">
+              ${post.comments.map((c) => `<div><strong>fiel</strong> ${esc(c)}</div>`).join("")}
+            </div>
+
+            <form class="comment-form" onsubmit="addComment(event, '${post.id}')">
+              <input id="comment-${post.id}" type="text" placeholder="Adicione um comentário..." />
+              <button type="submit">Publicar</button>
+            </form>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleLike(id) {
+      const posts = getPosts().map((p) => {
+        if (p.id !== id) return p;
+        const liked = !p.liked;
+        return { ...p, liked, likes: liked ? p.likes + 1 : Math.max(0, p.likes - 1) };
+      });
+      setPosts(posts);
+      renderFeed();
+    }
+
+    function toggleSave(id) {
+      const posts = getPosts().map((p) => p.id === id ? { ...p, saved: !p.saved } : p);
+      setPosts(posts);
+      renderFeed();
+    }
+
+    function focusComment(id) {
+      const input = document.getElementById(`comment-${id}`);
+      if (input) input.focus();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-${id}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const posts = getPosts().map((p) => {
+        if (p.id !== id) return p;
+        return { ...p, comments: [...p.comments, text] };
+      });
+      setPosts(posts);
+      renderFeed();
+    }
+
+    function esc(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    const composer = document.getElementById("composer");
+    document.getElementById("toggleComposer").addEventListener("click", () => {
+      composer.classList.toggle("open");
+    });
+    document.getElementById("cancelBtn").addEventListener("click", () => {
+      composer.classList.remove("open");
+    });
+
+    composer.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("userInput").value.trim();
+      const image = document.getElementById("imgInput").value.trim();
+      const caption = document.getElementById("captionInput").value.trim();
+      if (!user || !image || !caption) return;
+
+      const posts = getPosts();
+      posts.unshift({
+        id: String(Date.now()),
+        user,
+        sub: "Agora mesmo",
+        image,
+        caption,
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: []
+      });
+
+      setPosts(posts);
+      document.getElementById("imgInput").value = "";
+      document.getElementById("captionInput").value = "";
+      composer.classList.remove("open");
+      renderFeed();
+    });
+
+    renderFeed();
+  </script>
+</body>
+</html>
