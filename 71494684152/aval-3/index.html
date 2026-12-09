@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Controle de IMC</title>
+<meta name="description" content="Sistema de gestão de pacientes para controle do índice de massa corporal (IMC). Cadastra nome, idade, peso e altura, calcula o IMC, mostra a classificação, a faixa de peso saudável e uma escala visual.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Sistema de gestão</p>
+    <h1>Controle de IMC</h1>
+    <p class="lede">Cadastre pacientes, calcule o índice de massa corporal e acompanhe a distribuição por faixa de classificação.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="grid2">
+    <form id="form" class="card" novalidate>
+      <h2 id="formTitle">Novo paciente</h2>
+      <div id="editNote" class="editing-note" hidden></div>
+      <div class="fields">
+        <div class="full">
+          <label for="nome">Nome do paciente</label>
+          <input type="text" id="nome" autocomplete="off" placeholder="Ex.: Ana Beatriz Costa" maxlength="80">
+        </div>
+        <div class="third">
+          <label for="idade">Idade (anos)</label>
+          <input type="text" id="idade" inputmode="numeric" autocomplete="off" placeholder="34">
+        </div>
+        <div class="third">
+          <label for="peso">Peso (kg)</label>
+          <input type="text" id="peso" inputmode="decimal" autocomplete="off" placeholder="68,5">
+        </div>
+        <div class="third">
+          <label for="altura">Altura (cm ou m)</label>
+          <input type="text" id="altura" inputmode="decimal" autocomplete="off" placeholder="168 ou 1,68">
+        </div>
+        <div class="full">
+          <label for="obs">Observações (opcional)</label>
+          <input type="text" id="obs" autocomplete="off" placeholder="Ex.: retorno em 30 dias" maxlength="120">
+        </div>
+      </div>
+      <div id="live" class="live muted" aria-live="polite">Preencha idade, peso e altura para ver o IMC.</div>
+      <p id="erro" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="btnSalvar">Cadastrar e calcular</button>
+        <button type="button" id="btnLimpar">Limpar campos</button>
+        <button type="button" id="btnCancelar" hidden>Cancelar edição</button>
+      </div>
+    </form>
+
+    <section id="result" class="card" aria-live="polite"></section>
+  </section>
+
+  <section id="stats" class="card stats" aria-label="Resumo dos pacientes"></section>
+
+  <section class="card">
+    <h2>Pacientes cadastrados</h2>
+    <div class="toolbar">
+      <div>
+        <label for="busca">Buscar por nome</label>
+        <input type="text" id="busca" autocomplete="off" placeholder="Digite parte do nome">
+      </div>
+      <div>
+        <label for="filtro">Faixa de IMC</label>
+        <select id="filtro">
+          <option value="all">Todas as faixas</option>
+          <option value="low">Baixo peso</option>
+          <option value="ok">Adequado</option>
+          <option value="warn">Sobrepeso</option>
+          <option value="high">Obesidade grau I</option>
+          <option value="sev">Obesidade grau II e III</option>
+          <option value="na">Menores de 18 anos</option>
+        </select>
+      </div>
+      <div>
+        <label for="ordem">Ordenar por</label>
+        <select id="ordem">
+          <option value="recent">Mais recentes</option>
+          <option value="nome">Nome (A a Z)</option>
+          <option value="imcdesc">Maior IMC</option>
+          <option value="imcasc">Menor IMC</option>
+          <option value="idade">Idade</option>
+        </select>
+      </div>
+    </div>
+    <div class="toolbar2">
+      <p id="count" class="muted"></p>
+      <div class="btns">
+        <button type="button" class="small" id="btnCsv">Copiar dados (CSV)</button>
+        <button type="button" class="small danger" id="btnTodos">Apagar todos</button>
+      </div>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th class="n">Idade</th>
+            <th class="n">Peso</th>
+            <th class="n">Altura</th>
+            <th class="n">IMC</th>
+            <th>Classificação</th>
+            <th class="n">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="csvwrap" hidden>
+      <label for="csvbox">Dados em CSV (selecione e copie)</label>
+      <textarea id="csvbox" readonly></textarea>
+      <div class="actions"><button type="button" class="small" id="btnFechaCsv">Fechar</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast" aria-live="polite"><span id="toastMsg"></span></div>
+
+<script src="script.js"></script>
+<script src="script.js"></script></body>
+</html>
