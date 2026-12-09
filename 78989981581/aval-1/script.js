@@ -1,4 +1,4 @@
-// 1. Preenche o Menu de Navegação
+Preenche o Menu de Navegação
 const nav = document.getElementById('menu-navegacao');
 const linksMenu = ['Inicio', 'Pagina 2', 'Pagina 3', 'Pagina 4'];
 
