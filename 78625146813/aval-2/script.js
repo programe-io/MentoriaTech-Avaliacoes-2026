@@ -1,0 +1,1 @@
+criar botões que funciona fazer jogos criar calculadora mostra mensagens na tela fazer animações cria menus interativos fazer sites responde aos comandos do usuário createImageBitmap
