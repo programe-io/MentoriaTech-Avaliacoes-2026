@@ -1,0 +1,1 @@
+vida e movimento aos FileSystemWritableFileStream
