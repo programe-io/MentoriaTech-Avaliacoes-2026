@@ -6,101 +6,100 @@
   
 </head>
 <body>
-  // PROJETO CRUD E CONTROLE DE ESTOQUE
+  // PROJETO: GERENCIADOR DE TAREFAS
 
-// Lista de produtos
-let produtos = [];
+let tarefas = [];
+let proximoCodigo = 0;
 
-// 1. Função para validar os dados
-function validarProduto(descricao, quantidade, valor) {
-    if (descricao.length < 5) {
-            throw new Error("Descrição deve ter no mínimo cinco caracteres");
+// 1. VALIDAR OS DADOS DA TAREFA
+function validarDadosDaTarefa(titulo, prioridade) {
+    if (titulo.length < 5) {
+            throw new Error("O título deve ter no mínimo 5 caracteres.");
                 }
 
-                    if (quantidade < 1) {
-                            throw new Error("Quantidade deve ser maior que zero");
+                    if (prioridade < 1 || prioridade > 3) {
+                            throw new Error("A prioridade deve estar entre 1 e 3.");
+                                }
                                 }
 
-                                    if (valor < 0) {
-                                            throw new Error("Valor deve ser maior ou igual a zero");
-                                                }
-                                                }
+                                // 2. CADASTRAR UMA TAREFA
+                                function cadastrarTarefa(titulo, prioridade) {
+                                    validarDadosDaTarefa(titulo, prioridade);
 
-                                                // 2. Função para cadastrar produto
-                                                function cadastrarProduto(descricao, quantidade, valor) {
-                                                    validarProduto(descricao, quantidade, valor);
+                                        proximoCodigo++;
 
-                                                        let novoProduto = {
-                                                                codigo: produtos.length + 1,
-                                                                        descricao: descricao,
-                                                                                quantidade: quantidade,
-                                                                                        valor: valor
-                                                                                            };
+                                            const novaTarefa = {
+                                                    codigo: proximoCodigo,
+                                                            titulo: titulo,
+                                                                    prioridade: prioridade,
+                                                                            status: true
+                                                                                };
 
-                                                                                                produtos.push(novoProduto);
+                                                                                    tarefas.push(novaTarefa);
 
-                                                                                                    console.log("Produto cadastrado com sucesso!");
-                                                                                                    }
+                                                                                        console.log("Tarefa cadastrada com sucesso!");
+                                                                                        }
 
-                                                                                                    // 3. Função para listar produtos
-                                                                                                    function listarProdutos() {
-                                                                                                        console.log("LISTA DE PRODUTOS:");
-                                                                                                            console.log(produtos);
-                                                                                                            }
+                                                                                        // 3. LISTAR AS TAREFAS
+                                                                                        function listarTarefas() {
+                                                                                            return tarefas;
+                                                                                            }
 
-                                                                                                            // 4. Função para atualizar o valor
-                                                                                                            function atualizarValor(codigoProduto, novoValor) {
-                                                                                                                if (novoValor < 0) {
-                                                                                                                        throw new Error("Valor deve ser maior ou igual a zero");
+                                                                                            // 4. BUSCAR TAREFA PELO CÓDIGO
+                                                                                            function buscarTarefa(codigo) {
+                                                                                                const tarefa = tarefas.find(
+                                                                                                        (item) => item.codigo === codigo
+                                                                                                            );
+
+                                                                                                                if (!tarefa) {
+                                                                                                                        throw new Error("Código da tarefa não encontrado.");
                                                                                                                             }
 
-                                                                                                                                const produto = produtos.find(
-                                                                                                                                        (prod) => prod.codigo === codigoProduto
-                                                                                                                                            );
+                                                                                                                                return tarefa;
+                                                                                                                                }
 
-                                                                                                                                                if (produto) {
-                                                                                                                                                        produto.valor = novoValor;
-                                                                                                                                                                console.log("Valor atualizado com sucesso!");
-                                                                                                                                                                    } else {
-                                                                                                                                                                            throw new Error("Produto não encontrado");
-                                                                                                                                                                                }
-                                                                                                                                                                                }
+                                                                                                                                // 5. CONCLUIR UMA TAREFA
+                                                                                                                                function concluirTarefa(codigo) {
+                                                                                                                                    const tarefa = buscarTarefa(codigo);
 
-                                                                                                                                                                                // 5. Função para atualizar a quantidade
-                                                                                                                                                                                function atualizarQuantidade(codigoProduto, novaQuantidade) {
-                                                                                                                                                                                    if (novaQuantidade < 1) {
-                                                                                                                                                                                            throw new Error("Quantidade deve ser maior que zero");
+                                                                                                                                        if (tarefa.status === false) {
+                                                                                                                                                throw new Error("Esta tarefa já foi concluída.");
+                                                                                                                                                    }
+
+                                                                                                                                                        tarefa.status = false;
+
+                                                                                                                                                            console.log("Tarefa concluída com sucesso!");
+                                                                                                                                                            }
+
+                                                                                                                                                            // 6. ALTERAR A PRIORIDADE
+                                                                                                                                                            function alterarPrioridade(codigo, novaPrioridade) {
+                                                                                                                                                                const tarefa = buscarTarefa(codigo);
+
+                                                                                                                                                                    validarDadosDaTarefa(
+                                                                                                                                                                            tarefa.titulo,
+                                                                                                                                                                                    novaPrioridade
+                                                                                                                                                                                        );
+
+                                                                                                                                                                                            tarefa.prioridade = novaPrioridade;
+
+                                                                                                                                                                                                console.log("Prioridade alterada com sucesso!");
                                                                                                                                                                                                 }
 
-                                                                                                                                                                                                    const produto = produtos.find(
-                                                                                                                                                                                                            (prod) => prod.codigo === codigoProduto
-                                                                                                                                                                                                                );
+                                                                                                                                                                                                // 7. TESTANDO O PROJETO
 
-                                                                                                                                                                                                                    if (produto) {
-                                                                                                                                                                                                                            produto.quantidade =
-                                                                                                                                                                                                                                        produto.quantidade + novaQuantidade;
+                                                                                                                                                                                                cadastrarTarefa("Estudar JavaScript", 1);
+                                                                                                                                                                                                cadastrarTarefa("Fazer atividade", 2);
+                                                                                                                                                                                                cadastrarTarefa("Organizar materiais", 3);
 
-                                                                                                                                                                                                                                                console.log("Quantidade atualizada com sucesso!");
-                                                                                                                                                                                                                                                    } else {
-                                                                                                                                                                                                                                                            throw new Error("Produto não encontrado");
-                                                                                                                                                                                                                                                                }
-                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                console.log("LISTA DE TAREFAS:");
+                                                                                                                                                                                                console.log(listarTarefas());
 
-                                                                                                                                                                                                                                                                // 6. TESTANDO O PROJETO
+                                                                                                                                                                                                concluirTarefa(1);
 
-                                                                                                                                                                                                                                                                cadastrarProduto("Cadeira gamer", 12, 699);
-                                                                                                                                                                                                                                                                cadastrarProduto("Mouse Logitech", 38, 99);
+                                                                                                                                                                                                alterarPrioridade(2, 1);
 
-                                                                                                                                                                                                                                                                listarProdutos();
-
-                                                                                                                                                                                                                                                                // Alterar valor do produto de código 2
-                                                                                                                                                                                                                                                                atualizarValor(2, 97);
-
-                                                                                                                                                                                                                                                                // Adicionar 3 unidades ao produto de código 1
-                                                                                                                                                                                                                                                                atualizarQuantidade(1, 3);
-
-                                                                                                                                                                                                                                                                // Mostrar produtos atualizados
-                                                                                                                                                                                                                                                                listarProdutos();BB
+                                                                                                                                                                                                console.log("LISTA ATUALIZADA:");
+                                                                                                                                                                                                console.log(listarTarefas());
   
   
 </body>
