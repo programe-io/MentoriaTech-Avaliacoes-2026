@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMC Clínico - Acompanhamento de pacientes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+    <header class="barra">
+        <div class="identidade">
+            <span class="logo" aria-hidden="true">+</span>
+            <div>
+                <h1>IMC Clínico</h1>
+                <small>Acompanhamento de pacientes</small>
+            </div>
+        </div>
+        <nav class="abas" aria-label="Seções">
+            <button type="button" class="aba ativa" data-aba="painel">Painel</button>
+            <button type="button" class="aba" data-aba="cadastro">Cadastro</button>
+            <button type="button" class="aba" data-aba="fichas">Pacientes</button>
+        </nav>
+        <button type="button" id="alternarTema" class="botao contorno">Modo escuro</button>
+    </header>
+
+    <main class="conteudo">
+        <!-- PAINEL -->
+        <section id="aba-painel" class="vista">
+            <div class="indicadores">
+                <div class="indicador"><span>Pacientes</span><strong id="statTotal">0</strong></div>
+                <div class="indicador"><span>Último IMC calculado</span><strong id="statUltimo">--</strong></div>
+                <div class="indicador"><span>IMC médio do grupo</span><strong id="statMedia">--</strong></div>
+            </div>
+            <div class="caixa">
+                <h2>Distribuição por faixa</h2>
+                <p class="nota">Clique em uma faixa para ver os pacientes dela.</p>
+                <div id="distribuicao" class="distribuicao"></div>
+            </div>
+        </section>
+
+        <!-- CADASTRO -->
+        <section id="aba-cadastro" class="vista escondido">
+            <div class="duas-colunas">
+                <div class="caixa">
+                    <h2 id="tituloCadastro">Novo paciente</h2>
+                    <form id="formFicha" novalidate>
+                        <div class="campo">
+                            <label for="fNome">Nome completo</label>
+                            <input type="text" id="fNome" placeholder="Ex.: Maria da Silva" autocomplete="off">
+                        </div>
+                        <div class="grade">
+                            <div class="campo">
+                                <label for="fIdade">Idade</label>
+                                <input type="number" id="fIdade" min="2" max="120" placeholder="Anos">
+                            </div>
+                            <div class="campo">
+                                <label for="fSexo">Sexo</label>
+                                <select id="fSexo">
+                                    <option value="">Selecione</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Feminino">Feminino</option>
+                                    <option value="Não informado">Prefiro não informar</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="fPeso">Peso (kg)</label>
+                                <input type="number" id="fPeso" step="0.1" min="0.1" placeholder="70">
+                            </div>
+                            <div class="campo">
+                                <label for="fAltura">Altura (m)</label>
+                                <input type="number" id="fAltura" step="0.01" min="0.5" max="2.7" placeholder="1.75">
+                            </div>
+                        </div>
+                        <p id="msgErro" class="erro escondido" role="alert"></p>
+                        <div class="botoes">
+                            <button type="button" id="btnCalc" class="botao contorno">Calcular IMC</button>
+                            <button type="submit" id="btnGravar" class="botao cheio">Salvar paciente</button>
+                            <button type="button" id="btnDesistir" class="botao neutro escondido">Cancelar edição</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="caixa resultado" id="caixaResultado" aria-live="polite">
+                    <h2>Resultado</h2>
+                    <div id="resultadoVazio" class="nota">Preencha peso e altura e clique em "Calcular IMC".</div>
+                    <div id="resultadoCheio" class="escondido">
+                        <span id="rFaixa" class="faixa-barra"></span>
+                        <p class="numero-grande" id="rValor">--</p>
+                        <p id="rClasse" class="classe"></p>
+                        <small id="rAviso" class="nota"></small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PACIENTES -->
+        <section id="aba-fichas" class="vista escondido">
+            <div class="caixa">
+                <div class="cabeca-lista">
+                    <h2>Pacientes cadastrados</h2>
+                    <button type="button" id="btnCsv" class="botao contorno">Exportar CSV</button>
+                </div>
+                <div class="filtros">
+                    <input type="search" id="busca" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+                    <select id="filtroFaixa" aria-label="Filtrar por faixa de IMC">
+                        <option value="">Todas as faixas</option>
+                    </select>
+                </div>
+                <div class="rolagem">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><button type="button" class="ordenar" data-ordem="nome">Nome</button></th>
+                                <th><button type="button" class="ordenar" data-ordem="idade">Idade</button></th>
+                                <th><button type="button" class="ordenar" data-ordem="peso">Peso</button></th>
+                                <th><button type="button" class="ordenar" data-ordem="altura">Altura</button></th>
+                                <th><button type="button" class="ordenar" data-ordem="imc">IMC</button></th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabela"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- HISTÓRICO -->
+    <dialog id="dlgHist">
+        <div class="dlg-topo">
+            <h2 id="histNome">Histórico</h2>
+            <button type="button" id="histFechar" class="botao neutro">Fechar</button>
+        </div>
+        <div id="histGrafico" class="grafico-linha"></div>
+        <form id="formMedicao" novalidate class="medicao">
+            <div class="campo"><label for="mPeso">Novo peso (kg)</label><input type="number" id="mPeso" step="0.1" min="0.1"></div>
+            <div class="campo"><label for="mAltura">Altura (m)</label><input type="number" id="mAltura" step="0.01" min="0.5" max="2.7"></div>
+            <button type="submit" class="botao cheio">Registrar medição</button>
+        </form>
+        <p id="msgMedicao" class="erro escondido" role="alert"></p>
+        <ul id="histLista" class="hist-lista"></ul>
+    </dialog>
+
+    <footer class="rodape">
+        <p>Projeto educativo. O IMC é um indicador de triagem e não substitui avaliação profissional.</p>
+        <p>&copy; 2026 <strong>Andrei Ézio Silva Miranda</strong>. Todos os direitos reservados.</p>
+    </footer>
+    <script src="app.js"></script>
+<script src="script.js"></script></body>
+</html>
