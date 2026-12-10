@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Feed | Mariana Ferreira</title>
+
+<style>
+:root {
+    --lilas: #a855f7;
+    --lilas-escuro: #7e22ce;
+    --lilas-claro: #f3e8ff;
+    --fundo: #faf7ff;
+    --branco: #ffffff;
+    --texto: #29183b;
+    --borda: #e5d5f5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 1rem/1.55 Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+/* CABEÇALHO */
+
+header {
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
+}
+
+.header-content {
+    max-width: 960px;
+    margin: auto;
+    padding: 1rem;
+}
+
+.header-content, nav, .user, .post-header,
+.nova-publicacao, .post-actions {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+}
+
+.header-content, .nova-publicacao {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+h1 {
+    color: var(--lilas-escuro);
+    font-size: 1.65rem;
+}
+
+nav a {
+    color: #604477;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: var(--lilas);
+    text-decoration: underline;
+}
+
+/* CONTEÚDO */
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1.6rem 1rem;
+}
+
+.card {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 1rem;
+    box-shadow: 0 5px 18px rgba(91, 33, 140, .07);
+    padding: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.nova-publicacao {
+    border-top: 4px solid var(--lilas);
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.7rem;
+    height: 2.7rem;
+    border-radius: 50%;
+    color: white;
+    background: var(--lilas);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.info span {
+    display: block;
+    color: #795c91;
+    font-size: .875rem;
+}
+
+h2 {
+    margin-bottom: .7rem;
+    font-size: 1.2rem;
+    color: var(--lilas-escuro);
+}
+
+.post-text {
+    margin: .85rem 0;
+}
+
+.post-image {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: .75rem;
+    background: var(--lilas-claro);
+}
+
+.post-actions {
+    margin-top: .9rem;
+    flex-wrap: wrap;
+}
+
+/* BOTÕES */
+
+button {
+    border: 0;
+    border-radius: .6rem;
+    background: var(--lilas);
+    color: white;
+    padding: .65rem 1rem;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: var(--lilas-escuro);
+    transform: translateY(-2px);
+}
+
+.post-actions button {
+    background: var(--lilas-claro);
+    color: var(--lilas-escuro);
+}
+
+.post-actions button:hover,
+.post-actions button.curtido {
+    background: var(--lilas);
+    color: white;
+}
+
+/* COMENTÁRIOS */
+
+.comentarios {
+    display: none;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--borda);
+}
+
+.comentarios.ativo {
+    display: block;
+}
+
+.comentarios form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.comentarios input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-size: 14px;
+    outline-color: var(--lilas);
+}
+
+.lista-comentarios p {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--borda);
+    font-size: 14px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 3px;
+}
+
+/* RODAPÉ */
+
+footer {
+    text-align: center;
+    padding: 1.15rem;
+    background: #29183b;
+    color: white;
+    font-size: .9rem;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width: 480px) {
+
+    .header-content {
+        gap: 12px;
+    }
+
+    .header-content nav {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    main {
+        padding: 1rem;
+    }
+
+    .card {
+        padding: .9rem;
+    }
+
+    .post-image {
+        aspect-ratio: 4 / 3;
+    }
+
+    .comentarios form {
+        flex-direction: column;
+    }
+
+    .comentarios button {
+        width: 100%;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<!-- CABEÇALHO -->
+
+<header>
+    <div class="header-content">
+
+        <h1>💜 Mini Feed</h1>
+
+        <nav aria-label="Menu principal">
+            <a href="#inicio">Início</a>
+            <a href="#perfil">Perfil</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+<!-- PERFIL / NOVA PUBLICAÇÃO -->
+
+<section class="card nova-publicacao"
+id="perfil" aria-label="Perfil">
+
+    <div class="user">
+
+        <!-- INICIAL DA MARIANA -->
+        <div class="avatar" aria-hidden="true">M</div>
+
+        <div class="info">
+            <strong>Mariana Ferreira</strong>
+            <span>O que você está pensando?</span>
+        </div>
+
+    </div>
+
+    <a href="#inicio">
+        <button type="button">Ver publicações</button>
+    </a>
+
+</section>
+
+<!-- PUBLICAÇÕES -->
+
+<section id="inicio" aria-labelledby="titulo-feed">
+
+<h2 id="titulo-feed">✨ Publicações</h2>
+
+<!-- PRIMEIRA PUBLICAÇÃO -->
+
+<article class="card post"
+aria-label="Primeira publicação">
+
+    <div class="post-header">
+
+        <div class="avatar" aria-hidden="true">M</div>
+
+        <div class="info">
+            <strong>Mariana Ferreira</strong>
+            <span>há 10 minutos</span>
+        </div>
+
+    </div>
+
+    <p class="post-text">
+        Gosto muito de assistir novelas no meu tempo livre!
+        Também adoro escutar música e aproveitar os momentos
+        com minhas amigas. 💜
+    </p>
+
+    <!-- IMAGEM 01: NOVELAS -->
+
+    <img
+    class="post-image"
+    src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=900"
+    alt="Televisão em uma sala de estar">
+
+    <div class="post-actions">
+
+        <button type="button"
+        class="botao-curtir"
+        onclick="curtir(this)">
+            ♡ Curtir <span class="contador">0</span>
+        </button>
+
+        <button type="button"
+        onclick="abrirComentarios(this)">
+            💬 Comentar
+        </button>
+
+    </div>
+
+    <div class="comentarios">
+
+        <strong>Comentários</strong>
+
+        <div class="lista-comentarios"></div>
+
+        <form onsubmit="adicionarComentario(event, this)">
+            <input
+            type="text"
+            placeholder="Escreva um comentário..."
+            required
+            maxlength="200">
+
+            <button type="submit">Enviar</button>
+        </form>
+
+    </div>
+
+</article>
+
+<!-- SEGUNDA PUBLICAÇÃO -->
+
+<article class="card post"
+aria-label="Segunda publicação">
+
+    <div class="post-header">
+
+        <div class="avatar" aria-hidden="true">M</div>
+
+        <div class="info">
+            <strong>Mariana Ferreira</strong>
+            <span>há 1 hora</span>
+        </div>
+
+    </div>
+
+    <p class="post-text">
+        Uma coisa que faz parte da minha vida é o futebol!
+        Gosto de acompanhar esse esporte e torcer por quem
+        eu gosto. ⚽💜
+    </p>
+
+    <!-- IMAGEM 02: FUTEBOL -->
+
+    <img
+    class="post-image"
+    src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900"
+    alt="Campo de futebol com jogadores">
+
+    <div class="post-actions">
+
+        <button type="button"
+        class="botao-curtir"
+        onclick="curtir(this)">
+            ♡ Curtir <span class="contador">0</span>
+        </button>
+
+        <button type="button"
+        onclick="abrirComentarios(this)">
+            💬 Comentar
+        </button>
+
+    </div>
+
+    <div class="comentarios">
+
+        <strong>Comentários</strong>
+
+        <div class="lista-comentarios"></div>
+
+        <form onsubmit="adicionarComentario(event, this)">
+            <input
+            type="text"
+            placeholder="Escreva um comentário..."
+            required
+            maxlength="200">
+
+            <button type="submit">Enviar</button>
+        </form>
+
+    </div>
+
+</article>
+
+</section>
+
+</main>
+
+<!-- RODAPÉ -->
+
+<footer>
+
+    <p>
+        Mini Feed © Todos os direitos reservados.
+        Feito com carinho por
+        <strong>Mariana Ferreira</strong>. 💜
+    </p>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// FUNÇÃO PARA CURTIR PUBLICAÇÕES
+
+function curtir(botao) {
+
+    const contador = botao.querySelector(".contador");
+
+    let quantidade = Number(contador.textContent);
+
+    if (botao.classList.contains("curtido")) {
+
+        quantidade--;
+
+        botao.classList.remove("curtido");
+
+        botao.innerHTML =
+        '♡ Curtir <span class="contador">' +
+        quantidade + '</span>';
+
+    } else {
+
+        quantidade++;
+
+        botao.classList.add("curtido");
+
+        botao.innerHTML =
+        '♥ Curtido <span class="contador">' +
+        quantidade + '</span>';
+
+    }
+
+}
+
+// FUNÇÃO PARA ABRIR E FECHAR COMENTÁRIOS
+
+function abrirComentarios(botao) {
+
+    const artigo = botao.closest(".post");
+
+    const comentarios = artigo.querySelector(".comentarios");
+
+    comentarios.classList.toggle("ativo");
+
+}
+
+// FUNÇÃO PARA ADICIONAR COMENTÁRIOS
+
+function adicionarComentario(evento, formulario) {
+
+    evento.preventDefault();
+
+    const input = formulario.querySelector("input");
+
+    const texto = input.value.trim();
+
+    if (texto === "") {
+        return;
+    }
+
+    const artigo = formulario.closest(".post");
+
+    const lista = artigo.querySelector(".lista-comentarios");
+
+    const novoComentario = document.createElement("p");
+
+    const nome = document.createElement("strong");
+
+    nome.textContent = "Mariana: ";
+
+    novoComentario.appendChild(nome);
+
+    novoComentario.appendChild(
+        document.createTextNode(texto)
+    );
+
+    lista.appendChild(novoComentario);
+
+    input.value = "";
+
+}
+
+</script>
+
+</body>
+</html>
