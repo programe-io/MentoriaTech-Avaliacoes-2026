@@ -1,0 +1,1097 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insta | Misterzinho_</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #080808;
+  --surface: #121212;
+  --border: #292929;
+  --text: #f5f5f5;
+  --muted: #999;
+  --accent: #e94d91;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* MENU LATERAL */
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 245px;
+  height: 100vh;
+  border-right: 1px solid var(--border);
+  padding: 30px 18px;
+  background: var(--bg);
+  z-index: 5;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: bold;
+  letter-spacing: -2px;
+  margin: 10px 12px 38px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.menu button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: .2s;
+}
+
+.menu button:hover,
+.menu button.active {
+  background: #252525;
+  font-weight: bold;
+}
+
+.menu .symbol {
+  font-size: 23px;
+  width: 25px;
+  text-align: center;
+}
+
+.sidebar-bottom {
+  position: absolute;
+  bottom: 25px;
+  left: 18px;
+  right: 18px;
+}
+
+/* ESTRUTURA */
+
+.layout {
+  margin-left: 245px;
+  display: grid;
+  grid-template-columns: minmax(400px, 630px) 290px;
+  justify-content: center;
+  gap: 55px;
+  padding: 25px 35px;
+}
+
+main {
+  min-width: 0;
+}
+
+/* STORIES */
+
+.stories {
+  display: flex;
+  gap: 23px;
+  overflow-x: auto;
+  padding: 12px 5px 30px;
+  scrollbar-width: none;
+}
+
+.stories::-webkit-scrollbar {
+  display: none;
+}
+
+.story {
+  flex-shrink: 0;
+  width: 88px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.story-ring {
+  width: 82px;
+  height: 82px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(
+    45deg,
+    #ffb347,
+    #ff3366,
+    #b32cff
+  );
+  margin: auto auto 8px;
+  transition: transform .2s;
+}
+
+.story:hover .story-ring {
+  transform: scale(1.07);
+}
+
+.story-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  object-fit: cover;
+}
+
+.story span {
+  font-size: 12px;
+  color: #ddd;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* FEED */
+
+.post {
+  max-width: 510px;
+  margin: 0 auto 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-info {
+  flex: 1;
+}
+
+.post-info strong {
+  font-size: 14px;
+}
+
+.post-info small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.more {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 23px;
+}
+
+.post-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 12px 0;
+}
+
+.actions button {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 27px;
+  transition: .15s;
+}
+
+.actions button:hover {
+  transform: scale(1.12);
+}
+
+.actions .save {
+  margin-left: auto;
+}
+
+.liked {
+  color: #ff3864 !important;
+}
+
+.like-count {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.caption {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.caption strong {
+  margin-right: 5px;
+}
+
+.comments {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.comment-area {
+  display: flex;
+  margin-top: 12px;
+}
+
+.comment-area input {
+  background: transparent;
+  color: white;
+  border: none;
+  outline: none;
+  flex: 1;
+}
+
+.comment-area button {
+  border: none;
+  background: transparent;
+  color: #58a9ff;
+  font-weight: bold;
+}
+
+/* COLUNA DIREITA */
+
+.rightbar {
+  padding-top: 25px;
+}
+
+.my-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.my-profile img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.my-profile div {
+  flex: 1;
+}
+
+.my-profile small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.switch {
+  background: transparent;
+  border: none;
+  color: #5ba9ff;
+  font-weight: bold;
+}
+
+.suggestion-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.suggestion-title span {
+  color: var(--muted);
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.suggestion img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.suggestion-info {
+  flex: 1;
+  font-size: 13px;
+}
+
+.suggestion-info small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.follow {
+  background: transparent;
+  color: #58a9ff;
+  border: none;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.footer {
+  color: #555;
+  font-size: 11px;
+  line-height: 2;
+  margin-top: 35px;
+}
+
+/* TELAS E MODAIS */
+
+.panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 20;
+  justify-content: center;
+  align-items: center;
+}
+
+.panel-content {
+  background: #191919;
+  border: 1px solid #383838;
+  padding: 25px;
+  width: min(90%, 390px);
+  border-radius: 17px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.panel-content h2 {
+  margin-bottom: 18px;
+}
+
+.panel-close {
+  position: absolute;
+  right: 18px;
+  top: 15px;
+  color: white;
+  border: none;
+  background: none;
+  font-size: 22px;
+}
+
+.panel-content input {
+  width: 100%;
+  padding: 13px;
+  background: #292929;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+
+.panel-content button.action {
+  background: #d94389;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 18px;
+  margin-top: 12px;
+}
+
+.story-view {
+  width: 270px;
+  height: 460px;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+.panel-content .setting {
+  display: block;
+  padding: 15px 0;
+  color: white;
+  border-bottom: 1px solid #333;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+}
+
+/* CELULAR */
+
+.mobile-nav {
+  display: none;
+}
+
+@media(max-width: 1150px) {
+  .layout {
+    grid-template-columns: minmax(400px, 630px);
+  }
+
+  .rightbar {
+    display: none;
+  }
+}
+
+@media(max-width: 750px) {
+  .sidebar {
+    display: none;
+  }
+
+  .layout {
+    margin: 0;
+    padding: 12px 12px 85px;
+    display: block;
+  }
+
+  .stories {
+    gap: 16px;
+  }
+
+  .story {
+    width: 77px;
+  }
+
+  .story-ring {
+    width: 72px;
+    height: 72px;
+  }
+
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #111;
+    border-top: 1px solid #333;
+    justify-content: space-around;
+    padding: 15px 5px;
+    z-index: 10;
+  }
+
+  .mobile-nav button {
+    color: white;
+    background: transparent;
+    border: none;
+    font-size: 23px;
+  }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- MENU -->
+
+<aside class="sidebar">
+
+  <div class="logo">insta.</div>
+
+  <nav class="menu">
+    <button class="active" onclick="goHome(this)">
+      <span class="symbol">⌂</span> Início
+    </button>
+
+    <button onclick="openSearch()">
+      <span class="symbol">⌕</span> Pesquisa
+    </button>
+
+    <button onclick="openExplore()">
+      <span class="symbol">▦</span> Explorar
+    </button>
+
+    <button onclick="openReels()">
+      <span class="symbol">▶</span> Reels
+    </button>
+
+    <button onclick="openMessages()">
+      <span class="symbol">✉</span> Mensagens
+    </button>
+
+    <button onclick="openNotifications()">
+      <span class="symbol">♡</span> Notificações
+    </button>
+
+    <button onclick="createPost()">
+      <span class="symbol">＋</span> Criar
+    </button>
+
+    <button onclick="openProfile()">
+      <span class="symbol">♙</span> Perfil
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="menu button" onclick="openSettings()">
+      <span class="symbol">☰</span> Mais opções
+    </button>
+  </div>
+
+</aside>
+
+<!-- CONTEÚDO -->
+
+<div class="layout">
+
+<main>
+
+  <!-- STORIES -->
+
+  <section class="stories" id="stories"></section>
+
+  <!-- FEED -->
+
+  <section id="feed"></section>
+
+</main>
+
+<!-- SUGESTÕES -->
+
+<aside class="rightbar">
+
+  <div class="my-profile">
+    <img src="https://i.pravatar.cc/150?img=11">
+    <div>
+      <strong>Misterzinho_</strong>
+      <small>Misterzinho</small>
+    </div>
+    <button class="switch" onclick="openProfile()">Ver</button>
+  </div>
+
+  <div class="suggestion-title">
+    <span>Sugestões para você</span>
+    <strong>Ver tudo</strong>
+  </div>
+
+  <div id="suggestions"></div>
+
+  <div class="footer">
+    Sobre · Ajuda · Imprensa · API · Privacidade · Termos
+    <br>
+    © 2026 INSTA MISTERZINHO
+  </div>
+
+</aside>
+
+</div>
+
+<!-- MENU MOBILE -->
+
+<nav class="mobile-nav">
+  <button onclick="goHome()">⌂</button>
+  <button onclick="openSearch()">⌕</button>
+  <button onclick="createPost()">＋</button>
+  <button onclick="openReels()">▶</button>
+  <button onclick="openProfile()">♙</button>
+</nav>
+
+<!-- MODAL -->
+
+<div class="panel" id="panel" onclick="closePanel(event)">
+  <div class="panel-content" id="panelContent">
+    <button class="panel-close" onclick="hidePanel()">×</button>
+  </div>
+</div>
+
+<script>
+
+// DADOS DOS STORIES
+
+const storiesData = [
+  ["Seu story", "https://images.unsplash.com/photo-1552053831-71594a27632d?w=200"],
+  ["ana.jpg", "https://i.pravatar.cc/150?img=12"],
+  ["pedro", "https://i.pravatar.cc/150?img=13"],
+  ["maria", "https://i.pravatar.cc/150?img=44"],
+  ["lucas", "https://i.pravatar.cc/150?img=15"],
+  ["julia", "https://i.pravatar.cc/150?img=32"],
+  ["gabriel", "https://i.pravatar.cc/150?img=60"],
+  ["sofia", "https://i.pravatar.cc/150?img=47"]
+];
+
+// PUBLICAÇÕES ALEATÓRIAS
+
+const postsData = [
+  {
+    user: "Misterzinho_",
+    avatar: "https://i.pravatar.cc/150?img=11",
+    location: "Hyrule",
+    image: "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800",
+    likes: 1284,
+    caption: "ZEREI COM ORGULHO. 🗡️💚"
+  },
+  {
+    user: "ana.jpg",
+    avatar: "https://i.pravatar.cc/150?img=12",
+    location: "Jardim encantado",
+    image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800",
+    likes: 532,
+    caption: "Flores e dias tranquilos. 🌸"
+  },
+  {
+    user: "pedro_games",
+    avatar: "https://i.pravatar.cc/150?img=13",
+    location: "Setup gamer",
+    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=800",
+    likes: 876,
+    caption: "Finalmente organizei meu setup! 🎮"
+  },
+  {
+    user: "travel.maria",
+    avatar: "https://i.pravatar.cc/150?img=44",
+    location: "Montanhas",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800",
+    likes: 2341,
+    caption: "Queria morar nesse lugar. 🏔️"
+  },
+  {
+    user: "lucas.fotos",
+    avatar: "https://i.pravatar.cc/150?img=15",
+    location: "Praia",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+    likes: 987,
+    caption: "O melhor lugar para descansar. 🌊"
+  },
+  {
+    user: "tech_world",
+    avatar: "https://i.pravatar.cc/150?img=60",
+    location: "Tecnologia",
+    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800",
+    likes: 1640,
+    caption: "Tecnologia é simplesmente fascinante. 💻"
+  }
+];
+
+const suggestionsData = [
+  ["carolzinha", 25],
+  ["game_world", 13],
+  ["mundo.pet", 44],
+  ["sofia.art", 32],
+  ["daily.memes", 47]
+];
+
+// RENDER STORIES
+
+function renderStories() {
+  const container = document.getElementById("stories");
+
+  storiesData.forEach((story, index) => {
+    const div = document.createElement("div");
+    div.className = "story";
+
+    const ring = document.createElement("div");
+    ring.className = "story-ring";
+
+    const img = document.createElement("img");
+    img.src = story[1];
+
+    const name = document.createElement("span");
+    name.textContent = story[0];
+
+    ring.appendChild(img);
+    div.append(ring, name);
+
+    div.onclick = () => openStory(index);
+
+    container.appendChild(div);
+  });
+}
+
+// RENDER FEED
+
+function renderFeed() {
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "";
+
+  postsData.forEach(post => {
+
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const header = document.createElement("div");
+    header.className = "post-header";
+
+    header.innerHTML = `
+      <img class="avatar" src="${post.avatar}">
+      <div class="post-info">
+        <strong>${post.user}</strong>
+        <small>${post.location}</small>
+      </div>
+      <button class="more" onclick="alert('Mais opções da publicação')">•••</button>
+    `;
+
+    const image = document.createElement("img");
+    image.className = "post-image";
+    image.src = post.image;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    actions.innerHTML = `
+      <button onclick="likePost(this)">♡</button>
+      <button onclick="focusComment(this)">♧</button>
+      <button onclick="alert('Compartilhamento demonstrativo!')">➤</button>
+      <button class="save" onclick="savePost(this)">♧</button>
+    `;
+
+    const likes = document.createElement("div");
+    likes.className = "like-count";
+    likes.textContent = post.likes.toLocaleString("pt-BR") + " curtidas";
+
+    const caption = document.createElement("p");
+    caption.className = "caption";
+
+    const user = document.createElement("strong");
+    user.textContent = post.user;
+
+    caption.append(user, document.createTextNode(post.caption));
+
+    const comments = document.createElement("div");
+    comments.className = "comments";
+    comments.textContent = "Ver todos os comentários";
+
+    const area = document.createElement("div");
+    area.className = "comment-area";
+
+    area.innerHTML = `
+      <input placeholder="Adicione um comentário...">
+      <button onclick="addComment(this)">Publicar</button>
+    `;
+
+    article.append(header, image, actions, likes, caption, comments, area);
+    feed.appendChild(article);
+  });
+}
+
+// SUGESTÕES
+
+function renderSuggestions() {
+  const container = document.getElementById("suggestions");
+
+  suggestionsData.forEach(person => {
+    const div = document.createElement("div");
+    div.className = "suggestion";
+
+    div.innerHTML = `
+      <img src="https://i.pravatar.cc/150?img=${person[1]}">
+      <div class="suggestion-info">
+        <strong>${person[0]}</strong>
+        <small>Sugestão para você</small>
+      </div>
+      <button class="follow" onclick="followUser(this)">Seguir</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+// CURTIR
+
+function likePost(button) {
+  button.classList.toggle("liked");
+
+  button.innerHTML =
+    button.classList.contains("liked") ? "♥" : "♡";
+}
+
+// SALVAR
+
+function savePost(button) {
+  button.classList.toggle("liked");
+  button.innerHTML =
+    button.classList.contains("liked") ? "▣" : "♧";
+}
+
+// SEGUIR
+
+function followUser(button) {
+  button.textContent =
+    button.textContent === "Seguir" ? "Seguindo" : "Seguir";
+}
+
+// COMENTÁRIOS
+
+function addComment(button) {
+  const area = button.parentElement;
+  const input = area.querySelector("input");
+  const value = input.value.trim();
+
+  if(!value) return;
+
+  const comment = document.createElement("p");
+  comment.style.marginTop = "8px";
+
+  const user = document.createElement("strong");
+  user.textContent = "Misterzinho_: ";
+
+  comment.append(user, document.createTextNode(value));
+
+  area.previousElementSibling.appendChild(comment);
+  input.value = "";
+}
+
+function focusComment(button) {
+  button.closest(".post").querySelector("input").focus();
+}
+
+// MODAL
+
+function showPanel(html) {
+  const content = document.getElementById("panelContent");
+  content.innerHTML = html +
+    '<button class="panel-close" onclick="hidePanel()">×</button>';
+
+  document.getElementById("panel").style.display = "flex";
+}
+
+function hidePanel() {
+  document.getElementById("panel").style.display = "none";
+}
+
+function closePanel(event) {
+  if(event.target.id === "panel") hidePanel();
+}
+
+// STORIES
+
+function openStory(index) {
+  const story = storiesData[index];
+
+  showPanel(`
+    <h2>${story[0]}</h2>
+    <img class="story-view" src="${story[1]}">
+    <p style="margin-top:12px;color:#aaa">Story demonstrativo</p>
+  `);
+}
+
+// PESQUISA
+
+function openSearch() {
+  showPanel(`
+    <h2>Pesquisar</h2>
+    <input id="searchInput" placeholder="Pesquisar contas ou publicações...">
+    <button class="action" onclick="performSearch()">Pesquisar</button>
+    <div id="searchResults"></div>
+  `);
+}
+
+function performSearch() {
+  const query = document.getElementById("searchInput").value.toLowerCase();
+
+  const results = postsData.filter(post =>
+    post.user.toLowerCase().includes(query) ||
+    post.caption.toLowerCase().includes(query) ||
+    post.location.toLowerCase().includes(query)
+  );
+
+  const area = document.getElementById("searchResults");
+
+  area.innerHTML = "";
+
+  results.forEach(post => {
+    const p = document.createElement("p");
+    p.style.padding = "12px";
+    p.textContent = post.user + " • " + post.caption;
+    area.appendChild(p);
+  });
+
+  if(results.length === 0) {
+    area.textContent = "Nenhuma publicação encontrada.";
+  }
+}
+
+// EXPLORAR
+
+function openExplore() {
+  showPanel(`
+    <h2>Explorar</h2>
+    <p>Descubra novas publicações e assuntos.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px">
+      ${postsData.map(p => `
+        <img src="${p.image}" style="width:100%;aspect-ratio:1;object-fit:cover">
+      `).join("")}
+    </div>
+  `);
+}
+
+// REELS
+
+function openReels() {
+  showPanel(`
+    <h2>Reels</h2>
+    <img src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=600"
+      style="width:100%;border-radius:12px">
+    <p style="margin-top:12px">Explore vídeos curtos e conteúdos populares.</p>
+    <p style="color:#999;margin-top:8px">Demonstração visual de Reels.</p>
+  `);
+}
+
+// NOTIFICAÇÕES
+
+function openNotifications() {
+  showPanel(`
+    <h2>Notificações</h2>
+    <p style="padding:15px 0">❤️ ana.jpg curtiu sua publicação.</p>
+    <p style="padding:15px 0">👤 pedro começou a seguir você.</p>
+    <p style="padding:15px 0">💬 maria comentou sua foto.</p>
+    <p style="padding:15px 0">❤️ 12 pessoas curtiram sua publicação.</p>
+  `);
+}
+
+// MENSAGENS
+
+function openMessages() {
+  showPanel(`
+    <h2>Mensagens</h2>
+    <p style="padding:12px 0">ana.jpg: Oii! Tudo bem?</p>
+    <p style="padding:12px 0">pedro: Vamos jogar?</p>
+    <p style="padding:12px 0">maria: Amei sua publicação!</p>
+  `);
+}
+
+// PERFIL
+
+function openProfile() {
+  showPanel(`
+    <h2>Misterzinho_</h2>
+    <p>🐶 Perfil pessoal</p>
+    <p style="margin-top:15px">12 publicações • 245 seguidores • 180 seguindo</p>
+    <p style="margin-top:15px">Zelda, games e momentos especiais. 💚</p>
+  `);
+}
+
+// CONFIGURAÇÕES
+
+function openSettings() {
+  showPanel(`
+    <h2>Configurações</h2>
+    <button class="setting" onclick="toggleTheme()">☼ Alternar tema</button>
+    <button class="setting" onclick="alert('Configurações de privacidade')">🔒 Privacidade</button>
+    <button class="setting" onclick="alert('Central de ajuda')">❔ Ajuda</button>
+    <button class="setting" onclick="alert('Sobre o Insta Misterzinho')">ⓘ Sobre</button>
+  `);
+}
+
+function toggleTheme() {
+  const dark = getComputedStyle(document.body)
+    .getPropertyValue("--bg").trim() === "#080808";
+
+  document.documentElement.style.setProperty(
+    "--bg", dark ? "#f5f5f5" : "#080808"
+  );
+
+  document.documentElement.style.setProperty(
+    "--surface", dark ? "#ffffff" : "#121212"
+  );
+
+  document.documentElement.style.setProperty(
+    "--text", dark ? "#111111" : "#f5f5f5"
+  );
+
+  document.documentElement.style.setProperty(
+    "--border", dark ? "#dddddd" : "#292929"
+  );
+}
+
+// CRIAR PUBLICAÇÃO
+
+function createPost() {
+  showPanel(`
+    <h2>Nova publicação</h2>
+    <input id="newCaption" placeholder="Escreva uma legenda...">
+    <input id="newImage" placeholder="Cole o endereço de uma imagem">
+    <button class="action" onclick="publishPost()">Compartilhar</button>
+  `);
+}
+
+function publishPost() {
+  const caption = document.getElementById("newCaption").value.trim();
+  const image = document.getElementById("newImage").value.trim();
+
+  if(!caption || !image) {
+    alert("Preencha a legenda e o endereço da imagem.");
+    return;
+  }
+
+  try {
+    const url = new URL(image);
+    if(!["https:", "http:"].includes(url.protocol)) {
+      alert("Endereço de imagem inválido.");
+      return;
+    }
+  } catch {
+    alert("Digite um endereço de imagem válido.");
+    return;
+  }
+
+  postsData.unshift({
+    user: "Misterzinho_",
+    avatar: "https://i.pravatar.cc/150?img=11",
+    location: "Minha publicação",
+    image: image,
+    likes: 0,
+    caption: caption
+  });
+
+  renderFeed();
+  hidePanel();
+}
+
+// INÍCIO
+
+function goHome(button) {
+  renderFeed();
+
+  document.querySelectorAll(".menu button")
+    .forEach(b => b.classList.remove("active"));
+
+  if(button) button.classList.add("active");
+
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// INICIALIZAÇÃO
+
+renderStories();
+renderFeed();
+renderSuggestions();
+
+</script>
+
+</body>
+</html>
