@@ -1,0 +1,1 @@
+document.queryselector('a').onclick=e=>{e.preventDefault();alert('ok')}
