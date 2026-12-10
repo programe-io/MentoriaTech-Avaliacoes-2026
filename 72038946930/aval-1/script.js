@@ -1,58 +1,194 @@
-// Animação ao carregar a página
-window.addEventListener("load", () => {
-    document.body.style.opacity = "1";
-    });
+const CHAVE = "estoque-supermercado";
 
-    // Efeito nos cards
-    const secoes = document.querySelectorAll("section");
+// Atalho para pegar elementos pelo ID
+const $ = (id) => document.getElementById(id);
 
-    secoes.forEach(secao => {
+// Formata números como dinheiro brasileiro
+const moeda = (valor) =>
+  valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-        secao.addEventListener("mouseenter", () => {
-                secao.style.transform = "translateY(-8px) scale(1.01)";
-                        secao.style.boxShadow = "0 15px 35px rgba(0,0,0,0.4)";
-                            });
+let produtos = carregar();
 
-                                secao.addEventListener("mouseleave", () => {
-                                        secao.style.transform = "translateY(0) scale(1)";
-                                                secao.style.boxShadow = "";
-                                                    });
+// Lê os dados salvos ou cria exemplos no primeiro acesso
+function carregar() {
+  const salvos = localStorage.getItem(CHAVE);
+  if (salvos) return JSON.parse(salvos);
 
-                                                    });
+  return [
+    { id: 1, nome: "Arroz 5kg", categoria: "Mercearia", quantidade: 30, minimo: 10, preco: 27.9 },
+    { id: 2, nome: "Leite 1L", categoria: "Laticínios", quantidade: 8, minimo: 20, preco: 5.49 },
+    { id: 3, nome: "Detergente", categoria: "Limpeza", quantidade: 45, minimo: 15, preco: 2.79 }
+  ];
+}
 
-                                                    // Animação ao rolar a página
-                                                    const observer = new IntersectionObserver((entradas) => {
+function salvar() {
+  localStorage.setItem(CHAVE, JSON.stringify(produtos));
+}
 
-                                                        entradas.forEach((entrada) => {
+// Cria uma célula da tabela com texto
+function criarCelula(texto) {
+  const td = document.createElement("td");
+  td.textContent = texto;
+  return td;
+}
 
-                                                                if (entrada.isIntersecting) {
-                                                                            entrada.target.classList.add("mostrar");
-                                                                                    }
+// Cria um botão que sabe qual ação fazer e em qual produto
+function criarBotao(texto, acao, id, classe = "") {
+  const botao = document.createElement("button");
+  botao.textContent = texto;
+  botao.dataset.acao = acao;
+  botao.dataset.id = id;
+  botao.className = classe;
+  return botao;
+}
 
-                                                                                        });
+// Desenha a tabela respeitando os filtros
+function renderizar() {
+  const busca = $("busca").value.trim().toLowerCase();
+  const categoria = $("filtro-categoria").value;
+  const somenteBaixo = $("filtro-baixo").checked;
 
-                                                                                        }, {
-                                                                                            threshold: 0.15
-                                                                                            });
+  const filtrados = produtos.filter((p) =>
+    p.nome.toLowerCase().includes(busca) &&
+    (categoria === "" || p.categoria === categoria) &&
+    (!somenteBaixo || p.quantidade <= p.minimo)
+  );
 
-                                                                                            secoes.forEach(secao => observer.observe(secao));
+  $("lista").innerHTML = "";
 
-                                                                                            // Efeito no título principal
-                                                                                            const titulo = document.querySelector("header h1");
+  filtrados.forEach((p) => {
+    const linha = document.createElement("tr");
 
-                                                                                            titulo.addEventListener("mouseenter", () => {
-                                                                                                titulo.style.transform = "scale(1.05)";
-                                                                                                    titulo.style.transition = "0.4s";
-                                                                                                    });
+    const tdQtd = document.createElement("td");
+    const controle = document.createElement("div");
+    controle.className = "controle-qtd";
+    controle.append(
+      criarBotao("−", "saida", p.id, "secundario"),
+      p.quantidade,
+      criarBotao("+", "entrada", p.id)
+    );
+    tdQtd.append(controle);
 
-                                                                                                    titulo.addEventListener("mouseleave", () => {
-                                                                                                        titulo.style.transform = "scale(1)";
-                                                                                                        });
+    const tdStatus = document.createElement("td");
+    const status = document.createElement("span");
+    const baixo = p.quantidade <= p.minimo;
+    status.className = baixo ? "status baixo" : "status";
+    status.textContent = baixo ? "Repor" : "OK";
+    tdStatus.append(status);
 
-                                                                                                        // Atualiza automaticamente o ano do rodapé
-                                                                                                        const ano = new Date().getFullYear();
-                                                                                                        const rodape = document.querySelector("footer p:last-child");
+    const tdAcoes = document.createElement("td");
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+    acoes.append(
+      criarBotao("Editar", "editar", p.id),
+      criarBotao("Excluir", "excluir", p.id, "excluir")
+    );
+    tdAcoes.append(acoes);
 
-                                                                                                        if (rodape) {
-                                                                                                            rodape.innerHTML = `© ${ano} - Todos os direitos reservados.`;
-                                                                                                            }
+    linha.append(
+      criarCelula(p.nome),
+      criarCelula(p.categoria),
+      tdQtd,
+      criarCelula(moeda(p.preco)),
+      tdStatus,
+      tdAcoes
+    );
+    $("lista").append(linha);
+  });
+
+  $("vazio").hidden = filtrados.length > 0;
+  atualizarResumo();
+}
+
+function atualizarResumo() {
+  $("total-produtos").textContent = produtos.length;
+  $("total-itens").textContent = produtos.reduce((soma, p) => soma + p.quantidade, 0);
+  $("total-baixo").textContent = produtos.filter((p) => p.quantidade <= p.minimo).length;
+  $("valor-total").textContent = moeda(
+    produtos.reduce((soma, p) => soma + p.quantidade * p.preco, 0)
+  );
+}
+
+function limparFormulario() {
+  $("formulario").reset();
+  $("produto-id").value = ""; // o reset não limpa campos ocultos
+  $("titulo-form").textContent = "Novo produto";
+  $("btn-salvar").textContent = "Adicionar";
+  $("btn-cancelar").hidden = true;
+}
+
+// Cadastro e edição
+$("formulario").addEventListener("submit", (evento) => {
+  evento.preventDefault(); // impede a página de recarregar
+
+  const id = Number($("produto-id").value);
+  const produto = {
+    id: id || Date.now(),
+    nome: $("nome").value.trim(),
+    categoria: $("categoria").value,
+    quantidade: Number($("quantidade").value),
+    minimo: Number($("minimo").value),
+    preco: Number($("preco").value)
+  };
+
+  if (!produto.nome) return alert("Digite o nome do produto.");
+
+  if (id) {
+    produtos = produtos.map((p) => (p.id === id ? produto : p));
+  } else {
+    produtos.push(produto);
+  }
+
+  salvar();
+  limparFormulario();
+  renderizar();
+});
+
+// Um único evento cuida de todos os botões da tabela
+$("lista").addEventListener("click", (evento) => {
+  const botao = evento.target.closest("button");
+  if (!botao) return;
+
+  const id = Number(botao.dataset.id);
+  const produto = produtos.find((p) => p.id === id);
+  const acao = botao.dataset.acao;
+
+  if (acao === "entrada") produto.quantidade++;
+
+  if (acao === "saida" && produto.quantidade > 0) produto.quantidade--;
+
+  if (acao === "excluir") {
+    if (!confirm(`Excluir "${produto.nome}"?`)) return;
+    produtos = produtos.filter((p) => p.id !== id);
+    limparFormulario();
+  }
+
+  if (acao === "editar") {
+    $("produto-id").value = produto.id;
+    $("nome").value = produto.nome;
+    $("categoria").value = produto.categoria;
+    $("quantidade").value = produto.quantidade;
+    $("minimo").value = produto.minimo;
+    $("preco").value = produto.preco;
+    $("titulo-form").textContent = "Editar produto";
+    $("btn-salvar").textContent = "Salvar";
+    $("btn-cancelar").hidden = false;
+    $("formulario").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  salvar();
+  renderizar();
+});
+
+$("btn-cancelar").addEventListener("click", limparFormulario);
+$("busca").addEventListener("input", renderizar);
+$("filtro-categoria").addEventListener("change", renderizar);
+$("filtro-baixo").addEventListener("change", renderizar);
+
+// Copia as categorias do formulário para o filtro
+[...$("categoria").options].slice(1).forEach((opcao) => {
+  $("filtro-categoria").add(new Option(opcao.text));
+});
+
+renderizar();
