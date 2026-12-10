@@ -1,46 +1,121 @@
 
-document.getElementById("formIMC").addEventListener("submit", function(event) {
-    event.preventDefault();
+let tarefas = [];
+let codigo = 1;
 
-    const nome = document.getElementById("nome").value;
-    const peso = parseFloat(document.getElementById("peso").value);
-    const altura = parseFloat(document.getElementById("altura").value);
-    const resultado = document.getElementById("resultado");
+function cadastrarTarefa() {
+    let titulo = document.getElementById("titulo").value.trim();
+    let prioridade = Number(document.getElementById("prioridade").value);
 
-    if (peso <= 0 || altura <= 0) {
-        resultado.innerHTML = "Digite valores válidos!";
+    if (titulo.length < 5) {
+        alert("O título deve ter no mínimo 5 caracteres!");
         return;
     }
 
-    const imc = peso / (altura * altura);
-    let classificacao;
-    let informacao;
-
-    if (imc < 18.5) {
-        classificacao = "Abaixo do peso";
-        informacao = "Seu peso está abaixo do recomendado para adultos.";
-    } else if (imc < 25) {
-        classificacao = "Peso normal";
-        informacao = "Seu peso está dentro da faixa adequada para adultos.";
-    } else if (imc < 30) {
-        classificacao = "Sobrepeso";
-        informacao = "Seu peso está acima da faixa adequada para adultos.";
-    } else if (imc < 35) {
-        classificacao = "Obesidade grau I";
-        informacao = "Resultado indica obesidade grau I.";
-    } else if (imc < 40) {
-        classificacao = "Obesidade grau II";
-        informacao = "Resultado indica obesidade grau II.";
-    } else {
-        classificacao = "Obesidade grau III";
-        informacao = "Resultado indica obesidade grau III.";
+    if (![1, 2, 3].includes(prioridade)) {
+        alert("Prioridade inválida! Digite 1, 2 ou 3.");
+        return;
     }
 
-    resultado.innerHTML = `
-        <h2>Resultado do paciente</h2>
-        <p><strong>Nome:</strong> ${nome}</p>
-        <p><strong>IMC:</strong> ${imc.toFixed(2)}</p>
-        <p><strong>Classificação:</strong> ${classificacao}</p>
-        <p>${informacao}</p>
-    `;
-});
+    let tarefa = {
+        codigo: codigo,
+        titulo: titulo,
+        prioridade: prioridade,
+        concluida: false
+    };
+
+    tarefas.push(tarefa);
+    codigo++;
+
+    document.getElementById("titulo").value = "";
+
+    listarTarefas();
+}
+
+function listarTarefas() {
+    let lista = document.getElementById("listaTarefas");
+
+    lista.innerHTML = "";
+
+    tarefas.forEach(function(tarefa) {
+        let prioridadeTexto = {
+            1: "Alta",
+            2: "Média",
+            3: "Baixa"
+        };
+
+        let div = document.createElement("div");
+        div.className = "tarefa";
+
+        let titulo = document.createElement("p");
+        titulo.textContent = "Título: " + tarefa.titulo;
+
+        let cod = document.createElement("p");
+        cod.textContent = "Código: " + tarefa.codigo;
+
+        let prioridade = document.createElement("p");
+        prioridade.textContent = "Prioridade: " + prioridadeTexto[tarefa.prioridade];
+
+        let status = document.createElement("p");
+        status.textContent = "Status: " + (tarefa.concluida ? "Concluída" : "Pendente");
+        status.className = tarefa.concluida ? "concluida" : "pendente";
+
+        let btnConcluir = document.createElement("button");
+        btnConcluir.textContent = "Concluir Tarefa";
+        btnConcluir.disabled = tarefa.concluida;
+        btnConcluir.onclick = function() {
+            concluirTarefa(tarefa.codigo);
+        };
+
+        let btnPrioridade = document.createElement("button");
+        btnPrioridade.textContent = "Alterar Prioridade";
+        btnPrioridade.onclick = function() {
+            alterarPrioridade(tarefa.codigo);
+        };
+
+        div.appendChild(cod);
+        div.appendChild(titulo);
+        div.appendChild(prioridade);
+        div.appendChild(status);
+        div.appendChild(btnConcluir);
+        div.appendChild(btnPrioridade);
+
+        lista.appendChild(div);
+    });
+}
+
+function concluirTarefa(codigo) {
+    let tarefa = tarefas.find(function(t) {
+        return t.codigo === codigo;
+    });
+
+    if (tarefa) {
+        tarefa.concluida = true;
+        listarTarefas();
+    }
+}
+
+function alterarPrioridade(codigo) {
+    let entrada = prompt("Digite a nova prioridade: 1 (Alta), 2 (Média), 3 (Baixa)");
+
+    if (entrada === null || entrada.trim() === "") {
+        return;
+    }
+
+    let novaPrioridade = Number(entrada);
+
+    if (![1, 2, 3].includes(novaPrioridade)) {
+        alert("Prioridade inválida! Digite 1, 2 ou 3.");
+        return;
+    }
+
+    let tarefa = tarefas.find(function(t) {
+        return t.codigo === codigo;
+    });
+
+    if (tarefa) {
+        tarefa.prioridade = novaPrioridade;
+        listarTarefas();
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
