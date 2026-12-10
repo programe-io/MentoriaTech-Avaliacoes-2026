@@ -1,86 +1,84 @@
-// Array que armazena as tarefas
-let tarefas = [
-    { id: 1, nome: "Estudar programação" },
-    { id: 2, nome: "Fazer atividade de HTML" },
-    { id: 3, nome: "Praticar JavaScript" }
-];
 
-// Identificador automático
-let proximoId = 4;
-
-// Mapeamento dos elementos HTML
-const formulario = document.getElementById("formTarefa");
-const campoTarefa = document.getElementById("campoTarefa");
-const listaTarefas = document.getElementById("listaTarefas");
-
-// Função responsável por atualizar a tela
-function render() {
-
-    // Limpa a lista antes de atualizar
-    listaTarefas.innerHTML = "";
-
-    // Percorre o array de tarefas
-    tarefas.forEach(function(tarefa) {
-
-        // Cria um novo elemento HTML
-        const item = document.createElement("li");
-
-        // Cria o texto da tarefa
-        const texto = document.createElement("span");
-        texto.textContent = tarefa.id + " - " + tarefa.nome;
-
-        // Cria o botão de exclusão
-        const botaoExcluir = document.createElement("button");
-        botaoExcluir.textContent = "Excluir";
-        botaoExcluir.className = "excluir";
-
-        // Evento para excluir uma tarefa
-        botaoExcluir.addEventListener("click", function() {
-
-            tarefas = tarefas.filter(function(t) {
-                return t.id !== tarefa.id;
-            });
-
-            render();
-        });
-
-        // Insere os elementos na lista
-        item.appendChild(texto);
-        item.appendChild(botaoExcluir);
-
-        listaTarefas.appendChild(item);
-    });
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-// Evento de envio do formulário
-formulario.addEventListener("submit", function(event) {
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
 
-    // Impede o recarregamento da página
-    event.preventDefault();
+.container {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
 
-    // Captura o texto digitado
-    const nomeTarefa = campoTarefa.value.trim();
+h1 {
+    text-align: center;
+    color: #5541a5;
+    margin-bottom: 15px;
+}
 
-    // Verifica se o campo não está vazio
-    if (nomeTarefa === "") {
-        return;
-    }
+p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
 
-    // Adiciona uma nova tarefa ao array
-    tarefas.push({
-        id: proximoId,
-        nome: nomeTarefa
-    });
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
 
-    // Incrementa o identificador
-    proximoId++;
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+}
 
-    // Limpa o campo de texto
-    campoTarefa.value = "";
+input:focus {
+    outline: none;
+    border-color: #764ba2;
+}
 
-    // Atualiza a tela
-    render();
-});
+button {
+    width: 100%;
+    padding: 14px;
+    background: #764ba2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-// Primeira renderização
-render();
+button:hover {
+    background: #5541a5;
+}
+
+#resultado {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.6;
+    color: #333;
+}
