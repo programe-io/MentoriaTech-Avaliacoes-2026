@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Clone</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fafafa;
+    color: #262626;
+}
+
+/* MENU */
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    position: fixed;
+    border-right: 1px solid #ddd;
+    padding: 30px 20px;
+    background: white;
+}
+
+.logo {
+    font-family: cursive;
+    font-size: 30px;
+    margin-bottom: 40px;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 10px;
+    margin-bottom: 8px;
+    text-decoration: none;
+    color: #222;
+    font-size: 16px;
+    border-radius: 8px;
+}
+
+.menu a:hover {
+    background: #f1f1f1;
+}
+
+.menu span {
+    font-size: 23px;
+}
+
+/* CONTEÚDO */
+.container {
+    margin-left: 245px;
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    padding: 35px 20px;
+}
+
+.feed {
+    width: 470px;
+}
+
+/* STORIES */
+.stories {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    background: white;
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.story {
+    text-align: center;
+    font-size: 12px;
+    min-width: 65px;
+}
+
+.story img {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    padding: 3px;
+    border: 3px solid #e1306c;
+    object-fit: cover;
+    margin-bottom: 5px;
+}
+
+/* PUBLICAÇÃO */
+.post {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    padding: 13px;
+    gap: 10px;
+}
+
+.post-header img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+}
+
+.post-header strong {
+    font-size: 14px;
+}
+
+.post-header span {
+    margin-left: auto;
+    font-size: 22px;
+}
+
+.post-image {
+    width: 100%;
+    height: 470px;
+    object-fit: cover;
+}
+
+.post-actions {
+    padding: 12px;
+    font-size: 25px;
+    display: flex;
+    gap: 15px;
+}
+
+.post-actions span:last-child {
+    margin-left: auto;
+}
+
+.post-info {
+    padding: 0 12px 15px;
+    font-size: 14px;
+}
+
+.post-info p {
+    margin-top: 8px;
+}
+
+/* SUGESTÕES */
+.suggestions {
+    width: 300px;
+    padding-top: 20px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.profile img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+.profile small {
+    color: #888;
+}
+
+.suggest-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.suggest {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 10px;
+}
+
+.suggest img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+}
+
+.suggest div {
+    flex: 1;
+    font-size: 13px;
+}
+
+.suggest small {
+    color: #999;
+}
+
+.follow {
+    color: #0095f6;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 1000px) {
+    .suggestions {
+        display: none;
+    }
+}
+
+@media (max-width: 650px) {
+    .sidebar {
+        width: 100%;
+        height: 60px;
+        bottom: 0;
+        top: auto;
+        padding: 5px;
+        border-right: none;
+        border-top: 1px solid #ddd;
+        z-index: 10;
+    }
+
+    .logo {
+        display: none;
+    }
+
+    .menu {
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .menu a {
+        padding: 10px;
+        margin: 0;
+    }
+
+    .menu a span {
+        font-size: 24px;
+    }
+
+    .menu a .menu-text {
+        display: none;
+    }
+
+    .container {
+        margin-left: 0;
+        padding: 10px 0 75px;
+    }
+
+    .feed {
+        width: 100%;
+    }
+
+    .stories {
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+    }
+
+    .post {
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+    }
+
+    .post-image {
+        height: auto;
+        max-height: 500px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<!-- MENU LATERAL -->
+<aside class="sidebar">
+    <h1 class="logo">Instagram</h1>
+
+    <nav class="menu">
+        <a href="#"><span>⌂</span><span class="menu-text">Página inicial</span></a>
+        <a href="#"><span>🔍</span><span class="menu-text">Pesquisar</span></a>
+        <a href="#"><span>🧭</span><span class="menu-text">Explorar</span></a>
+        <a href="#"><span>🎬</span><span class="menu-text">Reels</span></a>
+        <a href="#"><span>✉</span><span class="menu-text">Mensagens</span></a>
+        <a href="#"><span>♡</span><span class="menu-text">Notificações</span></a>
+        <a href="#"><span>＋</span><span class="menu-text">Criar</span></a>
+        <a href="#"><span>👤</span><span class="menu-text">Perfil</span></a>
+    </nav>
+</aside>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="container">
+
+<section class="feed">
+
+    <!-- STORIES -->
+    <div class="stories">
+        <div class="story">
+            <img src="https://i.pravatar.cc/100?img=1">
+            <p>Seu story</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pravatar.cc/100?img=2">
+            <p>mariana</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pravatar.cc/100?img=3">
+            <p>pedro</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pravatar.cc/100?img=4">
+            <p>carol</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pravatar.cc/100?img=5">
+            <p>lucas</p>
+        </div>
+    </div>
+
+    <!-- POST 1 -->
+    <article class="post">
+        <div class="post-header">
+            <img src="https://i.pravatar.cc/100?img=12">
+            <strong>mariana.silva</strong>
+            <span>•••</span>
+        </div>
+
+        <img class="post-image"
+        src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900">
+
+        <div class="post-actions">
+            <span>♡</span>
+            <span>♧</span>
+            <span>➤</span>
+            <span>♧</span>
+        </div>
+
+        <div class="post-info">
+            <strong>1.245 curtidas</strong>
+            <p><strong>mariana.silva</strong> Aproveitando o dia! ☀️</p>
+            <p style="color:#999">Ver todos os 32 comentários</p>
+        </div>
+    </article>
+
+    <!-- POST 2 -->
+    <article class="post">
+        <div class="post-header">
+            <img src="https://i.pravatar.cc/100?img=15">
+            <strong>pedro.oficial</strong>
+            <span>•••</span>
+        </div>
+
+        <img class="post-image"
+        src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900">
+
+        <div class="post-actions">
+            <span>♡</span>
+            <span>♧</span>
+            <span>➤</span>
+            <span>♧</span>
+        </div>
+
+        <div class="post-info">
+            <strong>890 curtidas</strong>
+            <p><strong>pedro.oficial</strong> Que lugar incrível! 🌎</p>
+            <p style="color:#999">Ver todos os comentários</p>
+        </div>
+    </article>
+
+</section>
+
+<!-- SUGESTÕES -->
+<aside class="suggestions">
+
+    <div class="profile">
+        <img src="https://i.pravatar.cc/100?img=11">
+        <div>
+            <strong>seu_usuario</strong><br>
+            <small>Seu perfil</small>
+        </div>
+    </div>
+
+    <div class="suggest-title">
+        <strong>Sugestões para você</strong>
+        <strong>Ver tudo</strong>
+    </div>
+
+    <div class="suggest">
+        <img src="https://i.pravatar.cc/100?img=20">
+        <div>
+            <strong>ana.souza</strong><br>
+            <small>Seguido por amigos</small>
+        </div>
+        <span class="follow">Seguir</span>
+    </div>
+
+    <div class="suggest">
+        <img src="https://i.pravatar.cc/100?img=25">
+        <div>
+            <strong>joao.dev</strong><br>
+            <small>Sugestão para você</small>
+        </div>
+        <span class="follow">Seguir</span>
+    </div>
+
+    <div class="suggest">
+        <img src="https://i.pravatar.cc/100?img=30">
+        <div>
+            <strong>carolina</strong><br>
+            <small>Seguido por amigos</small>
+        </div>
+        <span class="follow">Seguir</span>
+    </div>
+
+</aside>
+
+</main>
+
+</body>
+</html>
