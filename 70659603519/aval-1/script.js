@@ -1,98 +1,120 @@
-document.getElementById("btAdd").onclick = add;
-document.getElementById("btAtualizar").onclick = Atualizar;
-document.getElementById("btExcluir").onclick = Excluir;
-const descricao = document.getElementById("nomeP");
-const qtd = document.getElementById("qtdp");
-const valor = document.getElementById("precoP");
-
 let produtos = [];
 
-function Add(){
-  ValidarProdutos(descricao.value, qtd.value, valor.value);
-  let novoProduto = {
-    "codigo" :produtos.lenght+ 1,
-    "descricao" : descricao.value,
-    "quantidade" : qtd.value, 
-    "valor " : valor.value
-  }
-   produtos.push(novoproduto);
-   limparCampos();
-    exibirProdutos();
+function cadastrarProduto() {
+
+    let codigo = document.getElementById("codigo").value;
+    let descricao = document.getElementById("descricao").value;
+    let quantidade = document.getElementById("quantidade").value;
+    let valor = document.getElementById("valor").value;
+
+    if (codigo === "" || descricao === "" ||
+        quantidade === "" || valor === "") {
+
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    if (produtos.some(p => p.codigo === codigo)) {
+        alert("Esse código já está cadastrado!");
+        return;
+    }
+
+    if (Number(quantidade) < 0 || Number(valor) < 0) {
+        alert("Digite valores positivos!");
+        return;
+    }
+
+    let produto = {
+        codigo: codigo,
+        descricao: descricao,
+        quantidade: Number(quantidade),
+        valor: Number(valor)
+    };
+
+    produtos.push(produto);
+
+    alert("Produto cadastrado com sucesso!");
+
+    document.getElementById("codigo").value = "";
+    document.getElementById("descricao").value = "";
+    document.getElementById("quantidade").value = "";
+    document.getElementById("valor").value = "";
+
+    listarProdutos();
 }
 
-function ValidarProdutos(descricao, qtd,) {
-    if (descricao.length < 5) {
-        alert("A descrição teve der +4 caractere");
-        throw new Error("A descrição deve ter +4 caractere");
+
+function listarProdutos() {
+
+    let lista = document.getElementById("listaProdutos");
+
+    lista.innerHTML = "";
+
+    if (produtos.length === 0) {
+        lista.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+        return;
     }
-    if(qtd < 1){
-        alert("quantidade deve ser maior que zero");
-        throw new Error("Quantidade deve ser maior que zero ");
-    }
-    if(valor < = 0) {
-        alert("valor deve ser maior que zero");
-        throw new Error("valor deve ser maior que zero");
-    }
+
+    produtos.forEach(function(produto) {
+
+        lista.innerHTML += `
+            <div class="produto">
+                <strong>Código:</strong> ${produto.codigo}<br>
+                <strong>Descrição:</strong> ${produto.descricao}<br>
+                <strong>Quantidade:</strong> ${produto.quantidade}<br>
+                <strong>Valor:</strong> R$ ${produto.valor.toFixed(2)}
+            </div>
+        `;
+
+    });
 }
 
-function exibirProdutos() {
-   const listaU1 = document.getElementById("listaProdutos");
 
-   listaU1.innerHTMl = produtos.map(item => <li>
-     <strong>Codigo:</strong> ${item.codigo} |
-     <strong>Produto:</strong> ${item.descricao} |
-     <strong>Qtd:</strong> ${item.quantidade} |
-     <strong>Valor:</strong> R$ ${item.valor}
-   </li>
-   ).join('');
+function alterarValor() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+    let novoValor = document.getElementById("novoValor").value;
+
+    let produto = produtos.find(p => p.codigo === codigo);
+
+    if (!produto) {
+        alert("Produto não encontrado!");
+        return;
+    }
+
+    if (novoValor === "" || Number(novoValor) < 0) {
+        alert("Digite um valor válido!");
+        return;
+    }
+
+    produto.valor = Number(novoValor);
+
+    alert("Valor alterado com sucesso!");
+
+    listarProdutos();
 }
 
-function Atualizar(){
-    let buscarcod = prompt("digite o código do produto que deseja atualizar :");
-    if (buscarcod !== null && buscarcod.trim() !== "" ) {
-    let codigo = Number(buscarcod) -1;
-    if(codigo < produtos.length){
-        let novoV = prompt("Digite o novo preço :");
-        if (novoV ! == null && novoV.trim() ! == "" Number(novoV) > 0) {
-          produtos[codigo]. valor = Number(novoV);
-          exibirProdutos();
-        } else {
-            alert("operação cancelada ou valor inválido.");
-        }
-    } else {
-        alert("código inválido.");
+
+function alterarQuantidade() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+    let novaQuantidade = document.getElementById("novaQuantidade").value;
+
+    let produto = produtos.find(p => p.codigo === codigo);
+
+    if (!produto) {
+        alert("Produto não encontrado!");
+        return;
     }
-    } else {
-        alert("operação cancelada ou código inválido.");
+
+    if (novaQuantidade === "" || Number(novaQuantidade) < 0) {
+        alert("Digite uma quantidade válida!");
+        return;
     }
+
+    produto.quantidade = Number(novaQuantidade);
+
+    alert("Quantidade alterada com sucesso!");
+
+    listarProdutos();
 }
- 
-function Excluir(){
-
-    let buscarcod = prompt("Digite o código do produto que deseja excluir:");
-    if(buscarcod ! == null && buscarcod.trim() !== "") {
-        let codigo = Number(buscarcod) - 1;
-        if(codigo >= 0 && codigo < produtos.length){
-
-            produtos.splice(codigo, 1);
-
-            for(let i = 0; <produtos.length; i++) {
-                produtos[i].codigo = i + 1;
-            }
-
-             exibirProdutos();
-              alert("Produto excluído com sucesso !");
-        } else{
-            alert("código inválido ou produto não encontrado.");
-        }
-    } else {
-        alert("operação cancelada ou código inválido.");
-    }
-}
- function limparCampos(){
-    descricao.value = "";
-    qtd.value = "";
-    valor.value = "";
-    descricao.focus();
- }
- 
