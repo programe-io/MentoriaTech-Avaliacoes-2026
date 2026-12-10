@@ -1,47 +1,53 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MiniFeed</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+// 1. Preenche o Menu de Navegação
+const nav = document.getElementById('menu-navegacao');
+const linksMenu = ['Inicio', 'Pagina 2', 'Pagina 3', 'Pagina 4'];
 
-  <!-- Barra de Navegação Superior -->
-  <header class="navbar">
-    <div class="logo">MiniFeed</div>
-    <nav class="nav-links">
-      <a href="#">Inicio</a>
-      <a href="#">Perfil</a>
-    </nav>
-  </header>
+linksMenu.forEach(texto => {
+  const link = document.createElement('a');
+  link.href = '#';
+  link.textContent = texto;
+  nav.appendChild(link);
+});
 
-  <!-- Container Central do Feed -->
-  <main class="feed-container">
+// 2. Preenche as 3 imagens da Galeria na barra lateral
+const galeriaContainer = document.getElementById('galeria-container');
 
-    <!-- Card de Criar Publicação -->
-    <section class="card create-post">
-      <div class="user-info">
-        <div class="avatar">J</div>
-        <div class="input-area">
-          <strong>Jonathan</strong>
-          <input type="text" id="post-input" placeholder="O que voce esta pensando?">
-        </div>
-      </div>
-      <button class="btn-purple" id="btn-publicar">Publicar</button>
-    </section>
+for (let i = 0; i < 3; i++) {
+  const imgBox = document.createElement('div');
+  imgBox.className = 'fake-img img-gallery';
+  imgBox.textContent = 'Imagem';
+  galeriaContainer.appendChild(imgBox);
+}
 
-    <!-- Lista de Postagens (Preenchida via JS) -->
-    <div id="feed-list"></div>
+// 3. Dados e criação das Postagens principais
+const postagensContainer = document.getElementById('postagens-container');
 
-    <!-- Rodapé -->
-    <footer>
-      MiniFeed - Todos os Direitos Reservados - 2026
-    </footer>
+const postagens = [
+  {
+    titulo: 'TITULO DA POSTAGEM',
+    data: 'Jonathan, Jun 22, 2023',
+    resumo: 'Algum texto...',
+    conteudo: 'Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.'
+  },
+  {
+    titulo: 'TITULO HEADING 2',
+    data: 'Jonathan, Dec 7, 2017',
+    resumo: 'Algum texto...',
+    conteudo: 'Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.'
+  }
+];
 
-  </main>
+postagens.forEach(post => {
+  const article = document.createElement('article');
+  article.className = 'post';
 
-  <script src="script.js"></script>
-</body>
-</html>
+  article.innerHTML = `
+    <h2>${post.titulo}</h2>
+    <h5>${post.data}</h5>
+    <div class="fake-img img-post">Imagem</div>
+    <p>${post.resumo}</p>
+    <p>${post.conteudo}</p>
+  `;
+
+  postagensContainer.appendChild(article);
+});
