@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Estoque — Aula JavaScript</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #86efac;
+    }
+
+    .feedback.error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .table-header h2 {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .btn-secondary {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      background-color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #1e293b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+    }
+
+    .regras {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .regras ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Controle de Estoque</h1>
+      <p>Cadastro, listagem e atualização de quantidade e valor com validação em JavaScript.</p>
+    </header>
+
+    <div id="feedback" class="feedback" role="alert"></div>
+
+    <div class="grid">
+      <!-- Cadastrar produto -->
+      <section class="card">
+        <h2>Cadastrar Produto</h2>
+        <form id="form-cadastro">
+          <div class="form-group">
+            <label for="descricao">Descrição</label>
+            <input
+              type="text"
+              id="descricao"
+              placeholder="Ex.: Cadeira gamer"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="quantidade">Quantidade inicial</label>
+            <input
+              type="number"
+              id="quantidade"
+              min="1"
+              step="1"
+              placeholder="Ex.: 12"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="valor">Valor (R$)</label>
+            <input
+              type="number"
+              id="valor"
+              min="0"
+              step="0.01"
+              placeholder="Ex.: 699.00"
+              required
+            />
+          </div>
+
+          <button type="submit">Cadastrar Produto</button>
+        </form>
+      </section>
+
+      <!-- Atualizar valor -->
+      <section class="card">
+        <h2>Atualizar Valor</h2>
+        <form id="form-valor">
+          <div class="form-group">
+            <label for="codigo-valor">Código do produto</label>
+            <select id="codigo-valor" required>
+              <option value="">Selecione um produto...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="novo-valor">Novo valor (R$)</label>
+            <input
+              type="number"
+              id="novo-valor"
+              min="0"
+              step="0.01"
+              placeholder="Ex.: 749.00"
+              required
+            />
+          </div>
+
+          <button type="submit">Alterar Valor</button>
+        </form>
+      </section>
+
+      <!-- Atualizar quantidade -->
+      <section class="card">
+        <h2>Atualizar Quantidade</h2>
+        <form id="form-quantidade">
+          <div class="form-group">
+            <label for="codigo-quantidade">Código do produto</label>
+            <select id="codigo-quantidade" required>
+              <option value="">Selecione um produto...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="nova-quantidade">Nova quantidade</label>
+            <input
+              type="number"
+              id="nova-quantidade"
+              min="0"
+              step="1"
+              placeholder="Ex.: 20"
+              required
+            />
+          </div>
+
+          <button type="submit">Alterar Quantidade</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Listar produtos -->
+    <section class="card">
+      <div class="table-header">
+        <h2>Produtos Cadastrados</h2>
+        <button type="button" id="btn-listar" class="btn-secondary">Listar Produtos</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Quantidade</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-produtos">
+          <tr>
+            <td colspan="4" class="empty-state">Nenhum produto cadastrado no estoque.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="regras">
+        <strong>Regras de validação aplicadas:</strong>
+        <ul>
+          <li>Descrição deve ter, no mínimo, 5 caracteres.</li>
+          <li>Quantidade inicial deve ser maior que zero (na atualização, deve ser maior ou igual a zero).</li>
+          <li>Valor deve ser maior ou igual a zero.</li>
+          <li>O código é gerado automaticamente na ordem de cadastro.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 4. Criação da lista de produtos
+    let produtos = [];
+
+    // 6, 7, 8 e 9. Função para validar produto
+    function validarProduto(descricao, quantidade, valor) {
+      const textoDescricao = typeof descricao === "string" ? descricao.trim() : "";
+
+      if (textoDescricao.length < 5) {
+        throw new Error("Descrição deve ter, no mínimo, cinco caracteres");
+      }
+
+      if (quantidade < 1) {
+        throw new Error("Quantidade deve ser maior que zero");
+      }
+
+      if (valor < 0) {
+        throw new Error("Valor deve ser maior ou igual a zero");
+      }
+    }
+
+    // 10, 11 e 12. Função para cadastrar produto com código automático
+    function cadastrarProduto(descricao, quantidade, valor) {
+      validarProduto(descricao, quantidade, valor);
+
+      const novoProduto = {
+        codigo: produtos.length + 1,
+        descricao: descricao.trim(),
+        quantidade: Number(quantidade),
+        valor: Number(valor)
+      };
+
+      produtos.push(novoProduto);
+      return novoProduto;
+    }
+
+    // Função para listar os produtos cadastrados (retorna a lista e atualiza a tela)
+    function listarProdutos() {
+      const tbody = document.getElementById("tabela-produtos");
+      const selectValor = document.getElementById("codigo-valor");
+      const selectQuantidade = document.getElementById("codigo-quantidade");
+
+      const valorSelecionado = selectValor.value;
+      const quantidadeSelecionada = selectQuantidade.value;
+
+      selectValor.innerHTML = '<option value="">Selecione um produto...</option>';
+      selectQuantidade.innerHTML = '<option value="">Selecione um produto...</option>';
+
+      if (produtos.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="4" class="empty-state">Nenhum produto cadastrado no estoque.</td></tr>';
+        return produtos;
+      }
+
+      tbody.innerHTML = "";
+
+      produtos.forEach((produto) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>#${produto.codigo}</td>
+          <td>${escapeHtml(produto.descricao)}</td>
+          <td>${produto.quantidade}</td>
+          <td>${formatarMoeda(produto.valor)}</td>
+        `;
+        tbody.appendChild(tr);
+
+        const optionLabel = `#${produto.codigo} - ${produto.descricao}`;
+
+        const optValor = document.createElement("option");
+        optValor.value = produto.codigo;
+        optValor.textContent = optionLabel;
+        selectValor.appendChild(optValor);
+
+        const optQtd = document.createElement("option");
+        optQtd.value = produto.codigo;
+        optQtd.textContent = optionLabel;
+        selectQuantidade.appendChild(optQtd);
+      });
+
+      selectValor.value = valorSelecionado;
+      selectQuantidade.value = quantidadeSelecionada;
+
+      return produtos;
+    }
+
+    // Função para atualizar o valor de um produto
+    function atualizarValor(codigoProduto, novoValor) {
+      const codigo = Number(codigoProduto);
+      const valorNumerico = Number(novoValor);
+
+      if (Number.isNaN(valorNumerico) || valorNumerico < 0) {
+        throw new Error("Valor deve ser maior ou igual a zero");
+      }
+
+      const produto = produtos.find((item) => item.codigo === codigo);
+      if (!produto) {
+        throw new Error("Produto não encontrado para o código informado");
+      }
+
+      produto.valor = valorNumerico;
+      return produto;
+    }
+
+    // Função para atualizar a quantidade de um produto
+    function atualizarQuantidade(codigoProduto, novaQuantidade) {
+      const codigo = Number(codigoProduto);
+      const quantidadeNumerica = Number(novaQuantidade);
+
+      if (Number.isNaN(quantidadeNumerica) || quantidadeNumerica < 0) {
+        throw new Error("Quantidade deve ser maior ou igual a zero");
+      }
+
+      const produto = produtos.find((item) => item.codigo === codigo);
+      if (!produto) {
+        throw new Error("Produto não encontrado para o código informado");
+      }
+
+      produto.quantidade = quantidadeNumerica;
+      return produto;
+    }
+
+    // Funções auxiliares de interface
+    function formatarMoeda(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function escapeHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    function mostrarMensagem(mensagem, tipo = "success") {
+      const feedback = document.getElementById("feedback");
+      feedback.textContent = mensagem;
+      feedback.className = `feedback show ${tipo}`;
+    }
+
+    // Eventos dos formulários e botões
+    document.getElementById("form-cadastro").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const descricao = document.getElementById("descricao").value;
+      const quantidade = Number(document.getElementById("quantidade").value);
+      const valor = Number(document.getElementById("valor").value);
+
+      try {
+        const criado = cadastrarProduto(descricao, quantidade, valor);
+        listarProdutos();
+        event.target.reset();
+        mostrarMensagem(
+          `Produto "${criado.descricao}" cadastrado com sucesso (Código #${criado.codigo}).`,
+          "success"
+        );
+      } catch (erro) {
+        mostrarMensagem(erro.message, "error");
+      }
+    });
+
+    document.getElementById("form-valor").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const codigo = document.getElementById("codigo-valor").value;
+      const novoValor = document.getElementById("novo-valor").value;
+
+      try {
+        const atualizado = atualizarValor(codigo, novoValor);
+        listarProdutos();
+        event.target.reset();
+        mostrarMensagem(
+          `Valor de "${atualizado.descricao}" atualizado para ${formatarMoeda(atualizado.valor)}.`,
+          "success"
+        );
+      } catch (erro) {
+        mostrarMensagem(erro.message, "error");
+      }
+    });
+
+    document.getElementById("form-quantidade").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const codigo = document.getElementById("codigo-quantidade").value;
+      const novaQuantidade = document.getElementById("nova-quantidade").value;
+
+      try {
+        const atualizado = atualizarQuantidade(codigo, novaQuantidade);
+        listarProdutos();
+        event.target.reset();
+        mostrarMensagem(
+          `Quantidade de "${atualizado.descricao}" atualizada para ${atualizado.quantidade} unidade(s).`,
+          "success"
+        );
+      } catch (erro) {
+        mostrarMensagem(erro.message, "error");
+      }
+    });
+
+    document.getElementById("btn-
+  
+  
+</body>
+</html>
