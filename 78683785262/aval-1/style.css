@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniFeed</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Barra de Navegação Superior -->
+  <header class="navbar">
+    <div class="logo">MiniFeed</div>
+    <nav class="nav-links">
+      <a href="#">Inicio</a>
+      <a href="#">Perfil</a>
+    </nav>
+  </header>
+
+  <!-- Container Central do Feed -->
+  <main class="feed-container">
+
+    <!-- Card de Criar Publicação -->
+    <section class="card create-post">
+      <div class="user-info">
+        <div class="avatar">J</div>
+        <div class="input-area">
+          <strong>Jonathan</strong>
+          <input type="text" id="post-input" placeholder="O que voce esta pensando?">
+        </div>
+      </div>
+      <button class="btn-purple" id="btn-publicar">Publicar</button>
+    </section>
+
+    <!-- Lista de Postagens (Preenchida via JS) -->
+    <div id="feed-list"></div>
+
+    <!-- Rodapé -->
+    <footer>
+      MiniFeed - Todos os Direitos Reservados - 2026
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background-color: #f0f2f5;
+  color: #1c1e21;
+}
+
+/* Barra Superior */
+.navbar {
+  background-color: #ffffff;
+  height: 60px;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  color: #6200ee;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #1c1e21;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.nav-links a:hover {
+  color: #6200ee;
+}
+
+/* Container Principal */
+.feed-container {
+  max-width: 600px;
+  margin: 24px auto;
+  padding: 0 15px;
+}
+
+/* Estilo Base dos Cards */
+.card {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Card de Criar Postagem */
+.create-post {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.input-area {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.input-area strong {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.input-area input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #65676b;
+  width: 100%;
+}
+
+/* Avatar Circular Roxo */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #6200ee;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Botões Roxos */
+.btn-purple {
+  background-color: #6200ee;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-purple:hover {
+  background-color: #4b00b5;
+}
+
+/* Estrutura do Post */
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.post-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-meta strong {
+  font-size: 14px;
+}
+
+.post-meta span {
+  font-size: 12px;
+  color: #65676b;
+}
+
+.post-text {
+  font-size: 14px;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.post-image {
+  width: 75%;
+  max-height: 450px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.post-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Rodapé */
+footer {
+  font-size: 12px;
+  color: #333333;
+  margin-top: 10px;
+  padding-bottom: 20px;
+}const feedList = document.getElementById('feed-list');
+const postInput = document.getElementById('post-input');
+const btnPublicar = document.getElementById('btn-publicar');
+
+// Dados iniciais baseados na imagem
+const postagens = [
+  {
+    inicial: 'M',
+    autor: 'Maria',
+    tempo: 'Há 10 minutos',
+    texto: 'Hoje eu vi o novo filme do homiranha, top, to feliz :D',
+    imagem: 'https://unsplash.com',
+    curtido: false
+  }
+];
+
+// Função para desenhar os posts na tela
+function renderizarFeed() {
+  feedList.innerHTML = '';
+
+  postagens.forEach((post, index) => {
+    const article = document.createElement('article');
+    article.className = 'card';
+
+    const imgHTML = post.imagem 
+      ? `<img src="${post.imagem}" alt="Imagem da postagem" class="post-image">` 
+      : '';
+
+    article.innerHTML = `
+      <div class="post-header">
+        <div class="avatar">${post.inicial}</div>
+        <div class="post-meta">
+          <strong>${post.autor}</strong>
+          <span>${post.tempo}</span>
+        </div>
+      </div>
+      <p class="post-text">${post.texto}</p>
+      ${imgHTML}
+      <div class="post-actions">
+        <button class="btn-purple btn-curtir" data-index="${index}">
+          ${post.curtido ? 'Curtido ✓' : 'Curtir'}
+        </button>
+        <button class="btn-purple">Comentar</button>
+      </div>
+    `;
+
+    feedList.appendChild(article);
+  });
+
+  // Adiciona evento de clique nos botões de curtir
+  document.querySelectorAll('.btn-curtir').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = e.target.getAttribute('data-index');
+      postagens[idx].curtido = !postagens[idx].curtido;
+      renderizarFeed();
+    });
+  });
+}
+
+// Evento para publicar um novo texto do Jonathan
+btnPublicar.addEventListener('click', () => {
+  const textoDigitado = postInput.value.trim();
+  
+  if (textoDigitado !== '') {
+    postagens.unshift({
+      inicial: 'J',
+      autor: 'Jonathan',
+      tempo: 'Agora mesmo',
+      texto: textoDigitado,
+      imagem: null,
+      curtido: false
+    });
+    
+    postInput.value = '';
+    renderizarFeed();
+  }
+});
+
+// Inicializa o feed na tela
+renderizarFeed();
