@@ -1,221 +1,93 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Blog Pessoal</title>
+    <link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet">
-</head>
+<link href="style.css" rel="stylesheet"></head>
 <body>
-   // Postagens iniciais do feed de pets
-const petPosts = [
-    {
-        id: 1,
-        petName: "Thor, o Golden",
-        tutor: "@familia_thor",
-        avatar: "https://unsplash.com",
-        type: "Cachorro",
-        location: "Parque da Cidade",
-        image: "https://unsplash.com",
-        caption: "Depois de correr atrás da bolinha por uma hora, a cara de quem merece um petisco! 🎾🐶",
-        likes: 38,
-        liked: false,
-        saved: false,
-        comments: [
-            { user: "@mia_gatinha", text: "Que sorrisão mais lindo!" },
-            { user: "@max_beagle", text: "Bora marcar um passeio no parque!" }
-        ]
-    },
-    {
-        id: 2,
-        petName: "Mia & Luna",
-        tutor: "@gateiros_oficial",
-        avatar: "https://unsplash.com",
-        type: "Gato",
-        location: "Varanda Ensolarada",
-        image: "https://unsplash.com",
-        caption: "Flagra da soneca da tarde no raio de sol favorito da casa. ☀️🐱",
-        likes: 54,
-        liked: true,
-        saved: false,
-        comments: [
-            { user: "@bolinha_pug", text: "Dormir é o melhor esporte do mundo." }
-        ]
-    }
-];
 
-let activeFilter = "Todos";
+    <header class="navbar">
+        <div class="container nav-content">
+            <h1 class="logo">Diário<span>Digital</span></h1>
+            <nav class="nav-actions">
+                <button id="btn-novo-post" class="btn-primary">+ Novo Post</button>
+                <button id="theme-toggle" class="btn-icon" title="Alternar tema">🌙</button>
+            </nav>
+        </div>
+    </header>
 
-const feedContainer = document.getElementById("feed-container");
-const postForm = document.getElementById("post-form");
-const filterButtons = document.querySelectorAll(".filter-btn");
-
-// Renderiza os cards no feed
-function renderFeed() {
-    const filtered = petPosts.filter(post => {
-        if (activeFilter === "Todos") return true;
-        if (activeFilter === "Salvos") return post.saved;
-        return post.type === activeFilter;
-    });
-
-    feedContainer.innerHTML = "";
-
-    if (filtered.length === 0) {
-        feedContainer.innerHTML = `
-            <div class="new-post-card" style="text-align: center; color: #777;">
-                <p>Nenhuma postagem encontrada nesta categoria ainda. 🐾</p>
+    <section class="hero">
+        <div class="container">
+            <h2>Bem-vindo ao meu espaço na web</h2>
+            <p>Compartilhando ideias sobre tecnologia, viagens, livros e o cotidiano.</p>
+            
+            <div class="filtros" id="filtros-container">
+                <button class="filtro-btn active" data-categoria="Todos">Todos</button>
+                <button class="filtro-btn" data-categoria="Tecnologia">Tecnologia</button>
+                <button class="filtro-btn" data-categoria="Viagens">Viagens</button>
+                <button class="filtro-btn" data-categoria="Cotidiano">Cotidiano</button>
             </div>
-        `;
-        return;
-    }
+        </div>
+    </section>
 
-    filtered.forEach(post => {
-        const card = document.createElement("article");
-        card.className = "post-card";
+    <main class="container">
+        <div class="posts-grid" id="posts-container">
+            <!-- Os posts serão inseridos aqui pelo JavaScript -->
+        </div>
+    </main>
 
-        const commentsHTML = post.comments
-            .map(c => `<div class="comment-line"><strong>${c.user}</strong> ${c.text}</div>`)
-            .join("");
+    <!-- Modal para ler o post completo -->
+    <div id="modal-leitura" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-leitura">&times;</span>
+            <span id="leitura-categoria" class="badge"></span>
+            <h2 id="leitura-titulo"></h2>
+            <p id="leitura-data" class="post-date"></p>
+            <div id="leitura-texto" class="leitura-corpo"></div>
+        </div>
+    </div>
 
-        card.innerHTML = `
-            <div class="post-top">
-                <div class="post-user">
-                    <img src="${post.avatar}" alt="${post.petName}" class="avatar">
-                    <div>
-                        <strong>${post.petName}</strong>
-                        <small>${post.tutor} • ${post.location}</small>
-                    </div>
+    <!-- Modal para criar um novo post -->
+    <div id="modal-novo" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-novo">&times;</span>
+            <h2>Escrever Novo Artigo</h2>
+            <form id="form-novo-post">
+                <div class="form-group">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" required placeholder="Ex: Minha viagem ao Nordeste">
                 </div>
-                <span class="pet-tag">${post.type}</span>
-            </div>
-
-            <img src="${post.image}" alt="${post.caption}" class="post-photo">
-
-            <div class="post-footer">
-                <div class="post-buttons">
-                    <div class="left-buttons">
-                        <button class="icon-btn like-btn ${post.liked ? 'liked' : ''}" data-id="${post.id}">
-                            ${post.liked ? '❤️' : '🤍'} ${post.likes}
-                        </button>
-                        <button class="icon-btn comment-focus-btn">
-                            💬 ${post.comments.length}
-                        </button>
-                    </div>
-                    <button class="icon-btn save-btn ${post.saved ? 'saved' : ''}" data-id="${post.id}">
-                        ${post.saved ? '🔖 Salvo' : '📑 Salvar'}
-                    </button>
+                <div class="form-group">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" required>
+                        <option value="Tecnologia">Tecnologia</option>
+                        <option value="Viagens">Viagens</option>
+                        <option value="Cotidiano">Cotidiano</option>
+                    </select>
                 </div>
-
-                <p class="post-caption"><strong>${post.tutor}</strong> ${post.caption}</p>
-
-                <div class="comments-list">
-                    ${commentsHTML}
+                <div class="form-group">
+                    <label for="resumo">Resumo curto</label>
+                    <input type="text" id="resumo" required placeholder="Uma frase sobre o artigo...">
                 </div>
+                <div class="form-group">
+                    <label for="conteudo">Conteúdo completo</label>
+                    <textarea id="conteudo" rows="6" required placeholder="Escreva seu texto aqui..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-100">Publicar Post</button>
+            </form>
+        </div>
+    </div>
 
-                <form class="comment-form" data-id="${post.id}">
-                    <input type="text" placeholder="Adicione um comentário carinhoso..." required>
-                    <button type="submit">Publicar</button>
-                </form>
-            </div>
-        `;
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Meu Blog Pessoal. Feito com HTML, CSS e JavaScript.</p>
+        </div>
+    </footer>
 
-        feedContainer.appendChild(card);
-    });
-}
-
-// Publicar nova foto no feed
-postForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const caption = document.getElementById("post-caption").value.trim();
-    const type = document.getElementById("post-pet-type").value;
-    const imageUrl = document.getElementById("post-image").value.trim();
-
-    const fallbackImages = {
-        Cachorro: "https://unsplash.com",
-        Gato: "https://unsplash.com",
-        Outros: "https://unsplash.com"
-    };
-
-    const newPost = {
-        id: Date.now(),
-        petName: "Thor, o Golden",
-        tutor: "@familia_thor",
-        avatar: "https://unsplash.com",
-        type,
-        location: "Agora mesmo",
-        image: imageUrl || fallbackImages[type],
-        caption,
-        likes: 0,
-        liked: false,
-        saved: false,
-        comments: []
-    };
-
-    petPosts.unshift(newPost);
-    postForm.reset();
-    renderFeed();
-});
-
-// Interações de curtir, salvar e focar comentário
-feedContainer.addEventListener("click", (event) => {
-    const likeBtn = event.target.closest(".like-btn");
-    if (likeBtn) {
-        const post = petPosts.find(p => p.id === Number(likeBtn.dataset.id));
-        if (post) {
-            post.liked = !post.liked;
-            post.likes += post.liked ? 1 : -1;
-            renderFeed();
-        }
-    }
-
-    const saveBtn = event.target.closest(".save-btn");
-    if (saveBtn) {
-        const post = petPosts.find(p => p.id === Number(saveBtn.dataset.id));
-        if (post) {
-            post.saved = !post.saved;
-            renderFeed();
-        }
-    }
-
-    const commentBtn = event.target.closest(".comment-focus-btn");
-    if (commentBtn) {
-        const input = commentBtn.closest(".post-card").querySelector(".comment-form input");
-        input.focus();
-    }
-});
-
-// Enviar novo comentário
-feedContainer.addEventListener("submit", (event) => {
-    if (event.target.classList.contains("comment-form")) {
-        event.preventDefault();
-        const postId = Number(event.target.dataset.id);
-        const input = event.target.querySelector("input");
-        const text = input.value.trim();
-
-        if (text) {
-            const post = petPosts.find(p => p.id === postId);
-            post.comments.push({ user: "@familia_thor", text });
-            renderFeed();
-        }
-    }
-});
-
-// Filtros do cabeçalho
-filterButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-        filterButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeFilter = btn.dataset.filter;
-        renderFeed();
-    });
-});
-
-// Inicia o feed
-renderFeed();
-
-  <script src="script.js"></script>
-  
-</body>
+    <script src="script.js"></script>
+<script src="script.js"></script></body>
 </html>
