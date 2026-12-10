@@ -1,219 +1,125 @@
-// ================= DADOS =================
-const CHAVE = "tarefas-dia";
-const PRIORIDADES = { 1: ["Alta", "red"], 2: ["Média", "amber"], 3: ["Baixa", "green"] };
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('imcForm');
+    const inputPeso = document.getElementById('peso');
+    const inputAltura = document.getElementById('altura');
+    const spanUnidadeAltura = document.getElementById('unidadeAltura');
+    const mensagemErro = document.getElementById('mensagemErro');
+    const btnLimpar = document.getElementById('btnLimpar');
 
-let tarefas = [];       // coleção central
-let ultimoId = 0;       // gerador de código independente do tamanho do array
-let filtro = "todas";   // todas | pendentes | concluidas
-let confirmandoLimpeza = false;
+    const resultadoBox = document.getElementById('resultadoBox');
+    const valorImcEl = document.getElementById('valorImc');
+    const badgeEl = document.getElementById('badgeClassificacao');
+    const ponteiroEl = document.getElementById('ponteiro');
+    const pesoIdealEl = document.getElementById('pesoIdealTexto');
+    const linhasTabela = document.querySelectorAll('#tabelaCorpo tr');
 
-function salvar() {
-  try { localStorage.setItem(CHAVE, JSON.stringify({ tarefas, ultimoId })); } catch (e) {}
-}
-function carregar() {
-  try {
-    const d = JSON.parse(localStorage.getItem(CHAVE));
-    if (d && Array.isArray(d.tarefas)) { tarefas = d.tarefas; ultimoId = d.ultimoId || 0; }
-  } catch (e) {}
-}
+    // Detecta automaticamente se o usuário está digitando em metros ou centímetros
+    inputAltura.addEventListener('input', () => {
+        const valor = parseFloat(inputAltura.value.replace(',', '.'));
+        if (isNaN(valor)) {
+            spanUnidadeAltura.textContent = 'm ou cm';
+        } else if (valor > 3) {
+            spanUnidadeAltura.textContent = 'cm';
+        } else {
+            spanUnidadeAltura.textContent = 'm';
+        }
+    });
 
-// ================= FUNÇÕES DO SISTEMA =================
-function validarTarefa(titulo, prioridade) {
-  if (titulo.trim().length < 3) throw new Error("A tarefa deve ter no mínimo 3 caracteres.");
-  if (!Number.isInteger(prioridade) || prioridade < 1 || prioridade > 3) {
-    throw new Error("A prioridade deve ser 1 (alta), 2 (média) ou 3 (baixa).");
-  }
-}
+    // Evento de cálculo ao enviar o formulário
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        mensagemErro.textContent = '';
 
-function buscarTarefa(id) {
-  const tarefa = tarefas.find((t) => t.id === id);
-  if (!tarefa) throw new Error("Tarefa não encontrada.");
-  return tarefa;
-}
+        const peso = parseFloat(inputPeso.value.replace(',', '.'));
+        let altura = parseFloat(inputAltura.value.replace(',', '.'));
 
-function adicionarTarefa(titulo, prioridade, horario) {
-  validarTarefa(titulo, prioridade);
-  ultimoId++;
-  const tarefa = { id: ultimoId, titulo: titulo.trim(), prioridade, horario: horario || "", feita: false };
-  tarefas.push(tarefa);
-  return tarefa;
-}
+        // Validações
+        if (isNaN(peso) || peso <= 0 || peso > 500) {
+            mensagemErro.textContent = 'Por favor, insira um peso válido em kg.';
+            inputPeso.focus();
+            return;
+        }
 
-function alternarConclusao(id) {
-  const tarefa = buscarTarefa(id);
-  tarefa.feita = !tarefa.feita;
-  return tarefa;
-}
+        if (isNaN(altura) || altura <= 0) {
+            mensagemErro.textContent = 'Por favor, insira uma altura válida.';
+            inputAltura.focus();
+            return;
+        }
 
-function removerTarefa(id) {
-  const tarefa = buscarTarefa(id);
-  tarefas = tarefas.filter((t) => t.id !== id);
-  return tarefa;
-}
+        // Converte centímetros para metros caso o valor seja maior que 3 (ex: 175 -> 1.75)
+        if (altura > 3) {
+            altura = altura / 100;
+        }
 
-function limparConcluidas() {
-  const qtd = tarefas.filter((t) => t.feita).length;
-  tarefas = tarefas.filter((t) => !t.feita);
-  return qtd;
-}
+        if (altura < 0.5 || altura > 2.8) {
+            mensagemErro.textContent = 'Altura fora do intervalo esperado (0.50m a 2.80m).';
+            inputAltura.focus();
+            return;
+        }
 
-// Pendentes primeiro; depois por prioridade; depois por horário
-function listarTarefas(busca = "", status = "todas") {
-  const termo = busca.trim().toLowerCase();
-  return tarefas
-    .filter((t) => termo === "" || t.titulo.toLowerCase().includes(termo))
-    .filter((t) => status === "todas" || (status === "pendentes" ? !t.feita : t.feita))
-    .sort((a, b) =>
-      Number(a.feita) - Number(b.feita) ||
-      a.prioridade - b.prioridade ||
-      (a.horario || "99:99").localeCompare(b.horario || "99:99") ||
-      a.id - b.id);
-}
+        // Cálculo do IMC
+        const imc = peso / (altura * altura);
+        exibirResultado(imc, altura);
+    });
 
-function calcularResumo() {
-  const total = tarefas.length;
-  const concluidas = tarefas.filter((t) => t.feita).length;
-  return { total, concluidas, pendentes: total - concluidas,
-           pct: total === 0 ? 0 : Math.round((concluidas / total) * 100) };
-}
+    // Botão de limpar
+    btnLimpar.addEventListener('click', () => {
+        form.reset();
+        spanUnidadeAltura.textContent = 'm ou cm';
+        mensagemErro.textContent = '';
+        resultadoBox.classList.add('oculto');
+        limparDestaqueTabela();
+        inputPeso.focus();
+    });
 
-// ================= INTERFACE =================
-const $ = (id) => document.getElementById(id);
-
-function criar(tag, classe, texto) {
-  const e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texto !== undefined) e.textContent = texto;
-  return e;
-}
-
-function toast(texto, tipo) {
-  const t = criar("div", "toast " + (tipo || ""), texto);
-  $("toasts").appendChild(t);
-  setTimeout(() => t.remove(), 3200);
-}
-
-function desenharResumo() {
-  const r = calcularResumo();
-  $("statTotal").textContent = r.total;
-  $("statPendentes").textContent = r.pendentes;
-  $("statConcluidas").textContent = r.concluidas;
-  $("statPct").textContent = r.pct + "% concluído";
-  $("barra").style.width = r.pct + "%";
-}
-
-function criarItem(t) {
-  const li = criar("li", "item p" + t.prioridade + (t.feita ? " feita" : ""));
-
-  const check = criar("button", "check", t.feita ? "✓" : "");
-  check.type = "button";
-  check.setAttribute("aria-label", t.feita ? "Reabrir tarefa" : "Concluir tarefa");
-  check.addEventListener("click", () => executar(() => alternarConclusao(t.id)));
-
-  const remover = criar("button", "btn btn-ghost btn-sm", "🗑");
-  remover.type = "button";
-  remover.title = "Remover";
-  remover.addEventListener("click", () => executar(() => removerTarefa(t.id), "Tarefa removida"));
-
-  li.appendChild(check);
-  li.appendChild(criar("span", "texto", t.titulo));
-  if (t.horario) li.appendChild(criar("span", "tag", "🕒 " + t.horario));
-  li.appendChild(criar("span", "tag " + PRIORIDADES[t.prioridade][1], PRIORIDADES[t.prioridade][0]));
-  li.appendChild(remover);
-  return li;
-}
-
-function desenharLista() {
-  const ul = $("lista");
-  ul.innerHTML = "";
-  const lista = listarTarefas($("busca").value, filtro);
-
-  if (lista.length === 0) {
-    const li = criar("li", "vazio");
-    li.appendChild(criar("span", "emoji", tarefas.length ? "🔎" : "🗒️"));
-    li.appendChild(document.createTextNode(tarefas.length ? "Nenhuma tarefa encontrada." : "Nenhuma tarefa por enquanto. Adicione a primeira!"));
-    ul.appendChild(li);
-  }
-  for (const t of lista) ul.appendChild(criarItem(t));
-
-  $("contador").textContent = lista.length + " tarefa(s) exibida(s)";
-  $("btnLimpar").textContent = confirmandoLimpeza ? "Confirmar?" : "Limpar concluídas";
-  $("btnLimpar").className = "btn btn-sm " + (confirmandoLimpeza ? "btn-danger" : "btn-ghost");
-}
-
-function desenhar() { desenharResumo(); desenharLista(); }
-
-// Executa uma ação; trata erros; salva e redesenha
-function executar(acao, mensagem) {
-  try {
-    acao();
-    salvar();
-    if (mensagem) toast(mensagem, "success");
-  } catch (erro) {
-    toast(erro.message, "warn");
-  }
-  desenhar();
-}
-
-function adicionar() {
-  executar(() => {
-    adicionarTarefa($("titulo").value, Number($("prioridade").value), $("horario").value);
-    $("titulo").value = "";
-    $("horario").value = "";
-    $("titulo").focus();
-  }, "Tarefa adicionada!");
-}
-
-function aplicarTema(tema) {
-  document.documentElement.setAttribute("data-theme", tema);
-  $("btnTema").textContent = tema === "dark" ? "☀️" : "🌙";
-  try { localStorage.setItem(CHAVE + "-tema", tema); } catch (e) {}
-}
-
-function iniciar() {
-  $("dataHoje").textContent = new Date().toLocaleDateString("pt-BR",
-    { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
-
-  $("btnAdicionar").addEventListener("click", adicionar);
-  $("titulo").addEventListener("keydown", (e) => { if (e.key === "Enter") adicionar(); });
-  $("busca").addEventListener("input", desenharLista);
-
-  $("filtros").addEventListener("click", (e) => {
-    const botao = e.target.closest("[data-filtro]");
-    if (!botao) return;
-    filtro = botao.dataset.filtro;
-    document.querySelectorAll("#filtros button").forEach((b) => b.classList.toggle("ativo", b === botao));
-    desenharLista();
-  });
-
-  // Limpar concluídas em dois cliques (sem confirm(), que pode ser bloqueado)
-  $("btnLimpar").addEventListener("click", () => {
-    if (!tarefas.some((t) => t.feita)) { toast("Não há tarefas concluídas.", "warn"); return; }
-    if (!confirmandoLimpeza) {
-      confirmandoLimpeza = true;
-      desenharLista();
-      setTimeout(() => { confirmandoLimpeza = false; desenharLista(); }, 3000);
-      return;
+    function obterClassificacao(imc) {
+        if (imc < 18.5) {
+            return { texto: 'Abaixo do peso', cor: 'var(--cor-abaixo)', faixa: 'abaixo' };
+        } else if (imc < 25) {
+            return { texto: 'Peso normal', cor: 'var(--cor-normal)', faixa: 'normal' };
+        } else if (imc < 30) {
+            return { texto: 'Sobrepeso', cor: 'var(--cor-sobrepeso)', faixa: 'sobrepeso' };
+        } else if (imc < 35) {
+            return { texto: 'Obesidade Grau I', cor: 'var(--cor-obesidade1)', faixa: 'obesidade1' };
+        } else if (imc < 40) {
+            return { texto: 'Obesidade Grau II', cor: 'var(--cor-obesidade2)', faixa: 'obesidade2' };
+        } else {
+            return { texto: 'Obesidade Grau III', cor: 'var(--cor-obesidade3)', faixa: 'obesidade3' };
+        }
     }
-    confirmandoLimpeza = false;
-    executar(() => limparConcluidas(), "Tarefas concluídas removidas");
-  });
 
-  $("btnTema").addEventListener("click", () => {
-    aplicarTema(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  });
+    function exibirResultado(imc, altura) {
+        const classificacao = obterClassificacao(imc);
 
-  let tema = "light";
-  try { tema = localStorage.getItem(CHAVE + "-tema") || "light"; } catch (e) {}
-  aplicarTema(tema);
+        // Atualiza número e badge
+        valorImcEl.textContent = imc.toFixed(2).replace('.', ',');
+        badgeEl.textContent = classificacao.texto;
+        badgeEl.style.backgroundColor = classificacao.cor;
 
-  carregar();
-  desenhar();
-}
+        // Calcula posição do ponteiro na barra (escala visual de 15 a 40)
+        const minEscala = 15;
+        const maxEscala = 40;
+        let porcentagem = ((imc - minEscala) / (maxEscala - minEscala)) * 100;
+        porcentagem = Math.max(0, Math.min(100, porcentagem)); // trava entre 0% e 100%
+        ponteiroEl.style.left = `${porcentagem}%`;
 
-// Só inicia depois que o HTML estiver carregado
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", iniciar);
-} else {
-  iniciar();
-}
+        // Calcula faixa de peso saudável (IMC entre 18.5 e 24.9)
+        const pesoMin = (18.5 * altura * altura).toFixed(1).replace('.', ',');
+        const pesoMax = (24.9 * altura * altura).toFixed(1).replace('.', ',');
+        pesoIdealEl.innerHTML = `Faixa de peso saudável para sua altura: <strong>${pesoMin} kg a ${pesoMax} kg</strong>`;
+
+        // Destaca a linha correspondente na tabela
+        limparDestaqueTabela();
+        const linhaAtiva = document.querySelector(`#tabelaCorpo tr[data-faixa="${classificacao.faixa}"]`);
+        if (linhaAtiva) {
+            linhaAtiva.classList.add('destaque');
+        }
+
+        // Mostra o bloco de resultado
+        resultadoBox.classList.remove('oculto');
+    }
+
+    function limparDestaqueTabela() {
+        linhasTabela.forEach((linha) => linha.classList.remove('destaque'));
+    }
+});
