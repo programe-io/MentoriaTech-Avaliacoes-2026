@@ -1,177 +1,144 @@
 
-let tarefas = [];
-let proximoCodigo = 1;
+const canvas = document.getElementById("jogo");
+const ctx = canvas.getContext("2d");
 
-// Elementos da página
-const formulario = document.getElementById("formTarefa");
-const campoTitulo = document.getElementById("titulo");
-const campoPrioridade = document.getElementById("prioridade");
-const listaTarefas = document.getElementById("listaTarefas");
-const mensagem = document.getElementById("mensagem");
-const estatisticas = document.getElementById("estatisticas");
+const pontosTexto = document.getElementById("pontos");
+const recordeTexto = document.getElementById("recorde");
+const botao = document.getElementById("iniciar");
 
-// Cadastrar tarefa
-formulario.addEventListener("submit", function(event) {
-    event.preventDefault();
+let nave = {
+    x: 180,
+    y: 470,
+    largura: 40,
+    altura: 45,
+    velocidade: 6
+\};
 
-    const titulo = campoTitulo.value.trim();
-    const prioridade = Number(campoPrioridade.value);
+let meteoros = [];
+let pontos = 0;
+let recorde = Number(localStorage.getItem("recorde")) || 0;
+let teclas = {\};
+let ativo = false;
+let animacao;
 
-    // Validar título
-    if (titulo.length < 5) {
-        mostrarMensagem("O título precisa ter pelo menos 5 caracteres.", "erro");
-        return;
-    }
+recordeTexto.textContent = recorde;
 
-    // Validar prioridade
-    if (![1, 2, 3].includes(prioridade)) {
-        mostrarMensagem("Selecione uma prioridade válida.", "erro");
-        return;
-    }
+document.addEventListener("keydown", (e) => {
+    teclas[e.key] = true;
+\});
 
-    // Criar tarefa
-    const tarefa = {
-        codigo: proximoCodigo++,
-        titulo: titulo,
-        prioridade: prioridade,
-        concluida: false
-    };
+document.addEventListener("keyup", (e) => {
+    teclas[e.key] = false;
+\});
 
-    // Adicionar tarefa
-    tarefas.push(tarefa);
+function desenharNave() {
+    ctx.font = "40px Arial";
+    ctx.fillText("🚀", nave.x, nave.y + 35);
+\}
 
-    // Atualizar tela
-    listarTarefas();
+function criarMeteoro() {
+    meteoros.push({
+        x: Math.random() * 360,
+        y: -40,
+        tamanho: 30,
+        velocidade: 3 + Math.random() * 3
+    \});
+\}
 
-    // Limpar formulário
-    formulario.reset();
+function desenharMeteoros() {
+    meteoros.forEach(m => {
+        ctx.font = "30px Arial";
+        ctx.fillText("☄️", m.x, m.y);
 
-    mostrarMensagem("Tarefa cadastrada com sucesso!", "sucesso");
-});
+        m.y += m.velocidade;
+    \});
 
-// Listar tarefas
-function listarTarefas() {
-    listaTarefas.innerHTML = "";
+    meteoros = meteoros.filter(m => m.y < 600);
+\}
 
-    if (tarefas.length === 0) {
-        listaTarefas.innerHTML =
-            '<p class="vazio">Nenhuma tarefa cadastrada.</p>';
-    }
+function moverNave() {
+    if (teclas["ArrowLeft"] && nave.x > 0) {
+        nave.x -= nave.velocidade;
+    \}
 
-    tarefas.forEach(tarefa => {
-        const elemento = document.createElement("div");
+    if (teclas["ArrowRight"] &&
+        nave.x < canvas.width - nave.largura) {
+        nave.x += nave.velocidade;
+    \}
+\}
 
-        elemento.className = tarefa.concluida
-            ? "tarefa concluida"
-            : "tarefa";
+function verificarColisao() {
+    for (let m of meteoros) {
+        if (
+            nave.x < m.x + 30 &&
+            nave.x + nave.largura > m.x &&
+            nave.y < m.y + 30 &&
+            nave.y + nave.altura > m.y - 30
+        ) {
+            finalizarJogo();
+            return;
+        \}
+    \}
+\}
 
-        const prioridades = {
-            1: { nome: "Alta", classe: "alta" },
-            2: { nome: "Média", classe: "media" },
-            3: { nome: "Baixa", classe: "baixa" }
-        };
+function atualizar() {
+    if (!ativo) return;
 
-        elemento.innerHTML = `
-            <div class="tarefa-info">
-                <h3>${escaparHTML(tarefa.titulo)}</h3>
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                <p>Código: ${tarefa.codigo}</p>
+    moverNave();
+    desenharNave();
+    desenharMeteoros();
+    verificarColisao();
 
-                <span class="prioridade ${prioridades[tarefa.prioridade].classe}">
-                    Prioridade: ${prioridades[tarefa.prioridade].nome}
-                </span>
+    pontos++;
+    pontosTexto.textContent = Math.floor(pontos / 10);
 
-                <p>Status: ${tarefa.concluida ? "Concluída" : "Pendente"}</p>
-            </div>
+    if (pontos % 45 === 0) {
+        criarMeteoro();
+    \}
 
-            <div class="acoes">
-                ${!tarefa.concluida ? `
-                    <button class="concluir"
-                        onclick="marcarConcluida(${tarefa.codigo})">
-                        Concluir
-                    </button>
-                ` : ""}
+    animacao = requestAnimationFrame(atualizar);
+\}
 
-                <button class="alterar"
-                    onclick="alterarPrioridade(${tarefa.codigo})">
-                    Alterar prioridade
-                </button>
-            </div>
-        `;
+function iniciarJogo() {
+    cancelAnimationFrame(animacao);
 
-        listaTarefas.appendChild(elemento);
-    });
+    nave.x = 180;
+    meteoros = [];
+    pontos = 0;
+    ativo = true;
 
-    atualizarEstatisticas();
-}
+    pontosTexto.textContent = "0";
+    botao.textContent = "REINICIAR JOGO";
 
-// Evitar interpretar o título como HTML
-function escaparHTML(texto) {
-    return texto.replace(/[&<>"']/g, caractere => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[caractere]);
-}
+    atualizar();
+\}
 
-// Concluir tarefa
-function marcarConcluida(codigo) {
-    const tarefa = tarefas.find(t => t.codigo === codigo);
+function finalizarJogo() {
+    ativo = false;
+    cancelAnimationFrame(animacao);
 
-    if (!tarefa) return;
+    let pontuacaoFinal = Math.floor(pontos / 10);
 
-    tarefa.concluida = true;
+    if (pontuacaoFinal > recorde) {
+        recorde = pontuacaoFinal;
+        localStorage.setItem("recorde", recorde);
+        recordeTexto.textContent = recorde;
+    \}
 
-    listarTarefas();
-    mostrarMensagem("Tarefa concluída!", "sucesso");
-}
+    ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-// Alterar prioridade
-function alterarPrioridade(codigo) {
-    const tarefa = tarefas.find(t => t.codigo === codigo);
+    ctx.fillStyle = "#ff4444";
+    ctx.font = "bold 30px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("FIM DE JOGO!", 200, 250);
 
-    if (!tarefa) return;
-
-    const novaPrioridade = prompt(
-        "Digite a nova prioridade:\n1 - Alta\n2 - Média\n3 - Baixa"
-    );
-
-    if (novaPrioridade === null) return;
-
-    const prioridade = Number(novaPrioridade);
-
-    if (![1, 2, 3].includes(prioridade)) {
-        mostrarMensagem("Prioridade inválida!", "erro");
-        return;
-    }
-
-    tarefa.prioridade = prioridade;
-
-    listarTarefas();
-    mostrarMensagem("Prioridade alterada!", "sucesso");
-}
-
-// Atualizar estatísticas
-function atualizarEstatisticas() {
-    const total = tarefas.length;
-
-    const concluidas = tarefas.filter(
-        t => t.concluida
-    ).length;
-
-    const pendentes = total - concluidas;
-
-    estatisticas.textContent =
-        `Total: ${total} | Pendentes: ${pendentes} | Concluídas: ${concluidas}`;
-}
-
-// Mensagens
-function mostrarMensagem(texto, tipo) {
-    mensagem.textContent = texto;
-    mensagem.className = tipo;
-}
-
-// Inicializar
-listarTarefas();
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText(
+        "Pontuação: " + pontuacaoFinal,
+        200,
+        290
+    
