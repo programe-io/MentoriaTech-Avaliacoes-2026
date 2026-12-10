@@ -1,22 +1,56 @@
 
 /* ==========================================
    DOÇURAS GOURMET
-   JAVASCRIPT - LIVRO DIGITAL INTERATIVO
+   SISTEMA INTERATIVO
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     // ======================================
-    // 1. FAVORITAR RECEITAS
+    // 1. PESQUISA DE RECEITAS
     // ======================================
 
-    const receitas = document.querySelectorAll(".receita");
+    const campoPesquisa = document.getElementById("search");
+    const receitas = document.querySelectorAll(".recipe-card");
+    const mensagemVazia = document.getElementById("no-results");
+
+    campoPesquisa.addEventListener("input", () => {
+
+        const pesquisa = campoPesquisa.value
+            .toLowerCase()
+            .trim();
+
+        let quantidade = 0;
+
+        receitas.forEach(receita => {
+
+            const nome = receita.dataset.name || "";
+            const descricao = receita.textContent.toLowerCase();
+
+            const encontrada =
+                nome.includes(pesquisa) ||
+                descricao.includes(pesquisa);
+
+            receita.style.display = encontrada ? "" : "none";
+
+            if (encontrada) quantidade++;
+
+        });
+
+        mensagemVazia.hidden = quantidade !== 0;
+
+    });
+
+
+    // ======================================
+    // 2. SISTEMA DE FAVORITOS
+    // ======================================
 
     let favoritos = [];
 
     try {
         favoritos = JSON.parse(
-            localStorage.getItem("docurasFavoritos")
+            localStorage.getItem("dg-favoritos")
         ) || [];
     } catch (erro) {
         favoritos = [];
@@ -24,22 +58,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     receitas.forEach(receita => {
 
-        const botao = document.createElement("button");
-
-        botao.type = "button";
-        botao.className = "botao-favorito";
-
-        const nome = receita.querySelector("h3")?.textContent.trim();
+        const nome = receita.dataset.name;
+        const botao = receita.querySelector(".favorite");
 
         function atualizarBotao() {
+
             const ativo = favoritos.includes(nome);
 
-            botao.textContent = ativo
-                ? "♥ Favoritado"
-                : "♡ Favoritar";
+            botao.textContent = ativo ? "♥" : "♡";
 
-            botao.classList.toggle("ativo", ativo);
-            botao.setAttribute("aria-pressed", ativo);
+            botao.classList.toggle("active", ativo);
+
+            botao.setAttribute(
+                "aria-pressed",
+                String(ativo)
+            );
+
         }
 
         atualizarBotao();
@@ -47,14 +81,20 @@ document.addEventListener("DOMContentLoaded", () => {
         botao.addEventListener("click", () => {
 
             if (favoritos.includes(nome)) {
-                favoritos = favoritos.filter(item => item !== nome);
+
+                favoritos = favoritos.filter(
+                    item => item !== nome
+                );
+
             } else {
+
                 favoritos.push(nome);
+
             }
 
             try {
                 localStorage.setItem(
-                    "docurasFavoritos",
+                    "dg-favoritos",
                     JSON.stringify(favoritos)
                 );
             } catch (erro) {
@@ -65,246 +105,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-        receita.appendChild(botao);
-
     });
 
 
     // ======================================
-    // 2. PESQUISA DE RECEITAS
+    // 3. MODO CLARO E ESCURO
     // ======================================
 
-    const secaoReceitas = document.querySelector("#receitas");
-
-    if (secaoReceitas) {
-
-        const titulo = secaoReceitas.querySelector("h2");
-
-        const campoBusca = document.createElement("input");
-
-        campoBusca.type = "search";
-        campoBusca.placeholder = "🔎 Buscar uma receita...";
-        campoBusca.className = "campo-busca";
-        campoBusca.setAttribute("aria-label", "Buscar receitas");
-
-        titulo.insertAdjacentElement("afterend", campoBusca);
-
-        campoBusca.addEventListener("input", () => {
-
-            const pesquisa = campoBusca.value
-                .toLowerCase()
-                .trim();
-
-            receitas.forEach(receita => {
-
-                const conteudo = receita.textContent.toLowerCase();
-
-                receita.style.display =
-                    conteudo.includes(pesquisa) ? "" : "none";
-
-            });
-
-        });
-
-    }
-
-
-    // ======================================
-    // 3. CHECKLIST DE INGREDIENTES
-    // ======================================
-
-    const listasIngredientes = document.querySelectorAll(
-        "#receita-bolo ul, #receita-brigadeiro ul, #receita-torta ul"
-    );
-
-    listasIngredientes.forEach(lista => {
-
-        lista.querySelectorAll("li").forEach(item => {
-
-            const checkbox = document.createElement("input");
-
-            checkbox.type = "checkbox";
-            checkbox.className = "ingrediente-checkbox";
-
-            const texto = item.textContent.trim();
-
-            checkbox.setAttribute(
-                "aria-label",
-                "Marcar ingrediente: " + texto
-            );
-
-            item.prepend(checkbox);
-
-            checkbox.addEventListener("change", () => {
-
-                item.classList.toggle(
-                    "ingrediente-separado",
-                    checkbox.checked
-                );
-
-            });
-
-        });
-
-    });
-
-
-    // ======================================
-    // 4. ABRIR E FECHAR RECEITAS
-    // ======================================
-
-    const secoesReceitas = [
-        "#receita-bolo",
-        "#receita-brigadeiro",
-        "#receita-torta"
-    ];
-
-    secoesReceitas.forEach(seletor => {
-
-        const secao = document.querySelector(seletor);
-
-        if (!secao) return;
-
-        const titulo = secao.querySelector("h2");
-
-        if (!titulo) return;
-
-        const conteudo = document.createElement("div");
-
-        conteudo.className = "conteudo-receita";
-
-        while (titulo.nextElementSibling) {
-            conteudo.appendChild(titulo.nextElementSibling);
-        }
-
-        secao.appendChild(conteudo);
-
-        const botao = document.createElement("button");
-
-        botao.type = "button";
-        botao.textContent = "Ocultar receita";
-        botao.className = "botao-abrir";
-
-        titulo.insertAdjacentElement("afterend", botao);
-
-        botao.setAttribute("aria-expanded", "true");
-
-        botao.addEventListener("click", () => {
-
-            const fechado = conteudo.classList.toggle("fechado");
-
-            botao.textContent = fechado
-                ? "Ver receita"
-                : "Ocultar receita";
-
-            botao.setAttribute(
-                "aria-expanded",
-                String(!fechado)
-            );
-
-        });
-
-    });
-
-
-    // ======================================
-    // 5. CRONÔMETRO DE PREPARO
-    // ======================================
-
-    const main = document.querySelector("main");
-
-    if (main) {
-
-        const cronometro = document.createElement("section");
-
-        cronometro.className = "cronometro";
-
-        cronometro.innerHTML = `
-            <h2>⏱️ Cronômetro Gourmet</h2>
-
-            <div id="tempo" aria-live="polite">00:00</div>
-
-            <div class="botoes-cronometro">
-                <button type="button" id="iniciar">Iniciar</button>
-                <button type="button" id="pausar">Pausar</button>
-                <button type="button" id="reiniciar">Reiniciar</button>
-            </div>
-        `;
-
-        main.appendChild(cronometro);
-
-        let segundos = 0;
-        let intervalo = null;
-
-        const displayTempo = cronometro.querySelector("#tempo");
-
-        function atualizarTempo() {
-
-            const minutos = Math.floor(segundos / 60);
-            const resto = segundos % 60;
-
-            displayTempo.textContent =
-                String(minutos).padStart(2, "0") + ":" +
-                String(resto).padStart(2, "0");
-
-        }
-
-        cronometro.querySelector("#iniciar").addEventListener("click", () => {
-
-            if (intervalo !== null) return;
-
-            intervalo = setInterval(() => {
-
-                segundos++;
-                atualizarTempo();
-
-            }, 1000);
-
-        });
-
-        cronometro.querySelector("#pausar").addEventListener("click", () => {
-
-            clearInterval(intervalo);
-            intervalo = null;
-
-        });
-
-        cronometro.querySelector("#reiniciar").addEventListener("click", () => {
-
-            clearInterval(intervalo);
-            intervalo = null;
-
-            segundos = 0;
-            atualizarTempo();
-
-        });
-
-    }
-
-
-    // ======================================
-    // 6. MODO ESCURO
-    // ======================================
-
-    const botaoTema = document.createElement("button");
-
-    botaoTema.type = "button";
-    botaoTema.className = "botao-tema";
-    botaoTema.setAttribute("aria-label", "Alternar tema");
-
-    document.body.appendChild(botaoTema);
+    const botaoTema = document.getElementById("theme");
 
     let temaSalvo = "claro";
 
     try {
-        temaSalvo = localStorage.getItem("docurasTema") || "claro";
+        temaSalvo = localStorage.getItem("dg-tema") || "claro";
     } catch (erro) {
         temaSalvo = "claro";
     }
 
+    if (temaSalvo === "escuro") {
+        document.body.classList.add("dark");
+    }
+
     function atualizarTema() {
 
-        const escuro = document.body.classList.contains("tema-escuro");
+        const escuro = document.body.classList.contains("dark");
 
         botaoTema.textContent = escuro ? "☀️" : "🌙";
 
@@ -315,21 +139,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    if (temaSalvo === "escuro") {
-        document.body.classList.add("tema-escuro");
-    }
-
     atualizarTema();
 
     botaoTema.addEventListener("click", () => {
 
-        document.body.classList.toggle("tema-escuro");
+        document.body.classList.toggle("dark");
 
-        const escuro = document.body.classList.contains("tema-escuro");
+        const escuro = document.body.classList.contains("dark");
 
         try {
             localStorage.setItem(
-                "docurasTema",
+                "dg-tema",
                 escuro ? "escuro" : "claro"
             );
         } catch (erro) {
@@ -342,48 +162,158 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ======================================
-    // 7. BARRA DE PROGRESSO
+    // 4. CRONÔMETRO GOURMET
     // ======================================
 
-    const barra = document.createElement("div");
+    let segundos = 0;
+    let intervalo = null;
 
-    barra.className = "barra-progresso";
+    const relogio = document.getElementById("clock");
 
-    barra.innerHTML = `
-        <div class="progresso-preenchido"></div>
-    `;
+    const iniciar = document.getElementById("start");
+    const pausar = document.getElementById("pause");
+    const reiniciar = document.getElementById("reset");
 
-    document.body.prepend(barra);
+    function atualizarRelogio() {
 
-    const preenchimento = barra.querySelector(
-        ".progresso-preenchido"
+        const minutos = Math.floor(segundos / 60);
+        const restantes = segundos % 60;
+
+        relogio.textContent =
+            String(minutos).padStart(2, "0") +
+            ":" +
+            String(restantes).padStart(2, "0");
+
+    }
+
+    iniciar.addEventListener("click", () => {
+
+        if (intervalo !== null) return;
+
+        intervalo = setInterval(() => {
+
+            segundos++;
+
+            atualizarRelogio();
+
+        }, 1000);
+
+    });
+
+    pausar.addEventListener("click", () => {
+
+        clearInterval(intervalo);
+
+        intervalo = null;
+
+    });
+
+    reiniciar.addEventListener("click", () => {
+
+        clearInterval(intervalo);
+
+        intervalo = null;
+
+        segundos = 0;
+
+        atualizarRelogio();
+
+    });
+
+
+    // ======================================
+    // 5. CHECKLIST DE INGREDIENTES
+    // ======================================
+
+    const ingredientes = document.querySelectorAll(
+        ".detail-content input[type='checkbox']"
     );
+
+    ingredientes.forEach(checkbox => {
+
+        checkbox.addEventListener("change", () => {
+
+            const marcados = document.querySelectorAll(
+                ".detail-content input[type='checkbox']:checked"
+            ).length;
+
+            console.log(
+                "Ingredientes separados: " + marcados
+            );
+
+        });
+
+    });
+
+
+    // ======================================
+    // 6. BARRA DE PROGRESSO
+    // ======================================
+
+    const barra = document.getElementById("progress");
 
     function atualizarProgresso() {
 
-        const alturaTotal =
+        const alturaPagina =
             document.documentElement.scrollHeight -
             window.innerHeight;
 
-        const progresso = alturaTotal > 0
-            ? (window.scrollY / alturaTotal) * 100
+        const porcentagem = alturaPagina > 0
+            ? (window.scrollY / alturaPagina) * 100
             : 0;
 
-        preenchimento.style.width =
-            Math.min(100, Math.max(0, progresso)) + "%";
+        barra.style.width =
+            Math.min(100, Math.max(0, porcentagem)) + "%";
 
     }
 
     window.addEventListener("scroll", atualizarProgresso);
+
     window.addEventListener("resize", atualizarProgresso);
 
     atualizarProgresso();
 
 
     // ======================================
-    // 8. MENSAGEM DE BOAS-VINDAS
+    // 7. NAVEGAÇÃO SUAVE
     // ======================================
 
-    console.log("🍰 Bem-vindo ao Doçuras Gourmet!");
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+        link.addEventListener("click", evento => {
+
+            const destino = document.querySelector(
+                link.getAttribute("href")
+            );
+
+            if (destino) {
+
+                evento.preventDefault();
+
+                destino.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+                history.replaceState(
+                    null,
+                    "",
+                    link.getAttribute("href")
+                );
+
+            }
+
+        });
+
+    });
+
+
+    // ======================================
+    // 8. MENSAGEM DE INICIALIZAÇÃO
+    // ======================================
+
+    console.log(
+        "🍰 Doçuras Gourmet iniciado com sucesso!"
+    );
 
 });
