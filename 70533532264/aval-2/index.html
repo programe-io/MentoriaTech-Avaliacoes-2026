@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciador de Tarefas</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .task-counter {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .task-input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .task-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .task-item:hover {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-size: 0.95rem;
+      transition: color 0.2s, text-decoration 0.2s;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .badge.high {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .btn-delete:hover {
+      color: var(--danger);
+      background: #fef2f2;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <main class="app-container">
+    <header class="app-header">
+      <h1>Minhas Tarefas</h1>
+      <span class="task-counter" id="counter">2 pendentes</span>
+    </header>
+
+    <form class="task-form" id="taskForm">
+      <input
+        type="text"
+        class="task-input"
+        id="taskInput"
+        placeholder="Adicionar nova tarefa..."
+        required
+      />
+      <button type="submit" class="btn-add">Adicionar</button>
+    </form>
+
+    <nav class="filters" aria-label="Filtros de tarefas">
+      <button type="button" class="filter-btn active" data-filter="all">Todas</button>
+      <button type="button" class="filter-btn" data-filter="pending">Pendentes</button>
+      <button type="button" class="filter-btn" data-filter="completed">Concluídas</button>
+    </nav>
+
+    <ul class="task-list" id="taskList">
+      <li class="task-item" data-status="pending">
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" />
+          <span class="task-title">Revisar layout responsivo do site</span>
+          <span class="badge high">Alta</span>
+        </div>
+        <button type="button" class="btn-delete" title="Excluir tarefa">&times;</button>
+      </li>
+
+      <li class="task-item" data-status="pending">
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" />
+          <span class="task-title">Atualizar documentação do projeto</span>
+          <span class="badge">Normal</span>
+        </div>
+        <button type="button" class="btn-delete" title="Excluir tarefa">&times;</button>
+      </li>
+
+      <li class="task-item completed" data-status="completed">
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" checked />
+          <span class="task-title">Configurar variáveis CSS no tema</span>
+          <span class="badge">Normal</span>
+        </div>
+        <button type="button" class="btn-delete" title="Excluir tarefa">&times;</button>
+      </li>
+    </ul>
+  </main>
+
+  <script>
+    const form = document.getElementById("taskForm");
+    const input = document.getElementById("taskInput");
+    const list = document.getElementById("taskList");
+    const counter = document.getElementById("counter");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    let currentFilter = "all";
+
+    function updateCounter() {
+      const pendingCount = list.querySelectorAll('.task-item[data-status="pending"]').length;
+      counter.textContent = `${pendingCount} ${pendingCount === 1 ? "pendente" : "pendentes"}`;
+    }
+
+    function applyFilter() {
+      list.querySelectorAll(".task-item").forEach((item) => {
+        const status = item.dataset.status;
+        const show =
+          currentFilter === "all" ||
+          (currentFilter === "pending" && status === "pending") ||
+          (currentFilter === "completed" && status === "completed");
+        item.style.display = show ? "flex" : "none";
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = input.value.trim();
+      if (!title) return;
+
+      const li = document.createElement("li");
+      li.className = "task-item";
+      li.dataset.status = "pending";
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" />
+          <span class="task-title"></span>
+          <span class="badge">Normal</span>
+        </div>
+        <button type="button" class="btn-delete" title="Excluir tarefa">&times;</button>
+      `;
+      li.querySelector(".task-title").textContent = title;
+      list.prepend(li);
+      input.value = "";
+      updateCounter();
+      applyFilter();
+    });
+
+    list.addEventListener("change", (e) => {
+      if (e.target.classList.contains("task-checkbox")) {
+        const item = e.target.closest(".task-item");
+        const done = e.target.checked;
+        item.classList.toggle("completed", done);
+        item.dataset.status = done ? "completed" : "pending";
+        updateCounter();
+        applyFilter();
+      }
+    });
+
+    list.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-delete")) {
+        e.target.closest(".task-item").remove();
+        updateCounter();
+      }
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    updateCounter();
+  </script>
+</body>
+</html>
