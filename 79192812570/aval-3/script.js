@@ -1,241 +1,157 @@
 
-// CURTIR PUBLICAÇÃO
-document.querySelectorAll(".like-btn").forEach(button => {
+// ✨ CURTIR PUBLICAÇÕES
+
+const likeButtons = document.querySelectorAll(".like-button");
+
+likeButtons.forEach(button => {
+
     button.addEventListener("click", () => {
 
         const post = button.closest(".post");
-        const count = post.querySelector(".likes span");
+        const likes = post.querySelector(".likes");
 
-        let likes = Number(count.textContent);
+        let total = Number(
+            likes.dataset.total ||
+            likes.textContent.replace(/\D/g, "")
+        );
 
         if (button.classList.contains("liked")) {
+
             button.classList.remove("liked");
-            button.textContent = "🤍";
-            likes--;
+            button.textContent = "♡";
+            total--;
+
         } else {
+
             button.classList.add("liked");
-            button.textContent = "❤️";
-            likes++;
+            button.textContent = "♥";
+            total++;
+
         }
 
-        count.textContent = likes;
+        likes.dataset.total = total;
+        likes.textContent =
+            total.toLocaleString("pt-BR") + " curtidas";
+
     });
+
 });
 
-// SALVAR PUBLICAÇÃO
-document.querySelectorAll(".save-btn").forEach(button => {
+
+// 💬 PUBLICAR COMENTÁRIOS
+
+const commentButtons =
+    document.querySelectorAll(".publish-comment");
+
+commentButtons.forEach(button => {
+
     button.addEventListener("click", () => {
 
-        button.classList.toggle("saved");
-
-        if (button.classList.contains("saved")) {
-            button.textContent = "★";
-            alert("Publicação salva! ⭐");
-        } else {
-            button.textContent = "☆";
-        }
-    });
-});
-
-// COMENTÁRIOS
-document.querySelectorAll(".send-comment").forEach(button => {
-    button.addEventListener("click", () => {
-
+        const area = button.closest(".comment-area");
+        const input = area.querySelector("input");
         const post = button.closest(".post");
-        const input = post.querySelector(".comment-input input");
-        const commentList = post.querySelector(".comment-list");
 
-        const comment = input.value.trim();
+        const message = input.value.trim();
 
-        if (comment === "") {
-            alert("Digite um comentário! 💬");
+        if (message === "") {
+            alert("Escreva um comentário mágico! ✨");
             return;
         }
 
-        const paragraph = document.createElement("p");
-        const strong = document.createElement("strong");
+        const comment = document.createElement("p");
 
-        strong.textContent = "Você: ";
+        comment.classList.add("new-comment");
+        comment.textContent = "🧚 Você: " + message;
 
-        paragraph.appendChild(strong);
-        paragraph.appendChild(
-            document.createTextNode(comment)
-        );
-
-        commentList.appendChild(paragraph);
+        post.querySelector(".post-description")
+            .appendChild(comment);
 
         input.value = "";
+
     });
+
 });
 
-// ABRIR CAMPO DE COMENTÁRIOS
-document.querySelectorAll(".comment-focus").forEach(button => {
-    button.addEventListener("click", () => {
 
-        const post = button.closest(".post");
-        const input = post.querySelector(".comment-input input");
+// 🔍 PESQUISAR ARTISTAS
 
-        input.focus();
-    });
-});
+const searchInput =
+    document.getElementById("searchInput");
 
-// CRIAR NOVA PUBLICAÇÃO
-const publishBtn = document.getElementById("publishBtn");
+searchInput.addEventListener("input", () => {
 
-publishBtn.addEventListener("click", () => {
+    const search = searchInput.value.toLowerCase();
 
-    const text = document.getElementById("postText");
-    const imageInput = document.getElementById("postImage");
+    const posts = document.querySelectorAll(".post");
 
-    const description = text.value.trim();
-    const image = imageInput.files[0];
+    posts.forEach(post => {
 
-    if (description === "" && !image) {
-        alert("Escreva algo ou escolha uma foto! 🧚");
-        return;
-    }
+        const name = post.dataset.name.toLowerCase();
 
-    const post = document.createElement("article");
-    post.className = "post";
-
-    const header = document.createElement("div");
-    header.className = "post-header";
-
-    header.innerHTML = `
-        <div class="user-avatar">🧚</div>
-        <div>
-            <strong>meu.perfil</strong>
-            <small>✨ Novo post</small>
-        </div>
-        <span class="more">•••</span>
-    `;
-
-    const content = document.createElement("div");
-    content.className = "post-image";
-
-    if (image) {
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(image);
-        img.alt = "Imagem da publicação";
-
-        img.style.width = "100%";
-        img.style.height = "100%";
-        img.style.objectFit = "cover";
-
-        content.appendChild(img);
-    } else {
-        content.textContent = "✨🧚🌙";
-    }
-
-    const buttons = document.createElement("div");
-    buttons.className = "post-buttons";
-
-    buttons.innerHTML = `
-        <button class="like-btn">🤍</button>
-        <button class="comment-focus">💬</button>
-        <button>✈️</button>
-        <button class="save-btn">☆</button>
-    `;
-
-    const likes = document.createElement("p");
-    likes.className = "likes";
-    likes.innerHTML = '❤️ <span>0</span> curtidas';
-
-    const descriptionElement = document.createElement("p");
-    descriptionElement.className = "description";
-
-    const username = document.createElement("strong");
-    username.textContent = "meu.perfil ";
-
-    descriptionElement.appendChild(username);
-    descriptionElement.appendChild(
-        document.createTextNode(description)
-    );
-
-    const comments = document.createElement("div");
-    comments.className = "comments";
-
-    comments.innerHTML = `
-        <div class="comment-list"></div>
-        <div class="comment-input">
-            <input type="text" placeholder="Adicione um comentário...">
-            <button class="send-comment">Enviar</button>
-        </div>
-    `;
-
-    post.append(
-        header,
-        content,
-        buttons,
-        likes,
-        descriptionElement,
-        comments
-    );
-
-    document.querySelector(".feed").prepend(post);
-
-    // Ativa os botões da nova publicação
-    activatePost(post);
-
-    text.value = "";
-    imageInput.value = "";
-
-    alert("Sua publicação foi criada! ✨🧚");
-});
-
-// ATIVAR BOTÕES DE PUBLICAÇÕES NOVAS
-function activatePost(post) {
-
-    const likeButton = post.querySelector(".like-btn");
-
-    likeButton.addEventListener("click", () => {
-        const count = post.querySelector(".likes span");
-        let likes = Number(count.textContent);
-
-        if (likeButton.classList.contains("liked")) {
-            likeButton.classList.remove("liked");
-            likeButton.textContent = "🤍";
-            likes--;
+        if (name.includes(search)) {
+            post.style.display = "block";
         } else {
-            likeButton.classList.add("liked");
-            likeButton.textContent = "❤️";
-            likes++;
+            post.style.display = "none";
         }
 
-        count.textContent = likes;
     });
 
-    const saveButton = post.querySelector(".save-btn");
+});
 
-    saveButton.addEventListener("click", () => {
-        saveButton.classList.toggle("saved");
 
-        saveButton.textContent =
-            saveButton.classList.contains("saved") ? "★" : "☆";
+// ⭐ SALVAR PUBLICAÇÃO
+
+const saveButtons =
+    document.querySelectorAll(".save-button");
+
+saveButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        if (button.classList.contains("saved")) {
+
+            button.classList.remove("saved");
+            button.textContent = "🔖";
+
+        } else {
+
+            button.classList.add("saved");
+            button.textContent = "⭐";
+
+        }
+
     });
 
-    const commentButton = post.querySelector(".comment-focus");
+});
 
-    commentButton.addEventListener("click", () => {
-        post.querySelector(".comment-input input").focus();
+
+// 💙 BOTÃO SEGUIR
+
+const followButtons =
+    document.querySelectorAll(".suggestion button");
+
+followButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        if (button.textContent === "Seguir") {
+
+            button.textContent = "Seguindo ✓";
+            button.style.color = "#ff91d0";
+
+        } else {
+
+            button.textContent = "Seguir";
+            button.style.color = "#83baff";
+
+        }
+
     });
 
-    const sendButton = post.querySelector(".send-comment");
+});
 
-    sendButton.addEventListener("click", () => {
-        const input = post.querySelector(".comment-input input");
-        const list = post.querySelector(".comment-list");
 
-        if (input.value.trim() === "") return;
+// 🌙 MENSAGEM DE BOAS-VINDAS
 
-        const p = document.createElement("p");
-        const strong = document.createElement("strong");
-
-        strong.textContent = "Você: ";
-
-        p.append(strong, document.createTextNode(input.value.trim()));
-
-        list.appendChild(p);
-        input.value = "";
-    });
-}
+console.log("✨ Bem-vindo ao MysticGram!");
+console.log("🧚 Que seu universo seja cheio de magia!");
