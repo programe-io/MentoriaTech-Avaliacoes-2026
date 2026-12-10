@@ -1,0 +1,1010 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clone do Instagram | Mariana Ferreira</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Boxicons -->
+<link rel="stylesheet"
+href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+
+<style>
+:root {
+    --lilas: #a855f7;
+    --lilas-escuro: #6b21a8;
+    --lilas-claro: #f3e8ff;
+    --fundo: #faf7ff;
+    --borda: #e9d5ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--fundo);
+    color: #29213a;
+    font-family: Arial, sans-serif;
+}
+
+.painel {
+    border: 1px solid var(--borda);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 4px 14px rgba(107, 33, 168, .05);
+}
+
+.nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: .5rem;
+    font-size: .75rem;
+    border-radius: .5rem;
+    color: #49345e;
+    transition: .2s;
+}
+
+.nav-link i {
+    font-size: 1.4rem;
+}
+
+.nav-link:hover {
+    background: var(--lilas-claro);
+    color: var(--lilas-escuro);
+}
+
+.foto-post {
+    background: linear-gradient(145deg, #6529aa, #be185d 55%, #a34417);
+}
+
+.story-img {
+    background: linear-gradient(135deg, #f59e0b, #ec4899, #9333ea);
+    padding: 3px;
+}
+
+.story-img img {
+    border: 2px solid white;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 3px;
+}
+
+.botao-ativo {
+    color: #db2777 !important;
+}
+
+.comentario-area {
+    display: none;
+}
+
+.comentario-area.ativo {
+    display: block;
+}
+
+.comentario-area input {
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    main {
+        padding-bottom: 90px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body id="inicio" class="min-h-screen text-slate-900">
+
+<!-- CABEÇALHO -->
+
+<header class="sticky top-0 z-20 border-b border-violet-200 bg-white">
+    <div class="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-4">
+
+        <a href="#inicio"
+        class="text-xl font-black tracking-tight text-violet-950">
+            💜 Feed da Turma
+        </a>
+
+        <!-- MENU MOBILE -->
+
+        <details class="relative md:hidden">
+            <summary class="cursor-pointer rounded-lg border border-violet-300 px-3 py-2 text-sm">
+                Menu ☰
+            </summary>
+
+            <nav aria-label="Menu do cabeçalho"
+            class="absolute right-0 top-full mt-2 flex min-w-40 flex-col rounded-xl bg-white p-2 shadow-lg">
+
+                <a class="nav-link" href="#inicio">
+                    <i class="bx bx-home-alt"></i>
+                    Início
+                </a>
+
+                <a class="nav-link" href="#stories">
+                    <i class="bx bx-collection"></i>
+                    Stories
+                </a>
+
+                <a class="nav-link" href="#publicacoes">
+                    <i class="bx bx-plus-circle"></i>
+                    Publicações
+                </a>
+
+                <a class="nav-link" href="#atividade">
+                    <i class="bx bx-heart"></i>
+                    Atividade
+                </a>
+
+                <a class="nav-link" href="#perfil">
+                    <i class="bx bx-user-circle"></i>
+                    Perfil
+                </a>
+            </nav>
+        </details>
+
+        <!-- MENU COMPUTADOR -->
+
+        <div class="hidden flex-1 items-center justify-end gap-4 md:flex">
+
+            <input
+            id="pesquisa"
+            type="search"
+            aria-label="Pesquisar no mural"
+            placeholder="Pesquisar no mural"
+            class="w-36 rounded-xl bg-violet-50 px-3 py-2 text-sm outline-violet-500 lg:w-52">
+
+            <nav aria-label="Menu para computador" class="flex gap-1">
+
+                <a class="nav-link" href="#inicio">
+                    <i class="bx bx-home-alt"></i>
+                    Início
+                </a>
+
+                <a class="nav-link" href="#stories">
+                    <i class="bx bx-collection"></i>
+                    Stories
+                </a>
+
+                <a class="nav-link" href="#publicacoes">
+                    <i class="bx bx-plus-circle"></i>
+                    Publicar
+                </a>
+
+                <a class="nav-link" href="#atividade">
+                    <i class="bx bx-heart"></i>
+                    Atividade
+                </a>
+
+                <a class="nav-link" href="#perfil">
+                    <i class="bx bx-user-circle"></i>
+                    Perfil
+                </a>
+
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- CONTEÚDO PRINCIPAL -->
+
+<main class="mx-auto flex max-w-4xl gap-6 px-4 pb-8 pt-4 md:px-6 md:pt-8">
+
+    <div class="mx-auto min-w-0 max-w-xl flex-1">
+
+        <!-- STORIES -->
+
+        <section id="stories" class="painel scroll-mt-24 p-4">
+
+            <h1 class="mb-3 text-sm font-bold text-violet-950">
+                Stories ✨
+            </h1>
+
+            <div class="flex gap-3 overflow-x-auto pb-2"
+            tabindex="0" aria-label="Lista de stories">
+
+                <!-- SEU STORY -->
+
+                <div class="w-20 shrink-0 text-center">
+
+                    <button type="button"
+                    onclick="alert('Seu story será adicionado aqui!')"
+                    aria-label="Adicionar story"
+                    class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-violet-100 text-3xl text-violet-800 md:h-16 md:w-16">
+                        +
+                    </button>
+
+                    <p class="mt-1 text-xs">Seu story</p>
+                </div>
+
+                <!-- STORY SOSO -->
+
+                <div class="w-20 shrink-0 text-center">
+                    <div class="story-img mx-auto h-14 w-14 rounded-full md:h-16 md:w-16">
+                        <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+                        alt="Foto de perfil de Soso"
+                        class="h-full w-full rounded-full object-cover">
+                    </div>
+
+                    <p class="mt-1 text-xs">soso</p>
+                </div>
+
+                <!-- STORY DUAN -->
+
+                <div class="w-20 shrink-0 text-center">
+                    <div class="story-img mx-auto h-14 w-14 rounded-full md:h-16 md:w-16">
+                        <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200"
+                        alt="Foto de perfil de Duan"
+                        class="h-full w-full rounded-full object-cover">
+                    </div>
+
+                    <p class="mt-1 text-xs">duan</p>
+                </div>
+
+                <!-- STORY VINICIUS -->
+
+                <div class="w-20 shrink-0 text-center">
+                    <div class="story-img mx-auto h-14 w-14 rounded-full md:h-16 md:w-16">
+                        <img
+                        src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200"
+                        alt="Foto de perfil de Vinicius"
+                        class="h-full w-full rounded-full object-cover">
+                    </div>
+
+                    <p class="mt-1 text-xs">vinicius</p>
+                </div>
+
+                <!-- STORY REBECA -->
+
+                <div class="w-20 shrink-0 text-center">
+                    <div class="story-img mx-auto h-14 w-14 rounded-full md:h-16 md:w-16">
+                        <img
+                        src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200"
+                        alt="Foto de perfil de Rebeca"
+                        class="h-full w-full rounded-full object-cover">
+                    </div>
+
+                    <p class="mt-1 text-xs">rebeca</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PUBLICAÇÕES -->
+
+        <section id="publicacoes"
+        aria-label="Publicações"
+        class="mt-5 grid scroll-mt-24 gap-4">
+
+            <!-- PUBLICAÇÃO 1 -->
+
+            <article class="painel post overflow-hidden">
+
+                <header class="flex items-center justify-between gap-3 px-4 py-3">
+
+                    <div class="flex items-center gap-3">
+
+                        <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+                        alt="Foto de perfil de Mariana"
+                        class="h-10 w-10 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                        <div>
+                            <p class="text-sm font-bold">@mari.ferreira</p>
+                            <p class="text-xs text-slate-600">Piauí</p>
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                    onclick="alert('Opções da publicação')"
+                    aria-label="Opções da publicação"
+                    class="p-2 text-xl hover:text-violet-700">
+                        <i class="bx bx-dots-horizontal-rounded"></i>
+                    </button>
+
+                </header>
+
+                <!-- FOTO DA PUBLICAÇÃO 1 -->
+
+                <div class="foto-post relative aspect-square overflow-hidden">
+
+                    <img
+                    src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=900"
+                    alt="Televisão em uma sala de estar"
+                    class="h-full w-full object-cover"
+                    loading="lazy">
+
+                </div>
+
+                <div class="px-4 pb-4">
+
+                    <div class="mt-2 flex flex-wrap items-center gap-1 text-2xl">
+
+                        <button type="button"
+                        aria-label="Curtir publicação 1"
+                        onclick="curtir(this)"
+                        class="botao-curtir p-2 hover:text-rose-700">
+                            <i class="bx bx-heart"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Comentar publicação 1"
+                        onclick="abrirComentarios(this)"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-message-rounded"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Compartilhar publicação 1"
+                        onclick="compartilhar()"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-send"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Salvar publicação 1"
+                        onclick="salvar(this)"
+                        class="botao-salvar ml-auto p-2 hover:text-violet-700">
+                            <i class="bx bx-bookmark"></i>
+                        </button>
+
+                    </div>
+
+                    <p class="text-sm font-semibold">
+                        <span class="curtidas">12</span> curtidas
+                    </p>
+
+                    <h2 class="mt-2 text-sm font-bold">
+                        Meus momentos favoritos
+                    </h2>
+
+                    <p class="mb-2 text-sm">
+                        Gosto muito de assistir novelas, escutar música
+                        e aproveitar os momentos com minhas amigas! 💜
+                    </p>
+
+                    <button type="button"
+                    onclick="abrirComentarios(this)"
+                    class="text-sm text-slate-600 hover:underline">
+                        Ver comentários
+                    </button>
+
+                    <p class="mt-2 text-xs uppercase text-slate-500">
+                        há 2 horas
+                    </p>
+
+                    <div class="comentario-area mt-3 border-t border-violet-100 pt-3">
+
+                        <div class="lista-comentarios text-sm"></div>
+
+                        <form onsubmit="comentar(event, this)"
+                        class="mt-2 flex gap-2">
+
+                            <input
+                            type="text"
+                            maxlength="200"
+                            required
+                            placeholder="Escreva um comentário..."
+                            class="min-w-0 flex-1 rounded-lg border border-violet-200 px-3 py-2 text-sm">
+
+                            <button type="submit"
+                            class="rounded-lg bg-violet-600 px-3 py-2 text-sm font-bold text-white hover:bg-violet-800">
+                                Enviar
+                            </button>
+
+                        </form>
+                    </div>
+
+                </div>
+            </article>
+
+            <!-- PUBLICAÇÃO 2 -->
+
+            <article class="painel post overflow-hidden">
+
+                <header class="flex items-center justify-between gap-3 px-4 py-3">
+
+                    <div class="flex items-center gap-3">
+
+                        <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+                        alt="Foto de perfil de Mariana"
+                        class="h-10 w-10 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                        <div>
+                            <p class="text-sm font-bold">@mari.ferreira</p>
+                            <p class="text-xs text-slate-600">Piauí</p>
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                    onclick="alert('Opções da publicação')"
+                    aria-label="Opções da publicação"
+                    class="p-2 text-xl hover:text-violet-700">
+                        <i class="bx bx-dots-horizontal-rounded"></i>
+                    </button>
+
+                </header>
+
+                <!-- FOTO DA PUBLICAÇÃO 2 -->
+
+                <div class="foto-post relative aspect-square overflow-hidden">
+
+                    <img
+                    src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900"
+                    alt="Campo de futebol"
+                    class="h-full w-full object-cover"
+                    loading="lazy">
+
+                </div>
+
+                <div class="px-4 pb-4">
+
+                    <div class="mt-2 flex flex-wrap items-center gap-1 text-2xl">
+
+                        <button type="button"
+                        aria-label="Curtir publicação 2"
+                        onclick="curtir(this)"
+                        class="botao-curtir p-2 hover:text-rose-700">
+                            <i class="bx bx-heart"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Comentar publicação 2"
+                        onclick="abrirComentarios(this)"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-message-rounded"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Compartilhar publicação 2"
+                        onclick="compartilhar()"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-send"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Salvar publicação 2"
+                        onclick="salvar(this)"
+                        class="botao-salvar ml-auto p-2 hover:text-violet-700">
+                            <i class="bx bx-bookmark"></i>
+                        </button>
+
+                    </div>
+
+                    <p class="text-sm font-semibold">
+                        <span class="curtidas">8</span> curtidas
+                    </p>
+
+                    <h2 class="mt-2 text-sm font-bold">
+                        Uma paixão: futebol
+                    </h2>
+
+                    <p class="mb-2 text-sm">
+                        Gosto de acompanhar futebol e torcer por quem
+                        eu gosto. ⚽
+                    </p>
+
+                    <button type="button"
+                    onclick="abrirComentarios(this)"
+                    class="text-sm text-slate-600 hover:underline">
+                        Ver comentários
+                    </button>
+
+                    <p class="mt-2 text-xs uppercase text-slate-500">
+                        ontem
+                    </p>
+
+                    <div class="comentario-area mt-3 border-t border-violet-100 pt-3">
+
+                        <div class="lista-comentarios text-sm"></div>
+
+                        <form onsubmit="comentar(event, this)"
+                        class="mt-2 flex gap-2">
+
+                            <input
+                            type="text"
+                            maxlength="200"
+                            required
+                            placeholder="Escreva um comentário..."
+                            class="min-w-0 flex-1 rounded-lg border border-violet-200 px-3 py-2 text-sm">
+
+                            <button type="submit"
+                            class="rounded-lg bg-violet-600 px-3 py-2 text-sm font-bold text-white hover:bg-violet-800">
+                                Enviar
+                            </button>
+
+                        </form>
+                    </div>
+
+                </div>
+            </article>
+
+            <!-- PUBLICAÇÃO 3 -->
+
+            <article class="painel post overflow-hidden">
+
+                <header class="flex items-center justify-between gap-3 px-4 py-3">
+
+                    <div class="flex items-center gap-3">
+
+                        <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+                        alt="Foto de perfil de Mariana"
+                        class="h-10 w-10 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                        <div>
+                            <p class="text-sm font-bold">@mari.ferreira</p>
+                            <p class="text-xs text-slate-600">Piauí</p>
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                    onclick="alert('Opções da publicação')"
+                    aria-label="Opções da publicação"
+                    class="p-2 text-xl hover:text-violet-700">
+                        <i class="bx bx-dots-horizontal-rounded"></i>
+                    </button>
+
+                </header>
+
+                <!-- FOTO DA PUBLICAÇÃO 3 -->
+
+                <div class="foto-post relative aspect-square overflow-hidden">
+
+                    <img
+                    src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900"
+                    alt="Paisagem ao pôr do sol"
+                    class="h-full w-full object-cover"
+                    loading="lazy">
+
+                </div>
+
+                <div class="px-4 pb-4">
+
+                    <div class="mt-2 flex flex-wrap items-center gap-1 text-2xl">
+
+                        <button type="button"
+                        aria-label="Curtir publicação 3"
+                        onclick="curtir(this)"
+                        class="botao-curtir p-2 hover:text-rose-700">
+                            <i class="bx bx-heart"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Comentar publicação 3"
+                        onclick="abrirComentarios(this)"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-message-rounded"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Compartilhar publicação 3"
+                        onclick="compartilhar()"
+                        class="p-2 hover:text-violet-700">
+                            <i class="bx bx-send"></i>
+                        </button>
+
+                        <button type="button"
+                        aria-label="Salvar publicação 3"
+                        onclick="salvar(this)"
+                        class="botao-salvar ml-auto p-2 hover:text-violet-700">
+                            <i class="bx bx-bookmark"></i>
+                        </button>
+
+                    </div>
+
+                    <p class="text-sm font-semibold">
+                        <span class="curtidas">5</span> curtidas
+                    </p>
+
+                    <h2 class="mt-2 text-sm font-bold">
+                        Meus sonhos: casar e ter família
+                    </h2>
+
+                    <p class="mb-2 text-sm">
+                        Meu sonho é construir uma família, casar
+                        e conquistar meus objetivos. ✨
+                    </p>
+
+                    <button type="button"
+                    onclick="abrirComentarios(this)"
+                    class="text-sm text-slate-600 hover:underline">
+                        Ver comentários
+                    </button>
+
+                    <p class="mt-2 text-xs uppercase text-slate-500">
+                        há 2 dias
+                    </p>
+
+                    <div class="comentario-area mt-3 border-t border-violet-100 pt-3">
+
+                        <div class="lista-comentarios text-sm"></div>
+
+                        <form onsubmit="comentar(event, this)"
+                        class="mt-2 flex gap-2">
+
+                            <input
+                            type="text"
+                            maxlength="200"
+                            required
+                            placeholder="Escreva um comentário..."
+                            class="min-w-0 flex-1 rounded-lg border border-violet-200 px-3 py-2 text-sm">
+
+                            <button type="submit"
+                            class="rounded-lg bg-violet-600 px-3 py-2 text-sm font-bold text-white hover:bg-violet-800">
+                                Enviar
+                            </button>
+
+                        </form>
+                    </div>
+
+                </div>
+            </article>
+
+        </section>
+    </div>
+
+    <!-- LATERAL DO PERFIL -->
+
+    <aside class="hidden w-56 shrink-0 md:block lg:w-64">
+
+        <div class="sticky top-24 space-y-4">
+
+            <!-- CARTÃO DO PERFIL -->
+
+            <section class="painel p-4">
+
+                <div class="flex items-center gap-2">
+
+                    <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"
+                    alt="Foto de perfil de Mariana"
+                    class="h-10 w-10 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                    <div class="min-w-0">
+
+                        <a href="#perfil"
+                        class="break-all text-sm font-bold hover:underline">
+                            @mari.ferreira
+                        </a>
+
+                        <p class="text-xs text-slate-600">
+                            Meu perfil
+                        </p>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SUGESTÕES -->
+
+            <section class="painel p-4">
+
+                <div class="mb-3 flex items-center justify-between gap-2">
+
+                    <h2 class="text-sm font-bold">
+                        Sugestões
+                    </h2>
+
+                    <button type="button"
+                    onclick="alert('Você está vendo todas as sugestões!')"
+                    class="text-xs font-semibold text-violet-800 hover:underline">
+                        Ver tudo
+                    </button>
+
+                </div>
+
+                <ul class="space-y-3">
+
+                    <li class="flex items-center gap-3 text-sm">
+
+                        <img
+                        src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100"
+                        alt="Foto de perfil sugerido"
+                        class="h-9 w-9 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                        <span class="min-w-0 break-all font-semibold">
+                            @bia.desenha
+                        </span>
+
+                        <button type="button"
+                        onclick="seguir(this)"
+                        class="ml-auto font-semibold text-violet-800 hover:underline">
+                            Seguir
+                        </button>
+                    </li>
+
+                    <li class="flex items-center gap-3 text-sm">
+
+                        <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100"
+                        alt="Foto de perfil sugerido"
+                        class="h-9 w-9 shrink-0 rounded-full bg-violet-100 object-cover">
+
+                        <span class="min-w-0 break-all font-semibold">
+                            @caio.dev
+                        </span>
+
+                        <button type="button"
+                        onclick="seguir(this)"
+                        class="ml-auto font-semibold text-violet-800 hover:underline">
+                            Seguir
+                        </button>
+                    </li>
+
+                </ul>
+            </section>
+
+            <footer class="flex flex-wrap gap-3 px-2 text-xs text-slate-600">
+
+                <a href="#inicio" class="hover:underline">
+                    Sobre o mural
+                </a>
+
+                <a href="#publicacoes" class="hover:underline">
+                    Publicações
+                </a>
+
+                <span>Feed da Turma ©</span>
+
+            </footer>
+
+        </div>
+    </aside>
+
+</main>
+
+<!-- PERFIL COMPLETO -->
+
+<section id="perfil"
+aria-label="Perfil da aluna"
+class="mx-auto mb-24 flex max-w-5xl scroll-mt-24 items-center gap-4 px-4 md:mb-8 md:px-6">
+
+    <img
+    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"
+    alt="Foto de perfil de Mariana Ferreira"
+    class="h-16 w-16 shrink-0 rounded-full bg-violet-100 object-cover">
+
+    <div>
+
+        <h2 class="font-bold">
+            Mariana Ferreira
+        </h2>
+
+        <p class="break-all text-sm text-violet-800">
+            @mari.ferreira
+        </p>
+
+        <p class="text-sm">
+            Gosto de música, novelas, futebol e de aproveitar
+            momentos com minhas amigas. 💜
+        </p>
+
+        <p class="mt-1 text-xs text-slate-500">
+            Piauí
+        </p>
+
+    </div>
+
+</section>
+
+<!-- MENU INFERIOR PARA CELULAR -->
+
+<nav aria-label="Menu para celular"
+class="fixed inset-x-0 bottom-0 z-20 border-t border-violet-200 bg-white md:hidden">
+
+    <div class="flex justify-around">
+
+        <a class="nav-link" href="#inicio">
+            <i class="bx bx-home-alt"></i>
+            Início
+        </a>
+
+        <a class="nav-link" href="#stories">
+            <i class="bx bx-collection"></i>
+            Stories
+        </a>
+
+        <a class="nav-link" href="#publicacoes">
+            <i class="bx bx-plus-circle"></i>
+            Publicar
+        </a>
+
+        <a class="nav-link" href="#atividade">
+            <i class="bx bx-heart"></i>
+            Atividade
+        </a>
+
+        <a class="nav-link" href="#perfil">
+            <i class="bx bx-user-circle"></i>
+            Perfil
+        </a>
+
+    </div>
+</nav>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// CURTIR PUBLICAÇÃO
+
+function curtir(botao) {
+
+    const artigo = botao.closest(".post");
+
+    const contador = artigo.querySelector(".curtidas");
+
+    let quantidade = Number(contador.textContent);
+
+    const icone = botao.querySelector("i");
+
+    if (botao.classList.contains("botao-ativo")) {
+
+        quantidade--;
+
+        botao.classList.remove("botao-ativo");
+
+        icone.classList.remove("bxs-heart");
+        icone.classList.add("bx-heart");
+
+    } else {
+
+        quantidade++;
+
+        botao.classList.add("botao-ativo");
+
+        icone.classList.remove("bx-heart");
+        icone.classList.add("bxs-heart");
+
+    }
+
+    contador.textContent = quantidade;
+}
+
+// ABRIR COMENTÁRIOS
+
+function abrirComentarios(botao) {
+
+    const artigo = botao.closest(".post");
+
+    const area = artigo.querySelector(".comentario-area");
+
+    area.classList.toggle("ativo");
+
+}
+
+// ADICIONAR COMENTÁRIO
+
+function comentar(evento, formulario) {
+
+    evento.preventDefault();
+
+    const campo = formulario.querySelector("input");
+
+    const texto = campo.value.trim();
+
+    if (!texto) return;
+
+    const artigo = formulario.closest(".post");
+
+    const lista = artigo.querySelector(".lista-comentarios");
+
+    const comentario = document.createElement("p");
+
+    comentario.className = "mb-2 rounded-lg bg-violet-50 p-2";
+
+    const nome = document.createElement("strong");
+
+    nome.textContent = "mari.ferreira: ";
+
+    comentario.appendChild(nome);
+
+    comentario.appendChild(
+        document.createTextNode(texto)
+    );
+
+    lista.appendChild(comentario);
+
+    campo.value = "";
+
+}
+
+// SALVAR PUBLICAÇÃO
+
+function salvar(botao) {
+
+    const icone = botao.querySelector("i");
+
+    botao.classList.toggle("botao-ativo");
+
+    if (botao.classList.contains("botao-ativo")) {
+
+        icone.classList.remove("bx-bookmark");
+        icone.classList.add("bxs-bookmark");
+
+        alert("Publicação salva!");
+
+    } else {
+
+        icone.classList.remove("bxs-bookmark");
+        icone.classList.add("bx-bookmark");
+
+        alert("Publicação removida dos salvos.");
+
+    }
+}
+
+// COMPARTILHAR
+
+function compartilhar() {
+
+    alert("Você clicou em compartilhar!");
+
+}
+
+// SEGUIR PERFIL
+
+function seguir(botao) {
+
+    if (botao.textContent.trim() === "Seguir") {
+
+        botao.textContent = "Seguindo";
+
+    } else {
+
+        botao.textContent = "Seguir";
+
+    }
+}
+
+// PESQUISAR PUBLICAÇÕES
+
+const pesquisa = document.getElementById("pesquisa");
+
+pesquisa.addEventListener("input", function() {
+
+    const termo = this.value.toLowerCase();
+
+    const publicacoes = document.querySelectorAll(".post");
+
+    publicacoes.forEach(function(publicacao) {
+
+        const texto = publicacao.textContent.toLowerCase();
+
+        publicacao.style.display =
+            texto.includes(termo) ? "" : "none";
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
