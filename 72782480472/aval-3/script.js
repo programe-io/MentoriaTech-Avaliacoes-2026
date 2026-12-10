@@ -1,87 +1,26 @@
-
-const form = document.getElementById("formCliente");
-const lista = document.getElementById("listaClientes");
-const pesquisa = document.getElementById("pesquisa");
-
-let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
-
-function salvar() {
-    localStorage.setItem("clientes", JSON.stringify(clientes));
+function mostrarMensagem() {
+    alert("Bem-vindo à AMNENSE! Vamos inovar juntos.");
 \}
 
-function atualizar() {
-    lista.innerHTML = "";
+const formulario = document.getElementById("formulario");
 
-    const termo = pesquisa.value.toLowerCase();
+formulario.addEventListener("submit", function(event) {
 
-    clientes.forEach((cliente, index) => {
-        if (
-            cliente.nome.toLowerCase().includes(termo) ||
-            cliente.telefone.toLowerCase().includes(termo)
-        ) {
-            const linha = document.createElement("tr");
-
-            const nome = document.createElement("td");
-            nome.textContent = cliente.nome;
-
-            const telefone = document.createElement("td");
-            telefone.textContent = cliente.telefone;
-
-            const email = document.createElement("td");
-            email.textContent = cliente.email || "-";
-
-            const acao = document.createElement("td");
-            const botao = document.createElement("button");
-
-            botao.textContent = "Excluir";
-            botao.className = "excluir";
-
-            botao.addEventListener("click", () => excluir(index));
-
-            acao.appendChild(botao);
-
-            linha.append(nome, telefone, email, acao);
-            lista.appendChild(linha);
-        \}
-    \});
-
-    document.getElementById("total").textContent = clientes.length;
-
-    document.getElementById("recentes").textContent =
-        clientes.filter(c => Date.now() - c.criadoEm < 86400000).length;
-\}
-
-form.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const nome = document.getElementById("nome").value.trim();
-    const telefone = document.getElementById("telefone").value.trim();
-    const email = document.getElementById("email").value.trim();
+    const nome = document.getElementById("nome").value;
+    const email = document.getElementById("email").value;
+    const mensagem = document.getElementById("mensagem").value;
 
-    if (!nome || !telefone) {
-        alert("Preencha os campos obrigatórios!");
-        return;
-    \}
+    document.getElementById("resposta").textContent =
+        "Obrigado, " + nome +
+        "! Sua mensagem foi preenchida com sucesso.";
 
-    clientes.push({
-        nome,
-        telefone,
-        email,
-        criadoEm: Date.now()
-    \});
+    console.log("Nome:", nome);
+    console.log("Email:", email);
+    console.log("Mensagem:", mensagem);
 
-    salvar();
-    form.reset();
-    atualizar();
-
-    alert("Cliente cadastrado com sucesso!");
+    formulario.reset();
 \});
 
-function excluir(index) {
-    if (confirm("Deseja realmente excluir este cliente?")) {
-        clientes.splice(index, 1);
-        salvar();
-        atualizar();
-    \}
-\}
 $0
