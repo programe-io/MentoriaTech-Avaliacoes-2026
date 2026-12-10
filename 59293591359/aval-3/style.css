@@ -1,0 +1,97 @@
+
+const toast = document.getElementById("toast");
+
+function notify(message) {
+  toast.textContent = message;
+    toast.classList.remove("hidden");
+
+      setTimeout(() => {
+          toast.classList.add("hidden");
+            }, 2200);
+            }
+
+            // Seguir e deixar de seguir
+            const followButton = document.getElementById("followButton");
+            let following = false;
+
+            followButton.addEventListener("click", () => {
+              following = !following;
+
+                followButton.textContent = following
+                    ? "Seguindo"
+                        : "Seguir";
+
+                          notify(
+                              following
+                                    ? "Você começou a seguir rhazy_010!"
+                                          : "Você deixou de seguir rhazy_010."
+                                            );
+                                            });
+
+                                            // Mensagem
+                                            document.getElementById("messageButton")
+                                              .addEventListener("click", () => {
+                                                  notify("Conversa demonstrativa com rhazy_010.");
+                                                    });
+
+                                                    // Abrir criação de publicação
+                                                    const modal = document.getElementById("postModal");
+
+                                                    document.getElementById("createButton")
+                                                      .addEventListener("click", () => {
+                                                          modal.classList.remove("hidden");
+                                                            });
+
+                                                            // Fechar modal
+                                                            document.getElementById("closeModal")
+                                                              .addEventListener("click", () => {
+                                                                  modal.classList.add("hidden");
+                                                                    });
+
+                                                                    // Publicar
+                                                                    document.getElementById("publishButton")
+                                                                      .addEventListener("click", () => {
+                                                                          const caption = document.getElementById("captionInput").value.trim();
+
+                                                                              if (!caption) {
+                                                                                    notify("Escreva uma legenda primeiro!");
+                                                                                          return;
+                                                                                              }
+
+                                                                                                  const post = document.createElement("article");
+                                                                                                      post.className = "grid-post";
+
+                                                                                                          const art = document.createElement("div");
+                                                                                                              art.className = "post-art art-one";
+                                                                                                                  art.textContent = "♡";
+
+                                                                                                                      post.appendChild(art);
+                                                                                                                          document.getElementById("postGrid").prepend(post);
+
+                                                                                                                              const count = document.querySelectorAll(".grid-post").length;
+                                                                                                                                  document.getElementById("postCount").textContent = count;
+
+                                                                                                                                      document.getElementById("captionInput").value = "";
+                                                                                                                                          modal.classList.add("hidden");
+
+                                                                                                                                              notify("Publicação adicionada ao perfil!");
+                                                                                                                                                });
+
+                                                                                                                                                // Alternar abas
+                                                                                                                                                document.querySelectorAll("[data-tab]").forEach(tab => {
+                                                                                                                                                  tab.addEventListener("click", () => {
+                                                                                                                                                      const posts = tab.dataset.tab === "posts";
+
+                                                                                                                                                          document.getElementById("postGrid")
+                                                                                                                                                                .classList.toggle("hidden", !posts);
+
+                                                                                                                                                                    document.getElementById("taggedPanel")
+                                                                                                                                                                          .classList.toggle("hidden", posts);
+
+                                                                                                                                                                              document.querySelectorAll("[data-tab]")
+                                                                                                                                                                                    .forEach(item => item.classList.remove("active"));
+
+                                                                                                                                                                                        tab.classList.add("active");
+                                                                                                                                                                                          });
+                                                                                                                                                                                          });
+                                                                                                                                                                                          
