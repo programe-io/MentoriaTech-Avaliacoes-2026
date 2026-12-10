@@ -1,7 +1,8 @@
 
 // ✨ CURTIR PUBLICAÇÕES
 
-const likeButtons = document.querySelectorAll(".like-button");
+const likeButtons =
+    document.querySelectorAll(".like-button");
 
 likeButtons.forEach(button => {
 
@@ -10,10 +11,7 @@ likeButtons.forEach(button => {
         const post = button.closest(".post");
         const likes = post.querySelector(".likes");
 
-        let total = Number(
-            likes.dataset.total ||
-            likes.textContent.replace(/\D/g, "")
-        );
+        let total = Number(likes.dataset.total);
 
         if (button.classList.contains("liked")) {
 
@@ -30,6 +28,7 @@ likeButtons.forEach(button => {
         }
 
         likes.dataset.total = total;
+
         likes.textContent =
             total.toLocaleString("pt-BR") + " curtidas";
 
@@ -54,13 +53,16 @@ commentButtons.forEach(button => {
         const message = input.value.trim();
 
         if (message === "") {
+
             alert("Escreva um comentário mágico! ✨");
             return;
+
         }
 
         const comment = document.createElement("p");
 
         comment.classList.add("new-comment");
+
         comment.textContent = "🧚 Você: " + message;
 
         post.querySelector(".post-description")
@@ -89,9 +91,13 @@ searchInput.addEventListener("input", () => {
         const name = post.dataset.name.toLowerCase();
 
         if (name.includes(search)) {
+
             post.style.display = "block";
+
         } else {
+
             post.style.display = "none";
+
         }
 
     });
@@ -154,4 +160,5 @@ followButtons.forEach(button => {
 // 🌙 MENSAGEM DE BOAS-VINDAS
 
 console.log("✨ Bem-vindo ao MysticGram!");
+
 console.log("🧚 Que seu universo seja cheio de magia!");
