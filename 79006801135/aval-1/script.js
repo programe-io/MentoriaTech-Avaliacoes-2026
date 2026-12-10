@@ -1,39 +1,23 @@
 
-function publicar() {
-    const usuario = document.getElementById("usuario").value.trim();
-    const mensagem = document.getElementById("mensagem").value.trim();
+function buscarNoticia() {
+    const pesquisa = document
+        .getElementById("pesquisa")
+        .value.toLowerCase();
 
-    if (usuario === "" || mensagem === "") {
-        alert("Preencha seu nome e sua publicação!");
-        return;
-    }
+    const noticias = document.querySelectorAll(".noticia");
 
-    const publicacoes = document.getElementById("publicacoes");
+    noticias.forEach(function(noticia) {
+        const texto = noticia.innerText.toLowerCase();
 
-    const post = document.createElement("div");
-    post.className = "post";
+        if (texto.includes(pesquisa)) {
+            noticia.style.display = "block";
+        } else {
+            noticia.style.display = "none";
+        }
+    });
+}
 
-    const nome = document.createElement("h3");
-    nome.textContent = "👤 " + usuario;
-
-    const texto = document.createElement("p");
-    texto.textContent = mensagem;
-
-    const curtidas = document.createElement("button");
-    let quantidade = 0;
-    curtidas.textContent = "❤️ Curtir (0)";
-
-    curtidas.onclick = function() {
-        quantidade++;
-        curtidas.textContent = "❤️ Curtir (" + quantidade + ")";
-    };
-
-    post.appendChild(nome);
-    post.appendChild(texto);
-    post.appendChild(curtidas);
-
-    publicacoes.prepend(post);
-
-    document.getElementById("usuario").value = "";
-    document.getElementById("mensagem").value = "";
+function lerNoticia(titulo) {
+    alert("Você selecionou: " + titulo +
+        "\nEm breve, teremos a notícia completa!");
 }
