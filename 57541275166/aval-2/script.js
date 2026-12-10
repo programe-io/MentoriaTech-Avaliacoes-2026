@@ -4,7 +4,7 @@
 // ==========================================
 
 // 1. ARMAZENAMENTO DAS TAREFAS
-alert("JavaScript carregado com sucesso!");
+
 let tarefas = [];
 let proximoCodigo = 0;
 
@@ -26,7 +26,11 @@ function validarDadosDaTarefa(titulo, prioridade) {
         throw new Error("O título deve possuir no mínimo 5 caracteres.");
     }
 
-    if (prioridade < 1 || prioridade > 3 || !Number.isInteger(prioridade)) {
+    if (
+        prioridade < 1 ||
+        prioridade > 3 ||
+        !Number.isInteger(prioridade)
+    ) {
         throw new Error("A prioridade deve estar entre 1 e 3.");
     }
 }
@@ -114,18 +118,35 @@ function alterarPrioridade(codigo, novaPrioridade) {
 }
 
 // ==========================================
-// 9. FUNÇÃO PARA EXIBIR MENSAGENS
+// 9. FUNÇÃO PARA EXCLUIR UMA TAREFA
+// ==========================================
+
+function excluirTarefa(codigo) {
+
+    const tarefa = buscarTarefa(codigo);
+
+    tarefas = tarefas.filter(
+        tarefa => tarefa.codigo !== codigo
+    );
+
+    return tarefa;
+}
+
+// ==========================================
+// 10. FUNÇÃO PARA EXIBIR MENSAGENS
 // ==========================================
 
 function mostrarMensagem(texto, erro = false) {
 
     mensagem.textContent = texto;
 
-    mensagem.style.color = erro ? "#c0392b" : "#218838";
+    mensagem.style.color = erro
+        ? "#c0392b"
+        : "#218838";
 }
 
 // ==========================================
-// 10. FUNÇÃO PARA EXIBIR AS TAREFAS NA TELA
+// 11. FUNÇÃO PARA EXIBIR AS TAREFAS NA TELA
 // ==========================================
 
 function exibirTarefas() {
@@ -184,6 +205,8 @@ function exibirTarefas() {
         cartao.appendChild(prioridade);
         cartao.appendChild(status);
 
+        // BOTÃO PARA CONCLUIR
+
         if (tarefa.status) {
 
             const botaoConcluir = document.createElement("button");
@@ -198,6 +221,8 @@ function exibirTarefas() {
             cartao.appendChild(botaoConcluir);
         }
 
+        // BOTÃO PARA ALTERAR PRIORIDADE
+
         const botaoPrioridade = document.createElement("button");
 
         botaoPrioridade.type = "button";
@@ -208,12 +233,25 @@ function exibirTarefas() {
 
         cartao.appendChild(botaoPrioridade);
 
+        // BOTÃO PARA EXCLUIR
+
+        const botaoExcluir = document.createElement("button");
+
+        botaoExcluir.type = "button";
+        botaoExcluir.textContent = "Excluir tarefa";
+        botaoExcluir.dataset.action = "excluir";
+        botaoExcluir.dataset.codigo = tarefa.codigo;
+        botaoExcluir.style.marginLeft = "8px";
+        botaoExcluir.style.marginTop = "10px";
+
+        cartao.appendChild(botaoExcluir);
+
         listaTarefas.appendChild(cartao);
     });
 }
 
 // ==========================================
-// 11. EVENTO DE CADASTRO
+// 12. EVENTO DE CADASTRO
 // ==========================================
 
 formulario.addEventListener("submit", function(event) {
@@ -242,7 +280,7 @@ formulario.addEventListener("submit", function(event) {
 });
 
 // ==========================================
-// 12. EVENTOS DOS BOTÕES
+// 13. EVENTOS DOS BOTÕES
 // ==========================================
 
 listaTarefas.addEventListener("click", function(event) {
@@ -255,6 +293,8 @@ listaTarefas.addEventListener("click", function(event) {
 
     try {
 
+        // CONCLUIR TAREFA
+
         if (botao.dataset.action === "concluir") {
 
             concluirTarefa(codigo);
@@ -263,19 +303,39 @@ listaTarefas.addEventListener("click", function(event) {
 
         }
 
+        // ALTERAR PRIORIDADE
+
         else if (botao.dataset.action === "prioridade") {
 
-            const novaPrioridade = Number(
-                prompt("Digite a nova prioridade (1, 2 ou 3):")
+            const resposta = prompt(
+                "Digite a nova prioridade (1, 2 ou 3):"
             );
 
-            if (!Number.isInteger(novaPrioridade)) {
-                throw new Error("Informe uma prioridade válida.");
-            }
+            if (resposta === null) return;
+
+            const novaPrioridade = Number(resposta);
 
             alterarPrioridade(codigo, novaPrioridade);
 
             mostrarMensagem("Prioridade alterada com sucesso!");
+
+        }
+
+        // EXCLUIR TAREFA
+
+        else if (botao.dataset.action === "excluir") {
+
+            const confirmar = confirm(
+                "Deseja excluir esta tarefa?"
+            );
+
+            if (confirmar) {
+
+                excluirTarefa(codigo);
+
+                mostrarMensagem("Tarefa excluída com sucesso!");
+
+            }
 
         }
 
@@ -290,9 +350,9 @@ listaTarefas.addEventListener("click", function(event) {
 });
 
 // ==========================================
-// 13. INICIALIZAÇÃO DO SISTEMA
+// 14. INICIALIZAÇÃO DO SISTEMA
 // ==========================================
 
 exibirTarefas();
 
-console.log("Gerenciador de Tarefas carregado!");
+console.log("Gerenciador de Tarefas carregado com sucesso!");
