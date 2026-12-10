@@ -1,0 +1,1 @@
+let c=0;fuction add(){document.getElementById('n').innerText=++c}
