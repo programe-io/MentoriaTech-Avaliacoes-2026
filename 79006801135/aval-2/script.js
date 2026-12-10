@@ -1,62 +1,57 @@
 
+function publicar() {
+    const nome = document.getElementById("nome").value.trim();
+    const mensagem = document.getElementById("mensagem").value.trim();
+
+    if (nome === "" || mensagem === "") {
+        alert("Preencha seu nome e sua publicação!");
+        return;
+    }
+
+    const novoPost = document.createElement("article");
+
+    novoPost.className = "post";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = nome + " 🥋";
+
+    const texto = document.createElement("p");
+    texto.textContent = mensagem;
+
+    const botaoCurtir = document.createElement("button");
+    botaoCurtir.textContent = "❤️ Curtir 0";
+    botaoCurtir.onclick = function() {
+        curtir(botaoCurtir);
+    };
+
+    const botaoComentar = document.createElement("button");
+    botaoComentar.textContent = "💬 Comentar";
+    botaoComentar.onclick = comentar;
+
+    novoPost.append(titulo, texto, botaoCurtir, botaoComentar);
+
+    document.getElementById("listaPosts").prepend(novoPost);
+
+    document.getElementById("nome").value = "";
+    document.getElementById("mensagem").value = "";
+
+    alert("Publicação realizada com sucesso!");
+}
+
 function curtir(botao) {
-    const post = botao.parentElement;
-    const quantidade = post.querySelector("span b");
+    let quantidade = Number(
+        botao.textContent.match(/\d+/)[0]
+    );
 
-    let curtidas = Number(quantidade.textContent);
+    quantidade++;
 
-    if (botao.classList.contains("curtido")) {
-        curtidas--;
-        botao.classList.remove("curtido");
-        botao.textContent = "❤️ Curtir";
-    } else {
-        curtidas++;
-        botao.classList.add("curtido");
-        botao.textContent = "❤️ Curtido";
-    }
-
-    quantidade.textContent = curtidas;
+    botao.textContent = "❤️ Curtir " + quantidade;
 }
 
-function comentar(botao) {
-    const post = botao.parentElement;
-    const area = post.querySelector(".comentarios");
+function comentar() {
+    const comentario = prompt("Digite seu comentário:");
 
-    const texto = prompt("Digite seu comentário:");
-
-    if (texto && texto.trim() !== "") {
-        const comentario = document.createElement("div");
-        comentario.className = "comentario";
-        comentario.textContent = "💬 Você: " + texto;
-
-        area.appendChild(comentario);
-    }
-}
-
-function novoPost() {
-    const texto = prompt("O que você deseja publicar?");
-
-    if (texto && texto.trim() !== "") {
-        const feed = document.getElementById("feed");
-
-        const post = document.createElement("div");
-        post.className = "post";
-
-        post.innerHTML = `
-            <h3>🥋 Você</h3>
-            <p class="descricao"></p>
-            <div class="foto">🥋</div>
-            <button onclick="curtir(this)">❤️ Curtir</button>
-            <span><b>0</b> curtidas</span>
-            <button onclick="comentar(this)">💬 Comentar</button>
-            <div class="comentarios"></div>
-        `;
-
-        post.querySelector(".descricao").textContent = texto;
-
-        feed.prepend(post);
-
-        document.getElementById("total").textContent =
-            feed.querySelectorAll(".post").length;
+    if (comentario && comentario.trim() !== "") {
+        alert("Comentário enviado: " + comentario);
     }
 }
