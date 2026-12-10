@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Feed | Lukinha</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eaf3ff, #ffffff, #dceaff);
+    color: #183153;
+    overflow-x: hidden;
+}
+
+/* ANIMAÇÃO DO FUNDO */
+@keyframes fundo {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+header {
+    background: rgba(255,255,255,0.95);
+    padding: 20px;
+    box-shadow: 0 3px 15px #b8d4f5;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-content {
+    max-width: 950px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+h1 {
+    color: #1765c1;
+    font-size: 28px;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #24558c;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #168cff;
+}
+
+main {
+    max-width: 680px;
+    margin: auto;
+    padding: 30px 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 22px rgba(30,100,180,.12);
+    border: 1px solid #dceaff;
+    transition: .4s;
+    animation: aparecer .8s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(30,100,180,.2);
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.user, .post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0875dc, #64b5ff);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px #b2d6fa;
+}
+
+.info strong {
+    color: #174f91;
+    font-size: 16px;
+}
+
+.info span {
+    display: block;
+    color: #7b91aa;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.nova-publicacao {
+    border-top: 5px solid #2585e8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+h2 {
+    color: #1765c1;
+    margin-bottom: 18px;
+}
+
+.post-text {
+    margin: 18px 0;
+    line-height: 1.7;
+    color: #425c78;
+    font-size: 15px;
+}
+
+.post-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 13px;
+    display: block;
+    transition: .4s;
+}
+
+.post-image:hover {
+    transform: scale(1.015);
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 17px;
+    background: #176fd0;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #3998f3;
+    transform: scale(1.05);
+}
+
+.post-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+.post-actions button {
+    background: #e8f3ff;
+    color: #1765b8;
+}
+
+.post-actions button:hover,
+.post-actions button.curtido {
+    background: #176fd0;
+    color: white;
+}
+
+.comentarios {
+    margin-top: 12px;
+    color: #526e8b;
+    font-size: 14px;
+}
+
+footer {
+    background: #123b6b;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 30px;
+}
+
+footer span {
+    color: #8bc8ff;
+}
+
+@media(max-width: 500px) {
+    .header-content {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .post-image {
+        height: 210px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>💙 Mini Feed</h1>
+
+        <nav>
+            <a href="#inicio">Início</a>
+            <a href="#perfil">Perfil</a>
+            <a href="#publicacoes">Publicações</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <!-- PERFIL -->
+    <section class="card nova-publicacao" id="perfil">
+
+        <div class="user">
+            <div class="avatar">L</div>
+
+            <div class="info">
+                <strong>Lucas da Silva Neves</strong>
+                <span>@lukinha 💙</span>
+            </div>
+        </div>
+
+        <button onclick="publicar()">
+            + Publicar
+        </button>
+
+    </section>
+
+    <!-- APRESENTAÇÃO -->
+    <section class="card">
+        <h2>👋 Sobre mim</h2>
+
+        <p class="post-text">
+            Olá! Eu sou Lucas da Silva Neves,
+            conhecido como Lukinha!
+            Gosto de assistir e dançar.
+            Também estou aprendendo sobre tecnologia,
+            programação e desenvolvimento de sites.
+        </p>
+    </section>
+
+    <!-- PUBLICAÇÕES -->
+    <section id="publicacoes">
+
+        <h2>📸 Minhas publicações</h2>
+
+        <!-- PRIMEIRA PUBLICAÇÃO -->
+        <article class="card">
+
+            <div class="post-header">
+
+                <div class="avatar">L</div>
+
+                <div class="info">
+                    <strong>Lucas da Silva Neves</strong>
+                    <span>@lukinha · há 10 minutos</span>
+                </div>
+
+            </div>
+
+            <p class="post-text">
+                No meu tempo livre gosto de assistir
+                e dançar. 🎧💙
+                São atividades que gosto de fazer
+                para me divertir!
+            </p>
+
+            <img
+                class="post-image"
+                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000"
+                alt="Pessoas utilizando computadores e trabalhando com tecnologia"
+            >
+
+            <div class="post-actions">
+
+                <button onclick="curtir(this)">
+                    ❤️ Curtir <span>0</span>
+                </button>
+
+                <button onclick="comentar()">
+                    💬 Comentar
+                </button>
+
+            </div>
+
+            <div class="comentarios"></div>
+
+        </article>
+
+        <!-- SEGUNDA PUBLICAÇÃO -->
+        <article class="card">
+
+            <div class="post-header">
+
+                <div class="avatar">L</div>
+
+                <div class="info">
+                    <strong>Lucas da Silva Neves</strong>
+                    <span>@lukinha · há 1 hora</span>
+                </div>
+
+            </div>
+
+            <p class="post-text">
+                Estou aprendendo a criar sites usando
+                HTML, CSS e JavaScript! 💻🚀
+                Quero continuar aprendendo programação
+                e desenvolver projetos incríveis.
+            </p>
+
+            <img
+                class="post-image"
+                src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1000"
+                alt="Código de programação em uma tela de computador"
+            >
+
+            <div class="post-actions">
+
+                <button onclick="curtir(this)">
+                    ❤️ Curtir <span>0</span>
+                </button>
+
+                <button onclick="comentar()">
+                    💬 Comentar
+                </button>
+
+            </div>
+
+            <div class="comentarios"></div>
+
+        </article>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>
+        💙 Mini Feed © 2026
+    </p>
+
+    <p>
+        Feito por <strong><span>Lucas da Silva Neves</span></strong>
+    </p>
+
+    <p>Desenvolvido com HTML, CSS e JavaScript.</p>
+</footer>
+
+<script>
+
+// BOTÃO CURTIR
+function curtir(botao) {
+
+    let numero = botao.querySelector("span");
+
+    if (botao.classList.contains("curtido")) {
+
+        numero.textContent = Number(numero.textContent) - 1;
+        botao.classList.remove("curtido");
+
+    } else {
+
+        numero.textContent = Number(numero.textContent) + 1;
+        botao.classList.add("curtido");
+
+    }
+
+}
+
+// BOTÃO COMENTAR
+function comentar() {
+
+    let comentario = prompt("Digite seu comentário:");
+
+    if (comentario && comentario.trim() !== "") {
+
+        alert("Comentário registrado: " + comentario);
+
+    }
+
+}
+
+// BOTÃO PUBLICAR
+function publicar() {
+
+    let texto = prompt("O que você deseja publicar?");
+
+    if (texto && texto.trim() !== "") {
+
+        let nova = document.createElement("article");
+
+        nova.className = "card";
+
+        nova.innerHTML = `
+            <div class="post-header">
+                <div class="avatar">L</div>
+                <div class="info">
+                    <strong>Lucas da Silva Neves</strong>
+                    <span>@lukinha · agora</span>
+                </div>
+            </div>
+
+            <p class="post-text"></p>
+            <div class="post-actions">
+                <button onclick="curtir(this)">
+                    ❤️ Curtir <span>0</span>
+                </button>
+                <button onclick="comentar()">
+                    💬 Comentar
+                </button>
+            </div>
+            <div class="comentarios"></div>
+        `;
+
+        nova.querySelector(".post-text").textContent = texto;
+
+        document.getElementById("publicacoes")
+            .prepend(nova);
+
+        nova.scrollIntoView({ behavior: "smooth" });
+
+    }
+
+}
+
+// ANIMAÇÃO AO ROLAR A PÁGINA
+const observador = new IntersectionObserver(
+    (elementos) => {
+
+        elementos.forEach((elemento) => {
+
+            if (elemento.isIntersecting) {
+
+                elemento.target.style.opacity = "1";
+                elemento.target.style.transform = "translateY(0)";
+
+            }
+
+        });
+
+    },
+    { threshold: 0.1 }
+);
+
+document.querySelectorAll(".card").forEach((card) => {
+    observador.observe(card);
+});
+
+</script>
+
+</body>
+</html>
