@@ -1,92 +1,35 @@
 
-// Array que armazena as tarefas
-let tarefas = [];
+function calcularIMC() {
+    let peso = parseFloat(document.getElementById("peso").value);
+    let altura = parseFloat(document.getElementById("altura").value);
 
-// Identificador automático
-let proximoId = 1;
+    let resultado = document.getElementById("resultado");
 
-// Mapeando os elementos HTML
-const formulario = document.getElementById("formTarefa");
-const campoTarefa = document.getElementById("nomeTarefa");
-const listaTarefas = document.getElementById("listaTarefas");
-
-// Função responsável por renderizar as tarefas
-function render() {
-
-    // Limpa o conteúdo anterior
-    listaTarefas.innerHTML = "";
-
-    // Verifica se o array está vazio
-    if (tarefas.length === 0) {
-        listaTarefas.innerHTML =
-            '<p class="vazio">Nenhuma tarefa cadastrada! 🌸</p>';
+    if (isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+        resultado.innerHTML = "Por favor, informe valores válidos!";
         return;
     }
 
-    // Percorre o array e cria os elementos automaticamente
-    tarefas.forEach(function(tarefa) {
+    let imc = peso / (altura * altura);
 
-        const item = document.createElement("div");
-        item.className = "item";
+    let classificacao = "";
 
-        const texto = document.createElement("span");
-        texto.textContent = tarefa.id + " - " + tarefa.nome;
+    if (imc < 18.5) {
+        classificacao = "Abaixo do peso";
+    } else if (imc < 25) {
+        classificacao = "Peso normal";
+    } else if (imc < 30) {
+        classificacao = "Sobrepeso";
+    } else if (imc < 35) {
+        classificacao = "Obesidade grau I";
+    } else if (imc < 40) {
+        classificacao = "Obesidade grau II";
+    } else {
+        classificacao = "Obesidade grau III";
+    }
 
-        const botao = document.createElement("button");
-        botao.textContent = "Excluir";
-
-        // Evento para remover uma tarefa
-        botao.addEventListener("click", function() {
-
-            tarefas = tarefas.filter(function(t) {
-                return t.id !== tarefa.id;
-            });
-
-            render();
-        });
-
-        // Adiciona os elementos dentro da página
-        item.appendChild(texto);
-        item.appendChild(botao);
-
-        listaTarefas.appendChild(item);
-
-    });
+    resultado.innerHTML = `
+        Seu IMC é: ${imc.toFixed(2)} <br>
+        Classificação: ${classificacao}
+    `;
 }
-
-// Evento de envio do formulário
-formulario.addEventListener("submit", function(event) {
-
-    // Impede o recarregamento da página
-    event.preventDefault();
-
-    const nome = campoTarefa.value.trim();
-
-    // Verifica se o campo está preenchido
-    if (nome === "") {
-        alert("Digite uma tarefa antes de adicionar!");
-        return;
-    }
-
-    // Cria um novo objeto
-    const novaTarefa = {
-        id: proximoId,
-        nome: nome
-    };
-
-    // Adiciona o objeto ao array
-    tarefas.push(novaTarefa);
-
-    // Incrementa o identificador
-    proximoId++;
-
-    // Limpa o campo de texto
-    campoTarefa.value = "";
-
-    // Atualiza a tela
-    render();
-
-});
-
-// Renderização inicial
-render();
