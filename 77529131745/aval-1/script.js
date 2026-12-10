@@ -1,31 +1,103 @@
-const form = document.getElementById('form-aluno');
-const listaAlunos = document.getElementById('lista-alunos');
 
-form.addEventListener('submit', function(evento) {
-  evento.preventDefault(); // Evita que a página recarregue
+// MAXIMIZAR E RESTAURAR EDITORES
+function maximizar(botao) {
 
-  // Captura os valores digitados
-  const nome = document.getElementById('nome').value.trim();
-  const matricula = document.getElementById('matricula').value.trim();
-  const curso = document.getElementById('curso').value;
+    const editor = botao.closest(".editor");
 
-  // Cria uma nova linha na tabela
-  const linha = document.createElement('tr');
+    const estaMaximizado =
+        editor.classList.toggle("maximizado");
 
-  linha.innerHTML = `
-    <td>${matricula}</td>
-    <td>${nome}</td>
-    <td>${curso}</td>
-    <td><button class="btn-excluir" onclick="removerAluno(this)">Excluir</button></td>
-  `;
+    botao.setAttribute(
+        "aria-pressed",
+        String(estaMaximizado)
+    );
 
-  // Adiciona a linha na tabela e limpa o formulário
-  listaAlunos.appendChild(linha);
-  form.reset();
+    botao.textContent = estaMaximizado
+        ? "Restaurar"
+        : "Maximizar";
+
+    botao.setAttribute(
+        "aria-label",
+        estaMaximizado
+            ? "Restaurar tamanho do editor"
+            : "Maximizar editor"
+    );
+
+    if (estaMaximizado) {
+        editor.querySelector("textarea").focus();
+    }
+}
+
+
+// ATUALIZAR PRÉ-VISUALIZAÇÃO
+function atualizarPreview() {
+
+    const html = document.getElementById("html").value;
+    const css = document.getElementById("css").value;
+    const js = document.getElementById("javascript").value;
+
+    const preview = document.getElementById("preview");
+
+    const documento = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+
+        <head>
+            <meta charset="UTF-8">
+
+            <meta name="viewport"
+                content="width=device-width, initial-scale=1.0">
+
+            <style>
+                ${css}
+            </style>
+        </head>
+
+        <body>
+
+            ${html}
+
+            <script>
+                ${js}
+            <\/script>
+
+        </body>
+        </html>
+    `;
+
+    preview.srcdoc = documento;
+
+    document.getElementById("mensagem").textContent =
+        "Pré-visualização atualizada com sucesso!";
+}
+
+
+// PERMITIR TAB DENTRO DOS EDITORES
+document.querySelectorAll(".codigo").forEach(editor => {
+
+    editor.addEventListener("keydown", function(event) {
+
+        if (event.key === "Tab") {
+
+            event.preventDefault();
+
+            const inicio = this.selectionStart;
+            const fim = this.selectionEnd;
+
+            this.value =
+                this.value.substring(0, inicio) +
+                "    " +
+                this.value.substring(fim);
+
+            this.selectionStart =
+            this.selectionEnd = inicio + 4;
+
+        }
+
+    });
+
 });
 
-// Função para remover o aluno da lista
-function removerAluno(botao) {
-  const linha = botao.parentElement.parentElement;
-  linha.remove();
-}
+
+// PRÉ-VISUALIZAÇÃO INICIAL
+atualizarPreview();
