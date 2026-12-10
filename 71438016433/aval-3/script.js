@@ -13,43 +13,43 @@ formulario.addEventListener("submit", function(event) {
 
     // Impede o navegador de recarregar a página
 
-        event.preventDefault();
+    event.preventDefault();
 
 
-            // Pegando os valores digitados
+    // Pegando os valores digitados
 
-                const nome =
-                        document.getElementById("nome").value.trim();
+    const nome =
+        document.getElementById("nome").value.trim();
 
-                            const peso =
-                                    Number(document.getElementById("peso").value);
+    const peso =
+        Number(document.getElementById("peso").value);
 
-                                        const altura =
-                                                Number(document.getElementById("altura").value);
-
-
-                                                    // Esconde mensagem de erro
-
-                                                        erro.style.display = "none";
+    const altura =
+        Number(document.getElementById("altura").value);
 
 
-                                                            // Verificação dos dados
+    // Esconde mensagem de erro
 
-                                                                if (
-                                                                        nome === "" ||
-                                                                                peso <= 0 ||
-                                                                                        altura <= 0
-                                                                                            ) {
-
-                                                                                                    erro.textContent =
-                                                                                                                "Preencha corretamente todos os campos.";
-
-                                                                                                                        erro.style.display = "block";
-
-                                                                                                                                resultado.style.display = "none";
-
-                                                                                                                                        return;
-                                                                                                                                            }
+    erro.style.display = "none";
 
 
-                                                                                                                                                /
+    // Verificação dos dados
+
+    if (
+        nome === "" ||
+        peso <= 0 ||
+        altura <= 0
+    ) {
+
+        erro.textContent =
+            "Preencha corretamente todos os campos.";
+
+        erro.style.display = "block";
+
+        resultado.style.display = "none";
+
+        return;
+    }
+
+
+    /
