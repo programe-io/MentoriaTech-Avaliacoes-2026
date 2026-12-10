@@ -1,146 +1,88 @@
 
-// BOTÃO PUBLICAR
-const postInput = document.getElementById("postInput");
-const publishButton = document.getElementById("publishButton");
-const feed = document.getElementById("feed");
+// CURTIR PUBLICAÇÕES
+document.querySelectorAll(".post").forEach(post => {
 
-publishButton.addEventListener("click", function() {
+    const likeButton = post.querySelector(".like");
+    const likesText = post.querySelector(".likes");
 
-    const texto = postInput.value.trim();
+    let curtidas = Number(
+        likesText.textContent.replace(/\D/g, "")
+    );
 
-    if (texto === "") {
-        alert("Digite alguma coisa antes de publicar!");
-        return;
-    }
+    likeButton.addEventListener("click", () => {
 
-    const novaPostagem = document.createElement("article");
+        likeButton.classList.toggle("ativo");
 
-    novaPostagem.className = "post card";
-
-    novaPostagem.innerHTML = `
-        <div class="post-header">
-            <div class="user">
-                <div class="avatar">M</div>
-
-                <div>
-                    <strong>Maria</strong>
-                    <span>Agora mesmo</span>
-                </div>
-            </div>
-        </div>
-
-        <p class="post-text">${texto
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")}</p>
-
-        <div class="post-actions">
-            <button class="like-button">
-                ♡ Curtir <span>0</span>
-            </button>
-
-            <button class="comment-button">Comentar</button>
-        </div>
-
-        <div class="comments">
-            <div class="comment-list"></div>
-
-            <div class="comment-form">
-                <input type="text"
-                    placeholder="Escreva um comentário...">
-
-                <button class="send-comment">Enviar</button>
-            </div>
-        </div>
-    `;
-
-    feed.prepend(novaPostagem);
-
-    postInput.value = "";
-
-    alert("Publicação realizada com sucesso!");
-
-});
-
-
-// CURTIR E COMENTAR
-feed.addEventListener("click", function(event) {
-
-    const botao = event.target.closest("button");
-
-    if (!botao) return;
-
-    // CURTIR
-    if (botao.classList.contains("like-button")) {
-
-        const contador = botao.querySelector("span");
-
-        let curtidas = Number(contador.textContent);
-
-        if (botao.classList.contains("liked")) {
-
-            curtidas--;
-
-            botao.classList.remove("liked");
-            botao.firstChild.textContent = "♡ Curtir ";
-
-        } else {
-
+        if (likeButton.classList.contains("ativo")) {
+            likeButton.textContent = "♥";
             curtidas++;
-
-            botao.classList.add("liked");
-            botao.firstChild.textContent = "♥ Curtido ";
-
+        } else {
+            likeButton.textContent = "♡";
+            curtidas--;
         }
 
-        contador.textContent = curtidas;
-    }
+        likesText.textContent = curtidas.toLocaleString("pt-BR")
+            + " curtidas";
+    });
 
+    // SALVAR PUBLICAÇÃO
+    const saveButton = post.querySelector(".save");
 
-    // ABRIR COMENTÁRIOS
-    if (botao.classList.contains("comment-button")) {
+    saveButton.addEventListener("click", () => {
+        saveButton.textContent =
+            saveButton.textContent === "🔖" ? "📌" : "🔖";
+    });
 
-        const postagem = botao.closest(".post");
+    // ADICIONAR COMENTÁRIOS
+    const input = post.querySelector(".add-comment input");
+    const publishButton = post.querySelector(".publish");
+    const comments = post.querySelector(".comentarios");
 
-        const comentarios = postagem.querySelector(".comments");
+    function adicionarComentario() {
 
-        comentarios.classList.toggle("active");
-
-    }
-
-
-    // ENVIAR COMENTÁRIO
-    if (botao.classList.contains("send-comment")) {
-
-        const postagem = botao.closest(".post");
-
-        const campo = postagem.querySelector(".comment-form input");
-
-        const lista = postagem.querySelector(".comment-list");
-
-        const texto = campo.value.trim();
+        const texto = input.value.trim();
 
         if (texto === "") {
             alert("Digite um comentário!");
             return;
         }
 
-        const novoComentario = document.createElement("div");
+        const novoComentario = document.createElement("p");
 
-        novoComentario.className = "comment";
+        const usuario = document.createElement("strong");
+        usuario.textContent = "Você: ";
 
-        const nome = document.createElement("strong");
-        nome.textContent = "Maria: ";
+        novoComentario.appendChild(usuario);
+        novoComentario.appendChild(
+            document.createTextNode(texto)
+        );
 
-        const mensagem = document.createElement("span");
-        mensagem.textContent = texto;
+        comments.appendChild(novoComentario);
 
-        novoComentario.append(nome, mensagem);
-
-        lista.appendChild(novoComentario);
-
-        campo.value = "";
-
+        input.value = "";
     }
+
+    publishButton.addEventListener("click", adicionarComentario);
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            adicionarComentario();
+        }
+    });
+
+});
+
+// BOTÃO SEGUIR
+document.querySelectorAll(".suggestion button").forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        if (botao.textContent === "Seguir") {
+            botao.textContent = "Seguindo";
+        } else {
+            botao.textContent = "Seguir";
+        }
+
+    });
 
 });
