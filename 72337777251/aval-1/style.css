@@ -1,97 +1,114 @@
-/* Array que vai guardar o conjunto de todas as tarefas */
-let tarefas = [];
-let proximoCodigo = 0;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
 
-function validarDadosDaTarefa(titulo, prioridade) {
-    if (titulo.length < 5) {
-        throw new Error("O título deve ter no mínimo 5 caracteres.");
-    }
+.container {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
 
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+}
 
-    if (prioridade < 1 || prioridade > 3) {
-        throw new Error("A prioridade deve estar entre 1 e 3.");
-    }
+.subtitulo {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-weight: bold;
+    color: #444;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    background: #6554c0;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #4938a0;
+}
+
+h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+#lista-tarefas {
+    list-style: none;
+}
+
+#lista-tarefas li {
+    background: #f5f4fa;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.concluida {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.btn-concluir {
+    background: #28a745;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 0;
+}
+
+.btn-concluir:hover {
+    background: #218838;
+}
+
+#mensagem {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
 }
 
 
-
-
-
-
-function cadastrarTarefa(titulo, prioridade) {
-    validarDadosDaTarefa(titulo, prioridade);
-
-
-    proximoCodigo++;
-
-
-    const tarefa = {
-        codigo: proximoCodigo,
-        titulo: titulo,
-        prioridade: prioridade,
-        status: true
-    };
-
-
-    tarefas.push(tarefa);
-}
-
-
-function listarTarefas() {
-    return tarefas;
-}
-
-
-function buscarTarefa(codigo) {
-    const tarefa = tarefas.find(tarefa => tarefa.codigo === codigo);
-
-
-    if (!tarefa) {
-        throw new Error("Tarefa não encontrada.");
-    }
-
-
-    return tarefa;
-}
-
-
-function concluirTarefa(codigo) {
-    const tarefa = buscarTarefa(codigo);
-
-
-    if (!tarefa.status) {
-        throw new Error("A tarefa já está concluída.");
-    }
-
-
-    tarefa.status = false;
-}
-
-
-function alterarPrioridade(codigo, novaPrioridade) {
-    const tarefa = buscarTarefa(codigo);
-
-
-    validarDadosDaTarefa(tarefa.titulo, novaPrioridade);
-
-
-    tarefa.prioridade = novaPrioridade;
-}
-
-
-cadastrarTarefa("Estudar JavaScript", 1);
-cadastrarTarefa("Fazer atividade", 2);
-cadastrarTarefa("Organizar caderno", 3);
-
-
-console.log(listarTarefas());
-
-
-concluirTarefa(1);
-
-
-alterarPrioridade(2, 1);
-
-
-console.log(listarTarefas());
