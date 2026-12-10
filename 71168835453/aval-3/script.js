@@ -1,29 +1,27 @@
 
-document.getElementById("formIMC").addEventListener("submit", function(event) {
+function calcularIMC() {
 
-    event.preventDefault();
+    let nome = document.getElementById("nome").value;
+    let peso = Number(document.getElementById("peso").value);
+    let altura = Number(document.getElementById("altura").value);
 
-    const nome = document.getElementById("nome").value;
-    const idade = Number(document.getElementById("idade").value);
-    const sexo = document.getElementById("sexo").value;
-    const peso = Number(document.getElementById("peso").value);
-    const altura = Number(document.getElementById("altura").value);
+    let resultado = document.getElementById("resultado");
 
-    const resultado = document.getElementById("resultado");
+    if (nome.trim() === "" || peso <= 0 || altura <= 0 ||
+        !Number.isFinite(peso) || !Number.isFinite(altura)) {
 
-    if (idade <= 0 || peso <= 0 || altura <= 0) {
-        resultado.innerHTML = "Preencha todos os campos com valores válidos.";
+        resultado.innerHTML = "Preencha todos os campos corretamente!";
         return;
     }
 
-    const imc = peso / (altura * altura);
+    let imc = peso / (altura * altura);
 
     let classificacao;
 
     if (imc < 18.5) {
         classificacao = "Abaixo do peso";
     } else if (imc < 25) {
-        classificacao = "Peso adequado";
+        classificacao = "Peso normal";
     } else if (imc < 30) {
         classificacao = "Sobrepeso";
     } else if (imc < 35) {
@@ -35,14 +33,11 @@ document.getElementById("formIMC").addEventListener("submit", function(event) {
     }
 
     resultado.innerHTML = `
-        <h2>Resultado do Paciente</h2>
-        <p><strong>Nome:</strong> ${nome}</p>
-        <p><strong>Idade:</strong> ${idade} anos</p>
-        <p><strong>Sexo:</strong> ${sexo}</p>
+        <h2>Resultado</h2>
+        <p><strong>Paciente:</strong> ${nome}</p>
         <p><strong>Peso:</strong> ${peso} kg</p>
         <p><strong>Altura:</strong> ${altura} m</p>
         <p><strong>IMC:</strong> ${imc.toFixed(2)}</p>
         <p><strong>Classificação:</strong> ${classificacao}</p>
     `;
-
-});
+}
