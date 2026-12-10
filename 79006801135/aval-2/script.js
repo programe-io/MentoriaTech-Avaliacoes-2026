@@ -2,15 +2,15 @@
 function publicar() {
     const nome = document.getElementById("nome").value.trim();
     const mensagem = document.getElementById("mensagem").value.trim();
+    const foto = document.getElementById("foto").value.trim();
 
-    if (nome === "" || mensagem === "") {
+    if (!nome || !mensagem) {
         alert("Preencha seu nome e sua publicação!");
         return;
     }
 
-    const novoPost = document.createElement("article");
-
-    novoPost.className = "post";
+    const post = document.createElement("article");
+    post.className = "post";
 
     const titulo = document.createElement("h3");
     titulo.textContent = nome + " 🥋";
@@ -18,40 +18,66 @@ function publicar() {
     const texto = document.createElement("p");
     texto.textContent = mensagem;
 
-    const botaoCurtir = document.createElement("button");
-    botaoCurtir.textContent = "❤️ Curtir 0";
-    botaoCurtir.onclick = function() {
-        curtir(botaoCurtir);
-    };
+    post.append(titulo, texto);
 
-    const botaoComentar = document.createElement("button");
-    botaoComentar.textContent = "💬 Comentar";
-    botaoComentar.onclick = comentar;
+    if (foto) {
+        try {
+            const url = new URL(foto);
 
-    novoPost.append(titulo, texto, botaoCurtir, botaoComentar);
+            if (url.protocol !== "https:" && url.protocol !== "http:") {
+                throw new Error("URL inválida");
+            }
 
-    document.getElementById("listaPosts").prepend(novoPost);
+            const imagem = document.createElement("img");
+            imagem.src = url.href;
+            imagem.alt = "Foto da publicação";
+            imagem.onerror = () => imagem.remove();
+
+            post.appendChild(imagem);
+        } catch {
+            alert("O link da foto é inválido.");
+            return;
+        }
+    }
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+
+    const curtirBtn = document.createElement("button");
+    curtirBtn.textContent = "❤️ Curtir 0";
+    curtirBtn.onclick = () => curtir(curtirBtn);
+
+    const comentarBtn = document.createElement("button");
+    comentarBtn.textContent = "💬 Comentar";
+    comentarBtn.onclick = () => comentar(post);
+
+    acoes.append(curtirBtn, comentarBtn);
+
+    const comentarios = document.createElement("div");
+    comentarios.className = "comentarios";
+
+    post.append(acoes, comentarios);
+
+    document.getElementById("listaPosts").prepend(post);
 
     document.getElementById("nome").value = "";
     document.getElementById("mensagem").value = "";
-
-    alert("Publicação realizada com sucesso!");
+    document.getElementById("foto").value = "";
 }
 
 function curtir(botao) {
-    let quantidade = Number(
-        botao.textContent.match(/\d+/)[0]
-    );
-
-    quantidade++;
-
-    botao.textContent = "❤️ Curtir " + quantidade;
+    let numero = Number(botao.textContent.match(/\d+/)[0]);
+    numero++;
+    botao.textContent = "❤️ Curtir " + numero;
 }
 
-function comentar() {
-    const comentario = prompt("Digite seu comentário:");
+function comentar(post) {
+    const texto = prompt("Escreva seu comentário:");
 
-    if (comentario && comentario.trim() !== "") {
-        alert("Comentário enviado: " + comentario);
-    }
+    if (!texto || !texto.trim()) return;
+
+    const comentario = document.createElement("p");
+    comentario.textContent = "💬 " + texto.trim();
+
+    post.querySelector(".comentarios").appendChild(comentario);
 }
