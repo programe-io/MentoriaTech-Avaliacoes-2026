@@ -1,93 +1,120 @@
 
 function curtir(botao) {
     const post = botao.closest(".post");
-    const likes = post.querySelector(".likes");
+    const contador = post.querySelector(".curtidas");
 
     let quantidade = Number(
-        likes.textContent.match(/\d+/)[0]
+        post.dataset.curtidas || 0
     );
 
-    if (botao.textContent === "♡") {
-        quantidade++;
-        botao.textContent = "❤️";
-    } else {
+    if (botao.dataset.curtido === "sim") {
         quantidade--;
-        botao.textContent = "♡";
+        botao.dataset.curtido = "nao";
+        botao.textContent = "❤️ Curtir";
+    } else {
+        quantidade++;
+        botao.dataset.curtido = "sim";
+        botao.textContent = "💖 Curtido";
     }
 
-    likes.textContent = quantidade + " curtidas";
+    post.dataset.curtidas = quantidade;
+    contador.textContent = quantidade + " curtidas";
 }
 
 function comentar(botao) {
-    const post = botao.closest(".post");
-    const area = post.querySelector(".comentarios");
+    const texto = prompt("Digite seu comentário:");
 
-    const mensagem = prompt("Escreva seu comentário:");
+    if (texto && texto.trim() !== "") {
+        const post = botao.closest(".post");
+        const comentarios = post.querySelector(".comentarios");
 
-    if (mensagem && mensagem.trim() !== "") {
-        const comentario = document.createElement("p");
-        comentario.textContent = "💬 Você: " + mensagem;
-        area.appendChild(comentario);
+        const novoComentario = document.createElement("p");
+        novoComentario.textContent = "💬 " + texto.trim();
+
+        comentarios.appendChild(novoComentario);
     }
 }
 
 function criarPost() {
-    const mensagem = prompt("O que você deseja publicar?");
+    const nome = document.getElementById("nome").value.trim();
+    const imagem = document.getElementById("imagem").value.trim();
+    const legenda = document.getElementById("legenda").value.trim();
 
-    if (mensagem && mensagem.trim() !== "") {
+    if (!nome || !imagem || !legenda) {
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    try {
+        const url = new URL(imagem);
+
+        if (!["https:", "http:"].includes(url.protocol)) {
+            alert("Digite uma URL de imagem válida!");
+            return;
+        }
+
         const post = document.createElement("article");
-
         post.className = "post";
 
-        const usuario = document.createElement("div");
-        usuario.className = "usuario";
+        const titulo = document.createElement("h3");
+        titulo.textContent = "👤 " + nome;
 
-        const nome = document.createElement("strong");
-        nome.textContent = "Você";
-
-        usuario.textContent = "🥋 ";
-        usuario.appendChild(nome);
-
-        const descricao = document.createElement("p");
-        descricao.textContent = mensagem;
-
-        const imagem = document.createElement("div");
-        imagem.className = "imagem";
-        imagem.textContent = "🥋";
+        const foto = document.createElement("img");
+        foto.src = url.href;
+        foto.alt = "Imagem publicada";
+        foto.onerror = function() {
+            alert("Não foi possível carregar essa imagem.");
+            post.remove();
+        };
 
         const acoes = document.createElement("div");
         acoes.className = "acoes";
 
-        const curtirBotao = document.createElement("button");
-        curtirBotao.textContent = "♡";
-        curtirBotao.onclick = function() {
+        const curtirBtn = document.createElement("button");
+        curtirBtn.textContent = "❤️ Curtir";
+        curtirBtn.onclick = function() {
             curtir(this);
         };
 
-        const comentarBotao = document.createElement("button");
-        comentarBotao.textContent = "💬";
-        comentarBotao.onclick = function() {
+        const comentarBtn = document.createElement("button");
+        comentarBtn.textContent = "💬 Comentar";
+        comentarBtn.onclick = function() {
             comentar(this);
         };
 
-        acoes.append(curtirBotao, comentarBotao);
+        acoes.append(curtirBtn, comentarBtn);
 
-        const likes = document.createElement("p");
-        likes.className = "likes";
-        likes.textContent = "0 curtidas";
+        const curtidas = document.createElement("p");
+        curtidas.className = "curtidas";
+        curtidas.textContent = "0 curtidas";
+
+        const descricao = document.createElement("p");
+        descricao.textContent = legenda;
 
         const comentarios = document.createElement("div");
         comentarios.className = "comentarios";
 
         post.append(
-            usuario,
-            imagem,
-            acoes,
-            likes,
-            descricao,
-            comentarios
+            titulo, foto, acoes, curtidas,
+            descricao, comentarios
         );
 
         document.getElementById("feed").prepend(post);
+
+        document.getElementById("nome").value = "";
+        document.getElementById("imagem").value = "";
+        document.getElementById("legenda").value = "";
+
+    } catch {
+        alert("Digite um endereço de imagem válido!");
     }
 }
+
+document.getElementById("pesquisa").addEventListener("input", function() {
+    const termo = this.value.toLowerCase();
+
+    document.querySelectorAll(".post").forEach(function(post) {
+        post.style.display = post.innerText.toLowerCase()
+            .includes(termo) ? "block" : "none";
+    });
+});
