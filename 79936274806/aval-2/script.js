@@ -1,155 +1,64 @@
-```javascript
-// ================================
-// MINI FEED HOMEM-ARANHA
-// ================================
 
-// Contador de curtidas
-let curtidas = {
-    1: 0,
-    2: 0
-};
+// ===== MODO CLARO E ESCURO =====
 
+const botaoTema = document.getElementById("theme-toggle");
 
-// ================================
-// FUNÇÃO DE CURTIR
-// ================================
+botaoTema.addEventListener("click", function () {
+    document.body.classList.toggle("light");
 
-function curtir(post) {
-
-    curtidas[post]++;
-
-    const contador = document.getElementById("likes" + post);
-
-    if (contador) {
-        contador.textContent = curtidas[post];
-    }
-}
-
-
-// ================================
-// FUNÇÃO DE COMENTAR
-// ================================
-
-function comentar(post) {
-
-    const campo = document.getElementById("comentario" + post);
-    const areaComentarios = document.getElementById("comentarios" + post);
-
-    const texto = campo.value.trim();
-
-    if (texto === "") {
-        alert("🕷️ Digite um comentário primeiro!");
-        return;
-    }
-
-    const comentario = document.createElement("div");
-
-    comentario.classList.add("comentario");
-
-    comentario.textContent = "🕷️ Você: " + texto;
-
-    areaComentarios.appendChild(comentario);
-
-    campo.value = "";
-}
-
-
-// ================================
-// FUNÇÃO COMPARTILHAR
-// ================================
-
-function compartilhar() {
-
-    if (navigator.share) {
-
-        navigator.share({
-            title: "MiniFeed Homem-Aranha",
-            text: "Confira este MiniFeed do Homem-Aranha! 🕷️"
-        });
-
+    if (document.body.classList.contains("light")) {
+        botaoTema.textContent = "🌙 Modo escuro";
     } else {
+        botaoTema.textContent = "☀️ Modo claro";
+    }
+});
 
-        alert("🕷️ Postagem compartilhada!");
+
+// ===== MENSAGEM DE CONTATO =====
+
+function contato() {
+    const nome = prompt("Olá! Qual é o seu nome?");
+
+    if (nome && nome.trim() !== "") {
+        alert("Olá, " + nome + "! Obrigado por visitar o blog do Marcos Henrique!");
+    } else {
+        alert("Você não digitou seu nome. Tente novamente!");
     }
 }
 
 
-// ================================
-// CRIAR NOVA POSTAGEM
-// ================================
+// ===== ANIMAÇÃO AO ROLAR A PÁGINA =====
 
-function publicar() {
+const elementos = document.querySelectorAll(
+    "section, .projeto, .hero"
+);
 
-    const campo = document.getElementById("textoPost");
-
-    const texto = campo.value.trim();
-
-    if (texto === "") {
-
-        alert("🕷️ Escreva alguma coisa antes de publicar!");
-
-        return;
-    }
-
-    const novaPostagem = document.createElement("div");
-
-    novaPostagem.classList.add("post");
-
-    novaPostagem.innerHTML = `
-        <h2>🕷️ Homem-Aranha</h2>
-
-        <p>${texto}</p>
-
-        <div class="curtidas">
-            ❤️ <span>0</span> curtidas
-        </div>
-
-        <button class="botao-curtir">
-            ❤️ Curtir
-        </button>
-
-        <button class="botao-compartilhar">
-            🔄 Compartilhar
-        </button>
-    `;
-
-    document
-        .getElementById("novasPostagens")
-        .prepend(novaPostagem);
-
-
-    // Botão de curtir da nova postagem
-    const botaoCurtir =
-        novaPostagem.querySelector(".botao-curtir");
-
-    const contador =
-        novaPostagem.querySelector(".curtidas span");
-
-    let numeroCurtidas = 0;
-
-    botaoCurtir.addEventListener("click", function () {
-
-        numeroCurtidas++;
-
-        contador.textContent = numeroCurtidas;
-
+const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) {
+            entrada.target.classList.add("visivel");
+        }
     });
+}, {
+    threshold: 0.15
+});
+
+elementos.forEach((elemento) => {
+    elemento.classList.add("revelar");
+    observador.observe(elemento);
+});
 
 
-    // Botão compartilhar
-    const botaoCompartilhar =
-        novaPostagem.querySelector(".botao-compartilhar");
+// ===== ANO AUTOMÁTICO NO RODAPÉ =====
 
-    botaoCompartilhar.addEventListener("click", function () {
+const ano = document.getElementById("ano");
 
-        compartilhar();
-
-    });
-
-
-    // Limpar campo
-    campo.value = "";
-
-    alert("🕷️ Postagem publicada com sucesso!");
+if (ano) {
+    ano.textContent = new Date().getFullYear();
 }
-```
+
+
+// ===== MENSAGEM DE BOAS-VINDAS =====
+
+console.log("Bem-vindo ao blog de Marcos Henrique!");
+console.log("Tecnologia, criatividade e inovação!");
