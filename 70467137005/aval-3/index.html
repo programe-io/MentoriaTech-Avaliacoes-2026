@@ -1,0 +1,1269 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reino das Brumas</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #101820;
+    font-family: Georgia, serif;
+    color: white;
+}
+
+#scene {
+    position: fixed;
+    inset: 0;
+}
+
+canvas {
+    display: block;
+}
+
+#title {
+    position: fixed;
+    top: 25px;
+    left: 30px;
+    z-index: 5;
+    text-shadow: 0 2px 15px black;
+}
+
+#title small {
+    color: #c6a56a;
+    letter-spacing: 4px;
+}
+
+#title h1 {
+    font-size: 30px;
+    font-weight: normal;
+    letter-spacing: 4px;
+    margin-top: 8px;
+}
+
+#panel {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    width: 240px;
+    padding: 18px;
+    background: rgba(12,17,21,.8);
+    border: 1px solid #806b47;
+    backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+#panel h2 {
+    font-size: 13px;
+    color: #c6a56a;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.control {
+    margin: 13px 0;
+}
+
+label {
+    display: flex;
+    justify-content: space-between;
+    font: 12px Arial;
+    margin-bottom: 7px;
+}
+
+input, select, button {
+    width: 100%;
+}
+
+input {
+    accent-color: #c6a56a;
+}
+
+select, button {
+    background: #202a30;
+    color: white;
+    border: 1px solid #806b47;
+    padding: 9px;
+}
+
+button {
+    cursor: pointer;
+    margin-top: 7px;
+}
+
+button:hover {
+    background: #46515a;
+}
+
+#hint {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font: 11px Arial;
+    letter-spacing: 2px;
+    color: #ddd;
+    z-index: 5;
+}
+
+@media(max-width:600px) {
+    #panel {
+        width: 190px;
+        right: 10px;
+        top: auto;
+        bottom: 45px;
+    }
+
+    #title {
+        top: 12px;
+        left: 12px;
+    }
+
+    #title h1 {
+        font-size: 19px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div id="scene"></div>
+
+<div id="title">
+    <small>CRÔNICAS DO NORTE · ANO 843</small>
+    <h1>REINO DAS BRUMAS</h1>
+</div>
+
+<div id="panel">
+
+    <h2>CONTROLES DO REINO</h2>
+
+    <div class="control">
+        <label>Névoa <span id="fogValue">65%</span></label>
+        <input id="fog" type="range" min="0" max="100" value="65">
+    </div>
+
+    <div class="control">
+        <label>Vento <span id="windValue">55%</span></label>
+        <input id="wind" type="range" min="0" max="100" value="55">
+    </div>
+
+    <div class="control">
+        <label>Iluminação</label>
+        <select id="time">
+            <option value="sunset">Pôr do sol</option>
+            <option value="day">Amanhecer</option>
+            <option value="night">Noite</option>
+        </select>
+    </div>
+
+    <button id="rain">Chuva: desligada</button>
+    <button id="pause">Pausar animações</button>
+    <button id="fullscreen">Tela cheia</button>
+    <button id="sound">Ativar áudio ambiente</button>
+
+    <div class="control">
+        <label>Volume</label>
+        <input id="volume" type="range" min="0" max="100" value="35">
+    </div>
+
+</div>
+
+<div id="hint">
+    ARRASTE PARA OBSERVAR · ROLE PARA APROXIMAR
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+const container = document.getElementById('scene');
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance'
+});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x687780);
+scene.fog = new THREE.FogExp2(0x687780, 0.0065);
+
+const camera = new THREE.PerspectiveCamera(
+    43,
+    innerWidth / innerHeight,
+    0.1,
+    900
+);
+
+camera.position.set(0, 34, 112);
+
+const clock = new THREE.Clock();
+
+function material(color, roughness = 0.9) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+}
+
+const stone = material(0x77766f);
+const darkStone = material(0x454b4a);
+const roof = material(0x343b3d);
+const wood = material(0x554034);
+const pine = material(0x1c302c);
+const gold = material(0xb08a4f);
+
+const windowMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffb65b,
+    emissive: 0xff7b25,
+    emissiveIntensity: 2
+});
+
+const hemisphere = new THREE.HemisphereLight(
+    0xaabac2,
+    0x263027,
+    1.05
+);
+
+scene.add(hemisphere);
+
+const sun = new THREE.DirectionalLight(
+    0xffc18a,
+    3
+);
+
+sun.position.set(-65, 90, 45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+
+const moon = new THREE.DirectionalLight(
+    0x7895c0,
+    0.25
+);
+
+moon.position.set(40, 70, -50);
+scene.add(moon);
+
+function box(parent, x, y, z, sx, sy, sz, mat, rotation = 0) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(sx, sy, sz),
+        mat
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotation;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function cone(parent, x, y, z, radius, height, mat) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.ConeGeometry(radius, height, 7),
+        mat
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function cylinder(parent, x, y, z, radius, height, mat) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            radius,
+            radius,
+            height,
+            10
+        ),
+        mat
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+// TERRENO
+
+const terrainGeometry = new THREE.PlaneGeometry(
+    440, 440, 150, 150
+);
+
+terrainGeometry.rotateX(-Math.PI / 2);
+
+const positions = terrainGeometry.attributes.position;
+
+for (let i = 0; i < positions.count; i++) {
+
+    const x = positions.getX(i);
+    const z = positions.getZ(i);
+
+    let height =
+        1.1 * Math.sin(x * 0.035) *
+        Math.cos(z * 0.028);
+
+    height += 0.55 *
+        Math.sin(x * 0.09 + z * 0.06);
+
+    height +=
+        Math.max(0, 1 - Math.abs(x - 8) / 90) *
+        Math.max(0, 1 - Math.abs(z + 18) / 100) * 13;
+
+    positions.setY(i, height);
+}
+
+terrainGeometry.computeVertexNormals();
+
+const terrain = new THREE.Mesh(
+    terrainGeometry,
+    material(0x39483e)
+);
+
+terrain.receiveShadow = true;
+scene.add(terrain);
+
+// MONTANHAS
+
+for (let layer = 0; layer < 3; layer++) {
+
+    for (let i = 0; i < 15; i++) {
+
+        const x = -190 + i * 27;
+        const height = 38 + Math.random() * 58 - layer * 7;
+        const radius = 16 + Math.random() * 18;
+
+        cone(
+            scene,
+            x,
+            height * 0.46,
+            -155 - layer * 35,
+            radius,
+            height,
+            material(0x4b5558)
+        );
+    }
+}
+
+// CASTELO
+
+const castle = new THREE.Group();
+
+scene.add(castle);
+castle.position.set(4, 0, -28);
+
+const rock = cone(
+    castle, 0, 15, 0, 35, 36, darkStone
+);
+
+rock.scale.set(1.45, 1, 1.12);
+
+box(castle, 0, 31, 0, 46, 5, 34, stone);
+box(castle, 0, 39, -1, 36, 15, 26, stone);
+box(castle, 0, 48, -1, 18, 12, 18, darkStone);
+
+for (const x of [-18, 18]) {
+
+    for (const z of [-10, 10]) {
+
+        cylinder(castle, x, 43, z, 5.2, 27, stone);
+
+        cone(castle, x, 59, z, 6.2, 12, roof);
+
+        cylinder(castle, x, 58, z, 1, 5, gold);
+    }
+}
+
+for (const x of [-7, 7]) {
+
+    cylinder(castle, x, 57, -1, 3.5, 28, stone);
+
+    cone(castle, x, 73, -1, 4.5, 10, roof);
+}
+
+// AMEIAS
+
+for (let x = -22; x <= 22; x += 3) {
+
+    box(castle, x, 43, 17, 1.5, 2.8, 2, stone);
+
+    box(castle, x, 43, -17, 1.5, 2.8, 2, stone);
+}
+
+// PORTÃO
+
+box(castle, 0, 34, 13.2, 8, 10, 1.3, wood);
+
+// JANELAS ILUMINADAS
+
+for (const x of [-15, -8, 8, 15]) {
+
+    for (const y of [39, 47]) {
+
+        box(
+            castle,
+            x, y, 13.3,
+            1.25, 2.5, 0.35,
+            windowMaterial
+        );
+    }
+}
+
+// BANDEIRAS ANIMADAS
+
+const banners = [];
+
+function createBanner(x, y, z) {
+
+    const geometry = new THREE.PlaneGeometry(
+        5, 7, 12, 16
+    );
+
+    const mesh = new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+            color: 0x6e2427,
+            side: THREE.DoubleSide
+        })
+    );
+
+    mesh.position.set(x, y, z);
+
+    castle.add(mesh);
+
+    banners.push({
+        geometry,
+        base: Float32Array.from(
+            geometry.attributes.position.array
+        ),
+        phase: Math.random() * 6
+    });
+}
+
+createBanner(-18, 62, 10);
+createBanner(18, 62, 10);
+createBanner(0, 68, 0);
+
+// VILA MEDIEVAL
+
+const village = new THREE.Group();
+scene.add(village);
+
+function createHouse(x, z, scale = 1) {
+
+    const house = new THREE.Group();
+
+    house.position.set(x, 0, z);
+    village.add(house);
+
+    box(
+        house, 0, 3 * scale, 0,
+        8 * scale, 6 * scale, 7 * scale,
+        wood
+    );
+
+    box(
+        house, -2 * scale, 7 * scale, 0,
+        5 * scale, scale, 9 * scale,
+        roof, -0.55
+    );
+
+    box(
+        house, 2 * scale, 7 * scale, 0,
+        5 * scale, scale, 9 * scale,
+        roof, 0.55
+    );
+
+    for (const x of [-2.5, 2.5]) {
+
+        for (const y of [3, 5]) {
+
+            box(
+                house,
+                x * scale,
+                y * scale,
+                3.55 * scale,
+                0.8 * scale,
+                1.15 * scale,
+                0.18,
+                windowMaterial
+            );
+        }
+    }
+
+    box(
+        house, 0, 2 * scale, 3.6 * scale,
+        1.4 * scale, 4 * scale, 0.2,
+        wood
+    );
+
+    cylinder(
+        house, 0, 9 * scale, -2 * scale,
+        0.5 * scale, 3 * scale, darkStone
+    );
+}
+
+for (let i = 0; i < 24; i++) {
+
+    const angle = i * 2.4;
+    const radius = 27 + (i % 5) * 6;
+
+    createHouse(
+        Math.cos(angle) * radius - 16,
+        Math.sin(angle) * radius + 27,
+        0.65 + Math.random() * 0.35
+    );
+}
+
+// FLORESTA
+
+const trees = [];
+
+function createTree(x, z, scale = 1) {
+
+    const height = (8 + Math.random() * 9) * scale;
+
+    cylinder(
+        scene,
+        x,
+        height * 0.22,
+        z,
+        0.5 * scale,
+        height * 0.45,
+        wood
+    );
+
+    for (let k = 0; k < 3; k++) {
+
+        const tree = cone(
+            scene,
+            x,
+            height * (0.42 + k * 0.19),
+            z,
+            (5 - k * 1.1) * scale,
+            height * 0.48,
+            pine
+        );
+
+        trees.push({
+            mesh: tree,
+            phase: Math.random() * 5
+        });
+    }
+}
+
+for (let i = 0; i < 270; i++) {
+
+    const x = (Math.random() - 0.5) * 280;
+    const z = (Math.random() - 0.5) * 250;
+
+    createTree(
+        x,
+        z,
+        0.7 + Math.random() * 1.1
+    );
+}
+
+// RIO COM SHADER
+
+const riverGeometry = new THREE.PlaneGeometry(
+    19, 210, 1, 100
+);
+
+riverGeometry.rotateX(-Math.PI / 2);
+riverGeometry.rotateZ(-0.11);
+
+const riverMaterial = new THREE.ShaderMaterial({
+
+    uniforms: {
+        uTime: { value: 0 }
+    },
+
+    vertexShader: `
+        varying vec2 vUv;
+
+        void main() {
+            vUv = uv;
+
+            gl_Position =
+                projectionMatrix *
+                modelViewMatrix *
+                vec4(position, 1.0);
+        }
+    `,
+
+    fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+
+        void main() {
+
+            float wave =
+                sin(vUv.y * 80.0 + uTime * 1.4) * 0.04;
+
+            float shine =
+                sin(vUv.y * 125.0 + uTime * 2.0) * 0.5 + 0.5;
+
+            vec3 color = vec3(0.12, 0.24, 0.27);
+
+            color += vec3(0.12, 0.17, 0.18) *
+                     smoothstep(0.975, 1.0, shine);
+
+            color += vec3(wave);
+
+            gl_FragColor = vec4(color, 1.0);
+        }
+    `
+});
+
+const river = new THREE.Mesh(
+    riverGeometry,
+    riverMaterial
+);
+
+river.position.set(-42, 0.15, 35);
+scene.add(river);
+
+// PONTE
+
+box(scene, -42, 1, 27, 23, 2.4, 7, stone);
+
+for (const x of [-51, -42, -33]) {
+
+    box(scene, x, -1, 27, 3, 5, 5, darkStone);
+}
+
+// NUVENS
+
+const clouds = [];
+
+const cloudMaterial = new THREE.MeshStandardMaterial({
+    color: 0x9ba5a8,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false
+});
+
+for (let i = 0; i < 34; i++) {
+
+    const cloud = new THREE.Group();
+
+    cloud.position.set(
+        (Math.random() - 0.5) * 320,
+        55 + Math.random() * 35,
+        -100 + Math.random() * 170
+    );
+
+    scene.add(cloud);
+
+    for (let j = 0; j < 6; j++) {
+
+        const part = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 12, 9),
+            cloudMaterial
+        );
+
+        part.position.set(
+            (Math.random() - 0.5) * 16,
+            j * 0.7,
+            Math.random() * 8
+        );
+
+        part.scale.set(
+            8 + Math.random() * 10,
+            2 + Math.random() * 3,
+            5 + Math.random() * 5
+        );
+
+        cloud.add(part);
+    }
+
+    clouds.push(cloud);
+}
+
+// NÉVOA
+
+const mists = [];
+
+const mistMaterial = new THREE.MeshBasicMaterial({
+    color: 0xc2cbcb,
+    transparent: true,
+    opacity: 0.09,
+    depthWrite: false
+});
+
+for (let i = 0; i < 14; i++) {
+
+    const mist = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, 11),
+        mistMaterial
+    );
+
+    mist.rotation.x = -Math.PI / 2;
+
+    mist.position.set(
+        (Math.random() - 0.5) * 150,
+        2,
+        (Math.random() - 0.5) * 160
+    );
+
+    scene.add(mist);
+    mists.push(mist);
+}
+
+// TOCHAS
+
+const fires = [];
+
+for (let i = 0; i < 12; i++) {
+
+    const light = new THREE.PointLight(
+        0xff8b3d, 2, 18
+    );
+
+    light.position.set(
+        (Math.random() - 0.5) * 55,
+        3,
+        -15 + Math.random() * 45
+    );
+
+    scene.add(light);
+
+    const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 1.8, 7),
+        new THREE.MeshBasicMaterial({
+            color: 0xff9a38
+        })
+    );
+
+    flame.position.copy(light.position);
+    scene.add(flame);
+
+    fires.push({ light, flame });
+}
+
+// PARTÍCULAS
+
+const particleCount = 850;
+const particlePositions = new Float32Array(
+    particleCount * 3
+);
+
+for (let i = 0; i < particleCount; i++) {
+
+    particlePositions[i * 3] =
+        (Math.random() - 0.5) * 190;
+
+    particlePositions[i * 3 + 1] =
+        Math.random() * 45;
+
+    particlePositions[i * 3 + 2] =
+        (Math.random() - 0.5) * 170;
+}
+
+const particleGeometry = new THREE.BufferGeometry();
+
+particleGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(particlePositions, 3)
+);
+
+const particles = new THREE.Points(
+    particleGeometry,
+    new THREE.PointsMaterial({
+        color: 0xd6c9a4,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.55
+    })
+);
+
+scene.add(particles);
+
+// CHUVA
+
+const rainCount = 2400;
+const rainPositions = new Float32Array(rainCount * 3);
+
+for (let i = 0; i < rainCount; i++) {
+
+    rainPositions[i * 3] =
+        (Math.random() - 0.5) * 190;
+
+    rainPositions[i * 3 + 1] =
+        Math.random() * 100;
+
+    rainPositions[i * 3 + 2] =
+        (Math.random() - 0.5) * 170;
+}
+
+const rainGeometry = new THREE.BufferGeometry();
+
+rainGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(rainPositions, 3)
+);
+
+const rain = new THREE.Points(
+    rainGeometry,
+    new THREE.PointsMaterial({
+        color: 0xbacbd1,
+        size: 0.19,
+        transparent: true,
+        opacity: 0
+    })
+);
+
+scene.add(rain);
+
+// CONTROLES
+
+let wind = 0.55;
+let fog = 0.65;
+let raining = false;
+let paused = false;
+
+let yaw = 0;
+let targetYaw = 0;
+let pitch = 0;
+let targetPitch = 0;
+let zoom = 112;
+
+document.getElementById('fog').oninput = e => {
+
+    fog = e.target.value / 100;
+
+    document.getElementById('fogValue').textContent =
+        e.target.value + '%';
+
+    scene.fog.density = 0.002 + fog * 0.007;
+};
+
+document.getElementById('wind').oninput = e => {
+
+    wind = e.target.value / 100;
+
+    document.getElementById('windValue').textContent =
+        e.target.value + '%';
+};
+
+document.getElementById('rain').onclick = () => {
+
+    raining = !raining;
+
+    rain.material.opacity = raining ? 0.62 : 0;
+
+    document.getElementById('rain').textContent =
+        'Chuva: ' + (raining ? 'ligada' : 'desligada');
+};
+
+document.getElementById('pause').onclick = () => {
+
+    paused = !paused;
+
+    document.getElementById('pause').textContent =
+        paused ? 'Retomar animações' : 'Pausar animações';
+};
+
+document.getElementById('fullscreen').onclick = () => {
+
+    if (!document.fullscreenElement) {
+
+        document.documentElement.requestFullscreen?.();
+
+    } else {
+
+        document.exitFullscreen?.();
+    }
+};
+
+// CICLO DE ILUMINAÇÃO
+
+function setTime(mode) {
+
+    if (mode === 'day') {
+
+        sun.color.set(0xffe1b0);
+        sun.intensity = 3.7;
+        hemisphere.intensity = 1.4;
+
+        scene.background.set(0x9aaeb7);
+        scene.fog.color.set(0x9aaeb7);
+
+        windowMaterial.emissiveIntensity = 0.7;
+    }
+
+    if (mode === 'sunset') {
+
+        sun.color.set(0xffad75);
+        sun.intensity = 2.8;
+        hemisphere.intensity = 1;
+
+        scene.background.set(0x687780);
+        scene.fog.color.set(0x687780);
+
+        windowMaterial.emissiveIntensity = 2;
+    }
+
+    if (mode === 'night') {
+
+        sun.intensity = 0.25;
+        moon.intensity = 1.2;
+        hemisphere.intensity = 0.38;
+
+        scene.background.set(0x111b2b);
+        scene.fog.color.set(0x202c3a);
+
+        windowMaterial.emissiveIntensity = 3.5;
+
+    } else {
+
+        moon.intensity = 0.25;
+    }
+}
+
+document.getElementById('time').onchange = e => {
+    setTime(e.target.value);
+};
+
+// CÂMERA
+
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+
+    dragging = true;
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener('pointerup', () => {
+    dragging = false;
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+
+    if (!dragging) return;
+
+    targetYaw += (e.clientX - lastX) * 0.003;
+
+    targetPitch = THREE.MathUtils.clamp(
+        targetPitch + (e.clientY - lastY) * 0.002,
+        -0.22,
+        0.32
+    );
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+});
+
+renderer.domElement.addEventListener('wheel', e => {
+
+    zoom = THREE.MathUtils.clamp(
+        zoom + e.deltaY * 0.045,
+        65,
+        155
+    );
+
+    e.preventDefault();
+
+}, { passive: false });
+
+// ÁUDIO AMBIENTE
+
+let audio = null;
+
+function startAudio() {
+
+    if (audio) return;
+
+    const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext) return;
+
+    const ctx = new AudioContext();
+
+    const gain = ctx.createGain();
+
+    const filter = ctx.createBiquadFilter();
+
+    const noise = ctx.createBufferSource();
+
+    const buffer = ctx.createBuffer(
+        1,
+        ctx.sampleRate * 3,
+        ctx.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    filter.type = 'lowpass';
+    filter.frequency.value = 380;
+
+    gain.gain.value =
+        document.getElementById('volume').value / 100 * 0.13;
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    noise.start();
+
+    audio = { ctx, gain };
+}
+
+document.getElementById('sound').onclick = () => {
+
+    startAudio();
+
+    if (audio) {
+        audio.ctx.resume();
+
+        document.getElementById('sound').textContent =
+            'Áudio ativo';
+    }
+};
+
+document.getElementById('volume').oninput = e => {
+
+    if (audio) {
+
+        audio.gain.gain.setTargetAtTime(
+            e.target.value / 100 * 0.13,
+            audio.ctx.currentTime,
+            0.1
+        );
+    }
+};
+
+// ANIMAÇÃO PRINCIPAL
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    if (paused) {
+        renderer.render(scene, camera);
+        return;
+    }
+
+    const delta = Math.min(clock.getDelta(), 0.04);
+    const time = clock.elapsedTime;
+
+    riverMaterial.uniforms.uTime.value = time;
+
+    yaw += (targetYaw - yaw) * 0.035;
+    pitch += (targetPitch - pitch) * 0.035;
+
+    const automatic = Math.sin(time * 0.07) * 0.035;
+    const angle = yaw + automatic;
+
+    camera.position.set(
+        Math.sin(angle) * zoom,
+        34 + pitch * 60 + Math.sin(time * 0.11) * 1.5,
+        Math.cos(angle) * zoom
+    );
+
+    camera.lookAt(0, 24, -20);
+
+    // NUVENS
+
+    for (const cloud of clouds) {
+
+        cloud.position.x += delta * (0.9 + wind * 2);
+
+        if (cloud.position.x > 190) {
+            cloud.position.x = -190;
+        }
+    }
+
+    // NÉVOA
+
+    for (const mist of mists) {
+
+        mist.position.x += delta * (0.5 + wind * 1.5);
+
+        mist.material.opacity = 0.035 + fog * 0.11;
+
+        if (mist.position.x > 110) {
+            mist.position.x = -110;
+        }
+    }
+
+    // BANDEIRAS
+
+    for (const banner of banners) {
+
+        const attribute =
+            banner.geometry.attributes.position;
+
+        const array = attribute.array;
+        const base = banner.base;
+
+        for (let i = 0; i < attribute.count; i++) {
+
+            const x = base[i * 3];
+            const y = base[i * 3 + 1];
+
+            array[i * 3 + 2] =
+                Math.sin(
+                    time * 2.1 * wind +
+                    y * 0.7 +
+                    banner.phase +
+                    x * 0.35
+                ) * 0.42 * Math.max(0, x + 2.5);
+        }
+
+        attribute.needsUpdate = true;
+
+        banner.geometry.computeVertexNormals();
+    }
+
+    // ÁRVORES
+
+    for (const tree of trees) {
+
+        tree.mesh.rotation.z =
+            Math.sin(time * 0.7 + tree.phase) *
+            0.025 * wind;
+
+        tree.mesh.rotation.x =
+            Math.cos(time * 0.5 + tree.phase) *
+            0.018 * wind;
+    }
+
+    // TOCHAS
+
+    for (const fire of fires) {
+
+        const flicker =
+            0.75 + Math.sin(time * 13) * 0.22;
+
+        fire.light.intensity = 2 * flicker;
+
+        fire.flame.scale.y =
+            0.8 + flicker * 0.35;
+
+        fire.flame.rotation.z =
+            Math.sin(time * 9) * 0.1;
+    }
+
+    // PARTÍCULAS
+
+    const particlesPosition =
+        particleGeometry.attributes.position;
+
+    for (let i = 0; i < particleCount; i++) {
+
+        let y = particlesPosition.getY(i);
+
+        y += delta * (0.35 + wind);
+
+        if (y > 48) y = 0;
+
+        particlesPosition.setY(i, y);
+    }
+
+    particlesPosition.needsUpdate = true;
+
+    // CHUVA
+
+    const rainPosition = rainGeometry.attributes.position;
+
+    for (let i = 0; i < rainCount; i++) {
+
+        let y = rainPosition.getY(i);
+
+        if (raining) {
+
+            y -= delta * 38;
+
+            if (y < 0) y = 100;
+
+            rainPosition.setY(i, y);
+        }
+    }
+
+    rainPosition.needsUpdate = true;
+
+    renderer.render(scene, camera);
+}
+
+// INICIALIZAÇÃO
+
+setTime('sunset');
+
+animate();
+
+window.addEventListener('resize', () => {
+
+    camera.aspect = innerWidth / innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth, innerHeight);
+
+    renderer.setPixelRatio(
+        Math.min(devicePixelRatio, 1.7)
+    );
+});
+
+</script>
+
+</body>
+</html>
