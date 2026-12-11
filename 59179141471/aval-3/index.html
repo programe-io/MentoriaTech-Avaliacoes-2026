@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de Anamnese</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef2f7;
+    padding: 25px;
+    color: #263445;
+}
+
+header {
+    background: #087e8b;
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px #0001;
+}
+
+h2 {
+    color: #087e8b;
+    margin-bottom: 20px;
+}
+
+h3 {
+    margin: 20px 0 12px;
+    color: #334155;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.completo {
+    grid-column: 1 / -1;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #087e8b;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.btn-excluir {
+    background: #dc2626;
+}
+
+.btn-editar {
+    background: #d97706;
+}
+
+.btn-imprimir {
+    background: #2563eb;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tabela {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f1f5f9;
+}
+
+#listaFichas button {
+    margin: 3px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    header, .lista-container, .botoes-form {
+        display: none !important;
+    }
+
+    .container {
+        box-shadow: none;
+        border: none;
+    }
+
+    input, textarea, select {
+        border: none;
+        padding: 3px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <h1>🩺 Ficha de Anamnese</h1>
+    <p>Sistema de cadastro e acompanhamento de pacientes</p>
+</header>
+
+<section class="container">
+
+<h2>Cadastro do Paciente</h2>
+
+<form id="formAnamnese">
+
+    <div class="campo">
+        <label>Nome completo</label>
+        <input type="text" id="nome" required>
+    </div>
+
+    <div class="campo">
+        <label>Data de nascimento</label>
+        <input type="date" id="nascimento" required>
+    </div>
+
+    <div class="campo">
+        <label>Sexo</label>
+        <select id="sexo">
+            <option value="">Selecione</option>
+            <option>Feminino</option>
+            <option>Masculino</option>
+            <option>Outro</option>
+            <option>Prefere não informar</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label>Telefone</label>
+        <input type="tel" id="telefone">
+    </div>
+
+    <div class="campo">
+        <label>E-mail</label>
+        <input type="email" id="email">
+    </div>
+
+    <div class="campo">
+        <label>Profissão</label>
+        <input type="text" id="profissao">
+    </div>
+
+    <div class="campo completo">
+        <label>Endereço</label>
+        <input type="text" id="endereco">
+    </div>
+
+    <div class="completo">
+        <h3>Histórico de Saúde</h3>
+    </div>
+
+    <div class="campo">
+        <label>Possui alguma doença?</label>
+        <select id="doenca">
+            <option value="">Selecione</option>
+            <option>Não</option>
+            <option>Sim</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label>Possui alergias?</label>
+        <select id="alergia">
+            <option value="">Selecione</option>
+            <option>Não</option>
+            <option>Sim</option>
+        </select>
+    </div>
+
+    <div class="campo completo">
+        <label>Quais doenças ou condições de saúde?</label>
+        <textarea id="historico" placeholder="Descreva o histórico de saúde..."></textarea>
+    </div>
+
+    <div class="campo completo">
+        <label>Quais alergias?</label>
+        <textarea id="descricaoAlergia" placeholder="Informe as alergias conhecidas..."></textarea>
+    </div>
+
+    <div class="campo completo">
+        <label>Medicamentos utilizados</label>
+        <textarea id="medicamentos"></textarea>
+    </div>
+
+    <div class="campo completo">
+        <label>Histórico familiar</label>
+        <textarea id="familia" placeholder="Histórico de doenças na família..."></textarea>
+    </div>
+
+    <div class="completo">
+        <h3>Informações da Consulta</h3>
+    </div>
+
+    <div class="campo">
+        <label>Data da consulta</label>
+        <input type="date" id="dataConsulta" required>
+    </div>
+
+    <div class="campo">
+        <label>Queixa principal</label>
+        <input type="text" id="queixa">
+    </div>
+
+    <div class="campo completo">
+        <label>História da queixa atual</label>
+        <textarea id="historiaQueixa"></textarea>
+    </div>
+
+    <div class="campo completo">
+        <label>Observações profissionais</label>
+        <textarea id="observacoes"></textarea>
+    </div>
+
+    <div class="campo completo">
+        <label>
+            <input type="checkbox" id="consentimento" required
+            style="width:auto">
+            Confirmo que as informações foram fornecidas pelo paciente
+            e que ele foi informado sobre o tratamento dos seus dados.
+        </label>
+    </div>
+
+    <div class="completo botoes-form acoes">
+        <button type="submit" id="btnSalvar">
+            Salvar ficha
+        </button>
+
+        <button type="button" onclick="limparFormulario()">
+            Limpar formulário
+        </button>
+    </div>
+
+</form>
+
+</section>
+
+<section class="container lista-container">
+
+<h2>Pacientes cadastrados</h2>
+
+<input
+    type="text"
+    id="pesquisa"
+    placeholder="Pesquisar paciente pelo nome..."
+    style="margin-bottom:20px"
+>
+
+<div class="tabela">
+<table>
+
+<thead>
+<tr>
+    <th>Paciente</th>
+    <th>Telefone</th>
+    <th>Consulta</th>
+    <th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="listaFichas"></tbody>
+
+</table>
+</div>
+
+</section>
+
+<script>
+
+let fichas = JSON.parse(
+    localStorage.getItem("fichasAnamnese")
+) || [];
+
+let editando = null;
+
+const form = document.getElementById("formAnamnese");
+
+const campos = [
+    "nome",
+    "nascimento",
+    "sexo",
+    "telefone",
+    "email",
+    "profissao",
+    "endereco",
+    "doenca",
+    "alergia",
+    "historico",
+    "descricaoAlergia",
+    "medicamentos",
+    "familia",
+    "dataConsulta",
+    "queixa",
+    "historiaQueixa",
+    "observacoes"
+];
+
+function salvarDados() {
+    localStorage.setItem(
+        "fichasAnamnese",
+        JSON.stringify(fichas)
+    );
+}
+
+function limparFormulario() {
+    form.reset();
+    editando = null;
+
+    document.getElementById("btnSalvar").textContent =
+        "Salvar ficha";
+}
+
+function salvarFicha(e) {
+
+    e.preventDefault();
+
+    const dados = {};
+
+    campos.forEach(campo => {
+        dados[campo] = document.getElementById(campo).value.trim();
+    });
+
+    if (dados.nascimento > dados.dataConsulta) {
+        alert("A data de nascimento não pode ser posterior à consulta.");
+        return;
+    }
+
+    if (editando !== null) {
+
+        const ficha = fichas.find(f => f.id === editando);
+
+        Object.assign(ficha, dados);
+
+        alert("Ficha atualizada com sucesso!");
+
+    } else {
+
+        fichas.push({
+            id: Date.now() + Math.random(),
+            ...dados
+        });
+
+        alert("Ficha cadastrada com sucesso!");
+
+    }
+
+    salvarDados();
+
+    limparFormulario();
+
+    mostrarFichas();
+}
+
+function mostrarFichas() {
+
+    const lista = document.getElementById("listaFichas");
+
+    const pesquisa = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    lista.innerHTML = "";
+
+    const filtradas = fichas.filter(f =>
+        f.nome.toLowerCase().includes(pesquisa)
+    );
+
+    filtradas.forEach(f => {
+
+        const tr = document.createElement("tr");
+
+        const nome = document.createElement("td");
+        nome.textContent = f.nome;
+
+        const telefone = document.createElement("td");
+        telefone.textContent = f.telefone;
+
+        const consulta = document.createElement("td");
+        consulta.textContent = f.dataConsulta;
+
+        const acoes = document.createElement("td");
+
+        const editar = document.createElement("button");
+        editar.textContent = "Editar";
+        editar.className = "btn-editar";
+        editar.addEventListener("click", () => editarFicha(f.id));
+
+        const excluir = document.createElement("button");
+        excluir.textContent = "Excluir";
+        excluir.className = "btn-excluir";
+        excluir.addEventListener("click", () => excluirFicha(f.id));
+
+        const imprimir = document.createElement("button");
+        imprimir.textContent = "Imprimir";
+        imprimir.className = "btn-imprimir";
+        imprimir.addEventListener("click", () => imprimirFicha(f.id));
+
+        acoes.append(editar, excluir, imprimir);
+
+        tr.append(nome, telefone, consulta, acoes);
+
+        lista.appendChild(tr);
+
+    });
+
+}
+
+function editarFicha(id) {
+
+    const ficha = fichas.find(f => f.id === id);
+
+    campos.forEach(campo => {
+        document.getElementById(campo).value =
+            ficha[campo] || "";
+    });
+
+    editando = id;
+
+    document.getElementById("consentimento").checked = true;
+
+    document.getElementById("btnSalvar").textContent =
+        "Atualizar ficha";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+function excluirFicha(id) {
+
+    if (confirm("Deseja realmente excluir esta ficha?")) {
+
+        fichas = fichas.filter(f => f.id !== id);
+
+        salvarDados();
+
+        mostrarFichas();
+
+    }
+
+}
+
+function imprimirFicha(id) {
+
+    const ficha = fichas.find(f => f.id === id);
+
+    const janela = window.open("", "_blank");
+
+    if (!janela) {
+        alert("Permita a abertura de janelas para imprimir.");
+        return;
+    }
+
+    const linhas = [
+        ["Nome completo", ficha.nome],
+        ["Nascimento", ficha.nascimento],
+        ["Sexo", ficha.sexo],
+        ["Telefone", ficha.telefone],
+        ["E-mail", ficha.email],
+        ["Profissão", ficha.profissao],
+        ["Endereço", ficha.endereco],
+        ["Possui doença?", ficha.doenca],
+        ["Possui alergias?", ficha.alergia],
+        ["Histórico de saúde", ficha.historico],
+        ["Descrição das alergias", ficha.descricaoAlergia],
+        ["Medicamentos", ficha.medicamentos],
+        ["Histórico familiar", ficha.familia],
+        ["Data da consulta", ficha.dataConsulta],
+        ["Queixa principal", ficha.queixa],
+        ["História da queixa atual", ficha.historiaQueixa],
+        ["Observações profissionais", ficha.observacoes]
+    ];
+
+    const conteudo = linhas.map(([titulo, valor]) =>
+        `<section><strong>${titulo}:</strong><p>${escaparHTML(valor || "Não informado")}</p></section>`
+    ).join("");
+
+    janela.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Ficha de Anamnese</title>
+            <style>
+                body {
+                    font-family: Arial;
+                    padding: 30px;
+                    color: #263445;
+                }
+                h1 {
+                    color: #087e8b;
+                    margin-bottom: 25px;
+                }
+                section {
+                    margin-bottom: 15px;
+                    border-bottom: 1px solid #ddd;
+                    padding-bottom: 8px;
+                }
+                p {
+                    white-space: pre-wrap;
+                    margin-top: 5px;
+                }
+                @media print {
+                    body { padding: 0; }
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Ficha de Anamnese</h1>
+            ${conteudo}
+            <script>
+                window.onload = function() {
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    janela.document.close();
+
+}
+
+function escaparHTML(valor) {
+    return String(valor).replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
+form.addEventListener("submit", salvarFicha);
+
+document.getElementById("pesquisa").addEventListener(
+    "input", mostrarFichas
+);
+
+mostrarFichas();
+
+</script>
+
+</body>
+</html>
