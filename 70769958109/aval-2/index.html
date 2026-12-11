@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gerenciamento de Tarefas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    \}
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      color: #1e293b;
+      padding: 2rem 1rem;
+    \}
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    \}
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+    \}
+
+    .subtitulo {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    \}
+
+    .box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    \}
+
+    .form-linha {
+      display: grid;
+      grid-template-columns: 1fr 170px auto;
+      gap: 0.75rem;
+      align-items: end;
+    \}
+
+    @media (max-width: 600px) {
+      .form-linha {
+        grid-template-columns: 1fr;
+      \}
+    \}
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    \}
+
+    input,
+    select,
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+    \}
+
+    input {
+      width: 100%;
+    \}
+
+    button {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    \}
+
+    button:hover {
+      background: #1d4ed8;
+    \}
+
+    .btn-concluir {
+      background: #16a34a;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.85rem;
+    \}
+
+    .btn-concluir:hover:not(:disabled) {
+      background: #15803d;
+    \}
+
+    .btn-concluir:disabled {
+      background: #94a3b8;
+      cursor: default;
+    \}
+
+    .mensagem {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      min-height: 1.2rem;
+    \}
+
+    .erro {
+      color: #dc2626;
+      font-weight: 600;
+    \}
+
+    .ok {
+      color: #16a34a;
+      font-weight: 600;
+    \}
+
+    .tarefa {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+      background: #f8fafc;
+    \}
+
+    @media (max-width: 600px) {
+      .tarefa {
+        flex-direction: column;
+        align-items: flex-start;
+      \}
+    \}
+
+    .titulo-tarefa {
+      font-weight: 600;
+    \}
+
+    .concluida .titulo-tarefa {
+      text-decoration: line-through;
+      color: #64748b;
+    \}
+
+    .meta {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 0.25rem;
+    \}
+
+    .acoes {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    \}
+
+    .acoes select {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.85rem;
+    \}
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <div class="container">
+    <h1>Gerenciador de Tarefas</h1>
+    <p class="subtitulo">Título com mínimo de 5 caracteres e prioridade de 1 (alta) a 3 (baixa).</p>
+
+    <section class="box">
+      <form id="formTarefa" novalidate>
+        <div class="form-linha">
+          <div>
+            <label for="titulo">Título</label>
+            <input id="titulo" type="text" placeholder="Ex.: Configurar banco de dados" />
+          </div>
+
+          <div>
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade">
+              <option value="1">1 - Alta</option>
+              <option value="2" selected>2 - Média</option>
+              <option value="3">3 - Baixa</option>
+            </select>
+          </div>
+
+          <button type="submit">Cadastrar</button>
+        </div>
+      </form>
+      <p id="mensagem" class="mensagem" aria-live="polite"></p>
+    </section>
+
+    <section class="box">
+      <h2>Tarefas Cadastradas</h2>
+      <div id="lista"></div>
+    </section>
+  </div>
+
+  <script>
+    class GerenciadorDeTarefas {
+      constructor() {
+        this.tarefas = [];
+        this.proximoCodigo = 1;
+      \}
+
+      validarTitulo(titulo) {
+        if (typeof titulo !== "string" || titulo.trim().length < 5) {
+          throw new Error("O título deve ter no mínimo 5 caracteres.");
+        \}
+        return titulo.trim();
+      \}
+
+      validarPrioridade(prioridade) {
+        const valor = Number(prioridade);
+        if (!Number.isInteger(valor) || valor < 1 || valor > 3) {
+          throw new Error("A prioridade deve ser um valor entre 1 (alta) e 3 (baixa).");
+        \}
+        return valor;
+      \}
+
+      buscarTarefa(codigo) {
+        const tarefa = this.tarefas.find((t) => t.codigo === Number(codigo));
+        if (!tarefa) {
+          throw new Error(`Tarefa #\${codigo\} não encontrada.`);
+        \}
+        return tarefa;
+      \}
+
+      cadastrarTarefa(titulo, prioridade) {
+        const nova = {
+          codigo: this.proximoCodigo++,
+          titulo: this.validarTitulo(titulo),
+          prioridade: this.validarPrioridade(prioridade),
+          concluida: false
+        \};
+        this.tarefas.push(nova);
+        return nova;
+      \}
+
+      listarTarefas() {
+        return this.tarefas;
+      \}
+
+      marcarComoConcluida(codigo) {
+        const tarefa = this.buscarTarefa(codigo);
+        tarefa.concluida = true;
+        return tarefa;
+      \}
+
+      alterarPrioridade(codigo, novaPrioridade) {
+        const tarefa = this.buscarTarefa(codigo);
+        tarefa.prioridade = this.validarPrioridade(novaPrioridade);
+        return tarefa;
+      \}
+    \}
+
+    const sistema = new GerenciadorDeTarefas();
+    const form = document.getElementById("formTarefa");
+    const tituloInput = document.getElementById("titulo");
+    const prioridadeSelect = document.getElementById("prioridade");
+    const mensagemEl = document.getElementById("mensagem");
+    const listaEl = document.getElementById("lista");
+
+    const rotulos = { 1: "Alta", 2: "Média", 3: "Baixa" \};
+
+    function exibirMensagem(texto, tipo) {
+      mensagemEl.textContent = texto;
+      mensagemEl.className = `mensagem \${tipo\}`;
+    \}
+
+    function escapar(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto;
+      return div.innerHTML;
+    \}
+
+    function renderizarLista() {
+      const tarefas = sistema.listarTarefas();
+      if (tarefas.length === 0) {
+        listaEl.innerHTML = `<p class="meta">Nenhuma tarefa cadastrada.</p>`;
+        return;
+      \}
+
+      listaEl.innerHTML = tarefas
+        .map(
+          (t) => `
+          <div class="tarefa \${t.concluida ? "concluida" : ""\}">
+            <div>
+              <div class="titulo-tarefa">#\${t.codigo\} - \${escapar(t.titulo)\}</div>
+              <div class="meta">
+                Prioridade: \${t.prioridade\} (\${rotulos[t.prioridade]\}) |
+                Status: \${t.concluida ? "Concluída" : "Pendente"\}
+              </div>
+            </div>
+            <div class="acoes">
+              <select
+                aria-label="Prioridade da tarefa \${t.codigo\}"
+                onchange="alterarPrioridadeUI(\${t.codigo\}, this.value)"
+              >
+                <option value="1" \${t.prioridade === 1 ? "selected" : ""\}>1 - Alta</option>
+                <option value="2" \${t.prioridade === 2 ? "selected" : ""\}>2 - Média</option>
+                <option value="3" \${t.prioridade === 3 ? "selected" : ""\}>3 - Baixa</option>
+              </select>
+              <button
+                type="button"
+                class="btn-concluir"
+                onclick="concluirUI(\${t.codigo\})"
+                \${t.concluida ? "disabled" : ""\}
+              >
+                \${t.concluida ? "Concluída" : "Concluir"\}
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    \}
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      try {
+        const criada = sistema.cadastrarTarefa(tituloInput.value, prioridadeSelect.value);
+        tituloInput.value = "";
+        prioridadeSelect.value = "2";
+        tituloInput.focus();
+        exibirMensagem(`Tarefa #\${criada.codigo\} cadastrada.`, "ok");
+        renderizarLista();
+      \} catch (err) {
+        exibirMensagem(err.message, "erro");
+      \}
+    \});
+
+    function concluirUI(codigo) {
+      try {
+        sistema.marcarComoConcluida(codigo);
+        exibirMensagem(`Tarefa #\${codigo\} marcada como concluída.`, "ok");
+        renderizarLista();
+      \} catch (err) {
+        exibirMensagem(err.message, "erro");
+      \}
+    \}
+
+    function alterarPrioridadeUI(codigo, novaPrioridade) {
+      try {
+        sistema.alterarPrioridade(codigo, novaPrioridade);
+        exibirMensagem(`Prioridade da tarefa #\${codigo\} alterada para \${novaPrioridade\}.`, "ok");
+        renderizarLista();
+      \} catch (err) {
+        exibirMensagem(err.message, "erro");
+      \}
+    \}
+
+    renderizarLista();
+  </script>
+<script src="script.js"></script></body>
+</html>$0
