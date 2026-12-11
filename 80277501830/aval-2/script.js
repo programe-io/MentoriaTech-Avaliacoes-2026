@@ -1,0 +1,98 @@
+
+const feed = document.getElementById("feed");
+
+let publicacoes = [];
+
+function publicar() {
+    const usuario = document.getElementById("usuario").value.trim();
+        const texto = document.getElementById("texto").value.trim();
+            const foto = document.getElementById("foto").value.trim();
+
+                if (!usuario || !texto) {
+                        alert("Digite seu nome e sua publicação!");
+                                return;
+                                    }
+
+                                        if (foto && !/^https?:\/\//i.test(foto)) {
+                                                alert("Coloque um endereço de imagem válido!");
+                                                        return;
+                                                            }
+
+                                                                publicacoes.unshift({
+                                                                        usuario,
+                                                                                texto,
+                                                                                        foto,
+                                                                                                curtidas: 0,
+                                                                                                        comentarios: []
+                                                                                                            });
+
+                                                                                                                document.getElementById("usuario").value = "";
+                                                                                                                    document.getElementById("texto").value = "";
+                                                                                                                        document.getElementById("foto").value = "";
+
+                                                                                                                            mostrarFeed();
+                                                                                                                            }
+
+                                                                                                                            function mostrarFeed() {
+                                                                                                                                feed.innerHTML = "";
+
+                                                                                                                                    publicacoes.forEach((post, index) => {
+                                                                                                                                            const div = document.createElement("div");
+                                                                                                                                                    div.className = "post";
+
+                                                                                                                                                            const nome = document.createElement("h3");
+                                                                                                                                                                    nome.textContent = "🌸 " + post.usuario;
+
+                                                                                                                                                                            const texto = document.createElement("p");
+                                                                                                                                                                                    texto.textContent = post.texto;
+
+                                                                                                                                                                                            div.appendChild(nome);
+                                                                                                                                                                                                    div.appendChild(texto);
+
+                                                                                                                                                                                                            if (post.foto) {
+                                                                                                                                                                                                                        const img = document.createElement("img");
+                                                                                                                                                                                                                                    img.src = post.foto;
+                                                                                                                                                                                                                                                img.alt = "Foto publicada";
+                                                                                                                                                                                                                                                            img.onerror = () => img.remove();
+                                                                                                                                                                                                                                                                        div.appendChild(img);
+                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                        const acoes = document.createElement("div");
+                                                                                                                                                                                                                                                                                                acoes.className = "acoes";
+
+                                                                                                                                                                                                                                                                                                        const curtir = document.createElement("button");
+                                                                                                                                                                                                                                                                                                                curtir.textContent = "❤️ Curtir (" + post.curtidas + ")";
+                                                                                                                                                                                                                                                                                                                        curtir.onclick = () => {
+                                                                                                                                                                                                                                                                                                                                    post.curtidas++;
+                                                                                                                                                                                                                                                                                                                                                mostrarFeed();
+                                                                                                                                                                                                                                                                                                                                                        };
+
+                                                                                                                                                                                                                                                                                                                                                                const comentar = document.createElement("button");
+                                                                                                                                                                                                                                                                                                                                                                        comentar.textContent = "💬 Comentar";
+                                                                                                                                                                                                                                                                                                                                                                                comentar.onclick = () => adicionarComentario(index);
+
+                                                                                                                                                                                                                                                                                                                                                                                        acoes.append(curtir, comentar);
+                                                                                                                                                                                                                                                                                                                                                                                                div.appendChild(acoes);
+
+                                                                                                                                                                                                                                                                                                                                                                                                        post.comentarios.forEach(comentario => {
+                                                                                                                                                                                                                                                                                                                                                                                                                    const p = document.createElement("div");
+                                                                                                                                                                                                                                                                                                                                                                                                                                p.className = "comentario";
+                                                                                                                                                                                                                                                                                                                                                                                                                                            p.textContent = "💗 " + comentario;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        div.appendChild(p);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        feed.appendChild(div);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            function adicionarComentario(index) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                const comentario = prompt("Escreva seu comentário:");
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    if (comentario && comentario.trim()) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            publicacoes[index].comentarios.push(comentario.trim());
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    mostrarFeed();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        mostrarFeed();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
