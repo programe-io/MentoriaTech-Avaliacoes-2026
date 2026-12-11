@@ -1,18 +1,14 @@
-document.addEventListener("DOMContentLoaded", function() {
-        const titulo = document.querySelector("h1");
+function publicar() {
+        let texto = document.getElementById("texto");
 
-            if (titulo) {
-                    titulo.addEventListener("click", function() {
-                                alert("Bem-vindo à minha página!");
-                                        });
-                                            }
+            if (texto.value.trim() == "") return;
 
-                                                const itens = document.querySelectorAll("li");
+                let post = document.createElement("p");
 
-                                                    itens.forEach(function(item) {
-                                                            item.addEventListener("click", function() {
-                                                                        this.style.color = "green";
-                                                                                });
-                                                                                    });
-                                                                                    });
-})
+                    post.textContent = "Marcos: " + texto.value;
+
+                        document.getElementById("feed").appendChild(post);
+
+                            texto.value = "";
+                            }
+}
