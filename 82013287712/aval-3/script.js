@@ -1,146 +1,136 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-class Produto {
-    private int codigo;
-    private String nome;
-    private double preco;
-    private int quantidade;
-
-    public Produto(int codigo, String nome, double preco, int quantidade) {
-        this.codigo = codigo;
-        this.nome = nome;
-        this.preco = preco;
-        this.quantidade = quantidade;
-    \}
-
-    public int getCodigo() { return codigo; \}
-    public String getNome() { return nome; \}
-    public double getPreco() { return preco; \}
-    public int getQuantidade() { return quantidade; \}
-    public void setQuantidade(int quantidade) { this.quantidade = quantidade; \}
-
-    @Override
-    public String toString() {
-        return "Cód: " + codigo + " | " + nome + " | Preço: R\$ " + String.format("%.2f", preco) + " | Estoque: " + quantidade;
-    \}
-\}
-
-public class Mercadinho {
-    private static List<Produto> estoque = new ArrayList<>();
-    private static Scanner scanner = new Scanner(System.in);
+public class Acaiteria {
 
     public static void main(String[] args) {
-        int opcao;
+        Scanner scanner = new Scanner(System.in);
+        List<String> itensNota = new ArrayList<>();
+        double totalPedido = 0.0;
 
-        // Produtos iniciais para teste
-        estoque.add(new Produto(1, "Arroz 5kg", 25.50, 10));
-        estoque.add(new Produto(2, "Feijão 1kg", 8.90, 15));
-        estoque.add(new Produto(3, "Leite 1L", 4.50, 20));
+        System.out.println("=== BEM-VINDO À AÇAITERIA ===");
+        System.out.print("Nome do cliente: ");
+        String cliente = scanner.nextLine();
 
-        do {
-            System.out.println("\\n--- SISTEMA DO MERCADINHO ---");
-            System.out.println("1. Listar Produtos");
-            System.out.println("2. Cadastrar Produto");
-            System.out.println("3. Realizar Venda");
-            System.out.println("0. Sair");
-            System.out.print("Escolha uma opção: ");
-            
-            while (!scanner.hasNextInt()) {
-                System.out.print("Digite um número válido: ");
-                scanner.next();
-            \}
-            opcao = scanner.nextInt();
+        // 1. Escolha do tamanho
+        System.out.println("\\nEscolha o tamanho do copo:");
+        System.out.println("1 - Copo 300ml (R\$ 12,00)");
+        System.out.println("2 - Copo 500ml (R\$ 16,00)");
+        System.out.println("3 - Copo 700ml (R\$ 20,00)");
+        System.out.print("Opção: ");
+        int opcaoTamanho = scanner.nextInt();
 
-            switch (opcao) {
+        switch (opcaoTamanho) {
+            case 1:
+                itensNota.add("Açaí 300ml ............... R\$ 12,00");
+                totalPedido += 12.00;
+                break;
+            case 2:
+                itensNota.add("Açaí 500ml ............... R\$ 16,00");
+                totalPedido += 16.00;
+                break;
+            case 3:
+                itensNota.add("Açaí 700ml ............... R\$ 20,00");
+                totalPedido += 20.00;
+                break;
+            default:
+                System.out.println("Opção inválida! Definido padrão: 300ml.");
+                itensNota.add("Açaí 300ml ............... R\$ 12,00");
+                totalPedido += 12.00;
+        \}
+
+        // 2. Escolha dos adicionais
+        int opcaoAdicional = -1;
+        while (opcaoAdicional != 0) {
+            System.out.println("\\nEscolha os adicionais (Digite 0 para finalizar):");
+            System.out.println("1 - Leite Ninho (R\$ 3,00)");
+            System.out.println("2 - Leite Condensado (R\$ 2,50)");
+            System.out.println("3 - Paçoca (R\$ 2,00)");
+            System.out.println("4 - Banana (R\$ 2,00)");
+            System.out.println("5 - Morango (R\$ 4,00)");
+            System.out.println("6 - Nutella (R\$ 6,00)");
+            System.out.println("0 - Finalizar e gerar nota");
+            System.out.print("Opção: ");
+            opcaoAdicional = scanner.nextInt();
+
+            switch (opcaoAdicional) {
                 case 1:
-                    listarProdutos();
+                    itensNota.add("  + Leite Ninho .......... R\$  3,00");
+                    totalPedido += 3.00;
+                    System.out.println("-> Leite Ninho adicionado!");
                     break;
                 case 2:
-                    cadastrarProduto();
+                    itensNota.add("  + Leite Condensado ..... R\$  2,50");
+                    totalPedido += 2.50;
+                    System.out.println("-> Leite Condensado adicionado!");
                     break;
                 case 3:
-                    realizarVenda();
+                    itensNota.add("  + Paçoca ............... R\$  2,00");
+                    totalPedido += 2.00;
+                    System.out.println("-> Paçoca adicionada!");
+                    break;
+                case 4:
+                    itensNota.add("  + Banana ............... R\$  2,00");
+                    totalPedido += 2.00;
+                    System.out.println("-> Banana adicionada!");
+                    break;
+                case 5:
+                    itensNota.add("  + Morango .............. R\$  4,00");
+                    totalPedido += 4.00;
+                    System.out.println("-> Morango adicionado!");
+                    break;
+                case 6:
+                    itensNota.add("  + Nutella .............. R\$  6,00");
+                    totalPedido += 6.00;
+                    System.out.println("-> Nutella adicionada!");
                     break;
                 case 0:
-                    System.out.println("Saindo do sistema. Até logo!");
+                    System.out.println("\\nGerando nota do pedido...");
                     break;
                 default:
-                    System.out.println("Opção inválida!");
+                    System.out.println("Opção inválida! Tente novamente.");
             \}
-        \} while (opcao != 0);
+        \}
+
+        // 3. Forma de pagamento
+        System.out.println("\\nForma de pagamento:");
+        System.out.println("1 - Pix");
+        System.out.println("2 - Cartão de Crédito/Débito");
+        System.out.println("3 - Dinheiro");
+        System.out.print("Opção: ");
+        int opcaoPagamento = scanner.nextInt();
+        String formaPagamento = switch (opcaoPagamento) {
+            case 1 -> "Pix";
+            case 2 -> "Cartão";
+            case 3 -> "Dinheiro";
+            default -> "Não informado";
+        \};
+
+        // 4. Impressão da Nota / Recibo
+        LocalDateTime agora = LocalDateTime.now();
+        DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+        System.out.println("\\n=========================================");
+        System.out.println("           AÇAITERIA DO SABOR            ");
+        System.out.println("       CUPOM NÃO FISCAL - PEDIDO         ");
+        System.out.println("=========================================");
+        System.out.println("Data: " + agora.format(formatoData));
+        System.out.println("Cliente: " + cliente);
+        System.out.println("-----------------------------------------");
+        System.out.println("ITENS DO PEDIDO:");
+        for (String item : itensNota) {
+            System.out.println(item);
+        \}
+        System.out.println("-----------------------------------------");
+        System.out.printf("TOTAL A PAGAR:             R\$ %6.2f\\n", totalPedido);
+        System.out.println("Forma de Pagamento: " + formaPagamento);
+        System.out.println("=========================================");
+        System.out.println("      OBRIGADO PELA PREFERÊNCIA!         ");
+        System.out.println("=========================================");
 
         scanner.close();
-    \}
-
-    private static void listarProdutos() {
-        System.out.println("\\n--- ESTOQUE ATUAL ---");
-        if (estoque.isEmpty()) {
-            System.out.println("Nenhum produto cadastrado.");
-        \} else {
-            for (Produto p : estoque) {
-                System.out.println(p);
-            \}
-        \}
-    \}
-
-    private static void cadastrarProduto() {
-        System.out.print("\\nDigite o código do produto: ");
-        int codigo = scanner.nextInt();
-        scanner.nextLine(); // limpar buffer
-
-        System.out.print("Digite o nome do produto: ");
-        String nome = scanner.nextLine();
-
-        System.out.print("Digite o preço do produto (ex: 5.50): ");
-        double preco = scanner.nextDouble();
-
-        System.out.print("Digite a quantidade em estoque: ");
-        int qtd = scanner.nextInt();
-
-        estoque.add(new Produto(codigo, nome, preco, qtd));
-        System.out.println("Produto cadastrado com sucesso!");
-    \}
-
-    private static void realizarVenda() {
-        System.out.println("\\n--- REALIZAR VENDA ---");
-        listarProdutos();
-        System.out.print("\\nDigite o código do produto que deseja vender: ");
-        int codigo = scanner.nextInt();
-
-        Produto produtoEncontrado = null;
-        for (Produto p : estoque) {
-            if (p.getCodigo() == codigo) {
-                produtoEncontrado = p;
-                break;
-            \}
-        \}
-
-        if (produtoEncontrado == null) {
-            System.out.println("Produto não encontrado!");
-            return;
-        \}
-
-        System.out.print("Quantidade desejada: ");
-        int qtdVenda = scanner.nextInt();
-
-        if (qtdVenda > produtoEncontrado.getQuantidade()) {
-            System.out.println("Estoque insuficiente! Disponível: " + produtoEncontrado.getQuantidade());
-            return;
-        \}
-
-        double total = produtoEncontrado.getPreco() * qtdVenda;
-        System.out.printf("Total da compra: R\$ %.2f\\n", total);
-        System.out.print("Digite o valor pago pelo cliente: R\$ ");
-        double valorPago = scanner.nextDouble();
-
-        if (valorPago < total) {
-            System.out.println("Valor insuficiente para pagar a compra!");
-        \} else {
-            double troco = valorPago - total;
-            produtoEncontrado.setQuantidade(produtoEncontrado.getQuantidade() - qtdVenda);
-            System.out.printf("Venda realizada com sucesso! Troco: R\$ %.2f\\n", troco);
-        \}
     \}
 \}$0

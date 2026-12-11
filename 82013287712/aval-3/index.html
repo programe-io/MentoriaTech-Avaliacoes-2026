@@ -1,248 +1,207 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mercadinho do Bairro - Sempre Perto de Você</title>
-    <style>
-        /* Configurações Gerais */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        \}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comanda - Açaiteria</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; \}
+  body { background-color: #f3e8ff; margin: 0; padding: 20px; display: flex; justify-content: center; \}
+  .container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 900px; width: 100%; \}
+  .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.1); flex: 1; min-width: 320px; \}
+  h1, h2 { color: #4c1d95; margin-top: 0; border-bottom: 2px solid #ede9fe; padding-bottom: 10px; \}
+  label { display: block; font-weight: 600; color: #3b0764; margin-top: 12px; margin-bottom: 5px; \}
+  input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #d8b4fe; border-radius: 8px; font-size: 15px; \}
+  .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; \}
+  .checkbox-group label { font-weight: normal; margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; \}
+  button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.2s; \}
+  .btn-add { background-color: #6d28d9; color: white; \}
+  .btn-add:hover { background-color: #5b21b6; \}
+  .btn-print { background-color: #16a34a; color: white; \}
+  .btn-print:hover { background-color: #15803d; \}
+  .btn-clear { background-color: #ef4444; color: white; margin-top: 8px; \}
+  .btn-clear:hover { background-color: #dc2626; \}
+  
+  /* Estilo da Nota / Cupom */
+  .nota { background-color: #fefce8; border: 1px dashed #a16207; font-family: 'Courier New', Courier, monospace; \}
+  .nota-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px; \}
+  .nota-item { border-bottom: 1px dotted #ccc; padding: 8px 0; display: flex; justify-content: space-between; align-items: flex-start; \}
+  .nota-item-desc { max-width: 75%; font-size: 14px; \}
+  .nota-item-desc small { display: block; color: #555; \}
+  .btn-del { background: none; border: none; color: red; font-weight: bold; cursor: pointer; width: auto; padding: 0 5px; margin: 0; \}
+  .nota-total { border-top: 1px dashed #000; margin-top: 10px; padding-top: 10px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; \}
 
-        body {
-            background-color: #f4f6f9;
-            color: #333;
-        \}
-
-        /* Cabeçalho */
-        header {
-            background-color: #e63946;
-            color: white;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        \}
-
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 5px;
-        \}
-
-        header p {
-            font-size: 1rem;
-            opacity: 0.9;
-        \}
-
-        /* Banner de Destaque */
-        .banner {
-            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://unsplash.com');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            text-align: center;
-            padding: 60px 20px;
-            margin-bottom: 30px;
-        \}
-
-        .banner h2 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-        \}
-
-        /* Container Principal */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        \}
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 25px;
-            font-size: 1.8rem;
-            color: #1d3557;
-            position: relative;
-        \}
-
-        .section-title::after {
-            content: '';
-            display: block;
-            width: 50px;
-            height: 3px;
-            background-color: #e63946;
-            margin: 8px auto 0;
-        \}
-
-        /* Grade de Produtos */
-        .produtos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 50px;
-        \}
-
-        /* Card do Produto */
-        .produto-card {
-            background-color: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
-            text-align: center;
-            border: 1px solid #eee;
-        \}
-
-        .produto-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
-        \}
-
-        .produto-img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            background-color: #fafafa;
-        \}
-
-        .produto-info {
-            padding: 15px;
-        \}
-
-        .produto-nome {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #333;
-        \}
-
-        .preco-antigo {
-            font-size: 0.9rem;
-            color: #888;
-            text-decoration: line-through;
-            margin-bottom: 2px;
-        \}
-
-        .produto-preco {
-            font-size: 1.4rem;
-            color: #2a9d8f;
-            font-weight: bold;
-            margin-bottom: 15px;
-        \}
-
-        .btn-comprar {
-            display: inline-block;
-            background-color: #e63946;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: background-color 0.2s;
-            width: 100%;
-        \}
-
-        .btn-comprar:hover {
-            background-color: #c92a36;
-        \}
-
-        /* Rodapé */
-        footer {
-            background-color: #1d3557;
-            color: white;
-            padding: 30px 20px;
-            text-align: center;
-            margin-top: 50px;
-        \}
-
-        footer p {
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-        \}
-
-        footer .Contato {
-            font-weight: bold;
-            color: #a8dadc;
-        \}
-    </style>
+  @media print {
+    body * { visibility: hidden; \}
+    #area-nota, #area-nota * { visibility: visible; \}
+    #area-nota { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; \}
+    .no-print { display: none !important; \}
+  \}
+</style>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet"></head>
 <body>
 
-    <!-- Cabeçalho -->
-    <header>
-        <h1>🏪 Mercadinho do Bairro</h1>
-        <p>Preço baixo, qualidade e atendimento de família!</p>
-    </header>
+<div class="container">
+  <!-- Formulário de Pedido -->
+  <div class="card no-print">
+    <h1>🍨 Montar Pedido</h1>
+    
+    <label for="cliente">Nome do Cliente / Mesa:</label>
+    <input type="text" id="cliente" placeholder="Ex: João - Mesa 04" oninput="atualizarCabecalho()">
 
-    <!-- Banner de Ofertas -->
-    <div class="banner">
-        <h2>Ofertas da Semana! 🔥</h2>
-        <p>Venha conferir nossos produtos frescos e promoções imperdíveis.</p>
+    <label for="tamanho">Tamanho do Copo / Tigela:</label>
+    <select id="tamanho">
+      <option value="12.00">Copo 300ml - R\$ 12,00</option>
+      <option value="16.00">Copo 500ml - R\$ 16,00</option>
+      <option value="22.00">Copo 700ml - R\$ 22,00</option>
+      <option value="30.00">Barca 1 Litro - R\$ 30,00</option>
+    </select>
+
+    <label>Acompanhamentos Grátis:</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="gratis" value="Leite em Pó"> Leite em Pó</label>
+      <label><input type="checkbox" class="gratis" value="Leite Condensado"> Leite Condensado</label>
+      <label><input type="checkbox" class="gratis" value="Granola"> Granola</label>
+      <label><input type="checkbox" class="gratis" value="Banana"> Banana</label>
+      <label><input type="checkbox" class="gratis" value="Paçoca"> Paçoca</label>
+      <label><input type="checkbox" class="gratis" value="Calda Chocolate"> Calda Chocolate</label>
     </div>
 
-    <!-- Seção de Produtos -->
-    <div class="container">
-        <h2 class="section-title">Nossos Produtos</h2>
-        
-        <div class="produtos-grid">
-            
-            <!-- Produto 1 -->
-            <div class="produto-card">
-                <img src="https://unsplash.com" alt="Leite Integral" class="produto-img">
-                <div class="produto-info">
-                    <div class="produto-nome">Leite Integral de Caixinha 1L</div>
-                    <div class="preco-antigo">R\$ 5,99</div>
-                    <div class="produto-preco">R\$ 4,49</div>
-                    <a href="#" class="btn-comprar">Adicionar ao Carrinho</a>
-                </div>
-            </div>
+    <label>Adicionais Pagos (+ R\$ 3,00 cada):</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="pago" value="Nutella"> Nutella</label>
+      <label><input type="checkbox" class="pago" value="Morango"> Morango</label>
+      <label><input type="checkbox" class="pago" value="Kiwi"> Kiwi</label>
+      <label><input type="checkbox" class="pago" value="Creme de Ninho"> Creme de Ninho</label>
+      <label><input type="checkbox" class="pago" value="KitKat"> KitKat</label>
+      <label><input type="checkbox" class="pago" value="Confete"> Confete</label>
+    </div>
 
-            <!-- Produto 2 -->
-            <div class="produto-card">
-                <img src="https://unsplash.com" alt="Pão Francês" class="produto-img">
-                <div class="produto-info">
-                    <div class="produto-nome">Pão Francês Quentinho (Kg)</div>
-                    <div class="preco-antigo">R\$ 14,90</div>
-                    <div class="produto-preco">R\$ 11,99</div>
-                    <a href="#" class="btn-comprar">Adicionar ao Carrinho</a>
-                </div>
-            </div>
+    <label for="obs">Observação:</label>
+    <input type="text" id="obs" placeholder="Ex: Sem granola, calda separada...">
 
-            <!-- Produto 3 -->
-            <div class="produto-card">
-                <img src="https://unsplash.com" alt="Arroz Tipo 1" class="produto-img">
-                <div class="produto-info">
-                    <div class="produto-nome">Arroz Agulhinha Tipo 1 - 5Kg</div>
-                    <div class="preco-antigo">R\$ 26,00</div>
-                    <div class="produto-preco">R\$ 22,50</div>
-                    <a href="#" class="btn-comprar">Adicionar ao Carrinho</a>
-                </div>
-            </div>
+    <button class="btn-add" onclick="adicionarItem()">+ Adicionar à Nota</button>
+  </div>
 
-            <!-- Produto 4 -->
-            <div class="produto-card">
-                <img src="https://unsplash.com" alt="Café Moído" class="produto-img">
-                <div class="produto-info">
-                    <div class="produto-nome">Café Torrado e Moído 500g</div>
-                    <div class="preco-antigo">R\$ 18,90</div>
-                    <div class="produto-preco">R\$ 14,98</div>
-                    <a href="#" class="btn-comprar">Adicionar ao Carrinho</a>
-                </div>
-            </div>
+  <!-- Nota Fiscal / Comanda -->
+  <div class="card nota" id="area-nota">
+    <div class="nota-header">
+      <strong>AÇAITERIA ROXO BOM</strong><br>
+      <small>Comanda de Pedido</small><br>
+      <small id="data-hora"></small><br>
+      <div style="margin-top: 8px; text-align: left;">
+        <strong>Cliente:</strong> <span id="nota-cliente">Balcão</span>
+      </div>
+    </div>
 
+    <div id="lista-itens">
+      <p style="text-align: center; color: #777; font-size: 13px;">Nenhum item adicionado.</p>
+    </div>
+
+    <div class="nota-total">
+      <span>TOTAL:</span>
+      <span id="valor-total">R\$ 0,00</span>
+    </div>
+
+    <div class="no-print">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir Nota</button>
+      <button class="btn-clear" onclick="limparNota()">🗑️ Nova Nota</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let itens = [];
+
+  function atualizarDataHora() {
+    const agora = new Date();
+    document.getElementById('data-hora').innerText = agora.toLocaleDateString('pt-BR') + ' - ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'\});
+  \}
+  atualizarDataHora();
+
+  function atualizarCabecalho() {
+    const nome = document.getElementById('cliente').value.trim();
+    document.getElementById('nota-cliente').innerText = nome ? nome : 'Balcão';
+  \}
+
+  function adicionarItem() {
+    const selectTamanho = document.getElementById('tamanho');
+    const precoBase = parseFloat(selectTamanho.value);
+    const nomeTamanho = selectTamanho.options[selectTamanho.selectedIndex].text.split(' - ')[0];
+
+    const gratis = Array.from(document.querySelectorAll('.gratis:checked')).map(el => el.value);
+    const pagos = Array.from(document.querySelectorAll('.pago:checked')).map(el => el.value);
+    const obs = document.getElementById('obs').value.trim();
+
+    const valorAdicionais = pagos.length * 3.00;
+    const subtotal = precoBase + valorAdicionais;
+
+    itens.push({
+      id: Date.now(),
+      tamanho: nomeTamanho,
+      gratis: gratis,
+      pagos: pagos,
+      obs: obs,
+      preco: subtotal
+    \});
+
+    // Limpar seleções do item
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.getElementById('obs').value = '';
+
+    renderizarNota();
+  \}
+
+  function removerItem(id) {
+    itens = itens.filter(item => item.id !== id);
+    renderizarNota();
+  \}
+
+  function renderizarNota() {
+    const lista = document.getElementById('lista-itens');
+    lista.innerHTML = '';
+    let total = 0;
+
+    if (itens.length === 0) {
+      lista.innerHTML = '<p style="text-align: center; color: #777; font-size: 13px;">Nenhum item adicionado.</p>';
+    \}
+
+    itens.forEach((item, index) => {
+      total += item.preco;
+      let detalhes = [];
+      if (item.gratis.length) detalhes.push('Grátis: ' + item.gratis.join(', '));
+      if (item.pagos.length) detalhes.push('Add (+R\$3): ' + item.pagos.join(', '));
+      if (item.obs) detalhes.push('Obs: ' + item.obs);
+
+      lista.innerHTML += `
+        <div class="nota-item">
+          <div class="nota-item-desc">
+            <strong>\${index + 1\}. \${item.tamanho\}</strong>
+            <small>\${detalhes.join(' | ')\}</small>
+          </div>
+          <div>
+            <strong>R\$ \${item.preco.toFixed(2).replace('.', ',')\}</strong>
+            <button class="btn-del no-print" onclick="removerItem(\${item.id\})" title="Remover">X</button>
+          </div>
         </div>
-    </div>
+      `;
+    \});
 
-    <!-- Rodapé -->
-    <footer>
-        <p>© 2026 Mercadinho do Bairro. Todos os direitos reservados.</p>
-        <p class="contato">📍 Rua do Comércio, nº 100 • 📞 WhatsApp: (11) 99999-9999</p>
-    </footer>
+    document.getElementById('valor-total').innerText = 'R\$ ' + total.toFixed(2).replace('.', ',');
+    atualizarDataHora();
+  \}
+
+  function limparNota() {
+    if (confirm('Deseja limpar a nota atual e iniciar uma nova?')) {
+      itens = [];
+      document.getElementById('cliente').value = '';
+      atualizarCabecalho();
+      renderizarNota();
+    \}
+  \}
+</script>
 
 <script src="script.js"></script></body>
 </html>$0
