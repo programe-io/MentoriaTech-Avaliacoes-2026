@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RubroFeed • Mini Feed Social em CSS Puro</title>
+
+  <!-- Fonte Inter via Google Fonts para tipografia moderna e legível -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. RESET & CONFIGURAÇÕES GLOBAIS
+       Padroniza o box-sizing, margens e comportamento de rolagem entre navegadores.
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. VARIÁVEIS CSS (:root)
+       Tokens de design centralizados para cores rubro-negras, sombras e raios.
+       ========================================================================== */
+    :root {
+      /* Paleta Institucional Rubro-Negra */
+      --fla-red: #C3281E;
+      --fla-red-dark: #9B1C14;
+      --fla-red-soft: rgba(195, 40, 30, 0.08);
+      --fla-red-border: rgba(195, 40, 30, 0.25);
+      --fla-black: #111111;
+      --fla-black-soft: #1E1E20;
+
+      /* Superfícies & Neutros */
+      --bg-page: #F3F4F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-input: #F1F5F9;
+
+      /* Tipografia */
+      --text-primary: #111111;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+
+      /* Bordas & Sombras */
+      --border-color: #E5E7EB;
+      --shadow-sm: 0 1px 3px rgba(17, 17, 17, 0.06);
+      --shadow-md: 0 8px 24px rgba(17, 17, 17, 0.08);
+      --shadow-red: 0 6px 18px rgba(195, 40, 30, 0.22);
+
+      /* Raios de Borda & Transições */
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --transition-fast: 0.18s ease;
+      --transition-smooth: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       3. CABEÇALHO FIXO (STICKY NAVBAR)
+       Usa Flexbox para alinhar marca, navegação por abas e perfil do usuário.
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .topbar__inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--fla-black);
+    }
+
+    .brand__logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--fla-red) 0%, var(--fla-black) 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand__name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand__name span {
+      color: var(--fla-red);
+    }
+
+    /* Abas de Navegação Central */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-full);
+    }
+
+    .nav-tab {
+      padding: 0.45rem 1.1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-tab:hover {
+      color: var(--fla-black);
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--bg-card);
+      color: var(--fla-red);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab__badge {
+      background-color: var(--fla-red-soft);
+      color: var(--fla-red);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .user-chip__avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-black);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--fla-red);
+    }
+
+    .user-chip__label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. LAYOUT PRINCIPAL EM CSS GRID
+       Duas colunas no desktop (feed principal + barra lateral) e 1 coluna no mobile.
+       ========================================================================== */
+    .layout-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .feed-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ==========================================================================
+       5. COMPOSITOR DE NOVA PUBLICAÇÃO (COMPOSER CARD)
+       ========================================================================== */
+    .composer-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .composer-card__body {
+      display: flex;
+      gap: 0.9rem;
+    }
+
+    .composer-card__avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--fla-black), #374151);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .composer-card__form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .composer-card__textarea {
+      width: 100%;
+      resize: none;
+      min-height: 64px;
+      padding: 0.5rem 0;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .composer-card__textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .composer-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .tag-shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .tag-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-red-soft);
+      color: var(--fla-red);
+      transition: background-color var(--transition-fast);
+    }
+
+    .tag-btn:hover {
+      background-color: rgba(195, 40, 30, 0.16);
+    }
+
+    .btn-publish {
+      background-color: var(--fla-red);
+      color: #FFFFFF;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.55rem 1.35rem;
+      border-radius: var(--radius-full);
+      box-shadow: var(--shadow-red);
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-publish:hover {
+      background-color: var(--fla-red-dark);
+    }
+
+    .btn-publish:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       6. CARDS DE POSTAGEM & DESTAQUE RUBRO-NEGRO
+       ========================================================================== */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .post-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition-smooth), transform var(--transition-smooth);
+      animation: fadeSlideIn 0.35s ease forwards;
+    }
+
+    .post-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Estilo especial para a publicação oficial fixada do Flamengo */
+    .post-card--featured {
+      border: 1.5px solid var(--fla-red-border);
+      background: linear-gradient(180deg, rgba(195, 40, 30, 0.035) 0%, #FFFFFF 28%);
+      position: relative;
+    }
+
+    .featured-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--fla-black);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 0.95rem;
+    }
+
+    .featured-ribbon__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-red);
+    }
+
+    .post-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    /* Escudo Rubro-Negro construído 100% com CSS puro (listras + monograma) */
+    .fla-crest {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-full);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--fla-red);
+      box-shadow: 0 3px 10px rgba(195, 40, 30, 0.25);
+      background: repeating-linear-gradient(
+        180deg,
+        var(--fla-black) 0px,
+        var(--fla-black) 7px,
+        var(--fla-red) 7px,
+        var(--fla-red) 14px
+      );
+    }
+
+    .fla-crest__canton {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 54%;
+      height: 54%;
+      background-color: var(--fla-red);
+      border-bottom-right-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Avatar padrão de outros torcedores */
+    .avatar-initials {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-black-soft);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .post-author__info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-author__name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .post-author__name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .verified-badge {
+      width: 17px;
+      height: 17px;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-red);
+      color: #FFFFFF;
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .post-author__meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-save {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-save:hover {
+      background-color: var(--bg-input);
+      color: var(--fla-black);
+    }
+
+    .btn-save.is-saved {
+      background-color: var(--fla-red-soft);
+      color: var(--fla-red);
+    }
+
+    .post-card__content {
+      margin-top: 0.95rem;
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: var(--text-primary);
+      white-space: pre-line;
+    }
+
+    .hashtag {
+      color: var(--fla-red);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       7. BANNER DO MARACANÃ ESTILIZADO COM CSS PURO
+       Arte arquitetônica feita exclusivamente com gradientes, formas e bordas CSS.
+       ========================================================================== */
+    .maracana-banner {
+      margin-top: 1rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      height: 230px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(195, 40, 30, 0.45), transparent 62%),
+        linear-gradient(160deg, #0B0B0C 0%, #2B0907 52%, #7A150F 100%);
+      border: 1px solid rgba(17, 17, 17, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.15rem;
+      color: #FFFFFF;
+      user-select: none;
+    }
+
+    /* Listras superiores decorativas rubro-negras */
+    .maracana-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--fla-red) 50%, var(--fla-black) 50%);
+    }
+
+    /* Arco da marquise e gramado do Maracanã em CSS */
+    .maracana-arch {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -48px;
+      height: 125px;
+      border-radius: 50% 50% 0 0;
+      border-top: 10px solid rgba(255, 255, 255, 0.92);
+      background:
+        linear-gradient(180deg, var(--fla-red) 0%, var(--fla-black) 32%, #14532D 34%, #052E16 100%);
+      box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Linha do meio-campo no gramado */
+    .maracana-arch::after {
+      content: '';
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 36px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+    }
+
+    .maracana-scoreboard {
+      position: relative;
+      z-index: 2;
+      align-self: center;
+      text-align: center;
+      background-color: rgba(17, 17, 17, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(195, 40, 30, 0.65);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 1.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .maracana-scoreboard__eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FCA5A5;
+      margin-bottom: 0.2rem;
+    }
+
+    .maracana-scoreboard__title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .maracana-badge {
+      position: relative;
+      z-index: 2;
+      align-self: flex-start;
+      background-color: rgba(17, 17, 17, 0.85);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .maracana-badge__pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--fla-red);
+    }
+
+    /* ==========================================================================
+       8. BARRA DE INTERAÇÕES & ÁREA DE COMENTÁRIOS
+       ========================================================================== */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+
+    .post-actions {
+      margin-top: 1.1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background-color: var(--bg-input);
+      color: var(--fla-black);
+    }
+
+    .action-btn.is-liked {
+      color: var(--fla-red);
+      background-color: var(--fla-red-soft);
+    }
+
+    .action-btn.is-liked .action-btn__icon {
+      animation: heartPop 0.32s ease;
+    }
+
+    /* Gaveta de Comentários */
+    .comments-section {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-color);
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .comments-section.is-open {
+      display: flex;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .comment-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .comment-item__header {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .comment-item__author {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comment-item__handle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .comment-item__text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .comment-form__input {
+      flex: 1;
+      background-color: var(--bg-input);
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      outline: none;
+      border: 1px solid transparent;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .comment-form__input:focus {
+      background-color: var(--bg-card);
+      border-color: var(--fla-red);
+    }
+
+    .comment-form__submit {
+      background-color: var(--fla-black);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-full);
+      transition: background-color var(--transition-fast);
+    }
+
+    .comment-form__submit:hover {
+      background-color: var(--fla-red);
+    }
+
+    /* ==========================================================================
+       9. BARRA LATERAL (SIDEBAR WIDGETS)
+       ========================================================================== */
+    .sidebar {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .widget-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .widget-card__title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--fla-black);
+      margin-bottom: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .trending-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .trending-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .trending-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .trending-item__category {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .trending-item__tag {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--fla-red);
+    }
+
+    .trending-item__count {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .match-box {
+      background: linear-gradient(135deg, var(--fla-black) 0%, #242427 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      border-left: 4px solid var(--fla-red);
+    }
+
+    .match-box__label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #FCA5A5;
+      font-weight: 700;
+    }
+
+    .match-box__teams {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin: 0.35rem 0;
+    }
+
+    .match-box__venue {
+      font-size: 0.78rem;
+      color: #D1D5DB;
+    }
+
+    /* Estado Vazio & Toast */
+    .empty-state {
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      display: none;
+    }
+
+    .empty-state.is-visible {
+      display: block;
+    }
+
+    .empty-state__title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .empty-state__desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background-color: var(--fla-black);
+      color: #FFFFFF;
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-left: 4px solid var(--fla-red);
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all var(--transition-smooth);
+      z-index: 200;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE (TABLET & MOBILE)
+       Adapta o grid para coluna única abaixo de 840px e ajusta espaçamentos.
+       ========================================================================== */
+    @media (max-width: 840px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .topbar__inner {
+        padding: 0 0.85rem;
+      }
+
+      .user-chip__label {
+        display: none;
+      }
+
+      .post-card {
+        padding: 1.05rem;
+      }
+
+      .maracana-banner {
+        height: 200px;
+      }
+
+      .action-btn__text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Navegação Superior -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="#" class="brand" aria-label="Página inicial RubroFeed">
+        <div class="brand__logo">RF</div>
+        <span class="brand__name">Rubro<span>Feed</span></span>
+      </a>
+
+      <!-- Abas de Filtro do Feed -->
+      <nav class="nav-tabs" aria-label="Filtros do feed">
+        <button type="button" class="nav-tab is-active" data-tab="geral">
+          Feed Geral
+        </button>
+        <button type="button" class="nav-tab" data-tab="salvos">
+          Salvos
+          <span class="nav-tab__badge" id="saved-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Perfil do Torcedor Logado -->
+      <div class="user-chip">
+        <span class="user-chip__label">Nação CRF</span>
+        <div class="user-chip__avatar" title="Torcedor Rubro-Negro">VC</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal em CSS Grid -->
+  <main class="layout-container">
+
+    <!-- Coluna Esquerda: Compositor + Lista de Publicações -->
+    <section class="feed-column" aria-label="Publicações recentes">
+
+      <!-- Caixa de Nova Publicação -->
+      <article class="composer-card">
+        <div class="composer-card__body">
+          <div class="composer-card__avatar" aria-hidden="true">VC</div>
+          <form class="composer-card__form" id="composer-form">
+            <textarea
+              id="post-input"
+              class="composer-card__textarea"
+              placeholder="Compartilhe sua resenha sobre o Mengão..."
+              maxlength="280"
+              required
+            ></textarea>
+
+            <div class="composer-card__footer">
+              <div class="tag-shortcuts">
+                <button type="button" class="tag-btn" data-tag="#CRF">+ #CRF</button>
+                <button type="button" class="tag-btn" data-tag="#VamosFlamengo">+ #VamosFlamengo</button>
+                <button type="button" class="tag-btn" data-tag="#Maracanã">+ #Maracanã</button>
+              </div>
+              <button type="submit" class="btn-publish">Publicar</button>
+            </div>
+          </form>
+        </div>
+      </article>
+
+      <!-- Contêiner dinâmico dos posts -->
+      <div id="posts-list" class="feed-column"></div>
+
+      <!-- Mensagem quando a aba Salvos estiver vazia -->
+      <div id="empty-state" class="empty-state">
+        <h2 class="empty-state__title">Nenhuma publicação salva ainda</h2>
+        <p class="empty-state__desc">Clique no ícone de marcador no canto superior direito de qualquer post para guardá-lo aqui.</p>
+      </div>
+    </section>
+
+    <!-- Coluna Direita: Barra Lateral com Assuntos do Momento -->
+    <aside class="sidebar" aria-label="Destaques da Nação">
+      <div class="widget-card">
+        <h2 class="widget-card__title">Próximo Compromisso</h2>
+        <div class="match-box">
+          <div class="match-box__label">Campeonato Brasileiro</div>
+          <div class="match-box__teams">Flamengo × Rival</div>
+          <div class="match-box__venue">Domingo • 16h00 • Estádio do Maracanã</div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <h2 class="widget-card__title">Assuntos da Nação</h2>
+        <ul class="trending-list">
+          <li class="trending-item">
+            <span class="trending-item__category">Futebol • Em alta</span>
+            <span class="trending-item__tag">#IssoAquiÉFlamengo</span>
+            <span class="trending-item__count">68,4 mil publicações</span>
+          </li>
+          <li class="trending-item">
+            <span class="trending-item__category">Templo Sagrado</span>
+            <span class="trending-item__tag">#MaracanãLotado</span>
+            <span class="trending-item__count">41,2 mil publicações</span>
+          </li>
+          <li class="trending-item">
+            <span class="trending-item__category">Clube de Regatas</span>
+            <span class="trending-item__tag">#CRF</span>
+            <span class="trending-item__count">29,9 mil publicações</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Notificação Flutuante (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       11. JAVASCRIPT PURO PARA INTERATIVIDADE DO FEED
+       ======================================================================== -->
+  <script>
+    // Dados iniciais com a publicação oficial do Flamengo em destaque
+    const posts = [
+      {
+        id: 1,
+        featured: true,
+        isFlamengoOfficial: true,
+        author: 'Flamengo',
+        handle: '@Flamengo',
+        time: '12 min',
+        content: 'NOITE DE FESTA NO MARACA! 🔴⚫ Com o apoio gigante da Nação Rubro-Negra do primeiro ao último minuto, o Mengão conquistou mais uma grande vitória diante de mais de 65 mil torcedores! Isso aqui é Flamengo!\n\n#CRF #VamosFlamengo #Maracanã #NaçãoRubroNegra',
+        hasMaracanaBanner: true,
+        likes: 54320,
+        liked: false,
+        saved: false,
+        comments: [
+          { author: 'Rafael Costa', handle: '@rafa_crf', text: 'Atmosfera surreal no Maracanã hoje! Jogamos com raça até o apito final!' },
+          { author: 'Camila Mendes', handle: '@camilamengao', text: 'O maior do mundo! Orgulho de fazer parte dessa Nação 🔴⚫' }
+        ]
+      },
+      {
+        id: 2,
+        featured: false,
+        isFlamengoOfficial: false,
+        author: 'Thiago Nogueira',
+        handle: '@tnogueira_fut',
+        initials: 'TN',
+        time: '48 min',
+        content: 'Saída da rampa da UERJ depois de uma vitória dessas no Maracanã tem outro sabor. Que festa maravilhosa da torcida rubro-negra nas arquibancadas! 🏟️🔥 #VamosFlamengo',
+        hasMaracanaBanner: false,
+        likes: 418,
+        liked: false,
+        saved: false,
+        comments: [
+          { author: 'Beatriz Lima', handle: '@bialima', text: 'Mosaico no início do jogo ficou histórico!' }
+        ]
+      }
+    ];
+
+    let currentTab = 'geral';
+
+    // Formata números grandes (ex: 54320 -> 54,3 mil)
+    function formatCount(value) {
+      if (value >= 1000) {
+        return (value / 1000).toFixed(1).replace('.', ',') + ' mil';
+      }
+      return String(value);
+    }
+
+    // Destaca hashtags em vermelho rubro-negro com segurança contra HTML malicioso
+    function highlightHashtags(text) {
+      const safeText = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return safeText.replace(/(#[a-zA-Z0-9_À-ÿ]+)/g, '<span class="hashtag">$1</span>');
+    }
+
+    // Exibe mensagem flutuante temporária
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    }
+
+    // Renderiza a lista de publicações conforme a aba ativa
+    function renderFeed() {
+      const listEl = document.getElementById('posts-list');
+      const emptyEl = document.getElementById('empty-state');
+      const savedCountEl = document.getElementById('saved-count');
+
+      const savedTotal = posts.filter((p) => p.saved).length;
+      savedCountEl.textContent = savedTotal;
+
+      const visiblePosts = currentTab === 'salvos'
+        ? posts.filter((p) => p.saved)
+        : posts;
+
+      if (visiblePosts.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.add('is-visible');
+        return;
+      }
+
+      emptyEl.classList.remove('is-visible');
+
+      listEl.innerHTML = visiblePosts.map((post) => {
+        const avatarHTML = post.isFlamengoOfficial
+          ? `<div class="fla-crest" aria-label="Escudo do Flamengo"><div class="fla-crest__canton">CRF</div></div>`
+          : `<div class="avatar-initials">${post.initials || 'VC'}</div>`;
+
+        const verifiedHTML = post.isFlamengoOfficial
+          ? `<span class="verified-badge" title="Perfil Oficial Verificado">✓</span>`
+          : '';
+
+        const featuredHTML = post.featured
+          ? `<div class="featured-ribbon"><span class="featured-ribbon__dot"></span>Publicação Oficial em Destaque</div>`
+          : '';
+
+        const bannerHTML = post.hasMaracanaBanner
+          ? `
+            <div class="maracana-banner" role="img" aria-label="Arte comemorativa da vitória do Flamengo no Maracanã">
+              <div class="maracana-scoreboard">
+                <div class="maracana-scoreboard__eyebrow">Fim de Jogo • Templo Sagrado</div>
+                <div class="maracana-scoreboard__title">VITÓRIA DO MENGÃO!</div>
+              </div>
+              <div class="maracana-arch"></div>
+              <div class="maracana-badge">
+                <span class="maracana-badge__pulse"></span>
+                Público: 65.412 presentes
+              </div>
+            </div>
+          `
+          : '';
+
+        const commentsHTML = post.comments.map((comment) => `
+          <div class="comment-item">
+            <div class="comment-item__header">
+              <span class="comment-item__author">${comment.author}</span>
+              <span class="comment-item__handle">${comment.handle}</span>
+            </div>
+            <p class="comment-item__text">${comment.text}</p>
+          </div>
+        `).join('');
+
+        return `
+          <article class="post-card ${post.featured ? 'post-card--featured' : ''}">
+            ${featuredHTML}
+
+            <header class="post-card__header">
+              <div class="post-author">
+                ${avatarHTML}
+                <div class="post-author__info">
+                  <div class="post-author__name-row">
+                    <h2 class="post-author__name">${post.author}</h2>
+                    ${verifiedHTML}
+                  </div>
+                  <span class="post-author__meta">${post.handle} • ${post.time}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="btn-save ${post.saved ? 'is-saved' : ''}"
+                onclick="toggleSave(${post.id})"
+                title="${post.saved ? 'Remover dos salvos' : 'Salvar publicação'}"
+                aria-label="Salvar publicação"
+              >
+                ${post.saved ? '★' : '☆'}
+              </button>
+            </header>
+
+            <p class="post-card__content">${highlightHashtags(post.content)}</p>
+
+            ${bannerHTML}
+
+            <footer class="post-actions">
+              <button
+                type="button"
+                class="action-btn ${post.liked ? 'is-liked' : ''}"
+                onclick="toggleLike(${post.id})"
+              >
+                <span class="action-btn__icon">${post.liked ? '♥' : '♡'}</span>
+                <span>${formatCount(post.likes)}</span>
+              </button>
+
+              <button
+                type="button"
+                class="action-btn"
+                onclick="toggleComments(${post.id})"
+              >
+                <span>💬</span>
+                <span>${post.comments.length} <span class="action-btn__text">comentários</span></span>
+              </button>
+
+              <button
+                type="button"
+                class="action-btn"
+                onclick="sharePost('${post.handle}')"
+              >
+                <span>↗</span>
+                <span class="action-btn__text">Compartilhar</span>
+              </button>
+            </footer>
+
+            <div class="comments-section" id="comments-${post.id}">
+              <div class="comment-list">
+                ${commentsHTML || '<p class="comment-item__handle">Seja o primeiro a comentar.</p>'}
+              </div>
+              <form class="comment-form" onsubmit="submitComment(event, ${post.id})">
+                <input
+                  type="text"
+                  class="comment-form__input"
+                  id="input-comment-${post.id}"
+                  placeholder="Escreva um comentário para a Nação..."
+                  required
+                />
+                <button type="submit" class="comment-form__submit">Enviar</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Alterna curtida
+    function toggleLike(id) {
+      const post = posts.find((item) => item.id === id);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    // Alterna salvamento
+    function toggleSave(id) {
+      const post = posts.find((item) => item.id === id);
+      if (!post) return;
+      post.saved = !post.saved;
+      renderFeed();
+      showToast(post.saved ? 'Publicação salva na aba Salvos!' : 'Removida dos salvos.');
+    }
+
+    // Abre ou fecha a área de comentários
+    function toggleComments(id) {
+      const section = document.getElementById(`comments-${id}`);
+      if (!section) return;
+      section.classList.toggle('is-open');
+      if (section.classList.contains('is-open')) {
+        const input = document.getElementById(`input-comment-${id}`);
+        if (input) input.focus();
+      }
+    }
+
+    // Envia novo comentário
+    function submitComment(event, id) {
+      event.preventDefault();
+      const input = document.getElementById(`input-comment-${id}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = posts.find((item) => item.id === id);
+      if (!post) return;
+
+      post.comments.push({
+        author: 'Você',
+        handle: '@nacao_crf',
+        text
+      });
+
+      renderFeed();
+      const reopened = document.getElementById(`comments-${id}`);
+      if (reopened) reopened.classList.add('is-open');
+      showToast('Comentário publicado!');
+    }
+
+    // Copia link simulado da postagem
+    function sharePost(handle) {
+      const temp = document.createElement('input');
+      temp.value = `https://rubrofeed.app/${handle.replace('@', '')}/post`;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Link de ${handle} copiado para a área de transferência!`);
+    }
+
+    // Atalhos de hashtags no compositor
+    document.querySelectorAll('.tag-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const textarea = document.getElementById('post-input');
+        const tag = btn.dataset.tag;
+        textarea.value = textarea.value.trim() ? `${textarea.value.trim()} ${tag} ` : `${tag} `;
+        textarea.focus();
+      });
+    });
+
+    // Criação de novo post pelo formulário
+    document.getElementById('composer-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const textarea = document.getElementById('post-input');
+      const content = textarea.value.trim();
+      if (!content) return;
+
+      posts.unshift({
+        id: Date.now(),
+        featured: false,
+        isFlamengoOfficial: false,
+        author: 'Você (Nação CRF)',
+        handle: '@nacao_crf',
+        initials: 'VC',
+        time: 'Agora',
+        content,
+        hasMaracanaBanner: false,
+        likes: 1,
+        liked: true,
+        saved: false,
+        comments: []
+      });
+
+      textarea.value = '';
+      currentTab = 'geral';
+      updateTabs();
+      renderFeed();
+      showToast('Sua publicação entrou no feed!');
+    });
+
+    // Alternância entre abas 'Feed Geral' e 'Salvos'
+    function updateTabs() {
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.classList.toggle('is-active', tab.dataset.tab === currentTab);
+      });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        currentTab = tab.dataset.tab;
+        updateTabs();
+        renderFeed();
+      });
+    });
+
+    // Renderização inicial
+    renderFeed();
+  </script>
+</body>
+</html>

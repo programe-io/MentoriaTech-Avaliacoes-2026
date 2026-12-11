@@ -1,0 +1,633 @@
+!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseSocial • Feed Rubro-Negro</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter do Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            flaRed: '#C8102E',
+            flaDark: '#0F0F10',
+          }
+        }
+      }
+    }
+  </script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Toast de Notificação (Substitui alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <span id="toast-icon" class="text-red-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </span>
+      <span id="toast-message">Ação realizada com sucesso!</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Fixo da Rede Social -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-700 to-red-500 flex items-center justify-center text-white font-extrabold shadow-sm">
+          P
+        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">Pulse<span class="text-red-600">Social</span></span>
+      </div>
+
+      <!-- Barra de Busca Compacta (Desktop) -->
+      <div class="hidden sm:flex items-center bg-slate-100 px-3.5 py-2 rounded-full w-64 border border-transparent focus-within:border-red-300 focus-within:bg-white transition">
+        <svg class="w-4 h-4 text-slate-400 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+        <input id="search-input" type="text" placeholder="Buscar no feed..." class="bg-transparent text-sm w-full focus:outline-none text-slate-700 placeholder-slate-400" />
+      </div>
+
+      <!-- Perfil do Usuário Logado -->
+      <div class="flex items-center gap-3">
+        <button onclick="showToast('Você não tem novas notificações no momento.')" class="p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition relative" aria-label="Notificações">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="w-2 h-2 bg-red-600 rounded-full absolute top-2 right-2"></span>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-slate-800 text-white font-semibold text-xs flex items-center justify-center ring-2 ring-red-500/30 select-none">
+          VC
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegação / Abas Simples -->
+    <nav class="max-w-2xl mx-auto px-4 flex border-t border-slate-100">
+      <button data-tab="para-voce" class="tab-btn flex-1 py-3 text-sm font-semibold text-red-600 border-b-2 border-red-600 transition">
+        Para você
+      </button>
+      <button data-tab="seguindo" class="tab-btn flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">
+        Seguindo
+      </button>
+      <button data-tab="salvos" class="tab-btn flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition">
+        Salvos <span id="saved-badge" class="ml-1 text-xs bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-2xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Caixa de Nova Publicação Rápida -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="flex gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-white font-bold text-sm flex items-center justify-center shrink-0">
+          VC
+        </div>
+        <div class="flex-1">
+          <textarea
+            id="new-post-text"
+            rows="2"
+            placeholder="O que está acontecendo no mundo do futebol hoje?"
+            class="w-full resize-none border-0 focus:ring-0 focus:outline-none text-slate-800 placeholder-slate-400 text-sm sm:text-base"
+          ></textarea>
+          <div class="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-1 text-slate-500">
+              <button type="button" onclick="insertHashtag('#CRF')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition">
+                + #CRF
+              </button>
+              <button type="button" onclick="insertHashtag('#VamosFlamengo')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                + #VamosFlamengo
+              </button>
+            </div>
+            <button
+              id="publish-btn"
+              type="button"
+              class="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-sm font-semibold px-5 py-2 rounded-full shadow-sm transition cursor-pointer"
+            >
+              Publicar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Container do Feed de Publicações -->
+    <div id="feed-container" class="space-y-6">
+      <!-- As publicações são renderizadas via JavaScript -->
+    </div>
+
+    <!-- Estado Vazio (exibido quando não há posts na aba Salvos ou Busca) -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200/80 shadow-sm">
+      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">Nenhuma publicação encontrada</h3>
+      <p class="text-sm text-slate-500 mt-1">Salve suas postagens favoritas ou limpe o filtro de busca para visualizar o feed.</p>
+    </div>
+
+  </main>
+
+  <!-- Rodapé Discreto -->
+  <footer class="max-w-2xl mx-auto px-4 pb-10 pt-2 text-center text-xs text-slate-400">
+    PulseSocial • Projeto demonstrativo com Tailwind CSS
+  </footer>
+
+  <script>
+    // Dados iniciais das publicações do feed
+    const postsData = [
+      {
+        id: 1,
+        featured: true,
+        following: true,
+        authorName: 'Flamengo',
+        handle: '@Flamengo',
+        verified: true,
+        time: '18 min',
+        avatarType: 'flamengo',
+        content: 'NOITE MÁGICA NO MARACA! 🔴⚫ Com apoio ensurdecedor de mais de 65 mil vozes na arquibancada, o Mengão impôs seu ritmo do início ao fim e garantiu mais três pontos fundamentais! Isso aqui é Flamengo!\n\n#CRF #VamosFlamengo #Maracanã #NaçãoRubroNegra',
+        hasBanner: true,
+        likes: 48920,
+        liked: false,
+        saved: false,
+        comments: [
+          { user: 'Lucas Andrade', handle: '@lucas_crf', text: 'Que atmosfera absurda no Maracanã hoje! O time jogou demais!' },
+          { user: 'Mariana Souza', handle: '@marirubronegra', text: 'Isso aqui é Flamengo! Rumo ao topo! 🔴⚫🔥' }
+        ]
+      },
+      {
+        id: 2,
+        featured: false,
+        following: true,
+        authorName: 'Gabriel Martins',
+        handle: '@gmartins_fut',
+        verified: false,
+        time: '1 h',
+        avatarBg: 'from-slate-700 to-slate-900',
+        avatarInitials: 'GM',
+        content: 'Saindo agora do setor Norte do Maracanã! A festa da torcida antes da bola rolar foi de arrepiar. Não tem nada igual no futebol brasileiro. 🏟️🙌',
+        hasBanner: false,
+        likes: 342,
+        liked: false,
+        saved: false,
+        comments: [
+          { user: 'Pedro Lima', handle: '@pedrolima', text: 'Setor Norte nunca decepciona!' }
+        ]
+      },
+      {
+        id: 3,
+        featured: false,
+        following: false,
+        authorName: 'Resenha Tática BR',
+        handle: '@resenhatatica',
+        verified: true,
+        time: '3 h',
+        avatarBg: 'from-emerald-600 to-teal-800',
+        avatarInitials: 'RT',
+        content: '📊 Números da partida no Maracanã:\n• 64% de posse de bola\n• 19 finalizações (9 no alvo)\n• 91% de precisão nos passes no terço final\n\nIntensidade e controle total durante os 90 minutos.',
+        hasBanner: false,
+        likes: 1284,
+        liked: false,
+        saved: false,
+        comments: []
+      }
+    ];
+
+    let activeTab = 'para-voce';
+    let searchQuery = '';
+
+    // Formata números grandes (ex: 48920 -> 48,9 mil)
+    function formatNumber(num) {
+      if (num >= 1000) {
+        return (num / 1000).toFixed(1).replace('.', ',') + ' mil';
+      }
+      return num.toString();
+    }
+
+    // Formata hashtags em vermelho
+    function formatPostText(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .replace(/(#[a-zA-Z0-9_À-ÿ]+)/g, '<span class="text-red-600 font-semibold hover:underline cursor-pointer">$1</span>')
+        .replace(/\n/g, '<br>');
+    }
+
+    // Gera o Avatar SVG estilizado do Flamengo ou iniciais
+    function renderAvatar(post) {
+      if (post.avatarType === 'flamengo') {
+        return `
+          <div class="w-12 h-12 rounded-full bg-neutral-950 p-0.5 ring-2 ring-red-600 shrink-0 shadow-sm overflow-hidden flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full rounded-full">
+              <!-- Fundo Listrado Rubro-Negro -->
+              <rect width="100" height="100" fill="#0d0d0d" />
+              <rect y="14" width="100" height="14" fill="#C8102E" />
+              <rect y="43" width="100" height="14" fill="#C8102E" />
+              <rect y="72" width="100" height="14" fill="#C8102E" />
+              <!-- Canto Superior Esquerdo Vermelho -->
+              <rect width="46" height="46" fill="#C8102E" />
+              <!-- Monograma Estilizado CRF -->
+              <text x="23" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="18" letter-spacing="-1">CRF</text>
+            </svg>
+          </div>
+        `;
+      }
+      return `
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br ${post.avatarBg || 'from-red-600 to-neutral-900'} text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+          ${post.avatarInitials}
+        </div>
+      `;
+    }
+
+    // Gera o Banner Temático Rubro-Negro do Maracanã em SVG/CSS
+    function renderFlamengoBanner() {
+      return `
+        <div class="mt-3.5 rounded-2xl overflow-hidden border border-slate-200 relative shadow-sm bg-neutral-950 select-none">
+          <svg viewBox="0 0 800 400" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#141414" />
+                <stop offset="50%" stop-color="#450a0a" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </linearGradient>
+              <linearGradient id="pitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#14532d" />
+                <stop offset="100%" stop-color="#052e16" />
+              </linearGradient>
+              <radialGradient id="spotlight" cx="50%" cy="20%" r="70%">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Fundo Noturno -->
+            <rect width="800" height="400" fill="url(#skyGrad)" />
+            <rect width="800" height="400" fill="url(#spotlight)" />
+
+            <!-- Faixas Rubro-Negras Decorativas no Topo -->
+            <rect x="0" y="0" width="800" height="8" fill="#C8102E" />
+            <rect x="0" y="8" width="800" height="6" fill="#09090b" />
+
+            <!-- Estrutura Icônica da Marquise do Maracanã -->
+            <path d="M 30 220 Q 400 135 770 220 L 740 250 Q 400 175 60 250 Z" fill="#f8fafc" opacity="0.92" />
+            <path d="M 60 250 Q 400 175 740 250 L 725 295 Q 400 225 75 295 Z" fill="#C8102E" />
+            <path d="M 75 272 Q 400 200 725 272 L 725 284 Q 400 212 75 284 Z" fill="#09090b" />
+
+            <!-- Refletores do Estádio -->
+            <g fill="#ffffff" opacity="0.85">
+              <circle cx="150" cy="188" r="4" />
+              <circle cx="275" cy="168" r="4" />
+              <circle cx="400" cy="162" r="5" />
+              <circle cx="525" cy="168" r="4" />
+              <circle cx="650" cy="188" r="4" />
+            </g>
+
+            <!-- Gramado -->
+            <path d="M 75 295 Q 400 225 725 295 L 800 400 L 0 400 Z" fill="url(#pitchGrad)" />
+            <!-- Linhas do Campo -->
+            <line x1="400" y1="260" x2="400" y2="400" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" />
+            <ellipse cx="400" cy="335" rx="75" ry="26" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" />
+
+            <!-- Selo Central / Placar Comemorativo -->
+            <rect x="235" y="42" width="330" height="84" rx="16" fill="#09090b" fill-opacity="0.85" stroke="#C8102E" stroke-width="2" />
+            <text x="400" y="74" text-anchor="middle" fill="#f87171" font-family="Inter, sans-serif" font-weight="700" font-size="13" letter-spacing="3">FIM DE JOGO • MARACANÃ</text>
+            <text x="400" y="108" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="26" letter-spacing="1">VITÓRIA DO MENGÃO!</text>
+
+            <!-- Etiqueta Inferior -->
+            <rect x="24" y="346" width="215" height="32" rx="10" fill="#09090b" fill-opacity="0.85" />
+            <circle cx="42" cy="362" r="5" fill="#C8102E" />
+            <text x="55" y="367" fill="#ffffff" font-family="Inter, sans-serif" font-weight="600" font-size="13">Público: 65.412 presentes</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    // Renderiza todas as publicações filtradas
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const emptyState = document.getElementById('empty-state');
+      const savedBadge = document.getElementById('saved-badge');
+
+      const savedCount = postsData.filter(p => p.saved).length;
+      savedBadge.textContent = savedCount;
+
+      const filtered = postsData.filter(post => {
+        if (activeTab === 'seguindo' && !post.following) return false;
+        if (activeTab === 'salvos' && !post.saved) return false;
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase();
+          return (
+            post.authorName.toLowerCase().includes(q) ||
+            post.handle.toLowerCase().includes(q) ||
+            post.content.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered.map(post => {
+        const featuredClasses = post.featured
+          ? 'ring-2 ring-red-600/20 border-red-200 bg-gradient-to-b from-red-50/40 via-white to-white'
+          : 'border-slate-200/80 bg-white';
+
+        const verifiedBadge = post.verified
+          ? `<svg class="w-4 h-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" title="Conta Verificada">
+              <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+            </svg>`
+          : '';
+
+        const featuredTag = post.featured
+          ? `<div class="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600 text-white text-[11px] font-bold tracking-wide uppercase shadow-xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+              Publicação em Destaque
+            </div>`
+          : '';
+
+        const commentsHtml = post.comments.map(c => `
+          <div class="bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm border border-slate-100">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="font-semibold text-slate-900 text-xs">${c.user}</span>
+              <span class="text-slate-400 text-xs">${c.handle}</span>
+            </div>
+            <p class="text-slate-700 text-xs sm:text-sm">${c.text}</p>
+          </div>
+        `).join('');
+
+        return `
+          <article class="rounded-2xl p-4 sm:p-6 shadow-sm border transition hover:shadow-md ${featuredClasses}">
+            ${featuredTag}
+
+            <!-- Cabeçalho do Post -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderAvatar(post)}
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h2 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">${post.authorName}</h2>
+                    ${verifiedBadge}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-500">${post.handle} • ${post.time}</p>
+                </div>
+              </div>
+
+              <!-- Botão Salvar Post -->
+              <button
+                onclick="toggleSave(${post.id})"
+                class="p-2 rounded-full transition cursor-pointer ${post.saved ? 'text-red-600 bg-red-50' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'}"
+                title="${post.saved ? 'Remover dos salvos' : 'Salvar publicação'}"
+                aria-label="Salvar publicação"
+              >
+                <svg class="w-5 h-5" fill="${post.saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Texto da Publicação -->
+            <div class="mt-3.5 text-slate-800 text-sm sm:text-[15px] leading-relaxed">
+              ${formatPostText(post.content)}
+            </div>
+
+            <!-- Banner Ilustrativo do Flamengo -->
+            ${post.hasBanner ? renderFlamengoBanner() : ''}
+
+            <!-- Barra de Interações -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-slate-500">
+              <!-- Curtir -->
+              <button
+                onclick="toggleLike(${post.id})"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${post.liked ? 'text-red-600 bg-red-50' : 'hover:bg-slate-100 hover:text-red-600'}"
+              >
+                <svg class="w-5 h-5 transition-transform ${post.liked ? 'scale-110' : ''}" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                <span>${formatNumber(post.likes)}</span>
+              </button>
+
+              <!-- Comentar -->
+              <button
+                onclick="toggleComments(${post.id})"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <span>${post.comments.length} ${post.comments.length === 1 ? 'comentário' : 'comentários'}</span>
+              </button>
+
+              <!-- Compartilhar -->
+              <button
+                onclick="sharePost('${post.handle}')"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                <span class="hidden sm:inline">Compartilhar</span>
+              </button>
+            </div>
+
+            <!-- Área de Comentários Expansível -->
+            <div id="comments-box-${post.id}" class="hidden mt-4 pt-3 border-t border-slate-100 space-y-3">
+              <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                ${commentsHtml || '<p class="text-xs text-slate-400 italic">Seja o primeiro a comentar nesta publicação.</p>'}
+              </div>
+              <form onsubmit="addComment(event, ${post.id})" class="flex gap-2">
+                <input
+                  id="comment-input-${post.id}"
+                  type="text"
+                  placeholder="Escreva um comentário..."
+                  class="flex-1 bg-slate-100 text-sm px-3.5 py-2 rounded-full focus:outline-none focus:bg-white focus:ring-2 focus:ring-red-500/30 border border-transparent focus:border-red-300"
+                  required
+                />
+                <button type="submit" class="bg-slate-900 hover:bg-red-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer">
+                  Enviar
+                </button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Curtir / Descurtir
+    function toggleLike(id) {
+      const post = postsData.find(p => p.id === id);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    // Salvar / Remover dos salvos
+    function toggleSave(id) {
+      const post = postsData.find(p => p.id === id);
+      if (!post) return;
+      post.saved = !post.saved;
+      renderFeed();
+      showToast(post.saved ? 'Publicação salva nos seus favoritos!' : 'Publicação removida dos salvos.');
+    }
+
+    // Abrir / Fechar caixa de comentários
+    function toggleComments(id) {
+      const box = document.getElementById(`comments-box-${id}`);
+      if (box) {
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          const input = document.getElementById(`comment-input-${id}`);
+          if (input) input.focus();
+        }
+      }
+    }
+
+    // Adicionar novo comentário
+    function addComment(event, id) {
+      event.preventDefault();
+      const input = document.getElementById(`comment-input-${id}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = postsData.find(p => p.id === id);
+      if (post) {
+        post.comments.push({
+          user: 'Você',
+          handle: '@torcedor_crf',
+          text: text
+        });
+        renderFeed();
+        // Mantém a caixa aberta após renderizar
+        const box = document.getElementById(`comments-box-${id}`);
+        if (box) box.classList.remove('hidden');
+        showToast('Comentário adicionado!');
+      }
+    }
+
+    // Compartilhar (copia link simulado)
+    function sharePost(handle) {
+      const tempInput = document.createElement('input');
+      tempInput.value = `https://pulsesocial.app/${handle.replace('@', '')}/post`;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Link da publicação de ${handle} copiado!`);
+    }
+
+    // Inserir hashtag rápida no campo de nova postagem
+    function insertHashtag(tag) {
+      const textarea = document.getElementById('new-post-text');
+      const current = textarea.value.trim();
+      textarea.value = current ? `${current} ${tag} ` : `${tag} `;
+      textarea.focus();
+    }
+
+    // Publicar novo post no topo do feed
+    document.getElementById('publish-btn').addEventListener('click', () => {
+      const textarea = document.getElementById('new-post-text');
+      const content = textarea.value.trim();
+
+      if (!content) {
+        showToast('Digite algo antes de publicar.');
+        textarea.focus();
+        return;
+      }
+
+      const newPost = {
+        id: Date.now(),
+        featured: false,
+        following: true,
+        authorName: 'Você (Nação Rubro-Negra)',
+        handle: '@torcedor_crf',
+        verified: false,
+        time: 'Agora',
+        avatarBg: 'from-red-600 to-neutral-900',
+        avatarInitials: 'VC',
+        content: content,
+        hasBanner: false,
+        likes: 1,
+        liked: true,
+        saved: false,
+        comments: []
+      };
+
+      postsData.unshift(newPost);
+      textarea.value = '';
+      activeTab = 'para-voce';
+      updateTabsUI();
+      renderFeed();
+      showToast('Sua publicação foi enviada para o feed!');
+    });
+
+    // Alternar abas de navegação
+    function updateTabsUI() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        if (isCurrent) {
+          btn.classList.add('text-red-600', 'border-red-600', 'font-semibold');
+          btn.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
+        } else {
+          btn.classList.remove('text-red-600', 'border-red-600', 'font-semibold');
+          btn.classList.add('text-slate-500', 'border-transparent', 'font-medium');
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        updateTabsUI();
+        renderFeed();
+      });
+    });
+
+    // Filtro de busca em tempo real
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderFeed();
+    });
+
+    // Exibir Toast Notification
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Inicializa o feed ao carregar a página
+    window.addEventListener('DOMContentLoaded', renderFeed);
+  </script>
+<script src="script.js"></script></body>
+</html>
