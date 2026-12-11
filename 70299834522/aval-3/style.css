@@ -1,1 +1,226 @@
-let tarefas = []; // Cadastrar uma nova tarefa function cadastrarTarefa(codigo, titulo, prioridade) { if (titulo.length < 5) { console.log("O título deve ter no mínimo 5 caracteres."); return; } if (prioridade < 1 || prioridade > 3) { console.log("A prioridade deve ser um valor entre 1 e 3."); return; } let tarefa = { codigo: codigo, titulo: titulo, prioridade: prioridade, concluida: false }; tarefas.push(tarefa); console.log("Tarefa cadastrada com sucesso!"); } // Listar as tarefas function listarTarefas() { if (tarefas.length === 0) { console.log("Nenhuma tarefa cadastrada."); return; } tarefas.forEach(function(tarefa) { console.log( "Código: " + tarefa.codigo + " | Título: " + tarefa.titulo + " | Prioridade: " + tarefa.prioridade + " | Concluída: " + tarefa.concluida ); }); } // Marcar uma tarefa como concluída function concluirTarefa(codigo) { let tarefa = tarefas.find(function(tarefa) { return tarefa.codigo === codigo; }); if (tarefa) { tarefa.concluida = true; console.log("Tarefa concluída com sucesso!"); } else { console.log("Tarefa não encontrada."); } } // Alterar a prioridade de uma tarefa function alterarPrioridade(codigo, novaPrioridade) { if (novaPrioridade < 1 || novaPrioridade > 3) { console.log("A prioridade deve ser um valor entre 1 e 3."); return; } let tarefa = tarefas.find(function(tarefa) { return tarefa.codigo === codigo; }); if (tarefa) { tarefa.prioridade = novaPrioridade; console.log("Prioridade alterada com sucesso!"); } else { console.log("Tarefa não encontrada."); } } // Exemplos de uso cadastrarTarefa(1, "Estudar JavaScript", 1); cadastrarTarefa(2, "Fazer atividade", 2); cadastrarTarefa(3, "Ler livro", 3); listarTarefas(); concluirTarefa(1); alterarPrioridade(2, 1); listarTarefas();
+:root {
+    --gelo-1: #0a1a35;
+    --gelo-2: #123a6b;
+    --cristal: #bfe9ff;
+    --brilho: #7fd4ff;
+    --violeta: #a78bfa;
+    --texto: #eaf6ff;
+    --suave: #9fc2dd;
+    --vidro: rgba(255, 255, 255, 0.08);
+    --borda: rgba(191, 233, 255, 0.28);
+    --erro: #ffc2cc;
+    --erro-bg: rgba(255, 90, 120, 0.16);
+    color-scheme: dark;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(127, 212, 255, 0.35), transparent 55%),
+        radial-gradient(ellipse at 90% 10%, rgba(167, 139, 250, 0.30), transparent 50%),
+        linear-gradient(180deg, var(--gelo-2) 0%, var(--gelo-1) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+h1 {
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    text-align: center;
+    margin: 0;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #ffffff, var(--brilho), var(--violeta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 12px rgba(127, 212, 255, 0.45));
+}
+
+.subtitulo {
+    text-align: center;
+    margin: 6px 0 28px;
+    color: var(--cristal);
+    letter-spacing: 0.25em;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+h2 {
+    font-family: "Cinzel", Georgia, serif;
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+    color: var(--cristal);
+    letter-spacing: 0.04em;
+}
+
+/* Cartões de vidro fosco */
+.card {
+    background: var(--vidro);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo-nome { grid-column: 1 / -1; }
+
+label { font-size: 0.85rem; color: var(--suave); }
+
+input {
+    padding: 11px 13px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--texto);
+    font-size: 1rem;
+}
+
+input::placeholder { color: rgba(191, 233, 255, 0.45); }
+
+input:focus {
+    outline: none;
+    border-color: var(--brilho);
+    box-shadow: 0 0 0 3px rgba(127, 212, 255, 0.28), 0 0 18px rgba(127, 212, 255, 0.35);
+}
+
+.botoes { grid-column: 1 / -1; display: flex; gap: 10px; }
+
+button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brilho), var(--violeta));
+    color: #08142b;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(127, 212, 255, 0.45);
+}
+
+button.secundario {
+    background: transparent;
+    color: var(--cristal);
+    border: 1px solid var(--borda);
+    font-weight: 600;
+}
+
+button.secundario:hover { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+
+button.pequeno { padding: 6px 12px; font-size: 0.8rem; }
+
+button.perigo {
+    background: rgba(255, 90, 120, 0.2);
+    color: var(--erro);
+    border: 1px solid rgba(255, 130, 150, 0.5);
+}
+
+button.perigo:hover { background: rgba(255, 90, 120, 0.35); box-shadow: none; }
+
+#erro {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--erro-bg);
+    border: 1px solid rgba(255, 130, 150, 0.4);
+    color: var(--erro);
+}
+
+[hidden] { display: none !important; }
+
+.tabela-wrapper { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+
+th, td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(191, 233, 255, 0.15);
+    white-space: nowrap;
+}
+
+th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brilho);
+}
+
+tbody tr:hover { background: rgba(255, 255, 255, 0.06); }
+
+.acoes { display: flex; gap: 6px; }
+
+td.vazio { color: var(--suave); text-align: center; padding: 28px 12px; }
+
+.badge {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+.badge.abaixo    { background: rgba(127, 212, 255, 0.2); color: #cdeeff; border-color: rgba(127, 212, 255, 0.55); }
+.badge.normal    { background: rgba(110, 231, 183, 0.18); color: #bff7e0; border-color: rgba(110, 231, 183, 0.5); }
+.badge.sobrepeso { background: rgba(253, 224, 71, 0.16); color: #fdf1a6; border-color: rgba(253, 224, 71, 0.45); }
+.badge.obesidade { background: rgba(251, 113, 133, 0.18); color: #ffc9d1; border-color: rgba(251, 113, 133, 0.5); }
+
+/* Neve caindo */
+.neve {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.floco {
+    position: absolute;
+    top: -8%;
+    color: #ffffff;
+    animation: cair linear infinite;
+    text-shadow: 0 0 8px rgba(191, 233, 255, 0.8);
+}
+
+@keyframes cair {
+    to { transform: translate3d(var(--deriva), 112vh, 0) rotate(300deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .neve { display: none; }
+}
+
+@media (max-width: 600px) {
+    form { grid-template-columns: 1fr; }
+}
