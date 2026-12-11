@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feed da Turma</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff0f5;
+    color: #333;
+    overflow-x: hidden;
+}
+
+header {
+    background: linear-gradient(90deg, #ff4f91, #ff85b5);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px #e89ab8;
+    animation: aparecer 1s ease;
+}
+
+header h1 {
+    font-size: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 25px;
+}
+
+.stories, .post, .perfil, .sugestoes, .criar {
+    background: white;
+    padding: 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px #f2c4d7;
+    margin-bottom: 20px;
+}
+
+.stories {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+}
+
+.story {
+    text-align: center;
+    min-width: 75px;
+}
+
+.story img {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 3px;
+    border: 3px solid #ff4f91;
+    transition: transform .3s;
+}
+
+.story img:hover {
+    transform: scale(1.12) rotate(5deg);
+}
+
+.story p {
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.post {
+    animation: aparecer 1s ease;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.post-header img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-header strong {
+    color: #e83e82;
+}
+
+.post-imagem {
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.post p {
+    margin: 12px 0;
+}
+
+.acoes {
+    display: flex;
+    gap: 15px;
+    margin-top: 12px;
+}
+
+.acoes button, .criar button {
+    border: none;
+    background: #ff4f91;
+    color: white;
+    padding: 9px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.acoes button:hover, .criar button:hover {
+    background: #d92c70;
+    transform: scale(1.06);
+}
+
+.criar input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #f3b4ce;
+    border-radius: 10px;
+    margin: 8px 0;
+}
+
+.criar button {
+    margin-top: 8px;
+}
+
+#preview {
+    max-width: 100%;
+    max-height: 250px;
+    display: none;
+    margin: 10px auto;
+    border-radius: 12px;
+}
+
+.perfil {
+    text-align: center;
+}
+
+.perfil img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ff4f91;
+    margin-bottom: 10px;
+}
+
+.perfil h2 {
+    color: #e83e82;
+}
+
+.sugestoes h3 {
+    color: #e83e82;
+    margin-bottom: 12px;
+}
+
+.sugestoes p {
+    padding: 8px 0;
+    border-bottom: 1px solid #ffe0ed;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #d83b7b;
+}
+
+/* Animações */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animar-scroll {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: all .8s ease;
+}
+
+.animar-scroll.visivel {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.flutuante {
+    position: fixed;
+    bottom: -30px;
+    color: #ff4f91;
+    font-size: 22px;
+    pointer-events: none;
+    animation: subir 7s linear forwards;
+    z-index: 10;
+}
+
+@keyframes subir {
+    0% {
+        transform: translateY(0) rotate(0);
+        opacity: 0;
+    }
+    15% { opacity: 1; }
+    100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@media(max-width: 750px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <h1>💗 Feed da Turma</h1>
+    <p>Momentos especiais da nossa turma!</p>
+</header>
+
+<div class="container">
+
+<main>
+
+    <section class="stories animar-scroll">
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/3e/12/24/3e1224ff086bca4a50bbf506c56444bb.jpg" alt="Ellen">
+            <p>ellen.aguiar</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/fe/ad/d2/feadd27aaf9ecbc3427bc87a592a38d4.jpg" alt="Bia">
+            <p>bia</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/48/b9/2d/48b92d8ee08a2ee23a9dacabeab39f80.jpg" alt="Caio">
+            <p>caio</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/b8/65/0c/b8650cfccef5b309557b9aefe98fdf4e.jpg" alt="Duda">
+            <p>duda</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/05/20/bc/0520bc4df260076c3b5387a14389cb63.jpg" alt="Enzo">
+            <p>enzo</p>
+        </div>
+
+        <div class="story">
+            <img src="https://i.pinimg.com/736x/88/cd/02/88cd0205b6bb0891c52deb767fb7cc02.jpg" alt="Lia">
+            <p>lia</p>
+        </div>
+    </section>
+
+    <section class="criar animar-scroll">
+        <h2>✨ Criar publicação</h2>
+        <input type="text" id="legenda" placeholder="Escreva uma legenda...">
+        <input type="file" id="arquivo" accept="image/*" onchange="mostrarPreview()">
+        <img id="preview" alt="Prévia da imagem">
+        <button onclick="publicar()">Publicar</button>
+    </section>
+
+    <section id="publicacoes">
+
+        <article class="post animar-scroll">
+            <div class="post-header">
+                <img src="https://i.pinimg.com/736x/3e/12/24/3e1224ff086bca4a50bbf506c56444bb.jpg" alt="Ellen">
+                <strong>ellen.aguiar</strong>
+            </div>
+            <img class="post-imagem" src="https://i.pinimg.com/736x/31/db/79/31db796cac0b28d0f1047dd5608381ed.jpg" alt="Publicação da Ellen">
+            <p>💗 Um registro especial!</p>
+            <div class="acoes">
+                <button onclick="curtir(this)">♡ Curtir</button>
+                <button onclick="comentar()">💬 Comentar</button>
+                <button onclick="compartilhar()">↗ Compartilhar</button>
+            </div>
+        </article>
+
+        <article class="post animar-scroll">
+            <div class="post-header">
+                <img src="https://i.pinimg.com/736x/fe/ad/d2/feadd27aaf9ecbc3427bc87a592a38d4.jpg" alt="Bia">
+                <strong>bia</strong>
+            </div>
+            <img class="post-imagem" src="https://i.pinimg.com/736x/48/b9/2d/48b92d8ee08a2ee23a9dacabeab39f80.jpg" alt="Publicação da Bia">
+            <p>✨ Momentos com a turma!</p>
+            <div class="acoes">
+                <button onclick="curtir(this)">♡ Curtir</button>
+                <button onclick="comentar()">💬 Comentar</button>
+                <button onclick="compartilhar()">↗ Compartilhar</button>
+            </div>
+        </article>
+
+        <article class="post animar-scroll">
+            <div class="post-header">
+                <img src="https://i.pinimg.com/736x/b8/65/0c/b8650cfccef5b309557b9aefe98fdf4e.jpg" alt="Duda">
+                <strong>duda</strong>
+            </div>
+            <img class="post-imagem" src="https://i.pinimg.com/736x/05/20/bc/0520bc4df260076c3b5387a14389cb63.jpg" alt="Publicação da Duda">
+            <p>💕 Guardando boas lembranças!</p>
+            <div class="acoes">
+                <button onclick="curtir(this)">♡ Curtir</button>
+                <button onclick="comentar()">💬 Comentar</button>
+                <button onclick="compartilhar()">↗ Compartilhar</button>
+            </div>
+        </article>
+
+    </section>
+</main>
+
+<aside>
+    <section class="perfil animar-scroll">
+        <img src="https://i.pinimg.com/736x/3e/12/24/3e1224ff086bca4a50bbf506c56444bb.jpg" alt="Foto de perfil da Ellen">
+        <h2>ellen.aguiar</h2>
+        <p>Bem-vindos ao meu perfil! 💗</p>
+    </section>
+
+    <section class="sugestoes animar-scroll">
+        <h3>✨ Pessoas da turma</h3>
+        <p>bia</p>
+        <p>caio</p>
+        <p>duda</p>
+        <p>enzo</p>
+        <p>lia</p>
+        <p>ravi</p>
+    </section>
+</aside>
+
+</div>
+
+<footer>
+    Feito com 💗 para nossa turma!
+</footer>
+
+<script>
+function curtir(botao) {
+    if (botao.dataset.curtido === "sim") {
+        botao.innerHTML = "♡ Curtir";
+        botao.dataset.curtido = "nao";
+    } else {
+        botao.innerHTML = "❤️ Curtido";
+        botao.dataset.curtido = "sim";
+    }
+}
+
+function comentar() {
+    const comentario = prompt("Escreva seu comentário:");
+    if (comentario && comentario.trim()) {
+        alert("Comentário adicionado: " + comentario);
+    }
+}
+
+function compartilhar() {
+    if (navigator.share) {
+        navigator.share({
+            title: "Feed da Turma",
+            text: "Olha essa publicação!"
+        });
+    } else {
+        alert("Compartilhamento não disponível neste navegador.");
+    }
+}
+
+function mostrarPreview() {
+    const arquivo = document.getElementById("arquivo").files[0];
+    const preview = document.getElementById("preview");
+
+    if (arquivo) {
+        preview.src = URL.createObjectURL(arquivo);
+        preview.style.display = "block";
+    }
+}
+
+function publicar() {
+    const legenda = document.getElementById("legenda").value;
+    const arquivo = document.getElementById("arquivo").files[0];
+
+    if (!arquivo) {
+        alert("Escolha uma foto primeiro!");
+        return;
+    }
+
+    const imagem = URL.createObjectURL(arquivo);
+    const publicacoes = document.getElementById("publicacoes");
+
+    const post = document.createElement("article");
+    post.className = "post animar-scroll visivel";
+
+    post.innerHTML = `
+        <div class="post-header">
+            <img src="https://i.pinimg.com/736x/3e/12/24/3e1224ff086bca4a50bbf506c56444bb.jpg" alt="Ellen">
+            <strong>ellen.aguiar</strong>
+        </div>
+        <img class="post-imagem" src="${imagem}" alt="Nova publicação">
+        <p>${escaparHTML(legenda)}</p>
+        <div class="acoes">
+            <button onclick="curtir(this)">♡ Curtir</button>
+            <button onclick="comentar()">💬 Comentar</button>
+            <button onclick="compartilhar()">↗ Compartilhar</button>
+        </div>
+    `;
+
+    publicacoes.prepend(post);
+
+    document.getElementById("legenda").value = "";
+    document.getElementById("arquivo").value = "";
+    document.getElementById("preview").style.display = "none";
+}
+
+function escaparHTML(texto) {
+    const elemento = document.createElement("div");
+    elemento.textContent = texto;
+    return elemento.innerHTML;
+}
+
+// Animação ao rolar a página
+const observador = new IntersectionObserver((elementos) => {
+    elementos.forEach((elemento) => {
+        if (elemento.isIntersecting) {
+            elemento.target.classList.add("visivel");
+        }
+    });
+}, { threshold: 0.15 });
+
+document.querySelectorAll(".animar-scroll").forEach((elemento) => {
+    observador.observe(elemento);
+});
+
+// Corações flutuando
+function criarFlutuante() {
+    const coracao = document.createElement("div");
+    coracao.className = "flutuante";
+    coracao.innerHTML = Math.random() > 0.5 ? "💗" : "✨";
+    coracao.style.left = Math.random() * 100 + "vw";
+    coracao.style.fontSize = (15 + Math.random() * 20) + "px";
+
+    document.body.appendChild(coracao);
+
+    setTimeout(() => coracao.remove(), 7000);
+}
+
+setInterval(criarFlutuante, 900);
+</script>
+
+</body>
+</html>
+
