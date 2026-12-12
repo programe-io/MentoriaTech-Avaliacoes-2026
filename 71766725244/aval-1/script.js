@@ -1,26 +1,88 @@
-<!DOCTYPE html>
-<html lang="pt-BR" translate="no">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="expires" content="0">
-  <meta http-equiv="pragma" content="no-cache">
-  <meta name="google" content="notranslate">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
-    rel="stylesheet" />
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <title>PROGRAMA DE MENTORIAS</title>
-  <script type="module" crossorigin src="/assets/index-YhfXmj8M.js"></script>
-</head>
+let produtos = [];
 
-<body>
-  <div id="root"></div>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"cb746e2a1cce43b8bafb9943288eb7c8","r":1,"spa":2}' crossorigin="anonymous"></script>
-</body>
+function cadastrar() {
 
-</html>
+    let codigo = document.getElementById("codigo").value;
+    let descricao = document.getElementById("descricao").value;
+    let quantidade = Number(document.getElementById("quantidade").value);
+    let valor = Number(document.getElementById("valor").value);
+
+    if (codigo == "" || descricao == "" ||
+        document.getElementById("quantidade").value == "" ||
+        document.getElementById("valor").value == "") {
+
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    produtos.push({
+        codigo,
+        descricao,
+        quantidade,
+        valor
+    });
+
+    alert("Produto cadastrado!");
+
+    listar();
+}
+
+function listar() {
+
+    let lista = document.getElementById("lista");
+
+    lista.innerHTML = "";
+
+    for (let produto of produtos) {
+
+        lista.innerHTML += `
+            <div class="produto">
+                Código: ${produto.codigo}<br>
+                Descrição: ${produto.descricao}<br>
+                Quantidade: ${produto.quantidade}<br>
+                Valor: R$ ${produto.valor.toFixed(2)}
+            </div>
+        `;
+    }
+}
+
+function alterarValor() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+    let valor = Number(document.getElementById("novoValor").value);
+
+    let produto = produtos.find(p => p.codigo == codigo);
+
+    if (produto && document.getElementById("novoValor").value != "") {
+
+        produto.valor = valor;
+
+        alert("Valor alterado!");
+
+        listar();
+
+    } else {
+        alert("Produto não encontrado ou valor inválido!");
+    }
+}
+
+function alterarQuantidade() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+    let quantidade = Number(document.getElementById("novaQuantidade").value);
+
+    let produto = produtos.find(p => p.codigo == codigo);
+
+    if (produto && document.getElementById("novaQuantidade").value != "") {
+
+        produto.quantidade = quantidade;
+
+        alert("Quantidade alterada!");
+
+        listar();
+
+    } else {
+        alert("Produto não encontrado ou quantidade inválida!");
+    }
+}
