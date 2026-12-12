@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Clone</title>
+
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #171717;
+  --line: #e9e9e9;
+  --blue: #0095f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px Arial, sans-serif;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+/* MENU LATERAL */
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  border-right: 1px solid var(--line);
+  background: white;
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  margin: 0 0 38px 10px;
+}
+
+.nav {
+  display: grid;
+  gap: 9px;
+}
+
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 10px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 15px;
+}
+
+.nav button:hover {
+  background: #f5f5f5;
+}
+
+.ico {
+  width: 25px;
+  text-align: center;
+  font-size: 22px;
+}
+
+.nav .avatar {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.more {
+  margin-top: auto;
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+main {
+  margin-left: 245px;
+  padding: 30px 20px 60px;
+  display: grid;
+  grid-template-columns: minmax(0,630px) 300px;
+  gap: 55px;
+  justify-content: center;
+}
+
+.feed {
+  width: 100%;
+  max-width: 630px;
+}
+
+/* STORIES */
+
+.stories {
+  display: flex;
+  gap: 17px;
+  overflow: auto;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 17px 15px;
+  margin-bottom: 22px;
+}
+
+.story {
+  flex: 0 0 66px;
+  text-align: center;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ring {
+  width: 62px;
+  height: 62px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(
+    35deg,
+    #ffd776,
+    #ff3d77,
+    #8a3ffc
+  );
+  margin: 0 auto 6px;
+}
+
+.ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+}
+
+/* PUBLICAÇÕES */
+
+.post {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.post-head img,
+.suggestion img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user {
+  font-weight: bold;
+}
+
+.sub {
+  font-size: 11px;
+  color: #777;
+  margin-top: 3px;
+}
+
+.dots {
+  margin-left: auto;
+  font-size: 22px;
+}
+
+.post-image {
+  display: block;
+  width: 100%;
+  max-height: 720px;
+  object-fit: cover;
+  background: #eee;
+}
+
+/* BOTÕES */
+
+.actions {
+  display: flex;
+  align-items: center;
+  padding: 10px 13px 3px;
+  gap: 14px;
+}
+
+.action {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.action:hover {
+  opacity: .65;
+}
+
+.save {
+  margin-left: auto;
+}
+
+.liked {
+  color: #ed4956;
+}
+
+.post-body {
+  padding: 4px 14px 13px;
+}
+
+.likes {
+  font-weight: bold;
+  margin: 4px 0 7px;
+}
+
+.caption {
+  line-height: 1.45;
+}
+
+.caption b {
+  margin-right: 5px;
+}
+
+.comments-link {
+  color: #777;
+  margin-top: 5px;
+}
+
+.time {
+  font-size: 10px;
+  color: #999;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.comment-form {
+  display: flex;
+  border-top: 1px solid var(--line);
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.comment-form input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+}
+
+.comment-form button {
+  color: var(--blue);
+  font-weight: bold;
+}
+
+/* SUGESTÕES */
+
+.right {
+  padding-top: 12px;
+}
+
+.profile-row,
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.profile-row img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-row .switch {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.suggest-head {
+  display: flex;
+  justify-content: space-between;
+  color: #888;
+  font-weight: bold;
+  margin: 25px 0 17px;
+}
+
+.suggestion .switch {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.footer {
+  font-size: 11px;
+  color: #c0c0c0;
+  line-height: 1.8;
+  margin-top: 28px;
+}
+
+/* MENU MOBILE */
+
+.mobilebar {
+  display: none;
+}
+
+/* MODAL DE PUBLICAÇÃO */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 15px;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.dialog {
+  background: white;
+  border-radius: 12px;
+  width: min(430px, 100%);
+  padding: 20px;
+}
+
+.dialog h2 {
+  text-align: center;
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+.dialog input,
+.dialog textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin: 7px 0;
+  outline-color: var(--blue);
+}
+
+.dialog textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 7px;
+  font-weight: bold;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.close {
+  float: right;
+  font-size: 22px;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width:1050px) {
+  .sidebar {
+    width: 75px;
+    padding: 25px 12px;
+  }
+
+  .logo {
+    font-size: 0;
+    margin: 0 0 35px;
+  }
+
+  .logo:after {
+    content: "◎";
+    font: 32px Arial;
+  }
+
+  .nav button {
+    justify-content: center;
+  }
+
+  .nav .label {
+    display: none;
+  }
+
+  main {
+    margin-left: 75px;
+    grid-template-columns: minmax(0,630px);
+    max-width: 760px;
+    margin-right: auto;
+  }
+
+  .right {
+    display: none;
+  }
+}
+
+@media(max-width:600px) {
+  .sidebar {
+    display: none;
+  }
+
+  main {
+    margin: 0;
+    padding: 12px 0 70px;
+    display: block;
+  }
+
+  .feed {
+    max-width: none;
+  }
+
+  .stories {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    margin-bottom: 12px;
+    padding: 13px 10px;
+  }
+
+  .post {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    margin-bottom: 12px;
+  }
+
+  .post-image {
+    max-height: none;
+  }
+
+  .mobilebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    background: white;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .mobilebar button {
+    font-size: 23px;
+  }
+
+  .mobilebar img {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- MENU LATERAL -->
+
+<aside class="sidebar">
+
+  <h1 class="logo">Instagram</h1>
+
+  <nav class="nav">
+
+    <button class="active">
+      <span class="ico">⌂</span>
+      <span class="label">Página inicial</span>
+    </button>
+
+    <button onclick="alert('Explore: descubra novas publicações!')">
+      <span class="ico">⌕</span>
+      <span class="label">Pesquisa</span>
+    </button>
+
+    <button>
+      <span class="ico">▧</span>
+      <span class="label">Explorar</span>
+    </button>
+
+    <button>
+      <span class="ico">▣</span>
+      <span class="label">Reels</span>
+    </button>
+
+    <button>
+      <span class="ico">➤</span>
+      <span class="label">Mensagens</span>
+    </button>
+
+    <button>
+      <span class="ico">♡</span>
+      <span class="label">Notificações</span>
+    </button>
+
+    <button onclick="openModal()">
+      <span class="ico">⊞</span>
+      <span class="label">Criar</span>
+    </button>
+
+    <button>
+      <img class="avatar"
+      src="https://i.pravatar.cc/80?img=12">
+      <span class="label">Perfil</span>
+    </button>
+
+  </nav>
+
+  <nav class="nav more">
+    <button>
+      <span class="ico">☰</span>
+      <span class="label">Mais</span>
+    </button>
+  </nav>
+
+</aside>
+
+<!-- CONTEÚDO PRINCIPAL -->
+
+<main>
+
+<section class="feed">
+
+  <div class="stories" id="stories"></div>
+
+  <div id="posts">
+
+    <!-- PUBLICAÇÃO 1 -->
+
+    <article class="post">
+
+      <div class="post-head">
+
+        <img src="https://i.pravatar.cc/100?img=47">
+
+        <div>
+          <div class="user">mariana.fotos</div>
+          <div class="sub">Rio de Janeiro, Brasil</div>
+        </div>
+
+        <button class="dots">···</button>
+
+      </div>
+
+      <img class="post-image"
+      src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1000&q=85"
+      alt="Mar e ondas">
+
+      <div class="actions">
+
+        <button class="action like">♡</button>
+        <button class="action">♧</button>
+        <button class="action">➤</button>
+        <button class="action save">♧</button>
+
+      </div>
+
+      <div class="post-body">
+
+        <div class="likes">1.284 curtidas</div>
+
+        <div class="caption">
+          <b>mariana.fotos</b>
+          Um pouco de mar para deixar o dia mais leve. 🌊
+        </div>
+
+        <div class="comments-link">
+          Ver todos os 32 comentários
+        </div>
+
+        <div class="time">HÁ 2 HORAS</div>
+
+      </div>
+
+      <form class="comment-form">
+        <input placeholder="Adicione um comentário...">
+        <button>Publicar</button>
+      </form>
+
+    </article>
+
+    <!-- PUBLICAÇÃO 2 -->
+
+    <article class="post">
+
+      <div class="post-head">
+
+        <img src="https://i.pravatar.cc/100?img=11">
+
+        <div>
+          <div class="user">pedro.viaja</div>
+          <div class="sub">Chapada Diamantina</div>
+        </div>
+
+        <button class="dots">···</button>
+
+      </div>
+
+      <img class="post-image"
+      src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000&q=85"
+      alt="Paisagem de montanhas e lago">
+
+      <div class="actions">
+
+        <button class="action like">♡</button>
+        <button class="action">♧</button>
+        <button class="action">➤</button>
+        <button class="action save">♧</button>
+
+      </div>
+
+      <div class="post-body">
+
+        <div class="likes">892 curtidas</div>
+
+        <div class="caption">
+          <b>pedro.viaja</b>
+          Colecionando lugares, histórias e momentos. 📍
+        </div>
+
+        <div class="comments-link">
+          Ver todos os 18 comentários
+        </div>
+
+        <div class="time">HÁ 5 HORAS</div>
+
+      </div>
+
+      <form class="comment-form">
+        <input placeholder="Adicione um comentário...">
+        <button>Publicar</button>
+      </form>
+
+    </article>
+
+  </div>
+
+</section>
+
+<!-- SUGESTÕES -->
+
+<aside class="right">
+
+  <div class="profile-row">
+
+    <img src="https://i.pravatar.cc/100?img=12">
+
+    <div>
+      <div class="user">seu_perfil</div>
+      <div class="sub">Seu nome</div>
+    </div>
+
+    <button class="switch">Mudar</button>
+
+  </div>
+
+  <div class="suggest-head">
+    <span>Sugestões para você</span>
+    <button>Ver tudo</button>
+  </div>
+
+  <div id="suggestions"></div>
+
+  <div class="footer">
+    Sobre · Ajuda · Imprensa · API · Carreiras
+    · Privacidade · Termos
+    <br>
+    Localizações · Idioma · Meta Verified
+    <br><br>
+    © 2026 INSTAGRAM CLONE
+  </div>
+
+</aside>
+
+</main>
+
+<!-- MENU MOBILE -->
+
+<nav class="mobilebar">
+  <button>⌂</button>
+  <button>⌕</button>
+  <button onclick="openModal()">⊞</button>
+  <button>▣</button>
+  <button>
+    <img src="https://i.pravatar.cc/80?img=12">
+  </button>
+</nav>
+
+<!-- JANELA DE PUBLICAÇÃO -->
+
+<div class="modal" id="modal">
+
+  <div class="dialog">
+
+    <button class="close" onclick="closeModal()">×</button>
+
+    <h2>Criar nova publicação</h2>
+
+    <input
+      id="imageUrl"
+      placeholder="URL da imagem (https://...)">
+
+    <textarea
+      id="caption"
+      placeholder="Escreva uma legenda...">
+    </textarea>
+
+    <button class="primary" onclick="createPost()">
+      Compartilhar
+    </button>
+
+  </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// STORIES
+
+const storyUsers = [
+  ['Seu story',12],
+  ['anaclara',5],
+  ['lucas.jpg',14],
+  ['beatriz',44],
+  ['rafael',33],
+  ['julia',25],
+  ['camila',49],
+  ['gui.santos',8]
+];
+
+document.getElementById('stories').innerHTML =
+storyUsers.map(([name,img]) => `
+  <div class="story">
+    <div class="ring">
+      <img src="https://i.pravatar.cc/100?img=${img}">
+    </div>
+    ${name}
+  </div>
+`).join('');
+
+
+// SUGESTÕES
+
+const people = [
+  ['ana.clara',5],
+  ['lucas.jpg',14],
+  ['beatriz_m',44],
+  ['rafael.s',33],
+  ['juliaa',25]
+];
+
+document.getElementById('suggestions').innerHTML =
+people.map(([name,img]) => `
+  <div class="suggestion">
+
+    <img src="https://i.pravatar.cc/100?img=${img}">
+
+    <div>
+      <div class="user">${name}</div>
+      <div class="sub">Sugestão para você</div>
+    </div>
+
+    <button class="switch follow">Seguir</button>
+
+  </div>
+`).join('');
+
+
+// CURTIDAS E SEGUIR
+
+document.addEventListener('click', e => {
+
+  const like = e.target.closest('.like');
+
+  if (like) {
+
+    like.classList.toggle('liked');
+
+    like.textContent =
+    like.classList.contains('liked') ? '♥' : '♡';
+
+    const count =
+    like.closest('.post').querySelector('.likes');
+
+    let n = parseInt(
+      count.textContent.replace(/\D/g,'')
+    );
+
+    count.textContent =
+    (n + (like.classList.contains('liked') ? 1 : -1))
+    .toLocaleString('pt-BR') + ' curtidas';
+
+  }
+
+  const follow = e.target.closest('.follow');
+
+  if (follow) {
+
+    follow.textContent =
+    follow.textContent === 'Seguir'
+    ? 'Seguindo'
+    : 'Seguir';
+
+  }
+
+});
+
+
+// COMENTÁRIOS
+
+document.addEventListener('submit', e => {
+
+  if (e.target.classList.contains('comment-form')) {
+
+    e.preventDefault();
+
+    const input = e.target.querySelector('input');
+
+    if (input.value.trim()) {
+
+      const area =
+      e.target.previousElementSibling
+      .querySelector('.comments-link');
+
+      area.textContent = 'Você: ' + input.value.trim();
+
+      input.value = '';
+
+    }
+
+  }
+
+});
+
+
+// ABRIR E FECHAR MODAL
+
+function openModal() {
+  document.getElementById('modal')
+  .classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal')
+  .classList.remove('open');
+}
+
+
+// CRIAR PUBLICAÇÃO
+
+function createPost() {
+
+  const url =
+  document.getElementById('imageUrl').value.trim();
+
+  const caption =
+  document.getElementById('caption').value.trim();
+
+  if (!url) {
+    alert('Adicione a URL de uma imagem.');
+    return;
+  }
+
+  const post = document.createElement('article');
+
+  post.className = 'post';
+
+  post.innerHTML = `
+    <div class="post-head">
+
+      <img src="https://i.pravatar.cc/100?img=12">
+
+      <div>
+        <div class="user">seu_perfil</div>
+        <div class="sub">Agora mesmo</div>
+      </div>
+
+      <button class="dots">···</button>
+
+    </div>
+
+    <img class="post-image" src="${url.replace(/"/g,'&quot;')}" alt="Publicação">
+
+    <div class="actions">
+      <button class="action like">♡</button>
+      <button class="action">♧</button>
+      <button class="action">➤</button>
+      <button class="action save">♧</button>
+    </div>
+
+    <div class="post-body">
+
+      <div class="likes">0 curtidas</div>
+
+      <div class="caption">
+        <b>seu_perfil</b>
+        ${caption.replace(/[&<>"]/g,c=>({
+          '&':'&amp;',
+          '<':'&lt;',
+          '>':'&gt;',
+          '"':'&quot;'
+        }[c]))}
+      </div>
+
+      <div class="comments-link">Ver comentários</div>
+
+      <div class="time">AGORA</div>
+
+    </div>
+
+    <form class="comment-form">
+      <input placeholder="Adicione um comentário...">
+      <button>Publicar</button>
+    </form>
+  `;
+
+  document.getElementById('posts')
+  .prepend(post);
+
+  document.getElementById('imageUrl').value = '';
+  document.getElementById('caption').value = '';
+
+  closeModal();
+
+}
+
+</script>
+
+</body>
+</html>
+
