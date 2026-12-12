@@ -1,153 +1,88 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slide - Grafos</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0f172a;
-            color: white;
-        }
+let produtos = [];
 
-        .slide {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
+function cadastrar() {
 
-        h1 {
-            font-size: 60px;
-            color: #38bdf8;
-            margin-bottom: 20px;
-        }
+    let codigo = document.getElementById("codigo").value;
+    let descricao = document.getElementById("descricao").value;
+    let quantidade = Number(document.getElementById("quantidade").value);
+    let valor = Number(document.getElementById("valor").value);
 
-        h2 {
-            font-size: 32px;
-            color: #f8fafc;
-        }
+    if (codigo == "" || descricao == "" ||
+        document.getElementById("quantidade").value == "" ||
+        document.getElementById("valor").value == "") {
 
-        p {
-            max-width: 800px;
-            font-size: 24px;
-            line-height: 1.5;
-            color: #cbd5e1;
-        }
+        alert("Preencha todos os campos!");
+        return;
+    }
 
-        .grafo {
-            position: relative;
-            width: 500px;
-            height: 250px;
-            margin-top: 30px;
-        }
+    produtos.push({
+        codigo,
+        descricao,
+        quantidade,
+        valor
+    });
 
-        .vertice {
-            position: absolute;
-            width: 55px;
-            height: 55px;
-            background: #38bdf8;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #0f172a;
-            font-weight: bold;
-            font-size: 20px;
-            z-index: 2;
-        }
+    alert("Produto cadastrado!");
 
-        .a { left: 40px; top: 100px; }
-        .b { left: 210px; top: 30px; }
-        .c { left: 210px; top: 170px; }
-        .d { left: 390px; top: 100px; }
+    listar();
+}
 
-        .aresta {
-            position: absolute;
-            height: 5px;
-            background: #94a3b8;
-            transform-origin: left center;
-        }
+function listar() {
 
-        .ab {
-            width: 185px;
-            left: 90px;
-            top: 115px;
-            transform: rotate(-23deg);
-        }
+    let lista = document.getElementById("lista");
 
-        .ac {
-            width: 185px;
-            left: 90px;
-            top: 130px;
-            transform: rotate(23deg);
-        }
+    lista.innerHTML = "";
 
-        .bd {
-            width: 185px;
-            left: 260px;
-            top: 70px;
-            transform: rotate(23deg);
-        }
+    for (let produto of produtos) {
 
-        .cd {
-            width: 185px;
-            left: 260px;
-            top: 200px;
-            transform: rotate(-23deg);
-        }
+        lista.innerHTML += `
+            <div class="produto">
+                Código: ${produto.codigo}<br>
+                Descrição: ${produto.descricao}<br>
+                Quantidade: ${produto.quantidade}<br>
+                Valor: R$ ${produto.valor.toFixed(2)}
+            </div>
+        `;
+    }
+}
 
-        .rodape {
-            position: absolute;
-            bottom: 20px;
-            font-size: 16px;
-            color: #64748b;
-        }
-    </style>
-</head>
+function alterarValor() {
 
-<body>
+    let codigo = document.getElementById("codigoAlterar").value;
+    let valor = Number(document.getElementById("novoValor").value);
 
-    <section class="slide">
+    let produto = produtos.find(p => p.codigo == codigo);
 
-        <h1>GRAFOS</h1>
+    if (produto && document.getElementById("novoValor").value != "") {
 
-        <h2>O que é um grafo?</h2>
+        produto.valor = valor;
 
-        <p>
-            Um grafo é uma estrutura formada por
-            <strong>vértices</strong> e <strong>arestas</strong>.
-            Ele é utilizado para representar relações e conexões
-            entre diferentes elementos.
-        </p>
+        alert("Valor alterado!");
 
-        <div class="grafo">
+        listar();
 
-            <!-- Arestas -->
-            <div class="aresta ab"></div>
-            <div class="aresta ac"></div>
-            <div class="aresta bd"></div>
-            <div class="aresta cd"></div>
+    } else {
+        alert("Produto não encontrado ou valor inválido!");
+    }
+}
 
-            <!-- Vértices -->
-            <div class="vertice a">A</div>
-            <div class="vertice b">B</div>
-            <div class="vertice c">C</div>
-            <div class="vertice d">D</div>
+function alterarQuantidade() {
 
-        </div>
+    let codigo = document.getElementById("codigoAlterar").value;
+    let quantidade = Number(document.getElementById("novaQuantidade").value);
 
-        <div class="rodape">
-            Exemplo de grafo com 4 vértices e 4 arestas
-        </div>
+    let produto = produtos.find(p => p.codigo == codigo);
 
-    </section>
+    if (produto && document.getElementById("novaQuantidade").value != "") {
 
-</body>
-</html>
+        produto.quantidade = quantidade;
+
+        alert("Quantidade alterada!");
+
+        listar();
+
+    } else {
+        alert("Produto não encontrado ou quantidade inválida!");
+    }
+}
