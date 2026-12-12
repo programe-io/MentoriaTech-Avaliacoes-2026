@@ -1,262 +1,160 @@
 
-const CHAVE_PESSOAS = "pessoas";
+const form = document.getElementById("form-pessoa");
+const campoNome = document.getElementById("input-nome");
+const campoIdade = document.getElementById("input-idade");
+const campoAltura = document.getElementById("input-altura");
+const campoPeso = document.getElementById("input-peso");
+const tabela = document.getElementById("tabela-pessoas");
+const mensagem = document.getElementById("mensagem");
 
-const formPessoa = document.getElementById("form-pessoa");
-const inputNome = document.getElementById("input-nome");
-const inputIdade = document.getElementById("input-idade");
-const inputAltura = document.getElementById("input-altura");
-const inputPeso = document.getElementById("input-peso");
+let pessoas = [];
 
-const tabelaPessoas = document.getElementById("tabela-pessoas");
-const mensagemErro = document.getElementById("erro");
+function carregarPessoas() {
+    try {
+        const dados = localStorage.getItem("pessoas");
 
-let pessoas = carregarPessoas();
+        pessoas = dados ? JSON.parse(dados) : [];
 
-let proximoId = pessoas.reduce(
-    (maior, pessoa) => Math.max(maior, Number(pessoa.id) || 0),
-    0
-) + 1;
-
-
-// Ler formulário
-function lerFormulario() {
-    return {
-        nome: inputNome.value.trim(),
-        idade: Number(inputIdade.value),
-        altura: Number(inputAltura.value),
-        peso: Number(inputPeso.value)
-    };
+        if (!Array.isArray(pessoas)) {
+            pessoas = [];
+        }
+    } catch (erro) {
+        pessoas = [];
+        mensagem.textContent = "Erro ao carregar os cadastros.";
+    }
 }
 
-
-// Validar dados
-function validar(dados) {
-    if (dados.nome.length < 2) {
-        return "Informe um nome com pelo menos 2 caracteres.";
+function salvarPessoas() {
+    try {
+        localStorage.setItem("pessoas", JSON.stringify(pessoas));
+        return true;
+    } catch (erro) {
+        mensagem.textContent = "Não foi possível salvar os dados.";
+        return false;
     }
-
-    if (!Number.isInteger(dados.idade) ||
-        dados.idade < 1 || dados.idade > 120) {
-        return "Informe uma idade entre 1 e 120.";
-    }
-
-    if (!Number.isFinite(dados.altura) ||
-        dados.altura < 0.5 || dados.altura > 2.5) {
-        return "Altura deve estar entre 0,50 e 2,50 metros.";
-    }
-
-    if (!Number.isFinite(dados.peso) ||
-        dados.peso < 2 || dados.peso > 500) {
-        return "Peso deve estar entre 2 e 500 kg.";
-    }
-
-    return "";
 }
 
-
-// Calcular IMC
-function calcularImc(peso, altura) {
+function calcularIMC(peso, altura) {
     return peso / (altura * altura);
 }
 
-
-// Classificar IMC (referência para adultos)
-function classificarImc(imc) {
+function classificarIMC(imc) {
     if (imc < 18.5) {
-        return { texto: "Abaixo do peso", classe: "abaixo" };
+        return "Abaixo do peso";
     }
 
     if (imc < 25) {
-        return { texto: "Peso normal", classe: "normal" };
+        return "Faixa normal";
     }
 
     if (imc < 30) {
-        return { texto: "Sobrepeso", classe: "sobrepeso" };
+        return "Sobrepeso";
     }
 
     if (imc < 35) {
-        return { texto: "Obesidade grau I", classe: "obesidade" };
+        return "Obesidade I";
     }
 
     if (imc < 40) {
-        return { texto: "Obesidade grau II", classe: "obesidade" };
+        return "Obesidade II";
     }
 
-    return { texto: "Obesidade grau III", classe: "obesidade" };
+    return "Obesidade III";
 }
 
+function criarCelula(linha, texto) {
+    const celula = document.createElement("td");
+    celula.textContent = texto;
+    linha.appendChild(celula);
+}
 
-// Formatar números
-function formatar(valor, casas) {
-    return Number(valor).toLocaleString("pt-BR", {
-        minimumFractionDigits: casas,
-        maximumFractionDigits: casas
+function renderizarPessoas() {
+    tabela.innerHTML = "";
+
+    pessoas.forEach(function(pessoa, indice) {
+        const linha = document.createElement("tr");
+
+        criarCelula(linha, pessoa.nome);
+        criarCelula(linha, pessoa.idade);
+        criarCelula(linha, pessoa.altura.toFixed(2));
+        criarCelula(linha, pessoa.peso.toFixed(1));
+        criarCelula(linha, pessoa.imc.toFixed(2));
+        criarCelula(linha, pessoa.classificacao);
+
+        const celulaAcoes = document.createElement("td");
+        const botaoRemover = document.createElement("button");
+
+        botaoRemover.textContent = "Remover";
+        botaoRemover.className = "botao-remover";
+        botaoRemover.type = "button";
+
+        botaoRemover.addEventListener("click", function() {
+            removerPessoa(indice);
+        });
+
+        celulaAcoes.appendChild(botaoRemover);
+        linha.appendChild(celulaAcoes);
+
+        tabela.appendChild(linha);
     });
 }
 
+function removerPessoa(indice) {
+    pessoas.splice(indice, 1);
 
-// Criar célula
-function criarCelula(texto) {
-    const td = document.createElement("td");
-    td.textContent = texto;
-    return td;
+    if (salvarPessoas()) {
+        renderizarPessoas();
+        mensagem.textContent = "Pessoa removida com sucesso!";
+    }
 }
 
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
 
-// Criar linha da tabela
-function criarLinha(pessoa) {
-    const tr = document.createElement("tr");
+    mensagem.textContent = "";
 
-    const imc = calcularImc(pessoa.peso, pessoa.altura);
-    const classificacao = classificarImc(imc);
+    const nome = campoNome.value.trim();
+    const idade = Number(campoIdade.value);
+    const altura = Number(campoAltura.value);
+    const peso = Number(campoPeso.value);
 
-    tr.appendChild(criarCelula(pessoa.nome));
-    tr.appendChild(criarCelula(pessoa.idade));
-    tr.appendChild(criarCelula(formatar(pessoa.altura, 2) + " m"));
-    tr.appendChild(criarCelula(formatar(pessoa.peso, 1) + " kg"));
-    tr.appendChild(criarCelula(formatar(imc, 1)));
-
-    const tdClassificacao = document.createElement("td");
-
-    const selo = document.createElement("span");
-    selo.className = "selo " + classificacao.classe;
-    selo.textContent = classificacao.texto;
-
-    tdClassificacao.appendChild(selo);
-    tr.appendChild(tdClassificacao);
-
-
-    // Botão remover
-    const tdAcoes = document.createElement("td");
-
-    const botaoRemover = document.createElement("button");
-    botaoRemover.type = "button";
-    botaoRemover.className = "remover";
-    botaoRemover.textContent = "Remover";
-
-    botaoRemover.addEventListener("click", function() {
-        removerPessoa(pessoa.id);
-    });
-
-    tdAcoes.appendChild(botaoRemover);
-    tr.appendChild(tdAcoes);
-
-    return tr;
-}
-
-
-// Mostrar tabela
-function render() {
-    tabelaPessoas.innerHTML = "";
-
-    if (pessoas.length === 0) {
-        const tr = document.createElement("tr");
-        const td = criarCelula("Nenhuma pessoa cadastrada ainda.");
-
-        td.colSpan = 7;
-        td.className = "vazio";
-
-        tr.appendChild(td);
-        tabelaPessoas.appendChild(tr);
+    if (nome.length < 2) {
+        mensagem.textContent = "Informe um nome válido.";
         return;
     }
 
-    pessoas.forEach(function(pessoa) {
-        tabelaPessoas.appendChild(criarLinha(pessoa));
-    });
-}
-
-
-// Salvar no LocalStorage
-function salvarPessoas() {
-    try {
-        localStorage.setItem(
-            CHAVE_PESSOAS,
-            JSON.stringify(pessoas)
-        );
-    } catch (erro) {
-        mostrarErro("Não foi possível salvar os dados.");
-    }
-}
-
-
-// Carregar dados salvos
-function carregarPessoas() {
-    try {
-        const texto = localStorage.getItem(CHAVE_PESSOAS);
-
-        if (!texto) {
-            return [];
-        }
-
-        const dados = JSON.parse(texto);
-
-        if (Array.isArray(dados)) {
-            return dados;
-        }
-
-    } catch (erro) {
-        console.log("Erro ao carregar dados:", erro);
-    }
-
-    return [];
-}
-
-
-// Remover pessoa
-function removerPessoa(id) {
-    pessoas = pessoas.filter(function(pessoa) {
-        return pessoa.id !== id;
-    });
-
-    salvarPessoas();
-    render();
-}
-
-
-// Mostrar erro
-function mostrarErro(texto) {
-    mensagemErro.textContent = texto;
-    mensagemErro.hidden = false;
-}
-
-
-// Limpar erro
-function limparErro() {
-    mensagemErro.textContent = "";
-    mensagemErro.hidden = true;
-}
-
-
-// Cadastro
-formPessoa.addEventListener("submit", function(e) {
-    e.preventDefault();
-
-    const dados = lerFormulario();
-    const erro = validar(dados);
-
-    if (erro !== "") {
-        mostrarErro(erro);
+    if (!Number.isInteger(idade) || idade <= 0) {
+        mensagem.textContent = "Informe uma idade válida.";
         return;
     }
 
-    limparErro();
+    if (!Number.isFinite(altura) || altura <= 0 ||
+        !Number.isFinite(peso) || peso <= 0) {
+        mensagem.textContent = "Informe altura e peso válidos.";
+        return;
+    }
 
-    pessoas.push({
-        id: proximoId++,
-        nome: dados.nome,
-        idade: dados.idade,
-        altura: dados.altura,
-        peso: dados.peso
-    });
+    const imc = calcularIMC(peso, altura);
 
-    salvarPessoas();
-    render();
+    const pessoa = {
+        nome: nome,
+        idade: idade,
+        altura: altura,
+        peso: peso,
+        imc: imc,
+        classificacao: classificarIMC(imc)
+    };
 
-    formPessoa.reset();
-    inputNome.focus();
+    pessoas.push(pessoa);
+
+    if (salvarPessoas()) {
+        renderizarPessoas();
+        form.reset();
+        mensagem.textContent = "Pessoa cadastrada com sucesso!";
+    } else {
+        pessoas.pop();
+    }
 });
 
-
-// Inicializar
-render();
+carregarPessoas();
+renderizarPessoas();
