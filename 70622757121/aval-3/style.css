@@ -1,0 +1,403 @@
+
+/* ================================
+   CALCULADORA DE IMC
+================================ */
+
+:root {
+    --fundo: #11161d;
+    --superficie: #1b2636;
+    --superficie-input: #182231;
+
+    --texto: #f1f5f9;
+    --texto-suave: #c0cad8;
+
+    --borda: #2c394a;
+
+    --destaque: #5685ff;
+    --destaque-hover: #3f70ed;
+
+    --perigo: #ff7777;
+
+    --raio: 8px;
+    --sombra: 0 4px 14px rgba(0, 0, 0, 0.18);
+
+    --cor-abaixo: #60a5fa;
+    --cor-normal: #34d399;
+    --cor-sobrepeso: #fbbf24;
+    --cor-obesidade: #fb7185;
+}
+
+/* ================================
+   RESET
+================================ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* ================================
+   PÁGINA
+================================ */
+
+body {
+    margin: 0;
+    padding: 40px 20px;
+
+    background: var(--fundo);
+    color: var(--texto);
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 24px;
+
+    color: #f8fafc;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+h2 {
+    margin: 0 0 18px;
+
+    color: #f1f5f9;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ================================
+   CARDS
+================================ */
+
+.card {
+    margin-bottom: 20px;
+    padding: 20px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    box-shadow: var(--sombra);
+}
+
+/* ================================
+   FORMULÁRIO
+================================ */
+
+form {
+    display: grid;
+
+    grid-template-columns:
+        2fr
+        1fr
+        1fr
+        1fr;
+
+    gap: 12px;
+
+    align-items: end;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-nome {
+    grid-column: auto;
+}
+
+label {
+    color: #e2e8f0;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ================================
+   CAMPOS
+================================ */
+
+input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px 12px;
+
+    background: var(--superficie-input);
+    color: #ffffff;
+
+    border: 1px solid #303d50;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+}
+
+input::placeholder {
+    color: #9aa9bc;
+}
+
+input:focus {
+    outline: none;
+
+    border-color: var(--destaque);
+
+    box-shadow: 0 0 0 2px rgba(86, 133, 255, 0.2);
+}
+
+input.invalido {
+    border-color: var(--perigo);
+}
+
+/* ================================
+   BOTÕES
+================================ */
+
+.botoes {
+    grid-column: 1 / -1;
+
+    display: flex;
+    gap: 10px;
+
+    margin-top: 2px;
+}
+
+button {
+    padding: 10px 18px;
+
+    background: var(--destaque);
+    color: #ffffff;
+
+    border: none;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: var(--destaque-hover);
+}
+
+button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+button.secundario {
+    background: transparent;
+    color: var(--texto);
+
+    border: 1px solid var(--borda);
+}
+
+button.secundario:hover {
+    background: #283548;
+}
+
+/* ================================
+   MENSAGEM DE ERRO
+================================ */
+
+#erro {
+    margin: 12px 0 0;
+
+    color: #ff8585;
+
+    font-size: 12px;
+}
+
+/* ================================
+   TABELA
+================================ */
+
+.tabela-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+thead {
+    background: transparent;
+}
+
+th {
+    padding: 12px 10px;
+
+    color: #b9c5d5;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-align: left;
+
+    border-bottom: 1px solid #2a3647;
+}
+
+td {
+    padding: 12px 10px;
+
+    color: #f1f5f9;
+
+    font-size: 13px;
+    text-align: left;
+
+    border-bottom: 1px solid #2a3647;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+/* ================================
+   CLASSIFICAÇÃO IMC
+================================ */
+
+.selo {
+    display: inline-block;
+
+    padding: 3px 8px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.selo.abaixo {
+    color: #7dc0ff;
+    background: rgba(42, 127, 209, 0.2);
+}
+
+.selo.normal {
+    color: #56e3b1;
+    background: rgba(31, 157, 107, 0.2);
+}
+
+.selo.sobrepeso {
+    color: #ffd166;
+    background: rgba(194, 122, 10, 0.2);
+}
+
+.selo.obesidade {
+    color: #ff9090;
+    background: rgba(210, 58, 58, 0.2);
+}
+
+/* ================================
+   AÇÕES DA TABELA
+================================ */
+
+td.acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+td.acoes button {
+    padding: 5px 10px;
+
+    background: transparent;
+    color: #ff8585;
+
+    border: 1px solid rgba(255, 107, 107, 0.45);
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+td.acoes button:hover {
+    background: #d23a3a;
+    color: #ffffff;
+}
+
+td.acoes button.remover {
+    color: #ff8585;
+}
+
+td.acoes button.remover:hover {
+    background: #d23a3a;
+    color: #ffffff;
+}
+
+/* ================================
+   TABELA VAZIA
+================================ */
+
+td.vazio {
+    padding: 25px;
+
+    color: #c0cad8;
+    text-align: center;
+}
+
+/* ================================
+   RESPONSIVIDADE
+================================ */
+
+@media (max-width: 700px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .campo-nome {
+        grid-column: 1 / -1;
+    }
+
+    .botoes {
+        grid-column: 1 / -1;
+    }
+
+    table {
+        min-width: 620px;
+    }
+}
+
+@media (max-width: 400px) {
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-nome {
+        grid-column: auto;
+    }
+}
