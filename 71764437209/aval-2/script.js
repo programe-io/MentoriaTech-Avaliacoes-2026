@@ -1,153 +1,87 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slide - Grafos</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0f172a;
-            color: white;
-        }
+let tarefas = [];
 
-        .slide {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
+function cadastrar() {
 
-        h1 {
-            font-size: 60px;
-            color: #38bdf8;
-            margin-bottom: 20px;
-        }
+    let codigo = document.getElementById("codigo").value;
+    let titulo = document.getElementById("titulo").value;
+    let prioridade = Number(document.getElementById("prioridade").value);
 
-        h2 {
-            font-size: 32px;
-            color: #f8fafc;
-        }
+    if (codigo == "" || titulo.length < 5 || prioridade < 1 || prioridade > 3) {
+        alert("Preencha os campos corretamente!");
+        return;
+    }
 
-        p {
-            max-width: 800px;
-            font-size: 24px;
-            line-height: 1.5;
-            color: #cbd5e1;
-        }
+    let existe = tarefas.find(t => t.codigo == codigo);
 
-        .grafo {
-            position: relative;
-            width: 500px;
-            height: 250px;
-            margin-top: 30px;
-        }
+    if (existe) {
+        alert("Código já cadastrado!");
+        return;
+    }
 
-        .vertice {
-            position: absolute;
-            width: 55px;
-            height: 55px;
-            background: #38bdf8;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #0f172a;
-            font-weight: bold;
-            font-size: 20px;
-            z-index: 2;
-        }
+    tarefas.push({
+        codigo,
+        titulo,
+        prioridade,
+        concluida: false
+    });
 
-        .a { left: 40px; top: 100px; }
-        .b { left: 210px; top: 30px; }
-        .c { left: 210px; top: 170px; }
-        .d { left: 390px; top: 100px; }
+    alert("Tarefa cadastrada!");
 
-        .aresta {
-            position: absolute;
-            height: 5px;
-            background: #94a3b8;
-            transform-origin: left center;
-        }
+    listar();
+}
 
-        .ab {
-            width: 185px;
-            left: 90px;
-            top: 115px;
-            transform: rotate(-23deg);
-        }
+function listar() {
 
-        .ac {
-            width: 185px;
-            left: 90px;
-            top: 130px;
-            transform: rotate(23deg);
-        }
+    let lista = document.getElementById("lista");
 
-        .bd {
-            width: 185px;
-            left: 260px;
-            top: 70px;
-            transform: rotate(23deg);
-        }
+    lista.innerHTML = "";
 
-        .cd {
-            width: 185px;
-            left: 260px;
-            top: 200px;
-            transform: rotate(-23deg);
-        }
+    for (let tarefa of tarefas) {
 
-        .rodape {
-            position: absolute;
-            bottom: 20px;
-            font-size: 16px;
-            color: #64748b;
-        }
-    </style>
-</head>
+        lista.innerHTML += `
+            <div class="tarefa">
+                Código: ${tarefa.codigo}<br>
+                Título: ${tarefa.titulo}<br>
+                Prioridade: ${tarefa.prioridade}<br>
+                Status: ${tarefa.concluida ? "Concluída" : "Pendente"}
+            </div>
+        `;
+    }
+}
 
-<body>
+function concluir() {
 
-    <section class="slide">
+    let codigo = document.getElementById("codigoAlterar").value;
 
-        <h1>GRAFOS</h1>
+    let tarefa = tarefas.find(t => t.codigo == codigo);
 
-        <h2>O que é um grafo?</h2>
+    if (tarefa) {
+        tarefa.concluida = true;
+        alert("Tarefa concluída!");
+        listar();
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
 
-        <p>
-            Um grafo é uma estrutura formada por
-            <strong>vértices</strong> e <strong>arestas</strong>.
-            Ele é utilizado para representar relações e conexões
-            entre diferentes elementos.
-        </p>
+function alterarPrioridade() {
 
-        <div class="grafo">
+    let codigo = document.getElementById("codigoAlterar").value;
+    let prioridade = Number(document.getElementById("novaPrioridade").value);
 
-            <!-- Arestas -->
-            <div class="aresta ab"></div>
-            <div class="aresta ac"></div>
-            <div class="aresta bd"></div>
-            <div class="aresta cd"></div>
+    let tarefa = tarefas.find(t => t.codigo == codigo);
 
-            <!-- Vértices -->
-            <div class="vertice a">A</div>
-            <div class="vertice b">B</div>
-            <div class="vertice c">C</div>
-            <div class="vertice d">D</div>
+    if (tarefa && prioridade >= 1 && prioridade <= 3 &&
+        document.getElementById("novaPrioridade").value != "") {
 
-        </div>
+        tarefa.prioridade = prioridade;
 
-        <div class="rodape">
-            Exemplo de grafo com 4 vértices e 4 arestas
-        </div>
+        alert("Prioridade alterada!");
 
-    </section>
+        listar();
 
-</body>
-</html>
+    } else {
+        alert("Tarefa não encontrada ou prioridade inválida!");
+    }
+}
