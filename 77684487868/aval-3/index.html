@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;Mini Instagram&lt;/title&gt;
+  &lt;style&gt;
+    body {
+      font-family: Arial, sans-serif;
+      background: #fafafa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .feed {
+      width: 100%;
+      max-width: 420px;
+    }
+    .post {
+      background: #fff;
+      border: 1px solid #dbdbdb;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .post-header {
+      padding: 12px;
+      font-weight: bold;
+    }
+    .post img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+    .post-actions {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button.like-btn {
+      border: none;
+      background: #efefef;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button.like-btn.liked {
+      background: #ff3040;
+      color: #fff;
+    }
+    .caption {
+      padding: 0 12px 8px;
+      font-size: 14px;
+    }
+    .comments {
+      padding: 0 12px 12px;
+      font-size: 13px;
+      color: #333;
+    }
+    .comment-form {
+      display: flex;
+      border-top: 1px solid #efefef;
+    }
+    .comment-form input {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .comment-form button {
+      border: none;
+      background: transparent;
+      color: #0095f6;
+      font-weight: bold;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="feed" id="feed"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const posts = [
+      {
+        id: 1,
+        user: "ana.dev",
+        image: "https://unsplash.com",
+        caption: "Codando no fim de semana ☕💻",
+        likes: 12,
+        liked: false,
+        comments: ["Muito bom!", "Bora codar!"]
+      },
+      {
+        id: 2,
+        user: "lucas.foto",
+        image: "https://unsplash.com",
+        caption: "Sol e mar para recarregar as energias.",
+        likes: 28,
+        liked: false,
+        comments: ["Que visual!"]
+      }
+    ];
+
+    const feedEl = document.getElementById("feed");
+
+    function renderFeed() {
+      feedEl.innerHTML = "";
+
+      posts.forEach((post) =&gt; {
+        const postDiv = document.createElement("article");
+        postDiv.className = "post";
+
+        postDiv.innerHTML = `
+          &lt;div class="post-header"&gt;@${post.user}&lt;/div&gt;
+          &lt;img src="${post.image}" alt="Post de ${post.user}" /&gt;
+          &lt;div class="post-actions"&gt;
+            &lt;button class="like-btn ${post.liked ? "liked" : ""}" data-id="${post.id}"&gt;
+              ${post.liked ? "♥ Curtido" : "♡ Curtir"}
+            &lt;/button&gt;
+            &lt;span&gt;&lt;strong&gt;${post.likes}&lt;/strong&gt; curtidas&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class="caption"&gt;&lt;strong&gt;@${post.user}&lt;/strong&gt; ${post.caption}&lt;/div&gt;
+          &lt;div class="comments"&gt;
+            ${post.comments.map((c) =&gt; `&lt;p&gt;• ${c}&lt;/p&gt;`).join("")}
+          &lt;/div&gt;
+          &lt;form class="comment-form" data-id="${post.id}"&gt;
+            &lt;input type="text" placeholder="Adicione um comentário..." required /&gt;
+            &lt;button type="submit"&gt;Publicar&lt;/button&gt;
+          &lt;/form&gt;
+        `;
+
+        feedEl.appendChild(postDiv);
+      });
+
+      attachEvents();
+    }
+
+    function attachEvents() {
+      document.querySelectorAll(".like-btn").forEach((btn) =&gt; {
+        btn.addEventListener("click", () =&gt; {
+          const id = Number(btn.dataset.id);
+          const post = posts.find((p) =&gt; p.id === id);
+          post.liked = !post.liked;
+          post.likes += post.liked ? 1 : -1;
+          renderFeed();
+        });
+      });
+
+      document.querySelectorAll(".comment-form").forEach((form) =&gt; {
+        form.addEventListener("submit", (e) =&gt; {
+          e.preventDefault();
+          const id = Number(form.dataset.id);
+          const input = form.querySelector("input");
+          const text = input.value.trim();
+          if (!text) return;
+
+          const post = posts.find((p) =&gt; p.id === id);
+          post.comments.push(text);
+          input.value = "";
+          renderFeed();
+        });
+      });
+    }
+
+    renderFeed();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
