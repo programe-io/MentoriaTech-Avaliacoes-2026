@@ -1,23 +1,25 @@
-let contador = 0;
+
 const CHAVE_PESSOAS = "pessoas";
 
-
-function gerarCodigo() {
-    return ++contadorCodigo
-}
-
-let pessoas = [];
-
-const tabelaPessoas = document.getElementById("tabela-pessoas");
-const formPessoa = document.getElementById("input-pessoa");
+const formPessoa = document.getElementById("form-pessoa");
 const inputNome = document.getElementById("input-nome");
-const inputIdade = document.getElementById("input-Idade");
-const inputAltura = document.getElementById("input-Altura");
+const inputIdade = document.getElementById("input-idade");
+const inputAltura = document.getElementById("input-altura");
 const inputPeso = document.getElementById("input-peso");
 
+const tabelaPessoas = document.getElementById("tabela-pessoas");
+const mensagemErro = document.getElementById("erro");
+
+let pessoas = carregarPessoas();
+
+let proximoId = pessoas.reduce(
+    (maior, pessoa) => Math.max(maior, Number(pessoa.id) || 0),
+    0
+) + 1;
 
 
-function LerFormulario() {
+// Ler formulário
+function lerFormulario() {
     return {
         nome: inputNome.value.trim(),
         idade: Number(inputIdade.value),
@@ -26,214 +28,235 @@ function LerFormulario() {
     };
 }
 
-function adicionarPessoa(dados) {
-    pessoas. push({
-        id: gerarCodigo(), 
-        nome: dados.nome,
-        altura: dados.altura,
-        peso: dados.peso
-    })
 
-};
-
-formPessoa.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const dados = LerFormulario();
-    const erro = validarDados(dados);
-
-    if (erro !== ""){
-        mostrarErro(erro);
-        return;
-    }
-
-
-    LimparErro();
-    adicionarPessoa(dados);
-    salvarPessoas();
-
-    formPessoa.reset();
-    inputNome.focus();
-    render();
-});
-
-
-function criarcelula(texto) {
-    const td = document.createElement("td");
-    td.textContent = texto;
-    return td;
-}
-
-function criarLinha(pessoa) {
-    const imc = calculaImc(pessoa.peso, pessoa.altura);
-    const classificacao = classificarImc(Imc);
-
-    const tr = document.createElement("tr");
-    tr.detaset.id = pessoa.id;
-
-
-tr.appendChild(criarCelula(pessoa.nome));
-tr.appendChild(criarCelula(pessoa.idade));
-tr.appendChild(criarCelula(formatar(pessoa.altura, 2) + " n"));
-tr.appendChild(criarCelula(formatar(pessoa.peso, 1) + " kg"));
-
-const tdClassificacao = document.createElement("td");
-const selo = document.createElement("span");
-selo.classList.add("selo", classificacao.classe);
-selo.textContent.Content = classificacao.texto;
-tdClassificacao.appendChild(selo);
-tr.appendChild(tdClassificacao);
-
-// Coluna de ações
-    const tdAcoes = document.createElement("td");
-    tdAcoes.classList.add("acoes");
-
-    const btnApagar = document.createElement("button");
-    btnApagar.type = "button";
-    btnApagar.textContent = "Apagar";
-    btnApagar.classList.add("remover");
-
-    btnApagar.addEventListener("click", () => {
-        removerPessoa(pessoa.id);
-    });
-
-    tdAcoes.appendChild(btnApagar);
-    tr.appendChild(tdAcoes);
-
-    return tr;
-}
-
-function validarDados(dados) {
+// Validar dados
+function validar(dados) {
     if (dados.nome.length < 2) {
-        return "informe o nome (minimo 2 letra).";
+        return "Informe um nome com pelo menos 2 caracteres.";
     }
 
-    if (!Number.isInteger(dados.idade) || dados.idade < 1 || dados.idade > 120) {
-        return "A idade deve der um numero inteiro entre 1 e 120.";
+    if (!Number.isInteger(dados.idade) ||
+        dados.idade < 1 || dados.idade > 120) {
+        return "Informe uma idade entre 1 e 120.";
     }
 
-    if (dados.altura < 0.5 || dados.altura > 2.5) {
-        return "A altura deve estar entre 0,50 e 2.50 metros.";
+    if (!Number.isFinite(dados.altura) ||
+        dados.altura < 0.5 || dados.altura > 2.5) {
+        return "Altura deve estar entre 0,50 e 2,50 metros.";
     }
 
-    if (dados.peso < 2 || dados.peso > 500 ) {
-        return "O peso deve estar entre 2 e 500 kg.";
+    if (!Number.isFinite(dados.peso) ||
+        dados.peso < 2 || dados.peso > 500) {
+        return "Peso deve estar entre 2 e 500 kg.";
     }
 
     return "";
 }
 
-function mostrarErro(mensagem) {
-    mensagemErro.textContent = mensagem;
-    mensagemErro.hidden = false;
 
-}
-
-function LimparErro() {
-    mensagemErro.hidden = true;
-}
-
-
-/* Funções de Negócio */
-
- function calcularImc(peso, altura) {
+// Calcular IMC
+function calcularImc(peso, altura) {
     return peso / (altura * altura);
- }
- 
- function classificarImc(imc) {
-    if (imc < 18.5) return {texto: "Abaixo do peso", classe: "abaixo" };
-    if (imc < 25) return {texto: "Peso normal", classe: "normal" };
-    if (imc < 30) return {texto: "Sobrepeso", classe: "sobrepeso" };
-    if (imc < 35) return {texto: "Obesidade grau I", classe: "obesidade" };
-    if (imc < 40) return {texto: "Obesidade grau II", classe: "obesidade" };
+}
 
- }
 
- function formatar(valor, casas) {
-    return valor.tolocalString("pt-BR", { 
+// Classificar IMC (referência para adultos)
+function classificarImc(imc) {
+    if (imc < 18.5) {
+        return { texto: "Abaixo do peso", classe: "abaixo" };
+    }
+
+    if (imc < 25) {
+        return { texto: "Peso normal", classe: "normal" };
+    }
+
+    if (imc < 30) {
+        return { texto: "Sobrepeso", classe: "sobrepeso" };
+    }
+
+    if (imc < 35) {
+        return { texto: "Obesidade grau I", classe: "obesidade" };
+    }
+
+    if (imc < 40) {
+        return { texto: "Obesidade grau II", classe: "obesidade" };
+    }
+
+    return { texto: "Obesidade grau III", classe: "obesidade" };
+}
+
+
+// Formatar números
+function formatar(valor, casas) {
+    return Number(valor).toLocaleString("pt-BR", {
         minimumFractionDigits: casas,
         maximumFractionDigits: casas
     });
- }
-
- 
- 
-/* Fim das Funções de Negócio */
-
-
- /* LocalStorage */
-
-function salvarPessoa() {
-    localStorage.setItem(CHAVE_PESSOAS, JSON.stringify(pessoas));
 }
 
-function removerPessoa(id) {
-    pessoas = pessoas.filter(pessoa => pessoa.id !== id);
 
-    salvarPessoa();
-    render();
+// Criar célula
+function criarCelula(texto) {
+    const td = document.createElement("td");
+    td.textContent = texto;
+    return td;
 }
 
-function carregarPessoas() {
-    const texto = localStorage.getItem(CHAVE_PESSOAS);
 
-    if (texto == null){
-        return [];
-    }
+// Criar linha da tabela
+function criarLinha(pessoa) {
+    const tr = document.createElement("tr");
+
+    const imc = calcularImc(pessoa.peso, pessoa.altura);
+    const classificacao = classificarImc(imc);
+
+    tr.appendChild(criarCelula(pessoa.nome));
+    tr.appendChild(criarCelula(pessoa.idade));
+    tr.appendChild(criarCelula(formatar(pessoa.altura, 2) + " m"));
+    tr.appendChild(criarCelula(formatar(pessoa.peso, 1) + " kg"));
+    tr.appendChild(criarCelula(formatar(imc, 1)));
+
+    const tdClassificacao = document.createElement("td");
+
+    const selo = document.createElement("span");
+    selo.className = "selo " + classificacao.classe;
+    selo.textContent = classificacao.texto;
+
+    tdClassificacao.appendChild(selo);
+    tr.appendChild(tdClassificacao);
 
 
-    try {
-        const dados = JSON.parse(texto);
-        
-        if (Array.isArray(dados)) {
-            return dados;
+    // Botão remover
+    const tdAcoes = document.createElement("td");
 
-        }
-    } catch (erro) {
-        console.log("Dados salvos invalidos:", erro);
-    }
+    const botaoRemover = document.createElement("button");
+    botaoRemover.type = "button";
+    botaoRemover.className = "remover";
+    botaoRemover.textContent = "Remover";
 
-    return [];
-}
-
-function ajustarContadorCodigo() {
-    let maior = 0;
-
-    pessoas.forEach((pessoa) => {
-        if (pessoa.id > maior) {
-            maior = pessoa.id;
-        }
+    botaoRemover.addEventListener("click", function() {
+        removerPessoa(pessoa.id);
     });
-    
-    contadorCodigo = maior;
+
+    tdAcoes.appendChild(botaoRemover);
+    tr.appendChild(tdAcoes);
+
+    return tr;
 }
 
 
-/*  Fim LocalStorage */
-
- 
-
+// Mostrar tabela
 function render() {
     tabelaPessoas.innerHTML = "";
 
     if (pessoas.length === 0) {
         const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 7;
-        td.classList.add("vazio");
-        td.textContent = "Nenhuma pessaoa cadrastada ainda.";
-        tr.appendChild(tr);
-        return;
+        const td = criarCelula("Nenhuma pessoa cadastrada ainda.");
 
+        td.colSpan = 7;
+        td.className = "vazio";
+
+        tr.appendChild(td);
+        tabelaPessoas.appendChild(tr);
+        return;
     }
 
-    pessoas.forEach((pessoa) => { 
+    pessoas.forEach(function(pessoa) {
         tabelaPessoas.appendChild(criarLinha(pessoa));
     });
 }
 
 
+// Salvar no LocalStorage
+function salvarPessoas() {
+    try {
+        localStorage.setItem(
+            CHAVE_PESSOAS,
+            JSON.stringify(pessoas)
+        );
+    } catch (erro) {
+        mostrarErro("Não foi possível salvar os dados.");
+    }
+}
 
-pessoas = carregarPessoas();
-ajustarContadorCodigo();
+
+// Carregar dados salvos
+function carregarPessoas() {
+    try {
+        const texto = localStorage.getItem(CHAVE_PESSOAS);
+
+        if (!texto) {
+            return [];
+        }
+
+        const dados = JSON.parse(texto);
+
+        if (Array.isArray(dados)) {
+            return dados;
+        }
+
+    } catch (erro) {
+        console.log("Erro ao carregar dados:", erro);
+    }
+
+    return [];
+}
+
+
+// Remover pessoa
+function removerPessoa(id) {
+    pessoas = pessoas.filter(function(pessoa) {
+        return pessoa.id !== id;
+    });
+
+    salvarPessoas();
+    render();
+}
+
+
+// Mostrar erro
+function mostrarErro(texto) {
+    mensagemErro.textContent = texto;
+    mensagemErro.hidden = false;
+}
+
+
+// Limpar erro
+function limparErro() {
+    mensagemErro.textContent = "";
+    mensagemErro.hidden = true;
+}
+
+
+// Cadastro
+formPessoa.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const dados = lerFormulario();
+    const erro = validar(dados);
+
+    if (erro !== "") {
+        mostrarErro(erro);
+        return;
+    }
+
+    limparErro();
+
+    pessoas.push({
+        id: proximoId++,
+        nome: dados.nome,
+        idade: dados.idade,
+        altura: dados.altura,
+        peso: dados.peso
+    });
+
+    salvarPessoas();
+    render();
+
+    formPessoa.reset();
+    inputNome.focus();
+});
+
+
+// Inicializar
 render();
