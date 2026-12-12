@@ -1,26 +1,87 @@
-<!DOCTYPE html>
-<html lang="pt-BR" translate="no">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <meta http-equiv="cache-control" content="no-cache">
-  <meta http-equiv="expires" content="0">
-  <meta http-equiv="pragma" content="no-cache">
-  <meta name="google" content="notranslate">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
-    rel="stylesheet" />
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <title>PROGRAMA DE MENTORIAS</title>
-  <script type="module" crossorigin src="/assets/index-YhfXmj8M.js"></script>
-</head>
+let tarefas = [];
 
-<body>
-  <div id="root"></div>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"cb746e2a1cce43b8bafb9943288eb7c8","r":1,"spa":2}' crossorigin="anonymous"></script>
-</body>
+function cadastrar() {
 
-</html>
+    let codigo = document.getElementById("codigo").value;
+    let titulo = document.getElementById("titulo").value;
+    let prioridade = Number(document.getElementById("prioridade").value);
+
+    if (codigo == "" || titulo.length < 5 || prioridade < 1 || prioridade > 3) {
+        alert("Preencha os campos corretamente!");
+        return;
+    }
+
+    let existe = tarefas.find(t => t.codigo == codigo);
+
+    if (existe) {
+        alert("Código já cadastrado!");
+        return;
+    }
+
+    tarefas.push({
+        codigo,
+        titulo,
+        prioridade,
+        concluida: false
+    });
+
+    alert("Tarefa cadastrada!");
+
+    listar();
+}
+
+function listar() {
+
+    let lista = document.getElementById("lista");
+
+    lista.innerHTML = "";
+
+    for (let tarefa of tarefas) {
+
+        lista.innerHTML += `
+            <div class="tarefa">
+                Código: ${tarefa.codigo}<br>
+                Título: ${tarefa.titulo}<br>
+                Prioridade: ${tarefa.prioridade}<br>
+                Status: ${tarefa.concluida ? "Concluída" : "Pendente"}
+            </div>
+        `;
+    }
+}
+
+function concluir() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+
+    let tarefa = tarefas.find(t => t.codigo == codigo);
+
+    if (tarefa) {
+        tarefa.concluida = true;
+        alert("Tarefa concluída!");
+        listar();
+    } else {
+        alert("Tarefa não encontrada!");
+    }
+}
+
+function alterarPrioridade() {
+
+    let codigo = document.getElementById("codigoAlterar").value;
+    let prioridade = Number(document.getElementById("novaPrioridade").value);
+
+    let tarefa = tarefas.find(t => t.codigo == codigo);
+
+    if (tarefa && prioridade >= 1 && prioridade <= 3 &&
+        document.getElementById("novaPrioridade").value != "") {
+
+        tarefa.prioridade = prioridade;
+
+        alert("Prioridade alterada!");
+
+        listar();
+
+    } else {
+        alert("Tarefa não encontrada ou prioridade inválida!");
+    }
+}
