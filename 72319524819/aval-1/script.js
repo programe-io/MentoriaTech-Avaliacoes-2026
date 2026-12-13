@@ -1,88 +1,126 @@
+
+// =====================================
+// SISTEMA DE CONTROLE DE PRODUTOS
+// =====================================
+
+// Lista de produtos
 let produtos = [];
 
-// VALIDAR PRODUTO
+// =====================================
+// 1. VALIDAR PRODUTO
+// =====================================
+
 function validarProduto(descricao, quantidade, valor) {
 
-    if (descricao.length < 5) {
-            throw new Error("Descricao deve ter no mínimo cinco caracteres");
+    if (typeof descricao !== "string" || descricao.trim().length < 5) {
+            throw new Error("Descricao deve ter no minimo cinco caracteres");
                 }
 
-                    if (quantidade < 1) {
+                    if (!Number.isInteger(quantidade) || quantidade < 1) {
                             throw new Error("Quantidade deve ser maior que zero");
                                 }
 
-                                    if (valor < 0) {
-                                            throw new Error("Valor deve ser maior igual a zero");
+                                    if (!Number.isFinite(valor) || valor < 0) {
+                                            throw new Error("Valor deve ser maior ou igual a zero");
                                                 }
                                                 }
 
-                                                // CADASTRAR PRODUTO
+                                                // =====================================
+                                                // 2. CADASTRAR PRODUTO
+                                                // =====================================
+
                                                 function cadastrarProduto(descricao, quantidade, valor) {
 
                                                     validarProduto(descricao, quantidade, valor);
 
                                                         let novoProduto = {
                                                                 codigo: produtos.length + 1,
-                                                                        descricao: descricao,
+                                                                        descricao: descricao.trim(),
                                                                                 quantidade: quantidade,
                                                                                         valor: valor
                                                                                             };
 
                                                                                                 produtos.push(novoProduto);
-                                                                                                }
 
-                                                                                                // LISTAR PRODUTOS
-                                                                                                function listarProdutos() {
-                                                                                                    console.log(produtos);
+                                                                                                    console.log("Produto cadastrado com sucesso!");
                                                                                                     }
 
-                                                                                                    // ATUALIZAR VALOR
-                                                                                                    function atualizarValor(codigoProduto, novoValor) {
+                                                                                                    // =====================================
+                                                                                                    // 3. LISTAR PRODUTOS
+                                                                                                    // =====================================
 
-                                                                                                        if (novoValor < 0) {
-                                                                                                                throw new Error("Valor deve ser maior ou igual a zero");
-                                                                                                                    }
+                                                                                                    function listarProdutos() {
 
-                                                                                                                        const produto = produtos.find(
-                                                                                                                                prod => prod.codigo === codigoProduto
-                                                                                                                                    );
+                                                                                                        console.log("===== ESTOQUE =====");
 
-                                                                                                                                        if (produto) {
-                                                                                                                                                produto.valor = novoValor;
-                                                                                                                                                    } else {
-                                                                                                                                                            throw new Error("Produto não encontrado");
-                                                                                                                                                                }
-                                                                                                                                                                }
+                                                                                                            if (produtos.length === 0) {
+                                                                                                                    console.log("Nenhum produto cadastrado.");
+                                                                                                                            return;
+                                                                                                                                }
 
-                                                                                                                                                                // ATUALIZAR QUANTIDADE
-                                                                                                                                                                function atualizarQuantidade(codigoProduto, novaQuantidade) {
+                                                                                                                                    console.table(produtos);
+                                                                                                                                    }
 
-                                                                                                                                                                    if (novaQuantidade < 1) {
-                                                                                                                                                                            throw new Error("Quantidade deve ser maior que zero");
-                                                                                                                                                                                }
+                                                                                                                                    // =====================================
+                                                                                                                                    // 4. ATUALIZAR VALOR
+                                                                                                                                    // =====================================
 
-                                                                                                                                                                                    const produto = produtos.find(
-                                                                                                                                                                                            prod => prod.codigo === codigoProduto
-                                                                                                                                                                                                );
+                                                                                                                                    function atualizarValor(codigoProduto, novoValor) {
 
-                                                                                                                                                                                                    if (produto) {
-                                                                                                                                                                                                            produto.quantidade += novaQuantidade;
-                                                                                                                                                                                                                } else {
-                                                                                                                                                                                                                        throw new Error("Produto não encontrado");
-                                                                                                                                                                                                                            }
-                                                                                                                                                                                                                            }
+                                                                                                                                        if (!Number.isFinite(novoValor) || novoValor < 0) {
+                                                                                                                                                throw new Error("Valor invalido");
+                                                                                                                                                    }
 
-                                                                                                                                                                                                                            // EXECUÇÃO DO PROGRAMA
+                                                                                                                                                        const produto = produtos.find(
+                                                                                                                                                                prod => prod.codigo === codigoProduto
+                                                                                                                                                                    );
 
-                                                                                                                                                                                                                            cadastrarProduto("Garrafa Termica", 10, 35.00);
+                                                                                                                                                                        if (produto) {
+                                                                                                                                                                                produto.valor = novoValor;
+                                                                                                                                                                                        console.log("Valor atualizado com sucesso!");
+                                                                                                                                                                                            } else {
+                                                                                                                                                                                                    throw new Error("Produto nao encontrado");
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                        }
 
-                                                                                                                                                                                                                            // LISTAR
-                                                                                                                                                                                                                            listarProdutos();
+                                                                                                                                                                                                        // =====================================
+                                                                                                                                                                                                        // 5. ATUALIZAR QUANTIDADE
+                                                                                                                                                                                                        // =====================================
 
-                                                                                                                                                                                                                            // ATUALIZAR VALOR
-                                                                                                                                                                                                                            atualizarValor(1, 39.90);
-                                                                                                                                                                                                                            listarProdutos();
+                                                                                                                                                                                                        function atualizarQuantidade(codigoProduto, novaQuantidade) {
 
-                                                                                                                                                                                                                            // ATUALIZAR QUANTIDADE
-                                                                                                                                                                                                                            atualizarQuantidade(1, 5);
-                                                                                                                                                                                                                            listarProdutos();
+                                                                                                                                                                                                            if (!Number.isInteger(novaQuantidade) || novaQuantidade < 1) {
+                                                                                                                                                                                                                    throw new Error("Quantidade invalida");
+                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                            const produto = produtos.find(
+                                                                                                                                                                                                                                    prod => prod.codigo === codigoProduto
+                                                                                                                                                                                                                                        );
+
+                                                                                                                                                                                                                                            if (produto) {
+                                                                                                                                                                                                                                                    produto.quantidade += novaQuantidade;
+                                                                                                                                                                                                                                                            console.log("Quantidade atualizada com sucesso!");
+                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                        throw new Error("Produto nao encontrado");
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                            // =====================================
+                                                                                                                                                                                                                                                                            // 6. EXECUCAO DO PROGRAMA
+                                                                                                                                                                                                                                                                            // =====================================
+
+                                                                                                                                                                                                                                                                            // Cadastro inicial
+                                                                                                                                                                                                                                                                            cadastrarProduto("Garrafa Termica", 10, 35.00);
+
+                                                                                                                                                                                                                                                                            // Listar produtos
+                                                                                                                                                                                                                                                                            listarProdutos();
+
+                                                                                                                                                                                                                                                                            // Atualizar valor
+                                                                                                                                                                                                                                                                            atualizarValor(1, 39.90);
+
+                                                                                                                                                                                                                                                                            // Atualizar quantidade
+                                                                                                                                                                                                                                                                            atualizarQuantidade(1, 5);
+
+                                                                                                                                                                                                                                                                            // Resultado final
+                                                                                                                                                                                                                                                                            listarProdutos();
+                                                                                                                                                                                                                                                                        
