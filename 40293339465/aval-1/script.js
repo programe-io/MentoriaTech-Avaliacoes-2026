@@ -69,8 +69,8 @@ function atualizarQuantidade(codigoProduto, novaQuantidade) {
 
 //---EXECUÇÃO DO CÓDIGO --------------------------------------------
 listarProdutos();
-cadastrarProduto("Samsung Galaxy A07", 10 , 749.99);
-cadastrarProduto("Pino do coquilho traseiro do guindaste Zulaine 75", 1, 99999.99);
+cadastrarProduto("Cadeira gamer", 12 , 699.00);
+cadastrarProduto("Mouse Logi", 38, 99.00);
 listarProdutos();
 atualizarValor(2, 97);
 listarProdutos();
