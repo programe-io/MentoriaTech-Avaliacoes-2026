@@ -1,115 +1,19 @@
-const feed = document.getElementById("feed");
-
 function publicar() {
-    const campo = document.getElementById("textoPost");
-        const texto = campo.value.trim();
+        const titulo = document.getElementById('titulo').value.trim();
+            const conteudo = document.getElementById('conteudo').value.trim();
 
-            if (texto === "") {
-                    alert("Escreva algo antes de publicar!");
-                            return;
-                                }
+                if (!titulo || !conteudo) {
+                        alert('Preencha o título e o conteúdo!');
+                                return;
+                                    }
 
-                                    const post = document.createElement("div");
-                                        post.className = "post";
+                                        const lista = document.getElementById('lista-posts');
+                                            const artigo = document.createElement('article');
+                                                artigo.className = 'post';
+                                                    artigo.innerHTML = `<h3>${titulo}</h3><p>${conteudo}</p>`;
 
-                                            const conteudo = document.createElement("p");
-                                                conteudo.textContent = texto;
-
-                                                    const acoes = document.createElement("div");
-                                                        acoes.className = "acoes";
-
-                                                            let curtidas = 0;
-
-                                                                const botaoCurtir = document.createElement("button");
-                                                                    botaoCurtir.textContent = "❤️ Curtir (0)";
-
-                                                                        botaoCurtir.onclick = function() {
-                                                                                curtidas++;
-                                                                                        botaoCurtir.textContent = `❤️ Curtir (${curtidas})`;
-                                                                                            };
-
-                                                                                                const botaoComentar = document.createElement("button");
-                                                                                                    botaoComentar.textContent = "💬 Comentar";
-
-                                                                                                        const comentarios = document.createElement("div");
-
-                                                                                                            botaoComentar.onclick = function() {
-                                                                                                                    const comentario = prompt("Digite seu comentário:");
-
-                                                                                                                            if (comentario && comentario.trim() !== "") {
-                                                                                                                                        const novoComentario = document.createElement("div");
-                                                                                                                                                    novoComentario.className = "comentario";
-                                                                                                                                                                novoComentario.textContent = comentario.trim();
-
-                                                                                                                                                                            comentarios.appendChild(novoComentario);
-                                                                                                                                                                                    }
-                                                                                                                                                                                        };
-
-                                                                                                                                                                                            acoes.appendChild(botaoCurtir);
-                                                                                                                                                                                                acoes.appendChild(botaoComentar);
-
-                                                                                                                                                                                                    post.appendChild(conteudo);
-                                                                                                                                                                                                        post.appendChild(acoes);
-                                                                                                                                                                                                            post.appendChild(comentarios);
-
-                                                                                                                                                                                                                feed.prepend(post);
-
-                                                                                                                                                                                                                    campo.value = "";
-                                                                                                                                                                                    const feed = document.getElementById("feed");
-                                                                                                                                                                                    
-                                                                                                                                                                                    function publicar() {
-                                                                                                                                                                                        const campo = document.getElementById("textoPost");
-                                                                                                                                                                                            const texto = campo.value.trim();
-                                                                                                                                                                                            
-                                                                                                                                                                                                if (texto === "") {
-                                                                                                                                                                                                        alert("Escreva algo antes de publicar!");
-                                                                                                                                                                                                                return;
-                                                                                                                                                                                                                    }
-                                                                                                                                                                                                                    
-                                                                                                                                                                                                                        const post = document.createElement("div");
-                                                                                                                                                                                                                            post.className = "post";
-                                                                                                                                                                                                                            
-                                                                                                                                                                                                                                const conteudo = document.createElement("p");
-                                                                                                                                                                                                                                    conteudo.textContent = texto;
-                                                                                                                                                                                                                                    
-                                                                                                                                                                                                                                        const acoes = document.createElement("div");
-                                                                                                                                                                                                                                            acoes.className = "acoes";
-                                                                                                                                                                                                                                            
-                                                                                                                                                                                                                                                let curtidas = 0;
-                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                    const botaoCurtir = document.createElement("button");
-                                                                                                                                                                                                                                                        botaoCurtir.textContent = "❤️ Curtir (0)";
-                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                            botaoCurtir.onclick = function() {
-                                                                                                                                                                                                                                                                    curtidas++;
-                                                                                                                                                                                                                                                                            botaoCurtir.textContent = `❤️ Curtir (${curtidas})`;
-                                                                                                                                                                                                                                                                                };
-                                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                                    const botaoComentar = document.createElement("button");
-                                                                                                                                                                                                                                                                                        botaoComentar.textContent = "💬 Comentar";
-                                                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                                                            const comentarios = document.createElement("div");
-                                                                                                                                                                                                                                                                                            
-                                                                                                                                                                                                                                                                                                botaoComentar.onclick = function() {
-                                                                                                                                                                                                                                                                                                        const comentario = prompt("Digite seu comentário:");
-                                                                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                                                                                if (comentario && comentario.trim() !== "") {
-                                                                                                                                                                                                                                                                                                                            const novoComentario = document.createElement("div");
-                                                                                                                                                                                                                                                                                                                                        novoComentario.className = "comentario";
-                                                                                                                                                                                                                                                                                                                                                    novoComentario.textContent = comentario.trim();
-                                                                                                                                                                                                                                                                                                                                                    
-                                                                                                                                                                                                                                                                                                                                                                comentarios.appendChild(novoComentario);
-                                                                                                                                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                                                                                                                                            };
-                                                                                                                                                                                                                                                                                                                                                                            
-                                                                                                                                                                                                                                                                                                                                                                                acoes.appendChild(botaoCurtir);
-                                                                                                                                                                                                                                                                                                                                                                                    acoes.appendChild(botaoComentar);
-                                                                                                                                                                                                                                                                                                                                                                                    
-                                                                                                                                                                                                                                                                                                                                                                                        post.appendChild(conteudo);
-                                                                                                                                                                                                                                                                                                                                                                                            post.appendChild(acoes);
-                                                                                                                                                                                                                                                                                                                                                                                                post.appendChild(comentarios);
-                                                                                                                                                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                                                                                                                                                    feed.prepend(post);
-                                                                                                                                                                                                                                                                                                                                                                                                    
-                                                                                                                                                                                                                                                                                                                                                                                                        campo.value = "";
-                                                                                                                                                                                                                                                                                                                                                                                                        }                                }
+                                                        lista.prepend(artigo);
+                                                            document.getElementById('titulo').value = '';
+                                                                document.getElementById('conteudo').value = '';
+                                                                }
+}
