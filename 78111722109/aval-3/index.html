@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow. - Produtividade</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #5b46f6;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); transition: 0.2s; }
+
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+    .header-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 24px; font-weight: 800; }
+    .logo span { color: var(--primary); }
+    .theme-btn { background: #eef2ff; border: none; width: 42px; height: 42px; border-radius: 12px; font-size: 18px; cursor: pointer; }
+
+    main { max-width: 960px; margin: 36px auto; padding: 0 24px; }
+    .hero small { color: var(--primary); font-weight: 700; letter-spacing: 1px; }
+    .hero h1 { font-size: 34px; margin: 6px 0 10px; line-height: 1.2; }
+    .hero h1 span { color: var(--primary); display: block; }
+    .hero p { color: var(--muted); margin-bottom: 30px; }
+
+    /* Cards Lado a Lado (Layout Diferente da Foto Original) */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-card p { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+    .stat-card h2 { font-size: 32px; }
+    .icon-box { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: #f1f5f9; }
+
+    /* Área de Tarefas */
+    .task-panel { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
+    .task-input-row { display: flex; gap: 12px; margin-bottom: 20px; }
+    .task-input-row input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
+    .task-input-row button { background: var(--primary); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+
+    ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+    li.done span { text-decoration: line-through; color: var(--muted); }
+    .task-actions button { border: none; background: transparent; cursor: pointer; font-size: 16px; margin-left: 8px; }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">Task<span>Flow.</span></div>
+      <button class="theme-btn" id="btn-tema" onclick="alternarTema()">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <small>SEU ESPAÇO DE PRODUTIVIDADE</small>
+      <h1>Organize suas tarefas. <span>Alcance seus objetivos.</span></h1>
+      <p>Planeje seu dia e acompanhe seu progresso em um só lugar.</p>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <p>Total de tarefas</p>
+          <h2 id="total">0</h2>
+        </div>
+        <div class="icon-box">📋</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <p>Concluídas</p>
+          <h2 id="concluidas" style="color: #16a34a;">0</h2>
+        </div>
+        <div class="icon-box" style="background: #dcfce7;">✅</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <p>Pendentes</p>
+          <h2 id="pendentes" style="color: #d97706;">0</h2>
+        </div>
+        <div class="icon-box" style="background: #fef3c7;">⏳</div>
+      </div>
+    </section>
+
+    <section class="task-panel">
+      <div class="task-input-row">
+        <input type="text" id="nova-tarefa" placeholder="Digite uma nova tarefa...">
+        <button onclick="adicionarTarefa()">+ Adicionar</button>
+      </div>
+      <ul id="lista-tarefas"></ul>
+    </section>
+  </main>
+
+  <script>
+    let tarefas = [
+      { texto: 'Revisar aulas de HTML, CSS e JavaScript', concluida: true },
+      { texto: 'Entregar projeto prático da avaliação', concluida: false }
+    ];
+
+    function renderizar() {
+      const lista = document.getElementById('lista-tarefas');
+      lista.innerHTML = '';
+
+      tarefas.forEach((tarefa, index) => {
+        const li = document.createElement('li');
+        if (tarefa.concluida) li.classList.add('done');
+
+        li.innerHTML = `
+          <span>${tarefa.concluida ? '✅' : '⏳'} ${tarefa.texto}</span>
+          <div class="task-actions">
+            <button onclick="alternarStatus(${index})" title="Concluir">✔️</button>
+            <button onclick="removerTarefa(${index})" title="Excluir">🗑️</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+
+      const total = tarefas.length;
+      const concluidas = tarefas.filter(t => t.concluida).length;
+      document.getElementById('total').textContent = total;
+      document.getElementById('concluidas').textContent = concluidas;
+      document.getElementById('pendentes').textContent = total - concluidas;
+    }
+
+    function adicionarTarefa() {
+      const input = document.getElementById('nova-tarefa');
+      if (!input.value.trim()) return;
+      tarefas.push({ texto: input.value.trim(), concluida: false });
+      input.value = '';
+      renderizar();
+    }
+
+    function alternarStatus(index) {
+      tarefas[index].concluida = !tarefas[index].concluida;
+      renderizar();
+    }
+
+    function removerTarefa(index) {
+      tarefas.splice(index, 1);
+      renderizar();
+    }
+
+    function alternarTema() {
+      document.body.classList.toggle('dark');
+      const btn = document.getElementById('btn-tema');
+      btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
+    renderizar();
+  </script>
+
+</body>
+</html>
