@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Código JavaScript</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>body{margin:0;background:#0d1117}pre{margin:0}code.hljs{padding:1.5rem;min-height:100vh;box-sizing:border-box}</style>
+</head>
+<body>
+  <pre><code class="language-javascript">
+/*  Array que vai guardar o comjunto de todas as tarefas */
+let tarefas = [];
+// Gerador de código da tarefa:
+let geradorCodigo = 0;
+
+// Validação dos dados da tarefa:
+function validarDadosTarefa(titulo, prioridade) {
+  if (titulo.length &lt; 5) {
+    throw new Error('O tiutlo deve ter no minimo cinco caracteres');
+  }
+
+  if (prioridade &lt; 1 || prioridade &gt; 3) {
+    throw new Error('Informe uma prioridade entre 1 e 3');
+  }
+}
+
+// Buscar a tarefa:
+function buscarTarefa(codigoTarefa){ 
+  const tarefaBuscada = tarefas.find(t =&gt; t.codigo === codigoTarefa);
+  
+  if (!tarefaBuscada) {
+    throw new Error('Código de tarefa não encontrado');
+  }
+  return tarefaBuscada;
+}
+
+// Cadastro das tarefas:
+function cadastrarTarefa(titulo, prioridade) {
+  validarDadosTarefa(titulo, prioridade);
+
+  let tarefa = {
+    'codigo': ++geradorCodigo ,
+    'titulo': titulo,
+    'prioridade': prioridade,
+    'status': true
+  }
+  tarefas.push(tarefa);
+}
+
+// Listagem das tarefas:
+function listarTareas() {
+  return tarefas;
+}
+
+// Marcar tarefa como concluída:
+function concluirTarefa(codigo) {
+  let tarefa = buscarTarefa(codigo);
+  
+  if (tarefa.status === false) {
+    throw new Error('A tarefa ja estava como concluída');
+  }
+  tarefa.status = false;
+}
+
+// Alterar a prioridade da tarefa:
+function alterarPrioridade(codigo, novaPrioridade) {
+  let tarefa = buscarTarefa(codigo);
+
+  validarDadosTarefa(tarefa.titulo, novaPrioridade);
+
+  tarefa.prioredade = novaPrioridade;
+}
+
+
+
+
+
+/*Testes do Algoritmo*/
+cadastrarTarefa('Tirar o lixo', 3);
+console.log(listarTareas());
+
+alterarPrioridade(1,2);
+
+console.log(listarTareas());
+
+</code></pre>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
