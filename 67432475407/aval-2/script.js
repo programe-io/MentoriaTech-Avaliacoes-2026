@@ -1,475 +1,566 @@
 
-/* =================================
-   CONFIGURAÇÕES GERAIS
-================================= */
+// ========================================
+// SISTEMA DE GERENCIAMENTO DE TAREFAS
+// ========================================
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+// ARRAY DE TAREFAS
+
+let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+
+let filtroAtual = "todas";
+
+
+// ========================================
+// CAPTURAR ELEMENTOS HTML
+// ========================================
+
+const formTarefa = document.getElementById("formTarefa");
+
+const codigo = document.getElementById("codigo");
+const titulo = document.getElementById("titulo");
+const prioridade = document.getElementById("prioridade");
+
+const listaTarefas = document.getElementById("listaTarefas");
+
+const pesquisa = document.getElementById("pesquisa");
+
+
+// ========================================
+// SALVAR TAREFAS NO NAVEGADOR
+// ========================================
+
+function salvarTarefas() {
+
+    localStorage.setItem(
+        "tarefas",
+        JSON.stringify(tarefas)
+    );
+
 }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
-    min-height: 100vh;
-}
 
-/* =================================
-   CABEÇALHO
-================================= */
+// ========================================
+// CADASTRAR NOVA TAREFA
+// ========================================
 
-.header {
-    background: #123b50;
-    color: white;
-    padding: 22px 6%;
-}
+formTarefa.addEventListener("submit", function(event) {
 
-.header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
+    event.preventDefault();
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
+    // Receber dados
+    const codigoTarefa = codigo.value.trim();
 
-.logo-icon {
-    background: #0d9488;
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    font-size: 26px;
-}
+    const tituloTarefa = titulo.value.trim();
 
-.logo h1 {
-    font-size: 21px;
-}
+    const prioridadeTarefa = Number(prioridade.value);
 
-.logo p {
-    color: #cbd5e1;
-    font-size: 12px;
-    margin-top: 4px;
-}
 
-.system-status {
-    font-size: 13px;
-    color: #86efac;
-}
+    // VALIDAR CÓDIGO
 
-/* =================================
-   CONTEÚDO
-================================= */
+    if (codigoTarefa === "") {
 
-.container {
-    width: 90%;
-    max-width: 850px;
-    margin: 45px auto;
-}
+        alert("Informe o código da tarefa!");
 
-.welcome {
-    margin-bottom: 28px;
-}
+        codigo.focus();
 
-.tag {
-    display: inline-block;
-    color: #0d9488;
-    font-weight: bold;
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-}
-
-.welcome h2 {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.welcome p {
-    color: #64748b;
-    line-height: 1.6;
-    font-size: 14px;
-    max-width: 600px;
-}
-
-/* =================================
-   PAINEL
-================================= */
-
-.panel,
-.result-panel {
-    background: white;
-    padding: 30px;
-    border-radius: 14px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.04);
-    margin-bottom: 25px;
-}
-
-.section-title {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 28px;
-}
-
-.icon-circle {
-    background: #ccfbf1;
-    color: #0f766e;
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 23px;
-}
-
-.section-title h3 {
-    font-size: 19px;
-    margin-bottom: 6px;
-}
-
-.section-title p {
-    color: #64748b;
-    font-size: 13px;
-}
-
-/* =================================
-   FORMULÁRIO
-================================= */
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
-    margin-bottom: 25px;
-}
-
-.input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
-
-.full-width {
-    grid-column: 1 / -1;
-}
-
-.input-group label {
-    font-weight: bold;
-    font-size: 13px;
-}
-
-.input-group input {
-    width: 100%;
-    padding: 15px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-    transition: 0.2s;
-}
-
-.input-group input:focus {
-    border-color: #0d9488;
-    box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
-}
-
-/* =================================
-   BOTÕES
-================================= */
-
-button {
-    border: none;
-    cursor: pointer;
-    border-radius: 8px;
-    transition: 0.2s;
-}
-
-.btn-primary {
-    width: 100%;
-    padding: 16px;
-    background: #0d9488;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-}
-
-.btn-primary:hover {
-    background: #0f766e;
-}
-
-.btn-secondary {
-    width: 100%;
-    padding: 15px;
-    background: #e2e8f0;
-    color: #334155;
-    font-weight: bold;
-    margin-top: 25px;
-}
-
-.btn-secondary:hover {
-    background: #cbd5e1;
-}
-
-/* =================================
-   RESULTADO
-================================= */
-
-.hidden {
-    display: none;
-}
-
-.result-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.result-header h3 {
-    font-size: 21px;
-}
-
-.result-icon {
-    font-size: 28px;
-}
-
-.patient-info {
-    background: #f8fafc;
-    border-radius: 9px;
-    padding: 18px;
-    margin-bottom: 20px;
-}
-
-.patient-info p {
-    font-size: 12px;
-    color: #64748b;
-    margin-bottom: 6px;
-}
-
-.patient-info h4 {
-    font-size: 17px;
-}
-
-/* CARTÃO DO IMC */
-
-.imc-card {
-    background: #ecfeff;
-    border: 1px solid #a5f3fc;
-    padding: 28px;
-    border-radius: 12px;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.imc-card p {
-    color: #475569;
-    font-size: 14px;
-}
-
-.imc-card h2 {
-    font-size: 48px;
-    color: #0f766e;
-    margin: 15px 0;
-}
-
-.classification {
-    display: inline-block;
-    padding: 9px 17px;
-    background: #0d9488;
-    color: white;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-/* CORES DAS CLASSIFICAÇÕES */
-
-.classification.underweight {
-    background: #2563eb;
-}
-
-.classification.normal {
-    background: #15803d;
-}
-
-.classification.overweight {
-    background: #d97706;
-}
-
-.classification.obesity {
-    background: #dc2626;
-}
-
-/* =================================
-   DETALHES
-================================= */
-
-.details-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.detail-item {
-    padding: 18px;
-    background: #f8fafc;
-    border-radius: 9px;
-}
-
-.detail-item span {
-    display: block;
-    font-size: 12px;
-    color: #64748b;
-    margin-bottom: 8px;
-}
-
-.detail-item strong {
-    font-size: 16px;
-}
-
-/* =================================
-   INTERPRETAÇÃO
-================================= */
-
-.interpretation {
-    background: #f0fdfa;
-    border-left: 4px solid #0d9488;
-    padding: 20px;
-    border-radius: 5px;
-    margin-bottom: 25px;
-}
-
-.interpretation h4 {
-    margin-bottom: 10px;
-    font-size: 15px;
-}
-
-.interpretation p {
-    font-size: 14px;
-    color: #475569;
-    line-height: 1.7;
-}
-
-/* =================================
-   TABELA DE REFERÊNCIA
-================================= */
-
-.reference {
-    border-top: 1px solid #e2e8f0;
-    padding-top: 20px;
-}
-
-.reference h4 {
-    font-size: 14px;
-    margin-bottom: 14px;
-}
-
-.reference ul {
-    list-style: none;
-}
-
-.reference li {
-    padding: 10px;
-    font-size: 13px;
-    color: #475569;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-/* =================================
-   AVISO
-================================= */
-
-.disclaimer {
-    display: flex;
-    gap: 12px;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    padding: 17px;
-    border-radius: 9px;
-    color: #92400e;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.disclaimer span {
-    font-size: 18px;
-}
-
-/* =================================
-   RODAPÉ
-================================= */
-
-footer {
-    background: #123b50;
-    color: white;
-    text-align: center;
-    padding: 25px;
-    font-size: 13px;
-}
-
-footer span {
-    display: block;
-    color: #cbd5e1;
-    font-size: 11px;
-    margin-top: 7px;
-}
-
-/* =================================
-   RESPONSIVIDADE
-================================= */
-
-@media (max-width: 600px) {
-
-    .container {
-        width: 92%;
-        margin: 30px auto;
+        return;
     }
 
-    .header {
-        padding: 18px 4%;
+
+    // VALIDAR TÍTULO
+
+    if (tituloTarefa.length < 5) {
+
+        alert("O título deve possuir no mínimo 5 caracteres!");
+
+        titulo.focus();
+
+        return;
     }
 
-    .logo h1 {
-        font-size: 18px;
+
+    // VALIDAR PRIORIDADE
+
+    if (
+        !Number.isInteger(prioridadeTarefa) ||
+        prioridadeTarefa < 1 ||
+        prioridadeTarefa > 3
+    ) {
+
+        alert("A prioridade deve ser um número entre 1 e 3!");
+
+        prioridade.focus();
+
+        return;
     }
 
-    .system-status {
-        font-size: 10px;
+
+    // VERIFICAR CÓDIGO DUPLICADO
+
+    const codigoExiste = tarefas.some(tarefa =>
+        tarefa.codigo.toLowerCase() === codigoTarefa.toLowerCase()
+    );
+
+    if (codigoExiste) {
+
+        alert("Já existe uma tarefa com esse código!");
+
+        codigo.focus();
+
+        return;
     }
 
-    .welcome h2 {
-        font-size: 25px;
+
+    // CRIAR OBJETO DA TAREFA
+
+    const novaTarefa = {
+
+        codigo: codigoTarefa,
+
+        titulo: tituloTarefa,
+
+        prioridade: prioridadeTarefa,
+
+        concluida: false
+
+    };
+
+
+    // ADICIONAR TAREFA AO ARRAY
+
+    tarefas.push(novaTarefa);
+
+
+    // SALVAR E ATUALIZAR
+
+    salvarTarefas();
+
+    atualizarSistema();
+
+
+    // LIMPAR FORMULÁRIO
+
+    formTarefa.reset();
+
+    alert("Tarefa cadastrada com sucesso!");
+
+});
+
+
+// ========================================
+// IDENTIFICAR NOME DA PRIORIDADE
+// ========================================
+
+function obterPrioridade(numero) {
+
+    if (numero === 1) {
+        return {
+            nome: "1 - Alta",
+            classe: "high"
+        };
     }
 
-    .form-grid {
-        grid-template-columns: 1fr;
+    if (numero === 2) {
+        return {
+            nome: "2 - Média",
+            classe: "medium"
+        };
     }
 
-    .full-width {
-        grid-column: auto;
-    }
+    return {
+        nome: "3 - Baixa",
+        classe: "low"
+    };
 
-    .panel,
-    .result-panel {
-        padding: 20px;
-    }
-
-    .details-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .imc-card h2 {
-        font-size: 40px;
-    }
 }
+
+
+// ========================================
+// LISTAR TAREFAS
+// ========================================
+
+function listarTarefas() {
+
+    listaTarefas.innerHTML = "";
+
+    const termo = pesquisa.value.trim().toLowerCase();
+
+
+    // APLICAR PESQUISA E FILTROS
+
+    const tarefasFiltradas = tarefas.filter(tarefa => {
+
+        const correspondePesquisa =
+            tarefa.codigo.toLowerCase().includes(termo) ||
+            tarefa.titulo.toLowerCase().includes(termo);
+
+        const correspondeFiltro =
+            filtroAtual === "todas" ||
+            (filtroAtual === "pendentes" && !tarefa.concluida) ||
+            (filtroAtual === "concluidas" && tarefa.concluida);
+
+        return correspondePesquisa && correspondeFiltro;
+
+    });
+
+
+    // VERIFICAR SE EXISTEM TAREFAS
+
+    if (tarefasFiltradas.length === 0) {
+
+        const linha = document.createElement("tr");
+
+        const celula = document.createElement("td");
+
+        celula.colSpan = 5;
+
+        celula.className = "empty";
+
+        celula.textContent = "Nenhuma tarefa encontrada.";
+
+        linha.appendChild(celula);
+
+        listaTarefas.appendChild(linha);
+
+        return;
+    }
+
+
+    // PERCORRER TAREFAS
+
+    tarefasFiltradas.forEach(tarefa => {
+
+        const linha = document.createElement("tr");
+
+
+        // CÓDIGO
+
+        const colunaCodigo = document.createElement("td");
+
+        colunaCodigo.textContent = tarefa.codigo;
+
+
+        // TÍTULO
+
+        const colunaTitulo = document.createElement("td");
+
+        colunaTitulo.textContent = tarefa.titulo;
+
+        if (tarefa.concluida) {
+            colunaTitulo.className = "task-done";
+        }
+
+
+        // PRIORIDADE
+
+        const colunaPrioridade = document.createElement("td");
+
+        const badgePrioridade = document.createElement("span");
+
+        const dadosPrioridade = obterPrioridade(tarefa.prioridade);
+
+        badgePrioridade.className =
+            "priority " + dadosPrioridade.classe;
+
+        badgePrioridade.textContent = dadosPrioridade.nome;
+
+        colunaPrioridade.appendChild(badgePrioridade);
+
+
+        // STATUS
+
+        const colunaStatus = document.createElement("td");
+
+        const badgeStatus = document.createElement("span");
+
+        badgeStatus.className = tarefa.concluida
+            ? "task-status completed"
+            : "task-status pending";
+
+        badgeStatus.textContent = tarefa.concluida
+            ? "Concluída"
+            : "Pendente";
+
+        colunaStatus.appendChild(badgeStatus);
+
+
+        // AÇÕES
+
+        const colunaAcoes = document.createElement("td");
+
+
+        // BOTÃO CONCLUIR
+
+        if (!tarefa.concluida) {
+
+            const btnConcluir = document.createElement("button");
+
+            btnConcluir.textContent = "Concluir";
+
+            btnConcluir.className = "btn-concluir";
+
+            btnConcluir.addEventListener("click", function() {
+
+                concluirTarefa(tarefa.codigo);
+
+            });
+
+            colunaAcoes.appendChild(btnConcluir);
+
+        }
+
+
+        // BOTÃO ALTERAR PRIORIDADE
+
+        const btnPrioridade = document.createElement("button");
+
+        btnPrioridade.textContent = "Prioridade";
+
+        btnPrioridade.className = "btn-prioridade";
+
+        btnPrioridade.addEventListener("click", function() {
+
+            alterarPrioridade(tarefa.codigo);
+
+        });
+
+        colunaAcoes.appendChild(btnPrioridade);
+
+
+        // BOTÃO EXCLUIR
+
+        const btnExcluir = document.createElement("button");
+
+        btnExcluir.textContent = "Excluir";
+
+        btnExcluir.className = "btn-excluir";
+
+        btnExcluir.addEventListener("click", function() {
+
+            excluirTarefa(tarefa.codigo);
+
+        });
+
+        colunaAcoes.appendChild(btnExcluir);
+
+
+        // ADICIONAR COLUNAS À LINHA
+
+        linha.append(
+            colunaCodigo,
+            colunaTitulo,
+            colunaPrioridade,
+            colunaStatus,
+            colunaAcoes
+        );
+
+        listaTarefas.appendChild(linha);
+
+    });
+
+}
+
+
+// ========================================
+// MARCAR TAREFA COMO CONCLUÍDA
+// ========================================
+
+function concluirTarefa(codigo) {
+
+    const tarefa = tarefas.find(
+        tarefa => tarefa.codigo === codigo
+    );
+
+    if (!tarefa) return;
+
+    if (tarefa.concluida) {
+
+        alert("Esta tarefa já foi concluída!");
+
+        return;
+    }
+
+    const confirmar = confirm(
+        `Deseja marcar a tarefa "${tarefa.titulo}" como concluída?`
+    );
+
+    if (!confirmar) return;
+
+
+    tarefa.concluida = true;
+
+    salvarTarefas();
+
+    atualizarSistema();
+
+    alert("Tarefa concluída com sucesso!");
+
+}
+
+
+// ========================================
+// ALTERAR PRIORIDADE DA TAREFA
+// ========================================
+
+function alterarPrioridade(codigo) {
+
+    const tarefa = tarefas.find(
+        tarefa => tarefa.codigo === codigo
+    );
+
+    if (!tarefa) return;
+
+
+    const novaPrioridade = prompt(
+        `Tarefa: ${tarefa.titulo}\n\n` +
+        "Prioridade atual: " + tarefa.prioridade + "\n\n" +
+        "Informe a nova prioridade:\n" +
+        "1 - Alta\n" +
+        "2 - Média\n" +
+        "3 - Baixa"
+    );
+
+
+    // CANCELAR OPERAÇÃO
+
+    if (novaPrioridade === null) return;
+
+
+    // VALIDAR NOVA PRIORIDADE
+
+    const numero = Number(novaPrioridade.trim());
+
+    if (
+        novaPrioridade.trim() === "" ||
+        !Number.isInteger(numero) ||
+        numero < 1 ||
+        numero > 3
+    ) {
+
+        alert("Prioridade inválida! Informe 1, 2 ou 3.");
+
+        return;
+    }
+
+
+    // ATUALIZAR PRIORIDADE
+
+    tarefa.prioridade = numero;
+
+    salvarTarefas();
+
+    atualizarSistema();
+
+    alert("Prioridade alterada com sucesso!");
+
+}
+
+
+// ========================================
+// EXCLUIR TAREFA
+// ========================================
+
+function excluirTarefa(codigo) {
+
+    const confirmar = confirm(
+        "Deseja realmente excluir esta tarefa?"
+    );
+
+    if (!confirmar) return;
+
+
+    tarefas = tarefas.filter(
+        tarefa => tarefa.codigo !== codigo
+    );
+
+    salvarTarefas();
+
+    atualizarSistema();
+
+    alert("Tarefa excluída com sucesso!");
+
+}
+
+
+// ========================================
+// PESQUISAR TAREFAS
+// ========================================
+
+pesquisa.addEventListener("input", function() {
+
+    listarTarefas();
+
+});
+
+
+// ========================================
+// FILTRAR TAREFAS
+// ========================================
+
+const botoesFiltro = document.querySelectorAll(".filter-btn");
+
+botoesFiltro.forEach(botao => {
+
+    botao.addEventListener("click", function() {
+
+        filtroAtual = botao.dataset.filtro;
+
+        // Remover seleção anterior
+
+        botoesFiltro.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        // Ativar filtro selecionado
+
+        botao.classList.add("active");
+
+        listarTarefas();
+
+    });
+
+});
+
+
+// ========================================
+// ATUALIZAR INDICADORES
+// ========================================
+
+function atualizarDashboard() {
+
+    const total = tarefas.length;
+
+    const concluidas = tarefas.filter(
+        tarefa => tarefa.concluida
+    ).length;
+
+    const pendentes = total - concluidas;
+
+
+    document.getElementById("totalTarefas").textContent = total;
+
+    document.getElementById("tarefasConcluidas").textContent = concluidas;
+
+    document.getElementById("tarefasPendentes").textContent = pendentes;
+
+}
+
+
+// ========================================
+// ATUALIZAR SISTEMA
+// ========================================
+
+function atualizarSistema() {
+
+    listarTarefas();
+
+    atualizarDashboard();
+
+}
+
+
+// ========================================
+// INICIALIZAR APLICAÇÃO
+// ========================================
+
+atualizarSistema();

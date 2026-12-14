@@ -6,9 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Sistema de cálculo e avaliação do Índice de Massa Corporal.">
+    <meta name="description" content="Sistema de gerenciamento de tarefas.">
 
-    <title>HealthCare | Avaliação de IMC</title>
+    <title>TaskManager | Gerenciamento de Tarefas</title>
 
     <link rel="stylesheet" href="style.css">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -22,15 +22,15 @@
         <div class="header-content">
 
             <div class="logo">
-                <span class="logo-icon">✚</span>
+                <div class="logo-icon">✓</div>
 
                 <div>
-                    <h1>HealthCare</h1>
-                    <p>Sistema de Avaliação Corporal</p>
+                    <h1>TaskManager</h1>
+                    <p>Gerenciamento de Tarefas</p>
                 </div>
             </div>
 
-            <span class="system-status">
+            <span class="status-online">
                 ● Sistema Online
             </span>
 
@@ -38,195 +38,206 @@
 
     </header>
 
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="container">
 
+        <!-- APRESENTAÇÃO -->
         <section class="welcome">
 
-            <span class="tag">AVALIAÇÃO DE SAÚDE</span>
+            <span class="tag">PRODUTIVIDADE E ORGANIZAÇÃO</span>
 
-            <h2>Calculadora de IMC</h2>
+            <h2>Painel de Tarefas</h2>
 
             <p>
-                Informe os dados do paciente para calcular
-                o Índice de Massa Corporal e consultar sua classificação.
+                Organize suas atividades, acompanhe prioridades
+                e gerencie suas tarefas em um único lugar.
             </p>
 
         </section>
 
-        <!-- FORMULÁRIO -->
+        <!-- INDICADORES -->
+        <section class="dashboard">
+
+            <div class="dashboard-card">
+                <div class="card-icon blue">📋</div>
+                <p>Total de tarefas</p>
+                <h3 id="totalTarefas">0</h3>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon green">✓</div>
+                <p>Tarefas concluídas</p>
+                <h3 id="tarefasConcluidas">0</h3>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon orange">⏳</div>
+                <p>Pendentes</p>
+                <h3 id="tarefasPendentes">0</h3>
+            </div>
+
+        </section>
+
+        <!-- CADASTRO -->
         <section class="panel">
 
             <div class="section-title">
 
-                <div class="icon-circle">👤</div>
+                <div class="section-icon">＋</div>
 
                 <div>
-                    <h3>Dados do paciente</h3>
-                    <p>Preencha corretamente as informações abaixo.</p>
+                    <h3>Cadastrar nova tarefa</h3>
+                    <p>Preencha os dados para adicionar uma atividade.</p>
                 </div>
 
             </div>
 
-            <form id="formIMC">
+            <form id="formTarefa">
 
                 <div class="form-grid">
 
-                    <div class="input-group full-width">
+                    <div class="input-group">
 
-                        <label for="nome">
-                            Nome completo do paciente
-                        </label>
+                        <label for="codigo">Código da tarefa</label>
 
                         <input
                             type="text"
-                            id="nome"
-                            placeholder="Digite o nome do paciente"
+                            id="codigo"
+                            placeholder="Ex: T001"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label for="titulo">Título da tarefa</label>
+
+                        <input
+                            type="text"
+                            id="titulo"
+                            placeholder="Digite o título da tarefa"
                             maxlength="100"
                             required
                         >
 
                     </div>
 
-                    <div class="input-group">
+                    <div class="input-group full-width">
 
-                        <label for="peso">
-                            Peso (kg)
+                        <label for="prioridade">
+                            Prioridade da tarefa
                         </label>
 
-                        <input
-                            type="number"
-                            id="peso"
-                            placeholder="Ex: 75.5"
-                            min="0.1"
-                            max="500"
-                            step="any"
-                            required
-                        >
+                        <select id="prioridade" required>
 
-                    </div>
+                            <option value="">Selecione a prioridade</option>
 
-                    <div class="input-group">
+                            <option value="1">1 - Alta</option>
 
-                        <label for="altura">
-                            Altura (metros)
-                        </label>
+                            <option value="2">2 - Média</option>
 
-                        <input
-                            type="number"
-                            id="altura"
-                            placeholder="Ex: 1.75"
-                            min="0.5"
-                            max="2.8"
-                            step="any"
-                            required
-                        >
+                            <option value="3">3 - Baixa</option>
+
+                        </select>
+
+                        <small>
+                            1 = Alta | 2 = Média | 3 = Baixa
+                        </small>
 
                     </div>
 
                 </div>
 
                 <button type="submit" class="btn-primary">
-                    Calcular IMC →
+                    + Cadastrar tarefa
                 </button>
 
             </form>
 
         </section>
 
-        <!-- RESULTADO -->
-        <section id="resultado" class="result-panel hidden">
+        <!-- LISTAGEM -->
+        <section class="panel">
 
-            <div class="result-header">
+            <div class="section-title list-heading">
 
                 <div>
-                    <span class="tag">RESULTADO DA AVALIAÇÃO</span>
-                    <h3>Resultado do paciente</h3>
+                    <h3>Tarefas cadastradas</h3>
+                    <p>Visualize e gerencie suas atividades.</p>
                 </div>
 
-                <span class="result-icon">📋</span>
+                <input
+                    type="search"
+                    id="pesquisa"
+                    class="search"
+                    placeholder="Pesquisar tarefa..."
+                >
 
             </div>
 
-            <div class="patient-info">
+            <!-- FILTROS -->
+            <div class="filters">
 
-                <p>Paciente</p>
-                <h4 id="resultadoNome">-</h4>
+                <button class="filter-btn active" data-filtro="todas">
+                    Todas
+                </button>
 
-            </div>
+                <button class="filter-btn" data-filtro="pendentes">
+                    Pendentes
+                </button>
 
-            <div class="imc-card">
-
-                <p>Índice de Massa Corporal (IMC)</p>
-
-                <h2 id="valorIMC">0,00</h2>
-
-                <span id="classificacao" class="classification">
-                    -
-                </span>
+                <button class="filter-btn" data-filtro="concluidas">
+                    Concluídas
+                </button>
 
             </div>
 
-            <div class="details-grid">
+            <!-- TABELA -->
+            <div class="table-container">
 
-                <div class="detail-item">
-                    <span>Peso informado</span>
-                    <strong id="resultadoPeso">-</strong>
-                </div>
+                <table>
 
-                <div class="detail-item">
-                    <span>Altura informada</span>
-                    <strong id="resultadoAltura">-</strong>
-                </div>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Título</th>
+                            <th>Prioridade</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
 
-            </div>
+                    <tbody id="listaTarefas">
 
-            <div class="interpretation">
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Nenhuma tarefa cadastrada.
+                            </td>
+                        </tr>
 
-                <h4>Interpretação do resultado</h4>
+                    </tbody>
 
-                <p id="mensagemResultado">
-                    -
-                </p>
-
-            </div>
-
-            <div class="reference">
-
-                <h4>Classificação de referência para adultos</h4>
-
-                <ul>
-                    <li>Abaixo de 18,5 — Abaixo do peso</li>
-                    <li>18,5 a 24,9 — Peso adequado</li>
-                    <li>25,0 a 29,9 — Sobrepeso</li>
-                    <li>30,0 a 34,9 — Obesidade grau I</li>
-                    <li>35,0 a 39,9 — Obesidade grau II</li>
-                    <li>40,0 ou mais — Obesidade grau III</li>
-                </ul>
+                </table>
 
             </div>
-
-            <button
-                type="button"
-                id="btnNovoCalculo"
-                class="btn-secondary"
-            >
-                Realizar novo cálculo
-            </button>
 
         </section>
 
-        <!-- AVISO -->
-        <section class="disclaimer">
+        <!-- LEGENDA -->
+        <section class="legend">
 
-            <span>ⓘ</span>
+            <h3>Legenda de prioridades</h3>
 
-            <p>
-                O IMC é um indicador de triagem e não substitui
-                uma avaliação clínica individual. Esta classificação
-                é destinada a adultos. Para crianças e adolescentes,
-                a interpretação depende da idade e do sexo.
-            </p>
+            <div class="legend-items">
+
+                <span class="priority high">1 - Alta</span>
+
+                <span class="priority medium">2 - Média</span>
+
+                <span class="priority low">3 - Baixa</span>
+
+            </div>
 
         </section>
 
@@ -235,9 +246,7 @@
     <!-- RODAPÉ -->
     <footer>
 
-        <p>
-            HealthCare © 2026 - Sistema de Avaliação de IMC
-        </p>
+        <p>TaskManager © 2026 - Sistema de Gerenciamento de Tarefas</p>
 
         <span>Desenvolvido com HTML, CSS e JavaScript</span>
 
