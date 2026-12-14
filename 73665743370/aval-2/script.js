@@ -1,58 +1,26 @@
-const feed = document.getElementById("feed");
+function postar() {
+        const usuario = document.getElementById('usuario').value.trim() || 'Anônimo';
+            const mensagem = document.getElementById('mensagem').value.trim();
 
-function publicar() {
-    const campo = document.getElementById("textoPost");
-        const texto = campo.value.trim();
+                if (!mensagem) return;
 
-            if (texto === "") {
-                    alert("Escreva algo antes de publicar!");
-                            return;
-                                }
+                    const feed = document.getElementById('feed');
+                        const card = document.createElement('div');
+                            card.className = 'card';
 
-                                    const post = document.createElement("div");
-                                        post.className = "post";
+                                card.innerHTML = `
+                                        <strong>@${usuario}</strong>
+                                                <p>${mensagem}</p>
+                                                        <button class="btn-like" onclick="curtir(this)">Curtir (0)</button>
+                                                            `;
 
-                                            const conteudo = document.createElement("p");
-                                                conteudo.textContent = texto;
+                                                                feed.prepend(card);
+                                                                    document.getElementById('mensagem').value = '';
+                                                                    }
 
-                                                    const acoes = document.createElement("div");
-                                                        acoes.className = "acoes";
-
-                                                            let curtidas = 0;
-
-                                                                const botaoCurtir = document.createElement("button");
-                                                                    botaoCurtir.textContent = "❤️ Curtir (0)";
-
-                                                                        botaoCurtir.onclick = function() {
-                                                                                curtidas++;
-                                                                                        botaoCurtir.textContent = `❤️ Curtir (${curtidas})`;
-                                                                                            };
-
-                                                                                                const botaoComentar = document.createElement("button");
-                                                                                                    botaoComentar.textContent = "💬 Comentar";
-
-                                                                                                        const comentarios = document.createElement("div");
-
-                                                                                                            botaoComentar.onclick = function() {
-                                                                                                                    const comentario = prompt("Digite seu comentário:");
-
-                                                                                                                            if (comentario && comentario.trim() !== "") {
-                                                                                                                                        const novoComentario = document.createElement("div");
-                                                                                                                                                    novoComentario.className = "comentario";
-                                                                                                                                                                novoComentario.textContent = comentario.trim();
-
-                                                                                                                                                                            comentarios.appendChild(novoComentario);
-                                                                                                                                                                                    }
-                                                                                                                                                                                        };
-
-                                                                                                                                                                                            acoes.appendChild(botaoCurtir);
-                                                                                                                                                                                                acoes.appendChild(botaoComentar);
-
-                                                                                                                                                                                                    post.appendChild(conteudo);
-                                                                                                                                                                                                        post.appendChild(acoes);
-                                                                                                                                                                                                            post.appendChild(comentarios);
-
-                                                                                                                                                                                                                feed.prepend(post);
-
-                                                                                                                                                                                                                    campo.value = "";
-                                                                                                                                                                                                                    }
+                                                                    function curtir(botao) {
+                                                                        let atual = parseInt(botao.innerText.match(/\d+/)[0]);
+                                                                            atual++;
+                                                                                botao.innerText = `Curtir (${atual})`;
+                                                                                }
+}
