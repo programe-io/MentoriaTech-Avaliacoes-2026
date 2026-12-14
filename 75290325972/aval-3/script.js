@@ -1,18 +1,16 @@
+
 function saudacao() {
-  alert("Seja bem-vindo ao nosso site!");
+  alert("Olá! Seja bem-vindo ao meu mundo! 🌎");
 }
 
-function enviar() {
-  const nome = document.getElementById("nome").value;
-  const mensagem = document.getElementById("mensagem").value;
+function mudarTema() {
+  document.body.classList.toggle("escuro");
 
-  if (nome.trim() === "" || mensagem.trim() === "") {
-    alert("Preencha todos os campos!");
-    return;
+  const botao = document.querySelector(".tema");
+
+  if (document.body.classList.contains("escuro")) {
+    botao.textContent = "Mudar para tema claro ☀️";
+  } else {
+    botao.textContent = "Mudar tema 🌙";
   }
-
-  alert("Obrigado pela mensagem, " + nome + "!");
-
-  document.getElementById("nome").value = "";
-  document.getElementById("mensagem").value = "";
 }
