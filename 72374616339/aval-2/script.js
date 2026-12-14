@@ -1,140 +1,52 @@
-// Aguarda o carregamento do HTML
-document.addEventListener("DOMContentLoaded", function () {
-
-    let contadorCodigo = 0;
-
-    function gerarCodigo() {
-        return ++contadorCodigo;
-    }
-
-    let pessoas = [
-        { id: gerarCodigo(), nome: "Maria Silva", idade: 30, altura: 1.65, peso: 60 },
-        { id: gerarCodigo(), nome: "João Souza", idade: 45, altura: 1.80, peso: 95 },
-    ];
-
-    const tabelaPessoas = document.getElementById("tabela-pessoas");
-
-    const formPessoa = document.getElementById("form-pessoa");
-    const btnSalvar = document.getElementById("btn-salvar");
-
-    const inputNome = document.getElementById("input-nome");
-    const inputIdade = document.getElementById("input-idade");
-    const inputAltura = document.getElementById("input-altura");
-    const inputPeso = document.getElementById("input-peso");
-
-    const mensagemErro = document.getElementById("erro");
-
-    const CHAVE_PESSOAS = "pessoas";
-
-
-    // ==========================================
-    // LER FORMULÁRIO
-    // ==========================================
-
-    function lerFormulario() {
-        return {
-            nome: inputNome.value.trim(),
-            idade: Number(inputIdade.value),
-            altura: Number(inputAltura.value),
-            peso: Number(inputPeso.value)
-        };
-    }
-
-
-    // ==========================================
-    // ADICIONAR PESSOA
-    // ==========================================
-
-    function adicionarPessoa(dados) {
-        pessoas.push({
-            id: gerarCodigo(),
-            nome: dados.nome,
-            idade: dados.idade,
-            altura: dados.altura,
-            peso: dados.peso
-        });
-    }
-
-
-    // ==========================================
-    // EVENTO DO BOTÃO SALVAR
-    // ==========================================
-
-    btnSalvar.addEventListener("click", function (e) {
-
-        e.preventDefault();
-
-        const dados = lerFormulario();
-        const erro = validarDados(dados);
-
-        if (erro !== "") {
-            mostrarErro(erro);
-            return;
-        }
-
-        limparErro();
-
-        adicionarPessoa(dados);
-
-        salvarPessoas();
-
-        formPessoa.reset();
-
-        inputNome.focus();
-
-        render();
-
-    });
-
-
-    // ==========================================
-    // CRIAR CÉLULA
-    // ==========================================
-
-    function criarCelula(texto) {
-        const td = document.createElement("td");
-        td.textContent = texto;
-        return td;
-    }
-
-
-    // ==========================================
-    // CRIAR LINHA DA TABELA
-    // ==========================================
-
-    function criarLinha(pessoa) {
-
-        const imc = calcularImc(pessoa.peso, pessoa.altura);
-        const classificacao = classificarImc(imc);
-
-        const tr = document.createElement("tr");
-
-        tr.dataset.id = pessoa.id;
-
-        tr.appendChild(criarCelula(pessoa.nome));
-        tr.appendChild(criarCelula(pessoa.idade));
-        tr.appendChild(criarCelula(formatar(pessoa.altura, 2) + " m"));
-        tr.appendChild(criarCelula(formatar(pessoa.peso, 1) + " kg"));
-        tr.appendChild(criarCelula(formatar(imc, 1)));
-
-        const tdClassificacao = document.createElement("td");
-        const selo = document.createElement("span");
-
-        selo.classList.add("selo", classificacao.classe);
-        selo.textContent = classificacao.texto;
-
-        tdClassificacao.appendChild(selo);
-        tr.appendChild(tdClassificacao);
-
-        // Botão Excluir
-        const tdAcoes = document.createElement("td");
-        tdAcoes.classList.add("acoes");
-
-        const btnExcluir = document.createElement("button");
-
-        btnExcluir.type = "button";
-        btnExcluir.classList.add("remover");
-        btnExcluir.textContent = "Excluir";
-
-        btnExcluir.addEventListener("click", function () {
-            exclu…
+// SISTEMA DE GERENCIAMENTO DE TAREFAS
+// ========================================
+let tarefas = [];
+let geradorCodigo = 0;
+function validarDadosTarefa(titulo, prioridade) {
+ if (titulo.length < 5) {
+ throw new Error('O título deve ter no mínimo 5 caracteres');
+ }
+ if (prioridade < 1 || prioridade > 3) {
+ throw new Error('Informe uma prioridade entre 1 e 3');
+ }
+}
+function buscarTarefa(codigoTarefa) {
+ const tarefa = tarefas.find(function(item) {
+ return item.codigo === codigoTarefa;
+ });
+ if (!tarefa) {
+ throw new Error('Tarefa não encontrada');
+ }
+ return tarefa;
+}
+function cadastrarTarefa(titulo, prioridade) {
+ validarDadosTarefa(titulo, prioridade);
+ let tarefa = {
+ codigo: ++geradorCodigo,
+ titulo: titulo,
+ prioridade: prioridade,
+ status: true
+ };
+ tarefas.push(tarefa);
+}
+function listarTarefas() {
+ return tarefas;
+}
+function concluirTarefa(codigo) {
+ let tarefa = buscarTarefa(codigo);
+ if (tarefa.status === false) {
+ throw new Error('Tarefa já estava como concluída');
+ }
+ tarefa.status = false;
+}
+function alterarPrioridade(codigo, novaPrioridade) {
+ let tarefa = buscarTarefa(codigo);
+ validarDadosTarefa(tarefa.titulo, novaPrioridade);
+ tarefa.prioridade = novaPrioridade;
+}
+cadastrarTarefa('Cadastrar Clientes', 1);
+cadastrarTarefa('Limpar banco de dados', 3);
+console.log(listarTarefas());
+concluirTarefa(2);
+alterarPrioridade(1, 2);
+console.log(listarTarefas());
