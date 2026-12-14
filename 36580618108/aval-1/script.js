@@ -1,123 +1,156 @@
 
-// PROJETO: PÁGINA INTERATIVA
-// Desenvolvido em JavaScript puro
+// GERENCIADOR DE TAREFAS
 
-document.body.innerHTML = "";
+const formulario = document.getElementById("formTarefa");
+const campoTarefa = document.getElementById("novaTarefa");
+const listaTarefas = document.getElementById("listaTarefas");
 
-document.body.style.cssText = `
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: background 0.5s;
-`;
+const totalTarefas = document.getElementById("totalTarefas");
+const tarefasConcluidas = document.getElementById("tarefasConcluidas");
+const tarefasPendentes = document.getElementById("tarefasPendentes");
+const mensagemVazia = document.getElementById("mensagemVazia");
 
-let cliques = 0;
+// CARREGAR TAREFAS SALVAS
 
-const container = document.createElement("div");
+let tarefas = [];
 
-container.style.cssText = `
-    background: white;
-    padding: 40px;
-    border-radius: 20px;
-    text-align: center;
-    width: 320px;
-    max-width: 85%;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-`;
+try {
+    tarefas = JSON.parse(
+        localStorage.getItem("minhasTarefas")
+    ) || [];
+} catch (erro) {
+    tarefas = [];
+}
 
-const titulo = document.createElement("h1");
-titulo.textContent = "Bem-vindo!";
-titulo.style.color = "#764ba2";
+// SALVAR TAREFAS
 
-const descricao = document.createElement("p");
-descricao.textContent =
-    "Esta é uma página interativa desenvolvida com JavaScript.";
+function salvarTarefas() {
+    localStorage.setItem(
+        "minhasTarefas",
+        JSON.stringify(tarefas)
+    );
+}
 
-const mensagem = document.createElement("p");
-mensagem.textContent = "Clique no botão para começar!";
-mensagem.style.color = "#555";
+// ATUALIZAR ESTATÍSTICAS
 
-const contador = document.createElement("h2");
-contador.textContent = "Cliques: 0";
-contador.style.color = "#667eea";
+function atualizarEstatisticas() {
 
-const botao = document.createElement("button");
-botao.textContent = "Clique aqui!";
+    const concluidas = tarefas.filter(
+        tarefa => tarefa.concluida
+    ).length;
 
-botao.style.cssText = `
-    background: #764ba2;
-    color: white;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 16px;
-    margin: 10px;
-`;
+    const pendentes = tarefas.length - concluidas;
 
-const botaoCor = document.createElement("button");
-botaoCor.textContent = "Mudar cor";
+    totalTarefas.textContent = tarefas.length;
+    tarefasConcluidas.textContent = concluidas;
+    tarefasPendentes.textContent = pendentes;
+}
 
-botaoCor.style.cssText = `
-    background: #667eea;
-    color: white;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 16px;
-    margin: 10px;
-`;
+// MOSTRAR TAREFAS NA TELA
 
-const rodape = document.createElement("p");
-rodape.textContent = "Projeto desenvolvido em JavaScript puro.";
-rodape.style.cssText = `
-    font-size: 12px;
-    color: #888;
-    margin-top: 25px;
-`;
+function mostrarTarefas() {
 
-// Interação do botão principal
-botao.addEventListener("click", function() {
-    cliques++;
+    listaTarefas.innerHTML = "";
 
-    contador.textContent = "Cliques: " + cliques;
+    mensagemVazia.style.display =
+        tarefas.length === 0 ? "block" : "none";
 
-    mensagem.textContent =
-        "Muito bem! Você já clicou " + cliques + " vez(es)!";
+    tarefas.forEach(function(tarefa) {
 
-    if (cliques === 5) {
-        mensagem.textContent =
-            "Parabéns! Você alcançou 5 cliques!";
+        const item = document.createElement("li");
+        item.className = "item-tarefa";
+
+        if (tarefa.concluida) {
+            item.classList.add("concluida");
+        }
+
+        // Área da tarefa
+
+        const conteudo = document.createElement("div");
+        conteudo.className = "conteudo-tarefa";
+
+        // Checkbox
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = tarefa.concluida;
+
+        checkbox.addEventListener("change", function() {
+
+            tarefa.concluida = checkbox.checked;
+
+            salvarTarefas();
+            mostrarTarefas();
+
+        });
+
+        // Texto da tarefa
+
+        const texto = document.createElement("span");
+        texto.textContent = tarefa.nome;
+
+        conteudo.appendChild(checkbox);
+        conteudo.appendChild(texto);
+
+        // Botão excluir
+
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.className = "btn-excluir";
+
+        botaoExcluir.addEventListener("click", function() {
+
+            tarefas = tarefas.filter(
+                item => item.id !== tarefa.id
+            );
+
+            salvarTarefas();
+            mostrarTarefas();
+
+        });
+
+        // Montagem do item
+
+        item.appendChild(conteudo);
+        item.appendChild(botaoExcluir);
+
+        listaTarefas.appendChild(item);
+
+    });
+
+    atualizarEstatisticas();
+}
+
+// ADICIONAR NOVA TAREFA
+
+formulario.addEventListener("submit", function(evento) {
+
+    evento.preventDefault();
+
+    const nome = campoTarefa.value.trim();
+
+    if (nome === "") {
+        alert("Digite uma tarefa antes de adicionar!");
+        return;
     }
+
+    const novaAtividade = {
+        id: Date.now() + Math.random(),
+        nome: nome,
+        concluida: false
+    };
+
+    tarefas.push(novaAtividade);
+
+    salvarTarefas();
+
+    mostrarTarefas();
+
+    campoTarefa.value = "";
+    campoTarefa.focus();
+
 });
 
-// Alteração das cores da página
-const cores = [
-    "linear-gradient(135deg, #667eea, #764ba2)",
-    "linear-gradient(135deg, #11998e, #38ef7d)",
-    "linear-gradient(135deg, #fc4a1a, #f7b733)",
-    "linear-gradient(135deg, #2193b0, #6dd5ed)"
-];
+// INICIALIZAR O SISTEMA
 
-let corAtual = 0;
-
-botaoCor.addEventListener("click", function() {
-    corAtual = (corAtual + 1) % cores.length;
-    document.body.style.background = cores[corAtual];
-});
-
-// Montagem da página
-container.appendChild(titulo);
-container.appendChild(descricao);
-container.appendChild(mensagem);
-container.appendChild(contador);
-container.appendChild(botao);
-container.appendChild(botaoCor);
-container.appendChild(rodape);
-
-document.body.appendChild(container);
+mostrarTarefas();
