@@ -1,13 +1,120 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="style.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeuBlog - Espaço de Ideias</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #f8fafc; color: #1e293b; }
+    
+    /* Cabeçalho */
+    header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 16px 24px; position: sticky; top: 0; }
+    .nav-container { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 24px; font-weight: 800; color: #0f172a; text-decoration: none; }
+    .logo span { color: #5b46f6; }
+    .btn-primary { background: #5b46f6; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary:hover { background: #4632d8; }
+
+    /* Seção Principal (Layout Diferente: Tela Dividida) */
+    main { max-width: 1000px; margin: 40px auto; padding: 0 24px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; background: #fff; padding: 40px; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); align-items: center; }
+    .tag { display: inline-block; background: #eef2ff; color: #5b46f6; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; letter-spacing: 1px; margin-bottom: 16px; }
+    h1 { font-size: 38px; line-height: 1.15; color: #0f172a; margin-bottom: 16px; }
+    h1 span { color: #5b46f6; }
+    .hero-text p { color: #64748b; font-size: 16px; line-height: 1.6; margin-bottom: 24px; }
+
+    /* Card Lateral */
+    .visual-card { background: linear-gradient(135deg, #e0e7ff, #f3e8ff); border-radius: 20px; padding: 40px 24px; text-align: center; }
+    .visual-card .emoji { font-size: 64px; margin-bottom: 16px; }
+    .visual-card h2 { font-size: 20px; color: #0f172a; margin-bottom: 6px; }
+    .visual-card p { font-size: 14px; color: #64748b; }
+
+    /* Artigos */
+    .articles-section { margin-top: 48px; }
+    .articles-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .filter-btns button { background: #fff; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-left: 6px; }
+    .filter-btns button.active { background: #5b46f6; color: #fff; border-color: #5b46f6; }
+    .articles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .article-card { background: #fff; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .article-card small { color: #5b46f6; font-weight: 700; font-size: 11px; }
+    .article-card h3 { margin: 8px 0; font-size: 18px; }
+    .article-card p { color: #64748b; font-size: 14px; }
+
+    @media (max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-  dnxmxmmxxnxnxmxk
-  <script src="script.js"></script>
-  
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">Meu<span>Blog</span></a>
+      <button class="btn-primary" onclick="alert('Obrigado por acompanhar o MeuBlog!')">Inscrever-se</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-grid">
+      <div class="hero-text">
+        <span class="tag">MEU ESPAÇO NA INTERNET</span>
+        <h1>Ideias que inspiram. <span>Conhecimento</span> que transforma.</h1>
+        <p>Bem-vindo ao meu blog! Aqui compartilho ideias sobre tecnologia, estudos e criatividade.</p>
+        <a href="#artigos"><button class="btn-primary">Ver artigos →</button></a>
+      </div>
+
+      <div class="visual-card">
+        <div class="emoji">📚</div>
+        <h2>Aprender sempre!</h2>
+        <p>Aprenda. Crie. Compartilhe.</p>
+      </div>
+    </section>
+
+    <section id="artigos" class="articles-section">
+      <div class="articles-header">
+        <h2>Publicações Recentes</h2>
+        <div class="filter-btns">
+          <button class="active" onclick="filtrar('todos', this)">Todos</button>
+          <button onclick="filtrar('tecnologia', this)">Tecnologia</button>
+          <button onclick="filtrar('estudos', this)">Estudos</button>
+        </div>
+      </div>
+
+      <div class="articles-grid" id="lista-artigos">
+        <article class="article-card" data-categoria="tecnologia">
+          <small>TECNOLOGIA</small>
+          <h3>Primeiros passos com HTML e CSS</h3>
+          <p>Como estruturar páginas modernas e responsivas do zero.</p>
+        </article>
+        <article class="article-card" data-categoria="estudos">
+          <small>ESTUDOS</small>
+          <h3>Organizando sua rotina de código</h3>
+          <p>Dicas práticas para praticar programação todos os dias.</p>
+        </article>
+        <article class="article-card" data-categoria="tecnologia">
+          <small>TECNOLOGIA</small>
+          <h3>Interatividade com JavaScript</h3>
+          <p>Deixando seus projetos dinâmicos com funções simples.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function filtrar(categoria, botao) {
+      document.querySelectorAll('.filter-btns button').forEach(btn => btn.classList.remove('active'));
+      botao.classList.add('active');
+
+      document.querySelectorAll('.article-card').forEach(card => {
+        if (categoria === 'todos' || card.dataset.categoria === categoria) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+
 </body>
 </html>
