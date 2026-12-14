@@ -1,128 +1,168 @@
-// Seleção de elementos
-const taskForm = document.getElementById('taskForm');
-const taskInput = document.getElementById('taskInput');
-const taskList = document.getElementById('taskList');
-const counter = document.getElementById('counter');
-const clearCompletedBtn = document.getElementById('clearCompleted');
-const filterBtns = document.querySelectorAll('.filter-btn');
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Tarefas</title>
 
-let tasks = [];
-let currentFilter = 'all';
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
 
-// Carregar tarefas salvas
-function loadTasks() {
-  const saved = localStorage.getItem('tasks');
-  if (saved) {
-    tasks = JSON.parse(saved);
-  }
-}
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      padding: 40px 15px;
+    }
 
-// Salvar tarefas
-function saveTasks() {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
-}
+    .app {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px #0002;
+    }
 
-// Renderizar tarefas
-function renderTasks() {
-  taskList.innerHTML = '';
+    h1 {
+      text-align: center;
+      color: #1e293b;
+    }
 
-  const filtered = tasks.filter(task => {
-    if (currentFilter === 'pending') return !task.completed;
-    if (currentFilter === 'completed') return task.completed;
-    return true;
-  });
+    form {
+      display: flex;
+      gap: 8px;
+    }
 
-  filtered.forEach(task => {
-    const li = document.createElement('li');
-    li.className = 'task-item';
-    if (task.completed) li.classList.add('completed');
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px;
+    }
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = task.completed;
-    checkbox.addEventListener('change', () => toggleTask(task.id));
+    button {
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
 
-    const span = document.createElement('span');
-    span.className = 'task-text';
-    span.textContent = task.text;
+    ul {
+      list-style: none;
+      padding: 0;
+    }
 
-    const removeBtn = document.createElement('button');
-    removeBtn.textContent = 'Excluir';
-    removeBtn.className = 'remove-btn';
-    removeBtn.addEventListener('click', () => deleteTask(task.id));
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #f8fafc;
+      border-radius: 6px;
+    }
 
-    li.appendChild(checkbox);
-    li.appendChild(span);
-    li.appendChild(removeBtn);
-    taskList.appendChild(li);
-  });
+    li span {
+      flex: 1;
+    }
 
-  updateCounter();
-}
+    li.concluida span {
+      text-decoration: line-through;
+      color: #64748b;
+    }
 
-// Adicionar tarefa
-function addTask(text) {
-  const newTask = {
-    id: Date.now(),
-    text: text.trim(),
-    completed: false
-  };
-  tasks.push(newTask);
-  saveTasks();
-  renderTasks();
-}
+    .excluir {
+      background: #dc2626;
+    }
 
-// Alternar status
-function toggleTask(id) {
-  tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
-  saveTasks();
-  renderTasks();
-}
+    .vazia {
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Minhas tarefas</h1>
 
-// Excluir tarefa
-function deleteTask(id) {
-  tasks = tasks.filter(t => t.id !== id);
-  saveTasks();
-  renderTasks();
-}
+    <form id="formulario">
+      <input id="entrada" type="text" placeholder="Digite uma tarefa..." required>
+      <button type="submit">Adicionar</button>
+    </form>
 
-// Limpar concluídas
-function clearCompleted() {
-  tasks = tasks.filter(t => !t.completed);
-  saveTasks();
-  renderTasks();
-}
+    <ul id="lista"></ul>
+  </main>
 
-// Atualizar contador
-function updateCounter() {
-  const pending = tasks.filter(t => !t.completed).length;
-  const total = tasks.length;
-  counter.textContent = `${pending} pendente(s) de ${total}`;
-}
+  <script>
+    const formulario = document.querySelector("#formulario");
+    const entrada = document.querySelector("#entrada");
+    const lista = document.querySelector("#lista");
 
-// Filtros
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFilter = btn.dataset.filter;
-    renderTasks();
-  });
-});
+    let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
 
-// Formulário
-taskForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const text = taskInput.value.trim();
-  if (text === '') return;
-  addTask(text);
-  taskInput.value = '';
-  taskInput.focus();
-});
+    function salvar() {
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+    }
 
-// Limpar concluídas
-clearCompletedBtn.addEventListener('click', clearCompleted);
+    function mostrarTarefas() {
+      lista.innerHTML = "";
 
-// Inicialização
-loadTasks();
-renderTasks();
+      if (tarefas.length === 0) {
+        lista.innerHTML = '<p class="vazia">Nenhuma tarefa cadastrada.</p>';
+        return;
+      }
+
+      tarefas.forEach((tarefa, indice) => {
+        const item = document.createElement("li");
+
+        if (tarefa.concluida) {
+          item.classList.add("concluida");
+        }
+
+        item.innerHTML = `
+          <input type="checkbox" ${tarefa.concluida ? "checked" : ""}>
+          <span>${tarefa.nome}</span>
+          <button class="excluir">Excluir</button>
+        `;
+
+        item.querySelector("input").addEventListener("change", () => {
+          tarefas[indice].concluida = !tarefas[indice].concluida;
+          salvar();
+          mostrarTarefas();
+        });
+
+        item.querySelector(".excluir").addEventListener("click", () => {
+          tarefas.splice(indice, 1);
+          salvar();
+          mostrarTarefas();
+        });
+
+        lista.appendChild(item);
+      });
+    }
+
+    formulario.addEventListener("submit", evento => {
+      evento.preventDefault();
+
+      tarefas.push({
+        nome: entrada.value.trim(),
+        concluida: false
+      });
+
+      entrada.value = "";
+      salvar();
+      mostrarTarefas();
+    });
+
+    mostrarTarefas();
+  </script>
+</body>
+</html>
