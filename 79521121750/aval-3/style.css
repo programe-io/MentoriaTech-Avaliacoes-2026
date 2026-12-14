@@ -1,0 +1,32 @@
+
+from flask import Flask, render_template, redirect, url_for
+
+app = Flask(__name__)
+
+posts = [
+    {
+        "usuario": "ana.silva",
+        "foto": "https://picsum.photos/id/1011/600/400",
+        "legenda": "Curtindo um dia incrível! ❤️",
+        "curtidas": 120
+    },
+    {
+        "usuario": "joao.dev",
+        "foto": "https://picsum.photos/id/1015/600/400",
+        "legenda": "A natureza é maravilhosa! 🌿",
+        "curtidas": 85
+    }
+]
+
+@app.route("/")
+def inicio():
+    return render_template("index.html", posts=posts)
+
+@app.route("/curtir/<int:id>")
+def curtir(id):
+    if 0 <= id < len(posts):
+        posts[id]["curtidas"] += 1
+    return redirect(url_for("inicio"))
+
+if __name__ == "__main__":
+    app.run(debug=True)
