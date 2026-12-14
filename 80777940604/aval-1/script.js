@@ -1,0 +1,118 @@
+const artigos = [
+      {
+          id: 1,
+              titulo: "Por que entender semântica no HTML muda o seu código",
+                  categoria: "HTML/CSS",
+                      autor: "Prof. Carlos",
+                          data: "10/12/2026",
+                              resumo: "Tags como main, article e header deixam o projeto mais claro para leitores, navegadores e para você mesmo.",
+                                  conteudo: [
+                                        "Usar div para tudo funciona, mas esconde o significado do que está na tela. Quando você escolhe tags semânticas, a estrutura do documento fica legível logo na primeira olhada.",
+                                              "Em projetos escolares e portfólios, um HTML bem organizado também facilita aplicar estilos no CSS e localizar elementos com JavaScript."
+                                                  ]
+                                                    },
+                                                      {
+                                                          id: 2,
+                                                              titulo: "Primeiros passos com eventos no JavaScript",
+                                                                  categoria: "JavaScript",
+                                                                      autor: "Prof. Carlos",
+                                                                          data: "05/12/2026",
+                                                                              resumo: "Veja como reagir a cliques e digitação usando addEventListener sem misturar lógica dentro do HTML.",
+                                                                                  conteudo: [
+                                                                                        "O JavaScript dá vida à página quando escuta o que o usuário faz: clicar em um botão, digitar em uma busca ou enviar um formulário.",
+                                                                                              "Comece separando os dados em arrays ou objetos e atualize a tela com funções pequenas e fáceis de testar."
+                                                                                                  ]
+                                                                                                    },
+                                                                                                      {
+                                                                                                          id: 3,
+                                                                                                              titulo: "Como montar um portfólio simples já na 1ª série",
+                                                                                                                  categoria: "Carreira",
+                                                                                                                      autor: "Prof. Carlos",
+                                                                                                                          data: "01/12/2026",
+                                                                                                                              resumo: "Projetos pequenos, bem acabados e publicados já mostram consistência e domínio dos fundamentos.",
+                                                                                                                                  conteudo: [
+                                                                                                                                        "Você não precisa de dezenas de sistemas complexos para começar. Três ou quatro páginas bem feitas, sem erros visuais, já mostram evolução real.",
+                                                                                                                                              "Documente o que você construiu, o que aprendeu e o que melhoraria na próxima versão."
+                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                                    ];
+
+                                                                                                                                                    let categoriaAtiva = "Todos";
+                                                                                                                                                    let termoBusca = "";
+
+                                                                                                                                                    const listaArtigos = document.getElementById("lista-artigos");
+                                                                                                                                                    const buscaInput = document.getElementById("busca");
+                                                                                                                                                    const botoesFiltro = document.querySelectorAll(".filtro-btn");
+                                                                                                                                                    const modal = document.getElementById("modal-leitura");
+                                                                                                                                                    const fecharModal = document.getElementById("fechar-modal");
+
+                                                                                                                                                    function renderizarArtigos() {
+                                                                                                                                                      const filtrados = artigos.filter((artigo) => {
+                                                                                                                                                          const bateCategoria = categoriaAtiva === "Todos" || artigo.categoria === categoriaAtiva;
+                                                                                                                                                              const texto = `${artigo.titulo} ${artigo.resumo} ${artigo.categoria}`.toLowerCase();
+                                                                                                                                                                  const bateBusca = texto.includes(termoBusca.trim().toLowerCase());
+                                                                                                                                                                      return bateCategoria && bateBusca;
+                                                                                                                                                                        });
+
+                                                                                                                                                                          if (filtrados.length === 0) {
+                                                                                                                                                                              listaArtigos.innerHTML = `<p class="vazio">Nenhum artigo encontrado com esse filtro ou busca.</p>`;
+                                                                                                                                                                                  return;
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                      listaArtigos.innerHTML = filtrados
+                                                                                                                                                                                          .map(
+                                                                                                                                                                                                (artigo) => `
+                                                                                                                                                                                                      <article class="card-artigo">
+                                                                                                                                                                                                              <div>
+                                                                                                                                                                                                                        <span class="badge">${artigo.categoria}</span>
+                                                                                                                                                                                                                                  <h2>${artigo.titulo}</h2>
+                                                                                                                                                                                                                                            <p class="meta">${artigo.autor} • ${artigo.data}</p>
+                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                            <p class="resumo">${artigo.resumo}</p>
+                                                                                                                                                                                                                                                                    <button class="btn-ler" data-id="${artigo.id}">Ler artigo</button>
+                                                                                                                                                                                                                                                                          </article>
+                                                                                                                                                                                                                                                                              `
+                                                                                                                                                                                                                                                                                  )
+                                                                                                                                                                                                                                                                                      .join("");
+
+                                                                                                                                                                                                                                                                                        document.querySelectorAll(".btn-ler").forEach((btn) => {
+                                                                                                                                                                                                                                                                                            btn.addEventListener("click", () => abrirArtigo(Number(btn.dataset.id)));
+                                                                                                                                                                                                                                                                                              });
+                                                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                                              function abrirArtigo(id) {
+                                                                                                                                                                                                                                                                                                const artigo = artigos.find((item) => item.id === id);
+                                                                                                                                                                                                                                                                                                  if (!artigo) return;
+
+                                                                                                                                                                                                                                                                                                    document.getElementById("modal-categoria").textContent = artigo.categoria;
+                                                                                                                                                                                                                                                                                                      document.getElementById("modal-titulo").textContent = artigo.titulo;
+                                                                                                                                                                                                                                                                                                        document.getElementById("modal-meta").textContent = `Por ${artigo.autor} em ${artigo.data}`;
+                                                                                                                                                                                                                                                                                                          document.getElementById("modal-corpo").innerHTML = artigo.conteudo
+                                                                                                                                                                                                                                                                                                              .map((paragrafo) => `<p>${paragrafo}</p>`)
+                                                                                                                                                                                                                                                                                                                  .join("");
+
+                                                                                                                                                                                                                                                                                                                    modal.showModal();
+                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                    buscaInput.addEventListener("input", (e) => {
+                                                                                                                                                                                                                                                                                                                      termoBusca = e.target.value;
+                                                                                                                                                                                                                                                                                                                        renderizarArtigos();
+                                                                                                                                                                                                                                                                                                                        });
+
+                                                                                                                                                                                                                                                                                                                        botoesFiltro.forEach((btn) => {
+                                                                                                                                                                                                                                                                                                                          btn.addEventListener("click", () => {
+                                                                                                                                                                                                                                                                                                                              botoesFiltro.forEach((b) => b.classList.remove("ativo"));
+                                                                                                                                                                                                                                                                                                                                  btn.classList.add("ativo");
+                                                                                                                                                                                                                                                                                                                                      categoriaAtiva = btn.dataset.categoria;
+                                                                                                                                                                                                                                                                                                                                          renderizarArtigos();
+                                                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                                                            });
+
+                                                                                                                                                                                                                                                                                                                                            fecharModal.addEventListener("click", () => modal.close());
+                                                                                                                                                                                                                                                                                                                                            modal.addEventListener("click", (e) => {
+                                                                                                                                                                                                                                                                                                                                              if (e.target === modal) modal.close();
+                                                                                                                                                                                                                                                                                                                                              });
+
+                                                                                                                                                                                                                                                                                                                                              renderizarArtigos();
+                                                                                                                                                                                                                                                                                                                                              
+]
