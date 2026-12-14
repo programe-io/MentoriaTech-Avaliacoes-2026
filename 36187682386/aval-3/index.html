@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClínicaMetric | Controle de IMC do Paciente</title>
+  <link rel="stylesheet" href="estilo.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <div class="conteiner-aplicacao">
+    <header class="cabecalho-aplicacao">
+      <h1>ClínicaMetric</h1>
+      <p>Sistema de Avaliação e Controle de IMC de Pacientes</p>
+    </header>
+
+    <main class="principal-aplicacao">
+      <!-- Coluna Esquerda: Formulário de Entrada -->
+      <section class="cartao secao-formulario" aria-labelledby="titulo-formulario">
+        <h2 id="titulo-formulario">Dados do Paciente</h2>
+        
+        <form id="formulario-imc" novalidate>
+          <div class="grupo-campo">
+            <label for="campo-nome">Nome do Paciente</label>
+            <input 
+              type="text" 
+              id="campo-nome" 
+              name="nome" 
+              placeholder="Ex: Carlos Eduardo Santos" 
+              required
+            >
+            <small class="dica-campo">Mínimo de 3 caracteres.</small>
+          </div>
+
+          <div class="linha-campos">
+            <div class="grupo-campo">
+              <label for="campo-peso">Peso (kg)</label>
+              <input 
+                type="number" 
+                id="campo-peso" 
+                name="peso" 
+                step="0.1" 
+                min="1" 
+                max="500" 
+                placeholder="Ex: 78.4" 
+                required
+              >
+            </div>
+
+            <div class="grupo-campo">
+              <label for="campo-altura">Altura (m)</label>
+              <input 
+                type="number" 
+                id="campo-altura" 
+                name="altura" 
+                step="0.01" 
+                min="0.5" 
+                max="2.5" 
+                placeholder="Ex: 1.76" 
+                required
+              >
+            </div>
+          </div>
+
+          <button type="submit" class="botao botao-primario">Calcular IMC do Paciente</button>
+        </form>
+
+        <!-- Área de Alerta / Validação -->
+        <div id="mensagem-retorno" class="mensagem-retorno oculto" role="alert"></div>
+      </section>
+
+      <!-- Coluna Direita: Ficha de Informações do Paciente + Histórico -->
+      <div class="coluna-resultados">
+        <!-- Painel Detalhado do Paciente Avaliado -->
+        <section id="ficha-paciente" class="cartao ficha-paciente oculto" aria-live="polite">
+          <div class="cabecalho-ficha">
+            <div>
+              <span class="rotulo-pequeno">Resultado da Avaliação</span>
+              <h2 id="exibicao-nome-paciente">Nome do Paciente</h2>
+            </div>
+            <span id="exibicao-classificacao" class="etiqueta-classificacao">--</span>
+          </div>
+
+          <div class="grade-metricas">
+            <div class="caixa-metrica destaque">
+              <span class="rotulo-metrica">IMC Calculado</span>
+              <strong id="exibicao-valor-imc" class="valor-grande">00,00</strong>
+              <span class="unidade-metrica">kg/m²</span>
+            </div>
+
+            <div class="caixa-metrica">
+              <span class="rotulo-metrica">Medidas Informadas</span>
+              <strong id="exibicao-medidas" class="valor-medio">-- kg / -- m</strong>
+              <span class="unidade-metrica">Peso e Altura</span>
+            </div>
+
+            <div class="caixa-metrica">
+              <span class="rotulo-metrica">Faixa de Peso Saudável</span>
+              <strong id="exibicao-peso-ideal" class="valor-medio">-- a -- kg</strong>
+              <span class="unidade-metrica">Referência OMS (18,5–24,9)</span>
+            </div>
+          </div>
+
+          <div class="bloco-orientacao">
+            <h3>Informações sobre o Resultado</h3>
+            <p id="exibicao-descricao-imc">--</p>
+          </div>
+        </section>
+
+        <!-- Histórico de Pacientes -->
+        <section class="cartao secao-historico" aria-labelledby="titulo-historico">
+          <div class="cabecalho-historico">
+            <div>
+              <h2 id="titulo-historico">Pacientes Avaliados</h2>
+              <span id="contador-registros" class="subtitulo-contador">0 pacientes</span>
+            </div>
+            <button type="button" id="botao-limpar" class="botao botao-secundario" disabled>
+              Limpar Lista
+            </button>
+          </div>
+
+          <div class="tabela-responsiva">
+            <table class="tabela-historico">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Peso / Altura</th>
+                  <th>IMC</th>
+                  <th>Classificação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="corpo-tabela-imc">
+                <!-- Preenchido dinamicamente via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <p id="estado-vazio" class="estado-vazio">
+            Nenhum paciente avaliado ainda. Preencha os dados ao lado para gerar o relatório.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="aplicacao.js"></script>
+<script src="script.js"></script></body>
+</html>
