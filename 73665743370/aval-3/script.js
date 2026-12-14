@@ -1,58 +1,27 @@
-const feed = document.getElementById("feed");
+let curtido = false;
+let likes = 0;
 
-function publicar() {
-    const campo = document.getElementById("textoPost");
-        const texto = campo.value.trim();
+function toggleCurtir() {
+  curtido = !curtido;
+    likes = curtido ? likes + 1 : likes - 1;
 
-            if (texto === "") {
-                    alert("Escreva algo antes de publicar!");
-                            return;
-                                }
+      const btn = document.getElementById('btn-coracao');
+        btn.innerText = curtido ? 'Descurtir' : 'Curtir';
+          btn.style.color = curtido ? '#ed4956' : '#0095f6';
 
-                                    const post = document.createElement("div");
-                                        post.className = "post";
+            document.getElementById('contador-likes').innerText =
+                `${likes} ${likes === 1 ? 'curtida' : 'curtidas'}`;
+                }
 
-                                            const conteudo = document.createElement("p");
-                                                conteudo.textContent = texto;
+                function comentar() {
+                  const input = document.getElementById('input-comentario');
+                    const texto = input.value.trim();
 
-                                                    const acoes = document.createElement("div");
-                                                        acoes.className = "acoes";
+                      if (!texto) return;
 
-                                                            let curtidas = 0;
+                        const li = document.createElement('li');
+                          li.innerHTML = `<strong>você</strong> ${texto}`;
+                            document.getElementById('comentarios').appendChild(li);
 
-                                                                const botaoCurtir = document.createElement("button");
-                                                                    botaoCurtir.textContent = "❤️ Curtir (0)";
-
-                                                                        botaoCurtir.onclick = function() {
-                                                                                curtidas++;
-                                                                                        botaoCurtir.textContent = `❤️ Curtir (${curtidas})`;
-                                                                                            };
-
-                                                                                                const botaoComentar = document.createElement("button");
-                                                                                                    botaoComentar.textContent = "💬 Comentar";
-
-                                                                                                        const comentarios = document.createElement("div");
-
-                                                                                                            botaoComentar.onclick = function() {
-                                                                                                                    const comentario = prompt("Digite seu comentário:");
-
-                                                                                                                            if (comentario && comentario.trim() !== "") {
-                                                                                                                                        const novoComentario = document.createElement("div");
-                                                                                                                                                    novoComentario.className = "comentario";
-                                                                                                                                                                novoComentario.textContent = comentario.trim();
-
-                                                                                                                                                                            comentarios.appendChild(novoComentario);
-                                                                                                                                                                                    }
-                                                                                                                                                                                        };
-
-                                                                                                                                                                                            acoes.appendChild(botaoCurtir);
-                                                                                                                                                                                                acoes.appendChild(botaoComentar);
-
-                                                                                                                                                                                                    post.appendChild(conteudo);
-                                                                                                                                                                                                        post.appendChild(acoes);
-                                                                                                                                                                                                            post.appendChild(comentarios);
-
-                                                                                                                                                                                                                feed.prepend(post);
-
-                                                                                                                                                                                                                    campo.value = "";
-                                                                                                                                                                                                                    }
+                              input.value = '';
+                              }
