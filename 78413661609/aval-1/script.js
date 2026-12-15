@@ -1,19 +1,30 @@
 
-// Exibir mensagem na tela
-alert("Bem-vindo ao meu site!");
+// Função do botão Saiba Mais
 
-// Criar uma função
 function mostrarMensagem() {
-    alert("Você clicou no botão!");
+    alert("Seja bem-vindo ao nosso projeto de Desenvolvimento Web!");
 }
 
-// Alterar o texto de um elemento HTML
-function mudarTexto() {
-    document.getElementById("titulo").innerHTML =
-        "Texto alterado com JavaScript!";
-}
+// Função do formulário de contato
 
-// Alterar a cor de fundo
-function mudarCor() {
-    document.body.style.backgroundColor = "lightblue";
+function enviarMensagem() {
+
+    const nome = document.getElementById("nome").value;
+    const resultado = document.getElementById("resultado");
+
+    if (nome.trim() === "") {
+
+        resultado.textContent = "Por favor, digite seu nome.";
+
+        resultado.style.color = "red";
+
+    } else {
+
+        resultado.textContent = "Olá, " + nome +
+        "! Sua mensagem foi recebida com sucesso.";
+
+        resultado.style.color = "green";
+
+        document.getElementById("nome").value = "";
+    }
 }
