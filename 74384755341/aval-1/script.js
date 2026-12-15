@@ -1,4 +1,4 @@
-function mensagem() {
-        alert("Olá!");
+function mostrar() {
+        alert("Estou aprendendo!");
         }
 }
