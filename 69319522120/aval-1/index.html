@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Controle de Estoque</title>
+<link href="style.css" rel="stylesheet"></head>
+<body>
+  <header>
+    <h1>Controle de Estoque</h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>Resumo</h2>
+      <ul>
+        <li>Total de Produtos: <strong id="totalProducts">0</strong></li>
+        <li>Itens em Estoque: <strong id="totalItems">0</strong></li>
+        <li>Valor Total: <strong id="totalValue">R$ 0,00</strong></li>
+        <li>Estoque Baixo / Zerado: <strong id="lowStockCount">0</strong></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="formTitle">Adicionar Novo Produto</h2>
+      <form id="productForm">
+        <input type="hidden" id="editId" />
+        <div>
+          <label for="sku">Código / SKU:</label>
+          <input type="text" id="sku" placeholder="Ex: PRD-001" required />
+        </div>
+        <div>
+          <label for="name">Nome do Produto:</label>
+          <input type="text" id="name" placeholder="Ex: Teclado Mecânico" required />
+        </div>
+        <div>
+          <label for="category">Categoria:</label>
+          <input type="text" id="category" placeholder="Ex: Periféricos" required />
+        </div>
+        <div>
+          <label for="quantity">Quantidade:</label>
+          <input type="number" id="quantity" min="0" value="1" required />
+        </div>
+        <div>
+          <label for="minStock">Estoque Mínimo:</label>
+          <input type="number" id="minStock" min="0" value="5" required />
+        </div>
+        <div>
+          <label for="price">Preço Unitário (R$):</label>
+          <input type="number" id="price" min="0" step="0.01" placeholder="0.00" required />
+        </div>
+        <div>
+          <button type="submit" id="submitBtn">Salvar Produto</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Lista de Produtos</h2>
+      <div>
+        <label for="searchInput">Buscar:</label>
+        <input type="text" id="searchInput" placeholder="Nome, SKU ou categoria..." />
+      </div>
+      <br />
+      <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Preço Unit.</th>
+            <th>Subtotal</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+      <p id="emptyState" style="display: none;">Nenhum produto cadastrado ou encontrado.</p>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'estoque_app_v1';
+    let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const form = document.getElementById('productForm');
+    const inventoryBody = document.getElementById('inventoryBody');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const editIdInput = document.getElementById('editId');
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function formatCurrency(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateStats() {
+      document.getElementById('totalProducts').textContent = products.length;
+      document.getElementById('totalItems').textContent = products.reduce((sum, p) => sum + p.quantity, 0);
+      document.getElementById('totalValue').textContent = formatCurrency(products.reduce((sum, p) => sum + p.quantity * p.price, 0));
+      document.getElementById('lowStockCount').textContent = products.filter(p => p.quantity <= p.minStock).length;
+    }
+
+    function getStatusText(quantity, minStock) {
+      if (quantity === 0) return 'Sem Estoque';
+      if (quantity <= minStock) return 'Estoque Baixo';
+      return 'Normal';
+    }
+
+    function renderTable() {
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = products.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.sku.toLowerCase().includes(query) ||
+        p.category.toLowerCase().includes(query)
+      );
+
+      inventoryBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        filtered.forEach(product => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${product.sku}</strong></td>
+            <td>${product.name}</td>
+            <td>${product.category}</td>
+            <td>
+              <button type="button" onclick="changeQty('${product.id}', -1)">-</button>
+              <span>${product.quantity}</span>
+              <button type="button" onclick="changeQty('${product.id}', 1)">+</button>
+            </td>
+            <td>${formatCurrency(product.price)}</td>
+            <td>${formatCurrency(product.quantity * product.price)}</td>
+            <td>${getStatusText(product.quantity, product.minStock)}</td>
+            <td>
+              <button type="button" onclick="editProduct('${product.id}')">Editar</button>
+              <button type="button" onclick="deleteProduct('${product.id}')">Excluir</button>
+            </td>
+          `;
+          inventoryBody.appendChild(tr);
+        });
+      }
+
+      updateStats();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const sku = document.getElementById('sku').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const category = document.getElementById('category').value.trim();
+      const quantity = parseInt(document.getElementById('quantity').value, 10);
+      const minStock = parseInt(document.getElementById('minStock').value, 10);
+      const price = parseFloat(document.getElementById('price').value);
+      const editId = editIdInput.value;
+
+      if (editId) {
+        const index = products.findIndex(p => p.id === editId);
+        if (index !== -1) {
+          products[index] = { id: editId, sku, name, category, quantity, minStock, price };
+        }
+        editIdInput.value = '';
+        formTitle.textContent = 'Adicionar Novo Produto';
+        submitBtn.textContent = 'Salvar Produto';
+      } else {
+        products.push({
+          id: Date.now().toString(),
+          sku,
+          name,
+          category,
+          quantity,
+          minStock,
+          price
+        });
+      }
+
+      form.reset();
+      document.getElementById('quantity').value = 1;
+      document.getElementById('minStock').value = 5;
+      saveToStorage();
+      renderTable();
+    });
+
+    window.changeQty = function(id, delta) {
+      const product = products.find(p => p.id === id);
+      if (product) {
+        product.quantity = Math.max(0, product.quantity + delta);
+        saveToStorage();
+        renderTable();
+      }
+    };
+
+    window.editProduct = function(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+
+      editIdInput.value = product.id;
+      document.getElementById('sku').value = product.sku;
+      document.getElementById('name').value = product.name;
+      document.getElementById('category').value = product.category;
+      document.getElementById('quantity').value = product.quantity;
+      document.getElementById('minStock').value = product.minStock;
+      document.getElementById('price').value = product.price;
+
+      formTitle.textContent = 'Editar Produto';
+      submitBtn.textContent = 'Atualizar Produto';
+    };
+
+    window.deleteProduct = function(id) {
+      if (confirm('Deseja realmente excluir este produto?')) {
+        products = products.filter(p => p.id !== id);
+        saveToStorage();
+        renderTable();
+      }
+    };
+
+    searchInput.addEventListener('input', renderTable);
+
+    renderTable();
+  </script>
+<script src="script.js"></script></body>
+</html>
