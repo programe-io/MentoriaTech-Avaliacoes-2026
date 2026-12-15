@@ -1,4 +1,4 @@
 
-alert("Olá! Seja bem-vindo ao meu site!");
+alert("Bem-vindo ao Meu Blog!");
 
-console.log("Meu primeiro código JavaScript");
+console.log("Blog carregado com sucesso!");
