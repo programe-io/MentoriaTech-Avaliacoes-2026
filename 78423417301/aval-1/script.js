@@ -1,37 +1,23 @@
-document.addEventListener('DOMContentLoaded', () => {
-        // 1. Rolagem suave ao clicar nos links do sumário
-            const linksSumario = document.querySelectorAll('.sumario a');
+// Pegamos todos os posts
+const posts = document.querySelectorAll(".post");
 
-                linksSumario.forEach(link => {
-                        link.addEventListener('click', (evento) => {
-                                    const idDestino = link.getAttribute('href');
-                                                const secaoDestino = document.querySelector(idDestino);
+posts.forEach(post => {
+  // Criamos o botão
+    const botao = document.createElement("button");
+      botao.textContent = "Mostrar / Ocultar texto";
+        botao.style.marginTop = "12px";
 
-                                                            if (secaoDestino) {
-                                                                            evento.preventDefault();
-                                                                                            secaoDestino.scrollIntoView({
-                                                                                                                behavior: 'smooth',
-                                                                                                                                    block: 'start'
-                                                                                                                                                    });
-                                                                                                                                                                } else {
-                                                                                                                                                                                evento.preventDefault();
-                                                                                                                                                                                                alert('Esta seção ainda será adicionada nas próximas páginas!');
-                                                                                                                                                                                                            }
-                                                                                                                                                                                                                    });
-                                                                                                                                                                                                                        });
+          // Pegamos o parágrafo com o conteúdo
+            const conteudo = post.querySelector("p:nth-child(3)");
 
-                                                                                                                                                                                                                            // 2. Alternar entre Modo Claro e Modo Escuro
-                                                                                                                                                                                                                                const btnTema = document.getElementById('btn-tema');
-                                                                                                                                                                                                                                    
-                                                                                                                                                                                                                                        btnTema.addEventListener('click', () => {
-                                                                                                                                                                                                                                                document.body.classList.toggle('modo-escuro');
-                                                                                                                                                                                                                                                        
-                                                                                                                                                                                                                                                                if (document.body.classList.contains('modo-escuro')) {
-                                                                                                                                                                                                                                                                            btnTema.textContent = 'Alternar Modo Claro';
-                                                                                                                                                                                                                                                                                    } else {
-                                                                                                                                                                                                                                                                                                btnTema.textContent = 'Alternar Modo Escuro';
-                                                                                                                                                                                                                                                                                                        }
-                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                            
-})
+              // Ação ao clicar
+                botao.addEventListener("click", () => {
+                    if (conteudo.style.display === "none") {
+                          conteudo.style.display = "block";
+                              } else {
+                                    conteudo.style.display = "none";Raylanne de oliveira da silva
+                                        }
+                                          });
+
+                                            post.appendChild(botao);
+                                            });
