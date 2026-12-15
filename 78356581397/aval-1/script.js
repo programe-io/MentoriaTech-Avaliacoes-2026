@@ -1,37 +1,40 @@
 
 function curtir(botao) {
-    let contador = botao.nextElementSibling;
 
-        let quantidade = Number(
-                contador.innerText.split(" ")[0]
-                    );
+    let postagem = botao.closest(".post");
 
-                        quantidade++;
+        let contador = postagem.querySelector(".curtidas");
 
-                            contador.innerText = quantidade + " curtidas";
-                            }
+            let quantidade = Number(
+                    contador.innerText.split(" ")[0]
+                        );
 
-                            function publicar() {
-                                let texto = document.getElementById("textoPost");
+                            quantidade++;
 
-                                    if (texto.value.trim() === "") {
-                                            alert("Digite alguma coisa antes de publicar!");
-                                                    return;
-                                                        }
+                                contador.innerText = quantidade + " curtidas";
 
-                                                            let novaPostagem = document.createElement("article");
+                                    botao.innerText = "❤️ Curtido";
+                                    }
 
-                                                                novaPostagem.className = "post";
+                                    function comentar(botao) {
 
-                                                                    novaPostagem.innerHTML = `
-                                                                            <h3>Minha publicação</h3>
-                                                                                    <p>${texto.value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
-                                                                                            <button onclick="curtir(this)">Curtir</button>
-                                                                                                    <span>0 curtidas</span>
-                                                                                                        `;
+                                        let postagem = botao.closest(".post");
 
-                                                                                                            document.getElementById("feed").prepend(novaPostagem);
+                                            let campo = postagem.querySelector("input");
 
-                                                                                                                texto.value = "";
-                                                                                                                }
-                                                                                                                
+                                                let comentario = campo.value.trim();
+
+                                                    if (comentario === "") {
+                                                            alert("Digite um comentário!");
+                                                                    return;
+                                                                        }
+
+                                                                            let novoComentario = document.createElement("p");
+
+                                                                                novoComentario.innerText = "Você: " + comentario;
+
+                                                                                    campo.before(novoComentario);
+
+                                                                                        campo.value = "";
+                                                                                        }
+                                                                                        
