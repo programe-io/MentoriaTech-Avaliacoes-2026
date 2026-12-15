@@ -1,25 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
-        const linksSumario = document.querySelectorAll(".sumario a");
+      const itensSumario = document.querySelectorAll("#lista-sumario li");
+        const statusTexto = document.getElementById("status-leitura");
 
-            linksSumario.forEach(link => {
-                    link.addEventListener("click", (evento) => {
-                                const idDestino = link.getAttribute("href");
-                                            const secaoDestino = document.querySelector(idDestino);
+          itensSumario.forEach((item) => {
+              item.addEventListener("click", (evento) => {
+                    evento.preventDefault();
+                          item.classList.toggle("lido");
 
-                                                        if (secaoDestino) {
-                                                                        evento.preventDefault();
-                                                                                        secaoDestino.scrollIntoView({ behavior: "smooth" });
+                                const total = itensSumario.length;
+                                      const concluidos = document.querySelectorAll("#lista-sumario li.lido").length;
 
-                                                                                                        // Destaca suavemente a seção selecionada
-                                                                                                                        secaoDestino.style.backgroundColor = "#f0f7ff";
-                                                                                                                                        secaoDestino.style.transition = "background-color 0.5s ease";
-
-                                                                                                                                                        setTimeout(() => {
-                                                                                                                                                                            secaoDestino.style.backgroundColor = "transparent";
-                                                                                                                                                                                            }, 1200);
-                                                                                                                                                                                                        }
-                                                                                                                                                                                                                });
-                                                                                                                                                                                                                    });
-                                                                                                                                                                                                                    });
-                                                                                                                                                                                                                    
+                                            statusTexto.textContent = `Progresso: ${concluidos} de ${total} tópicos concluídos.`;
+                                                });
+                                                  });
+                                                  });
+                                                  
 })
