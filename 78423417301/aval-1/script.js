@@ -1,18 +1,37 @@
-document.addEventListener("DOMContentLoaded", () => {
-      const itensSumario = document.querySelectorAll("#lista-sumario li");
-        const statusTexto = document.getElementById("status-leitura");
+document.addEventListener('DOMContentLoaded', () => {
+        // 1. Rolagem suave ao clicar nos links do sumário
+            const linksSumario = document.querySelectorAll('.sumario a');
 
-          itensSumario.forEach((item) => {
-              item.addEventListener("click", (evento) => {
-                    evento.preventDefault();
-                          item.classList.toggle("lido");
+                linksSumario.forEach(link => {
+                        link.addEventListener('click', (evento) => {
+                                    const idDestino = link.getAttribute('href');
+                                                const secaoDestino = document.querySelector(idDestino);
 
-                                const total = itensSumario.length;
-                                      const concluidos = document.querySelectorAll("#lista-sumario li.lido").length;
+                                                            if (secaoDestino) {
+                                                                            evento.preventDefault();
+                                                                                            secaoDestino.scrollIntoView({
+                                                                                                                behavior: 'smooth',
+                                                                                                                                    block: 'start'
+                                                                                                                                                    });
+                                                                                                                                                                } else {
+                                                                                                                                                                                evento.preventDefault();
+                                                                                                                                                                                                alert('Esta seção ainda será adicionada nas próximas páginas!');
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                        });
 
-                                            statusTexto.textContent = `Progresso: ${concluidos} de ${total} tópicos concluídos.`;
-                                                });
-                                                  });
-                                                  });
-                                                  
+                                                                                                                                                                                                                            // 2. Alternar entre Modo Claro e Modo Escuro
+                                                                                                                                                                                                                                const btnTema = document.getElementById('btn-tema');
+                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                        btnTema.addEventListener('click', () => {
+                                                                                                                                                                                                                                                document.body.classList.toggle('modo-escuro');
+                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                if (document.body.classList.contains('modo-escuro')) {
+                                                                                                                                                                                                                                                                            btnTema.textContent = 'Alternar Modo Claro';
+                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                btnTema.textContent = 'Alternar Modo Escuro';
+                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                            
 })
