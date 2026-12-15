@@ -1,63 +1,40 @@
 
-// Selecionar elementos
-const formulario = document.getElementById("form-post");
-const textoPost = document.getElementById("texto-post");
-const feed = document.getElementById("feed");
+// Selecionar os botões de curtir
+const curtidas = document.querySelectorAll(".btn-like");
 
-// Criar uma nova publicação
-formulario.addEventListener("submit", function(event) {
+// Adicionar interação de curtida
+curtidas.forEach(function(botao) {
 
-    event.preventDefault();
+    botao.addEventListener("click", function() {
 
-    const texto = textoPost.value.trim();
+        if (botao.classList.contains("bx-heart")) {
 
-    if (texto === "") {
-        alert("Digite alguma coisa antes de publicar!");
-        return;
-    }
+            botao.classList.remove("bx-heart");
+            botao.classList.add("bxs-heart");
+            botao.style.color = "red";
 
-    // Criar postagem
-    const postagem = document.createElement("article");
-    postagem.classList.add("card", "post");
+        } else {
 
-    postagem.innerHTML = `
-        <div class="user">
-            <div class="avatar">R</div>
-            <div>
-                <strong>Rakelly</strong>
-                <span>Agora mesmo</span>
-            </div>
-        </div>
+            botao.classList.remove("bxs-heart");
+            botao.classList.add("bx-heart");
+            botao.style.color = "black";
 
-        <p class="post-text"></p>
+        }
 
-        <div class="post-actions">
-            <button class="btn-curtir">Curtir</button>
-            <button class="btn-comentar">Comentar</button>
-        </div>
-    `;
-
-    postagem.querySelector(".post-text").textContent = texto;
-
-    feed.prepend(postagem);
-
-    textoPost.value = "";
+    });
 
 });
 
-// Curtir e comentar
-feed.addEventListener("click", function(event) {
+// Mensagem de boas-vindas
+console.log("Instagram Clone carregado!");
 
-    if (event.target.classList.contains("btn-curtir")) {
-        event.target.textContent = "Curtido!";
-    }
+// Interação do botão de comentários
+const comentarios = document.querySelectorAll(".bx-message-rounded");
 
-    if (event.target.classList.contains("btn-comentar")) {
-        const comentario = prompt("Digite seu comentário:");
+comentarios.forEach(function(botao) {
 
-        if (comentario && comentario.trim() !== "") {
-            alert("Comentário registrado: " + comentario);
-        }
-    }
+    botao.addEventListener("click", function() {
+        alert("Área de comentários!");
+    });
 
 });
