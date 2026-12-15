@@ -1,18 +1,61 @@
-document.getElementById('imc-form').addEventListener('submit', function(e) {
-  e.preventDefault();
 
-  const nome = document.getElementById('nome').value;
-  const peso = parseFloat(document.getElementById('peso').value);
-  const altura = parseFloat(document.getElementById('altura').value);
+function calcularIMC() {
+  const nome = document.getElementById("nome").value.trim();
+  const peso = Number(document.getElementById("peso").value);
+  const altura = Number(document.getElementById("altura").value);
 
-  const imc = (peso / (altura * altura)).toFixed(2);
-  let classificacao = '';
+  const resultado = document.getElementById("resultado");
 
-  if (imc < 18.5) classificacao = 'Abaixo do peso';
-  else if (imc < 25) classificacao = 'Peso normal';
-  else if (imc < 30) classificacao = 'Sobrepeso';
-  else classificacao = 'Obesidade';
+  // Validar os dados
+  if (nome.length < 2) {
+    alert("Digite o nome do paciente!");
+    return;
+  }
 
-  document.getElementById('resultado').innerHTML = 
-    `Paciente: ${nome}<br>IMC: ${imc} (${classificacao})`;
-});
+  if (peso <= 0 || !Number.isFinite(peso)) {
+    alert("Digite um peso válido!");
+    return;
+  }
+
+  if (altura <= 0 || !Number.isFinite(altura)) {
+    alert("Digite uma altura válida!");
+    return;
+  }
+
+  // Calcular o IMC
+  const imc = peso / (altura * altura);
+
+  // Exibir resultado
+  resultado.innerHTML = `
+    <h2>Resultado do paciente</h2>
+
+    <p><strong>Nome:</strong> ${nome.replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c])}</p>
+
+    <p><strong>Peso:</strong> ${peso} kg</p>
+
+    <p><strong>Altura:</strong> ${altura} m</p>
+
+    <div class="valor">${imc.toFixed(2)}</div>
+
+    <p><strong>Índice de Massa Corporal (IMC)</strong></p>
+
+    <p>
+      O resultado representa a relação entre o peso
+      e a altura do paciente.
+    </p>
+
+    <p>
+      <strong>Informação:</strong> O IMC é um indicador
+      inicial e precisa ser interpretado considerando
+      a idade e outros fatores de saúde.
+    </p>
+  `;
+
+  resultado.style.display = "block";
+}
