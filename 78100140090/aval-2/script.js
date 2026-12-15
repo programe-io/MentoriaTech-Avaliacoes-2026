@@ -1,23 +1,43 @@
-// Projeto Mini Feed Social - Simao Pedro
-const user = "Simao Pedro";
-const btnPublish = document.getElementById("btnPublish");
-const postInput = document.getElementById("postInput");
-const listaPosts = document.getElementById("listaPosts");
 
-btnPublish.addEventListener("click", () => {
- const text = postInput.value.trim();
- se (!texto) retornar;
+// FUNÇÃO DO BOTÃO PUBLICAR
+function publicar() {
 
-  const novoPost = document.createElement("article");
- novoPost.className = "cartão-postal";
- novoPost.innerHTML = '
-    <div class="post-header">
-      <div class="avatar">SP</div>
-      <div>
- <strong>\${user\}</strong>
-        <span>Agora mesmo</span>
-      </div>
-    </div>
-    <p class="post-texto">\${texto\}</p>
-    <div class="post-actions">
- <button class="btn-acao btn-curtir">Curtir (<span>... Ler mais$0
+    alert("Sua publicação foi realizada com sucesso!");
+
+}
+
+
+// FUNÇÃO DO BOTÃO CURTIR
+function curtir(botao) {
+
+    if (botao.innerText === "Curtir") {
+
+        botao.innerText = "Curtido!";
+        botao.style.backgroundColor = "#28a745";
+
+    } else {
+
+        botao.innerText = "Curtir";
+        botao.style.backgroundColor = "#1877f2";
+
+    }
+
+}
+
+
+// FUNÇÃO DO BOTÃO COMENTAR
+function comentar() {
+
+    let comentario = prompt("Digite seu comentário:");
+
+    if (comentario !== null && comentario.trim() !== "") {
+
+        alert("Comentário enviado: " + comentario);
+
+    } else if (comentario !== null) {
+
+        alert("Digite um comentário antes de enviar!");
+
+    }
+
+}
