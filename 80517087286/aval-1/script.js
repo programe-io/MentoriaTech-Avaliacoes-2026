@@ -1,18 +1,13 @@
-<!DOCTYPE html>
-<html>
-<body>
-  <h3>Calculadora</h3>
-    <input type="number" id="n1" placeholder="Número 1">
-      <input type="number" id="n2" placeholder="Número 2">
-        <button onclick="calcular()">Somar</button>
-          <p>Resultado: <span id="res">0</span></p>
+// Olá Mundo
+console.log("👋 Olá do JavaScript!");
 
-            <script>
-                function calcular() {
-                      let a = Number(document.getElementById('n1').value)
-                            let b = Number(document.getElementById('n2').value)
-                                  document.getElementById('res').textContent = a + b
-                                      }
-                                        </script>
-                                        </body>
-                                        </html>
+// Função de soma
+function somar(a, b) {
+  return a + b;
+  }
+
+  let num1 = 10;
+  let num2 = 5;
+  let resultado = somar(num1, num2);
+
+  console.log(`${num1} + ${num2} = ${resultado}`);
