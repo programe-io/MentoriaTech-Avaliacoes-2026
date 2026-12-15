@@ -1,10 +1,4 @@
-const nome = "Ana";
-let idade = 25;
-console.log(`Olá, ${nome}! Você tem ${idade} anos.`);
-const nota = 7;
-if (nota >= 6) {
-  console.log("Aprovado");
-  } else {
-    console.log("Recuperação");
-    }
-    
+
+// JavaScript do projeto
+
+console.log("Clone Instagram iniciado!");
