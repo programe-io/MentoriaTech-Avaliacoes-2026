@@ -1,30 +1,73 @@
 
-// Função do botão Saiba Mais
+// Função para pesquisar artigos
 
-function mostrarMensagem() {
-    alert("Seja bem-vindo ao nosso projeto de Desenvolvimento Web!");
+function buscarPosts() {
+
+    const busca = document
+        .getElementById("busca")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const posts = document.querySelectorAll(".post");
+
+    const semResultados = document.getElementById("semResultados");
+
+    let encontrados = 0;
+
+    posts.forEach(function(post) {
+
+        const conteudo = post.textContent.toLowerCase();
+
+        if (conteudo.includes(busca)) {
+
+            post.style.display = "block";
+
+            encontrados++;
+
+        } else {
+
+            post.style.display = "none";
+
+        }
+
+    });
+
+    semResultados.hidden = encontrados > 0;
 }
 
-// Função do formulário de contato
+// Pesquisar também ao pressionar Enter
 
-function enviarMensagem() {
+document.getElementById("busca").addEventListener("keydown", function(event) {
 
-    const nome = document.getElementById("nome").value;
-    const resultado = document.getElementById("resultado");
+    if (event.key === "Enter") {
+        buscarPosts();
+    }
 
-    if (nome.trim() === "") {
+});
 
-        resultado.textContent = "Por favor, digite seu nome.";
+// Função para expandir o artigo
 
-        resultado.style.color = "red";
+function lerMais(event, link) {
+
+    event.preventDefault();
+
+    const post = link.closest(".post");
+
+    const extra = post.querySelector(".extra");
+
+    if (extra.hidden) {
+
+        extra.hidden = false;
+
+        link.textContent = "Ler menos";
 
     } else {
 
-        resultado.textContent = "Olá, " + nome +
-        "! Sua mensagem foi recebida com sucesso.";
+        extra.hidden = true;
 
-        resultado.style.color = "green";
+        link.textContent = "Ler mais";
 
-        document.getElementById("nome").value = "";
     }
+
 }
