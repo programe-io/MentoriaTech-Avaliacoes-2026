@@ -1,200 +1,84 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script src="https://cdn.tailwindcss.com"></script>
-<link href="style.css" rel="stylesheet">
-</head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC</title>
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
 <body>
-  :root {
-  color-scheme: dark;
-  --bg: #101820;
-  --panel: #1b2735;
-  --muted: #aab6c5;
-  --line: #2a394b;
-  --blue: #5790ff;
-}
+  <main>
+    <h1>Calculadora de IMC</h1>
 
-* {
-  box-sizing: border-box;
-}
+    <section class="panel">
+      <h2>Nova pessoa</h2>
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 42px 18px;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #f4f7fb;
+      <form id="person-form">
+        <div class="fields">
+          <div class="wide">
+            <label for="name">Nome</label>
+            <input id="name" name="name" placeholder="Ex.: Maria Silva" maxlength="60" required>
+          </div>
 
-  background:
-    radial-gradient(ellipse at 8% 10%, #164d55 0, transparent 32%),
-    radial-gradient(ellipse at 95% 5%, #542078 0, transparent 34%),
-    var(--bg);
-}
+          <div>
+            <label for="age">Idade (anos)</label>
+            <input id="age" name="age" type="number" min="1" max="120" required>
+          </div>
 
-main {
-  width: min(100%, 850px);
-  margin: 0 auto;
-}
+          <div>
+            <label for="height">Altura (m)</label>
+            <input id="height" name="height" type="number" min="0.5" max="2.7" step="0.01" required>
+          </div>
 
-h1 {
-  font-size: 27px;
-  margin: 0 0 22px;
-  font-weight: 700;
-}
+          <div>
+            <label for="weight">Peso (kg)</label>
+            <input id="weight" name="weight" type="number" min="2" max="500" step="0.1" required>
+          </div>
+        </div>
 
-.panel {
-  background: rgba(27,39,53,.97);
-  border: 1px solid #253448;
-  border-radius: 9px;
-  padding: 20px;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 22px #0003;
-}
+        <button class="save" type="submit">Salvar</button>
+        <div class="error" id="error" role="alert"></div>
+      </form>
+    </section>
 
-h2 {
-  font-size: 17px;
-  margin: 0 0 18px;
-}
+    <section class="panel">
+      <h2>Pessoas cadastradas</h2>
 
-.fields {
-  display: grid;
-  grid-template-columns: 1.5fr .8fr .8fr .8fr;
-  gap: 12px;
-}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Idade</th>
+              <th>Altura</th>
+              <th>Peso</th>
+              <th>IMC</th>
+              <th>Classificação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
 
-label {
-  display: block;
-  color: #e1e8f1;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 7px;
-}
+          <tbody id="people">
+            <tr>
+              <td class="empty" colspan="7">
+                Nenhuma pessoa cadastrada ainda.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-input {
-  width: 100%;
-  min-width: 0;
-  padding: 11px 10px;
-  border: 1px solid #2d3b4d;
-  border-radius: 5px;
-  background: #17212d;
-  color: white;
-  outline: none;
-}
+      <p class="notice">
+        Os dados ficam salvos neste navegador. O IMC é apenas uma medida
+        de referência e não substitui uma avaliação de saúde.
+        Para menores de 20 anos, a interpretação depende da idade e
+        de outros fatores; por isso, este site não apresenta uma
+        classificação automática.
+      </p>
+    </section>
+  </main>
 
-input:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px #5790ff30;
-}
-
-button {
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 18px;
-  color: white;
-  background: var(--blue);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-button:hover {
-  filter: brightness(1.1);
-}
-
-.save {
-  margin-top: 15px;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 650px;
-  font-size: 13px;
-}
-
-th, td {
-  padding: 13px 9px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-th {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-td {
-  color: #f1f5fa;
-}
-
-.tag {
-  display: inline-block;
-  border-radius: 20px;
-  padding: 5px 9px;
-  font-size: 11px;
-  background: #174b3d;
-  color: #77e0b4;
-}
-
-.tag.info {
-  background: #263d5c;
-  color: #a9cbff;
-}
-
-.delete {
-  background: #59313a;
-  padding: 7px 10px;
-  font-size: 11px;
-}
-
-.empty {
-  color: var(--muted);
-  text-align: center;
-  padding: 22px;
-}
-
-.notice {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 14px 2px 0;
-}
-
-.error {
-  color: #ff9b9b;
-  font-size: 13px;
-  margin-top: 12px;
-}
-
-@media(max-width:650px) {
-  body {
-    padding: 28px 13px;
-  }
-
-  h1 {
-    font-size: 23px;
-  }
-
-  .fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .fields .wide {
-    grid-column: span 2;
-  }
-
-  .panel {
-    padding: 16px;
-  }
-}
   <script src="script.js"></script>
-  
-</body>
+<script src="script.js"></script></body>
 </html>
