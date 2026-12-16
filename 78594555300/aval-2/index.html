@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeroFeed — A Rede Social dos Super-Heróis</title>
+  <style>
+    /* ================= VARIÁVEIS E RESET ================= */
+    :root {
+      --bg-body: #0b0e14;
+      --bg-card: #151a23;
+      --bg-input: #1e2532;
+      --border-color: #2a3444;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-marvel: #e62429;
+      --accent-dc: #0476f2;
+      --accent-indie: #f59e0b;
+      --accent-primary: #3b82f6;
+      --like-color: #f43f5e;
+      --radius: 14px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* ================= CABEÇALHO ================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+    }
+
+    .header-container {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, #ef4444, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ================= CONTAINER PRINCIPAL ================= */
+    main {
+      max-width: 640px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ================= CAIXA DE NOVO POST ================= */
+    .create-post {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .create-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .create-post select,
+    .create-post textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .create-post select:focus,
+    .create-post textarea:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .create-post textarea {
+      width: 100%;
+      resize: none;
+      min-height: 75px;
+    }
+
+    .create-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-publish {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-publish:hover {
+      opacity: 0.9;
+    }
+
+    .btn-publish:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= FILTROS ================= */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: #475569;
+    }
+
+    .filter-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-body);
+      border-color: var(--text-primary);
+    }
+
+    /* ================= CARDS DO FEED ================= */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verified {
+      color: #38bdf8;
+      font-size: 0.85rem;
+    }
+
+    .author-handle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.marvel { background: rgba(230, 36, 41, 0.18); color: #ff6b6f; }
+    .badge.dc { background: rgba(4, 118, 242, 0.18); color: #60a5fa; }
+    .badge.indie { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+    .post-content {
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .post-location {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    /* ================= AÇÕES DO POST ================= */
+    .post-actions {
+      display: flex;
+      gap: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.15s;
+    }
+
+    .action-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .action-btn.liked {
+      color: var(--like-color);
+    }
+
+    .action-btn:active {
+      transform: scale(1.12);
+    }
+
+    /* ================= COMENTÁRIOS ================= */
+    .comments-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comments-section.open {
+      display: flex;
+    }
+
+    .comment-item {
+      background: var(--bg-input);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .comment-item strong {
+      color: #e2e8f0;
+      margin-right: 6px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .comment-form button {
+      background: var(--border-color);
+      color: var(--text-primary);
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .comment-form button:hover {
+      background: var(--accent-primary);
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="header-container">
+      <div class="logo">⚡ <span>HeroFeed</span></div>
+      <span style="font-size: 0.8rem; color: var(--text-secondary);">Rede Privada da Liga & Vingadores</span>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main>
+    <!-- CRIAR NOVO POST -->
+    <section class="create-post">
+      <div class="create-row">
+        <select id="heroSelect" aria-label="Escolha o herói">
+          <option value="spiderman">🕷️ Homem-Aranha (Marvel)</option>
+          <option value="batman">🦇 Batman (DC)</option>
+          <option value="wonderwoman">🛡️ Mulher-Maravilha (DC)</option>
+          <option value="ironman">🤖 Homem de Ferro (Marvel)</option>
+          <option value="invincible">🟡 Invencível (Indie)</option>
+        </select>
+      </div>
+      <textarea id="postText" placeholder="O que está acontecendo na sua patrulha hoje?"></textarea>
+      <div class="create-footer">
+        <span class="hint">Sinal criptografado via Satélite Torre</span>
+        <button class="btn-publish" onclick="createPost()">Publicar</button>
+      </div>
+    </section>
+
+    <!-- FILTROS DE UNIVERSO -->
+    <nav class="filters" aria-label="Filtrar publicações">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Todos os Universos</button>
+      <button class="filter-btn" onclick="setFilter('marvel', this)">Marvel</button>
+      <button class="filter-btn" onclick="setFilter('dc', this)">DC Comics</button>
+      <button class="filter-btn" onclick="setFilter('indie', this)">Independentes</button>
+    </nav>
+
+    <!-- LISTA DE POSTS -->
+    <section class="feed" id="feedContainer"></section>
+  </main>
+
+  <script>
+    // Perfis disponíveis para postagem
+    const heroesDB = {
+      spiderman: {
+        name: "Homem-Aranha",
+        handle: "@amigodavizinhanca",
+        avatar: "🕷️",
+        bg: "#7f1d1d",
+        universe: "marvel",
+        location: "📍 Queens, Nova York"
+      },
+      batman: {
+        name: "Batman",
+        handle: "@cavaleirodastrevas",
+        avatar: "🦇",
+        bg: "#1e293b",
+        universe: "dc",
+        location: "📍 Gotham City"
+      },
+      wonderwoman: {
+        name: "Mulher-Maravilha",
+        handle: "@diana_themyscira",
+        avatar: "🛡️",
+        bg: "#78350f",
+        universe: "dc",
+        location: "📍 Museu do Louvre, Paris"
+      },
+      ironman: {
+        name: "Tony Stark",
+        handle: "@ironman",
+        avatar: "🤖",
+        bg: "#991b1b",
+        universe: "marvel",
+        location: "📍 Torre Stark"
+      },
+      invincible: {
+        name: "Invencível",
+        handle: "@mark_grayson",
+        avatar: "🟡",
+        bg: "#854d0e",
+        universe: "indie",
+        location: "📍 Órbita Terrestre"
+      }
+    };
+
+    // Posts iniciais do feed
+    let posts = [
+      {
+        id: 1,
+        heroKey: "spiderman",
+        time: "há 12 min",
+        content: "Acabei de impedir um assalto no Queens, mas meu fluido de teia acabou bem no meio do caminho de volta pra casa. Alguém sabe se o metrô da linha 7 ainda está funcionando? 😅",
+        likes: 142,
+        liked: false,
+        comments: [
+          { author: "Tony Stark", text: "Já mandei um drone com cartuchos extras. Vê se não perde." },
+          { author: "Demolidor", text: "A linha 7 está em manutenção hoje, garoto." }
+        ]
+      },
+      {
+        id: 2,
+        heroKey: "batman",
+        time: "há 48 min",
+        content: "Três charadas deixadas no Banco Central de Gotham. Nigma acha mesmo que eu não percebi o padrão binário nas coordenadas. Volto antes do amanhecer.",
+        likes: 318,
+        liked: true,
+        comments: [
+          { author: "Asa Noturna", text: "Quer reforço no setor leste?" }
+        ]
+      },
+      {
+        id: 3,
+        heroKey: "invincible",
+        time: "há 2 h",
+        content: "Nota mental: nunca mais aceitar turnos duplos salvando a cidade na véspera de entrega de trabalho da faculdade. Meu uniforme está rasgado de novo.",
+        likes: 95,
+        liked: false,
+        comments: []
+      },
+      {
+        id: 4,
+        heroKey: "wonderwoman",
+        time: "há 4 h",
+        content: "Passando a tarde restaurando artefatos antigos antes da próxima reunião da Liga. A paz exige paciência tanto quanto força.",
+        likes: 274,
+        liked: false,
+        comments: [
+          { author: "Superman", text: "Nos vemos na Torre de Vigilância às 20h, Diana." }
+        ]
+      }
+    ];
+
+    let currentFilter = "all";
+
+    // Renderiza o feed na tela
+    function renderFeed() {
+      const container = document.getElementById("feedContainer");
+      container.innerHTML = "";
+
+      const filteredPosts = posts.filter(post => {
+        if (currentFilter === "all") return true;
+        return heroesDB[post.heroKey].universe === currentFilter;
+      });
+
+      filteredPosts.forEach(post => {
+        const hero = heroesDB[post.heroKey];
+        const universeLabel = hero.universe === "marvel" ? "Marvel" : hero.universe === "dc" ? "DC" : "Indie";
+
+        const commentsHTML = post.comments.map(c => `
+          <div class="comment-item">
+            <strong>${c.author}:</strong> ${c.text}
+          </div>
+        `).join("");
+
+        const card = document.createElement("article");
+        card.className = "post-card";
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="author-info">
+              <div class="avatar" style="background:${hero.bg}">${hero.avatar}</div>
+              <div>
+                <div class="author-name">${hero.name} <span class="verified" title="Identidade Verificada">✔</span></div>
+                <div class="author-handle">${hero.handle} · ${post.time}</div>
+              </div>
+            </div>
+            <span class="badge ${hero.universe}">${universeLabel}</span>
+          </div>
+
+          <p class="post-content">${post.content}</p>
+          <div class="post-location">${hero.location}</div>
+
+          <div class="post-actions">
+            <button class="action-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+              ${post.liked ? '❤️' : '🤍'} <span>${post.likes}</span>
+            </button>
+            <button class="action-btn" onclick="toggleComments(${post.id})">
+              💬 <span>${post.comments.length}</span>
+            </button>
+          </div>
+
+          <div class="comments-section" id="comments-${post.id}">
+            ${commentsHTML}
+            <form class="comment-form" onsubmit="addComment(event, ${post.id})">
+              <input type="text" placeholder="Escreva uma resposta..." required />
+              <button type="submit">Enviar</button>
+            </form>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Cria nova publicação
+    function createPost() {
+      const heroKey = document.getElementById("heroSelect").value;
+      const textarea = document.getElementById("postText");
+      const text = textarea.value.trim();
+
+      if (!text) return;
+
+      posts.unshift({
+        id: Date.now(),
+        heroKey: heroKey,
+        time: "agora mesmo",
+        content: text,
+        likes: 1,
+        liked: true,
+        comments: []
+      });
+
+      textarea.value = "";
+      renderFeed();
+    }
+
+    // Alterna curtida
+    function toggleLike(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    // Abre/fecha aba de comentários
+    function toggleComments(postId) {
+      const section = document.getElementById(`comments-${postId}`);
+      section.classList.toggle("open");
+    }
+
+    // Adiciona comentário
+    function addComment(event, postId) {
+      event.preventDefault();
+      const input = event.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const selectedHeroKey = document.getElementById("heroSelect").value;
+      const commenterName = heroesDB[selectedHeroKey].name;
+
+      const post = posts.find(p => p.id === postId);
+      post.comments.push({ author: commenterName, text });
+
+      renderFeed();
+      document.getElementById(`comments-${postId}`).classList.add("open");
+    }
+
+    // Filtra por universo
+    function setFilter(universe, btnElement) {
+      currentFilter = universe;
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      btnElement.classList.add("active");
+      renderFeed();
+    }
+
+    // Inicializa
+    renderFeed();
+  </script>
+</body>
+</html>
