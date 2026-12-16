@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dbeafe, #eff6ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d4ed8;
+            margin-bottom: 10px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 6px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #resultado {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #eff6ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #resultado h2 {
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+
+        .imc {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 12px 0;
+            color: #1e40af;
+        }
+
+        .classificacao {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .informacao {
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .erro {
+            color: #dc2626;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .tabela {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Calculadora de IMC</h1>
+    <p class="subtitulo">Avaliação do Índice de Massa Corporal</p>
+
+    <form id="formulario">
+
+        <label for="nome">Nome do Paciente:</label>
+        <input type="text" id="nome"
+               placeholder="Digite o nome do paciente" required>
+
+        <label for="peso">Peso (kg):</label>
+        <input type="number" id="peso"
+               placeholder="Ex: 70" min="0.1" step="any" required>
+
+        <label for="altura">Altura (metros):</label>
+        <input type="number" id="altura"
+               placeholder="Ex: 1.75" min="0.1" step="any" required>
+
+        <button type="submit">Calcular IMC</button>
+
+    </form>
+
+    <p id="erro" class="erro" role="alert"></p>
+
+    <div id="resultado" aria-live="polite">
+        <h2>Resultado do Paciente</h2>
+
+        <p id="paciente"></p>
+
+        <div class="imc" id="valorIMC"></div>
+
+        <p class="classificacao" id="classificacao"></p>
+
+        <p class="informacao" id="informacao"></p>
+    </div>
+
+    <div class="tabela">
+        <strong>Classificação de IMC para adultos:</strong><br>
+        Abaixo de 18,5: Abaixo do peso<br>
+        18,5 a 24,9: Peso adequado<br>
+        25 a 29,9: Sobrepeso<br>
+        30 a 34,9: Obesidade grau I<br>
+        35 a 39,9: Obesidade grau II<br>
+        40 ou mais: Obesidade grau III
+    </div>
+
+</div>
+
+<script>
+    document.getElementById("formulario").addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const nome = document.getElementById("nome").value.trim();
+        const peso = parseFloat(document.getElementById("peso").value);
+        const altura = parseFloat(document.getElementById("altura").value);
+
+        const erro = document.getElementById("erro");
+        const resultado = document.getElementById("resultado");
+
+        erro.textContent = "";
+        resultado.style.display = "none";
+
+        if (!nome || !Number.isFinite(peso) ||
+            !Number.isFinite(altura) || peso <= 0 || altura <= 0) {
+            erro.textContent = "Preencha todos os campos com valores válidos.";
+            return;
+        }
+
+        // Cálculo do IMC
+        const imc = peso / (altura * altura);
+
+        let classificacao = "";
+        let informacao = "";
+
+        if (imc < 18.5) {
+            classificacao = "Abaixo do peso";
+            informacao = "O resultado está abaixo da faixa de referência para adultos. Procure orientação profissional.";
+        }
+        else if (imc < 25) {
+            classificacao = "Peso adequado";
+            informacao = "O resultado está dentro da faixa de referência para adultos.";
+        }
+        else if (imc < 30) {
+            classificacao = "Sobrepeso";
+            informacao = "O resultado está acima da faixa de referência. Uma avaliação profissional pode ajudar.";
+        }
+        else if (imc < 35) {
+            classificacao = "Obesidade grau I";
+            informacao = "O resultado indica obesidade grau I. Recomenda-se avaliação de saúde.";
+        }
+        else if (imc < 40) {
+            classificacao = "Obesidade grau II";
+            informacao = "O resultado indica obesidade grau II. Procure acompanhamento profissional.";
+        }
+        else {
+            classificacao = "Obesidade grau III";
+            informacao = "O resultado indica obesidade grau III. É importante buscar avaliação profissional.";
+        }
+
+        document.getElementById("paciente").textContent =
+            "Paciente: " + nome;
+
+        document.getElementById("valorIMC").textContent =
+            "IMC: " + imc.toFixed(2);
+
+        document.getElementById("classificacao").textContent =
+            classificacao;
+
+        document.getElementById("informacao").textContent =
+            informacao;
+
+        resultado.style.display = "block";
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #eaf2f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        #resultado {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f1f8ff;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        #resultado h2 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .imc {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1565c0;
+        }
+
+        .classificacao {
+            font-weight: bold;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Calculadora de IMC</h1>
+
+        <label for="nome">Nome do Paciente:</label>
+        <input type="text" id="nome" placeholder="Digite o nome">
+
+        <label for="peso">Peso (kg):</label>
+        <input type="number" id="peso" placeholder="Ex: 70" step="0.1">
+
+        <label for="altura">Altura (metros):</label>
+        <input type="number" id="altura" placeholder="Ex: 1.75" step="0.01">
+
+        <button onclick="calcularIMC()">Calcular IMC</button>
+
+        <div id="resultado">
+            <h2>Resultado do Paciente</h2>
+
+            <p><strong>Paciente:</strong> <span id="resNome"></span></p>
+
+            <p><strong>IMC:</strong></p>
+            <p class="imc" id="resIMC"></p>
+
+            <p><strong>Classificação:</strong>
+                <span class="classificacao" id="resClassificacao"></span>
+            </p>
+
+            <p id="informacao"></p>
+        </div>
+
+    </div>
+
+    <script>
+        function calcularIMC() {
+
+            const nome = document.getElementById("nome").value.trim();
+            const peso = parseFloat(document.getElementById("peso").value);
+            const altura = parseFloat(document.getElementById("altura").value);
+
+            if (!nome || !Number.isFinite(peso) ||
+                !Number.isFinite(altura) || peso <= 0 || altura <= 0) {
+
+                alert("Preencha todos os campos corretamente!");
+                return;
+            }
+
+            const imc = peso / (altura * altura);
+
+            let classificacao = "";
+            let informacao = "";
+
+            if (imc < 18.5) {
+                classificacao = "Abaixo do peso";
+                informacao = "O resultado indica baixo peso. É importante avaliar o estado nutricional.";
+            }
+            else if (imc < 25) {
+                classificacao = "Peso adequado";
+                informacao = "O resultado está na faixa considerada adequada para adultos.";
+            }
+            else if (imc < 30) {
+                classificacao = "Sobrepeso";
+                informacao = "O resultado indica sobrepeso. Recomenda-se avaliar hábitos alimentares e atividade física.";
+            }
+            else if (imc < 35) {
+                classificacao = "Obesidade grau I";
+                informacao = "O resultado indica obesidade grau I. Recomenda-se acompanhamento profissional.";
+            }
+            else if (imc < 40) {
+                classificacao = "Obesidade grau II";
+                informacao = "O resultado indica obesidade grau II. É importante buscar avaliação profissional.";
+            }
+            else {
+                classificacao = "Obesidade grau III";
+                informacao = "O resultado indica obesidade grau III. Recomenda-se acompanhamento de saúde.";
+            }
+
+            document.getElementById("resNome").textContent = nome;
+            document.getElementById("resIMC").textContent = imc.toFixed(2);
+            document.getElementById("resClassificacao").textContent = classificacao;
+            document.getElementById("informacao").textContent = informacao;
+
+            document.getElementById("resultado").style.display = "block";
+        }
+    </script>
+
+<script src="script.js"></script></body>
+</html>
