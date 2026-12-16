@@ -1,0 +1,100 @@
+
+const fileEditor = document.getElementById("fileEditor");
+const fileTitle = document.getElementById("fileTitle");
+const codeArea = document.getElementById("codeArea");
+
+// Criar novo arquivo
+function novoArquivo() {
+    fileTitle.textContent = "Novo arquivo";
+        codeArea.value = "";
+            fileEditor.style.display = "block";
+                codeArea.focus();
+                }
+
+                // Abrir arquivo existente
+                function abrirArquivo() {
+                    const input = document.createElement("input");
+
+                        input.type = "file";
+
+                            input.onchange = function () {
+                                    const arquivo = input.files[0];
+
+                                            if (arquivo) {
+                                                        const reader = new FileReader();
+
+                                                                    reader.onload = function () {
+                                                                                    fileTitle.textContent = arquivo.name;
+                                                                                                    codeArea.value = reader.result;
+                                                                                                                    fileEditor.style.display = "block";
+                                                                                                                                };
+
+                                                                                                                                            reader.readAsText(arquivo);
+                                                                                                                                                    }
+                                                                                                                                                        };
+
+                                                                                                                                                            input.click();
+                                                                                                                                                            }
+
+                                                                                                                                                            // Abrir pasta
+                                                                                                                                                            function abrirPasta() {
+                                                                                                                                                                mostrarMensagem("Selecione uma pasta no seu computador para abrir.");
+                                                                                                                                                                }
+
+                                                                                                                                                                // Abrir repositório
+                                                                                                                                                                function abrirRepositorio() {
+                                                                                                                                                                    mostrarMensagem("Repositório aberto com sucesso!");
+                                                                                                                                                                    }
+
+                                                                                                                                                                    // Abrir terminal
+                                                                                                                                                                    function abrirTerminal() {
+                                                                                                                                                                        fileTitle.textContent = "Terminal";
+                                                                                                                                                                            codeArea.value = "> Bem-vindo ao terminal!\n> ";
+                                                                                                                                                                                fileEditor.style.display = "block";
+                                                                                                                                                                                    codeArea.focus();
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                    // Abrir projetos recentes
+                                                                                                                                                                                    function abrirProjeto(nome) {
+                                                                                                                                                                                        fileTitle.textContent = nome;
+                                                                                                                                                                                            codeArea.value = "// Projeto: " + nome +
+                                                                                                                                                                                                    "\n\n// Comece a programar aqui!";
+                                                                                                                                                                                                        fileEditor.style.display = "block";
+                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                        // Mensagens
+                                                                                                                                                                                                        function mostrarMensagem(mensagem) {
+                                                                                                                                                                                                            alert(mensagem);
+                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                            // Salvar arquivo
+                                                                                                                                                                                                            function salvarArquivo() {
+                                                                                                                                                                                                                const conteudo = codeArea.value;
+
+                                                                                                                                                                                                                    const blob = new Blob(
+                                                                                                                                                                                                                            [conteudo],
+                                                                                                                                                                                                                                    { type: "text/plain" }
+                                                                                                                                                                                                                                        );
+
+                                                                                                                                                                                                                                            const link = document.createElement("a");
+
+                                                                                                                                                                                                                                                link.href = URL.createObjectURL(blob);
+                                                                                                                                                                                                                                                    link.download = "meu-arquivo.txt";
+
+                                                                                                                                                                                                                                                        link.click();
+
+                                                                                                                                                                                                                                                            URL.revokeObjectURL(link.href);
+                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                            // Atalho Ctrl + S
+                                                                                                                                                                                                                                                            document.addEventListener("keydown", function(event) {
+                                                                                                                                                                                                                                                                if (event.ctrlKey && event.key === "s") {
+                                                                                                                                                                                                                                                                        event.preventDefault();
+                                                                                                                                                                                                                                                                                salvarArquivo();
+                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                        if (event.key === "Escape") {
+                                                                                                                                                                                                                                                                                                fileEditor.style.display = "none";
+                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                                                                                                    
