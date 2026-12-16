@@ -46,4 +46,35 @@ artigos.forEach((artigo, index) => {
   const btnCurtir = document.createElement("button");
   btnCurtir.type = "button";
   btnCurtir.textContent = `❤️ Curtir (${curtidas})`;
-  btnCurtir.style.marginTop = "10
+  btnCurtir.style.marginTop = "10px";
+
+  btnCurtir.addEventListener("click", () => {
+    curtidas++;
+    localStorage.setItem(chave, curtidas);
+    btnCurtir.textContent = `❤️ Curtir (${curtidas})`;
+  });
+
+  artigo.appendChild(btnCurtir);
+});
+
+// 3. FORMULÁRIO DE CONTATO SEM RECARREGAR A PÁGINA
+const formulario = document.querySelector("#contato form");
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  const nome = document.querySelector("#nome").value.trim();
+
+  let aviso = document.querySelector("#aviso-envio");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-envio";
+    aviso.style.marginTop = "12px";
+    aviso.style.fontWeight = "600";
+    aviso.style.color = "#16a34a";
+    formulario.appendChild(aviso);
+  }
+
+  aviso.textContent = `Obrigado, ${nome}! Sua mensagem foi recebida.`;
+  formulario.reset();
+});
