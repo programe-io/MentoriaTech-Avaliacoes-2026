@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>diários.</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+
+:root {
+    --navy: #19365c;
+    --blue: #6f9ecb;
+    --baby: #dcecff;
+    --light: #f1f7ff;
+    --white: #ffffff;
+    --text: #304966;
+    --muted: #8da3bb;
+    --border: #e1ebf5;
+    --background: #f5f9ff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+}
+
+img {
+    display: block;
+}
+
+/* HEADER */
+
+header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    height: 65px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 31px;
+    color: var(--navy);
+    letter-spacing: -1.5px;
+}
+
+.logo span {
+    color: var(--blue);
+}
+
+/* LAYOUT */
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 0 15px;
+    display: grid;
+    grid-template-columns: 630px 300px;
+    gap: 35px;
+}
+
+/* STORIES */
+
+.stories {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 25px;
+}
+
+.stories::-webkit-scrollbar {
+    display: none;
+}
+
+.story {
+    min-width: 65px;
+    text-align: center;
+}
+
+.story-ring {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #a9d0f4, #254c7c);
+    margin-bottom: 7px;
+}
+
+.story-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid white;
+    object-fit: cover;
+}
+
+.story-name {
+    font-size: 11px;
+    color: var(--text);
+}
+
+/* POSTS */
+
+.post {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 17px;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--baby);
+}
+
+.username {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.location {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.more {
+    font-size: 24px;
+    color: var(--navy);
+}
+
+/* POST IMAGE */
+
+.post-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #dcecff;
+    overflow: hidden;
+}
+
+.post-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ACTIONS */
+
+.post-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 17px 7px;
+}
+
+.left-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.post-actions svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--navy);
+    stroke-width: 1.8;
+    transition: 0.2s;
+}
+
+.post-actions button:hover svg {
+    transform: scale(1.1);
+}
+
+.like-button.liked svg {
+    fill: #8db7e2;
+    stroke: #8db7e2;
+}
+
+.save-button.saved svg {
+    fill: #8db7e2;
+}
+
+/* CAPTION */
+
+.post-info {
+    padding: 0 17px 17px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.likes {
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.caption {
+    color: var(--text);
+}
+
+.caption strong {
+    color: var(--navy);
+}
+
+.date {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #a6b5c6;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: sticky;
+    top: 95px;
+    height: fit-content;
+}
+
+.profile-card,
+.suggestions {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-photo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.profile-description {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.switch {
+    margin-left: auto;
+    color: #6496c8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.suggestions-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 18px;
+}
+
+.suggestions-title span {
+    color: var(--blue);
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.suggestion-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.suggestion-info {
+    flex: 1;
+}
+
+.suggestion-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.suggestion-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.follow-button {
+    color: #6194ce;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.quote {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #8aa9ca;
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 8px;
+}
+
+.footer {
+    color: #a6b5c6;
+    font-size: 10px;
+    line-height: 1.8;
+    margin-top: 15px;
+    text-align: center;
+}
+
+/* MOBILE NAV */
+
+.mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 13px 20px;
+    justify-content: space-around;
+    z-index: 100;
+}
+
+.mobile-nav svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--navy);
+    stroke-width: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .container {
+        display: block;
+        max-width: 630px;
+        margin: 20px auto;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .mobile-nav {
+        display: flex;
+    }
+
+    body {
+        padding-bottom: 65px;
+    }
+}
+
+@media(max-width: 480px) {
+    .container {
+        margin: 10px auto;
+        padding: 0;
+    }
+
+    .stories {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 16px;
+        margin-bottom: 15px;
+    }
+
+    .post {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        margin-bottom: 15px;
+    }
+
+    header {
+        height: 58px;
+    }
+
+    .logo {
+        font-size: 28px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+    <div class="logo">diários<span>.</span></div>
+</header>
+
+<!-- MAIN -->
+
+<div class="container">
+
+    <main class="feed">
+
+        <!-- STORIES -->
+
+        <section class="stories">
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/MZc1L5Kk/6c0c7000ac2e8de109b43d87cfa5a47b-0.jpg">
+                </div>
+                <div class="story-name">!GAB¡</div>
+            </div>
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/HLgCq6gH/20261119-083334.jpg">
+                </div>
+                <div class="story-name">meraldao_6767</div>
+            </div>
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/SKrHwqdC/IMG-20261006-WA0027.jpg">
+                </div>
+                <div class="story-name">iza.arj</div>
+            </div>
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/RhjYc0CN/5c42fad86dcf7a79a17660c5b2402aa3.jpg">
+                </div>
+                <div class="story-name">vitin</div>
+            </div>
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/RCHqxDrf/Screenshot-20261122-232904-Instagram.jpg">
+                </div>
+                <div class="story-name">PAULO.H</div>
+            </div>
+
+            <div class="story">
+                <div class="story-ring">
+                    <img src="https://i.postimg.cc/XqSjvnMn/Screenshot-20261122-233040-Instagram.jpg">
+                </div>
+                <div class="story-name">SAMUECA</div>
+            </div>
+
+        </section>
+
+        <!-- POST 1 -->
+
+        <article class="post">
+
+            <div class="post-header">
+                <div class="user">
+                    <img src="https://i.postimg.cc/MZc1L5Kk/6c0c7000ac2e8de109b43d87cfa5a47b-0.jpg" class="avatar">
+
+                    <div>
+                        <div class="username">!GAB¡</div>
+                        <div class="location">São Miguel do Tapuio</div>
+                    </div>
+                </div>
+
+                <button class="more">···</button>
+            </div>
+
+            <div class="post-image">
+                <img src="https://i.postimg.cc/zDMVR1NH/8e479f4de503d2ae190921cf54908ebb.jpg">
+            </div>
+
+            <div class="post-actions">
+                <div class="left-actions">
+
+                    <button class="like-button" onclick="like(this)">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                    </button>
+
+                    <button>
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2 11 13"/>
+                            <path d="M22 2 15 22l-4-9-9-4z"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button class="save-button" onclick="save(this)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="post-info">
+                <div class="likes">0 curtidas</div>
+
+                <div class="caption">
+                    <strong>!GAB¡</strong>
+                    fazendo o projeto de JM... #chato #queroferias
+                </div>
+
+                <div class="date">há 2 dias</div>
+            </div>
+
+        </article>
+
+        <!-- POST 2 -->
+
+        <article class="post">
+
+            <div class="post-header">
+                <div class="user">
+                    <img src="https://i.postimg.cc/HLgCq6gH/20261119-083334.jpg" class="avatar">
+
+                    <div>
+                        <div class="username">meraldao_6767</div>
+                        <div class="location">na minha casa</div>
+                    </div>
+                </div>
+
+                <button class="more">···</button>
+            </div>
+
+            <div class="post-image">
+                <img src="https://i.postimg.cc/QC8702mf/81e9bd5665d4fd224733cc3cf1e69166.jpg">
+            </div>
+
+            <div class="post-actions">
+                <div class="left-actions">
+
+                    <button class="like-button" onclick="like(this)">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                    </button>
+
+                    <button>
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2 11 13"/>
+                            <path d="M22 2 15 22l-4-9-9-4z"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button class="save-button" onclick="save(this)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="post-info">
+                <div class="likes">0 curtidas</div>
+
+                <div class="caption">
+                    <strong>meraldao_6767</strong>
+                    as bb que finalizar o cabelo pra dar volume #querovolume #cansada
+                </div>
+
+                <div class="date">há 4 dias</div>
+            </div>
+
+        </article>
+
+        <!-- POST 3 -->
+
+        <article class="post">
+
+            <div class="post-header">
+                <div class="user">
+                    <img src="https://i.postimg.cc/SKrHwqdC/IMG-20261006-WA0027.jpg" class="avatar">
+
+                    <div>
+                        <div class="username">iza.arj</div>
+                        <div class="location">no interior</div>
+                    </div>
+                </div>
+
+                <button class="more">···</button>
+            </div>
+
+            <div class="post-image">
+                <img src="https://i.postimg.cc/Y2RYhSqS/bddd5751d03d4322d9af46dcd006afda.jpg">
+            </div>
+
+            <div class="post-actions">
+                <div class="left-actions">
+
+                    <button class="like-button" onclick="like(this)">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                    </button>
+
+                    <button>
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2 11 13"/>
+                            <path d="M22 2 15 22l-4-9-9-4z"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button class="save-button" onclick="save(this)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="post-info">
+                <div class="likes">0 curtidas</div>
+
+                <div class="caption">
+                    <strong>iza.arj</strong>
+                    nao tem coisa melhor do que deitar em uma rede e descansar
+                </div>
+
+                <div class="date">há 1 semana</div>
+            </div>
+
+        </article>
+
+        <!-- POST 4 -->
+
+        <article class="post">
+
+            <div class="post-header">
+                <div class="user">
+                    <img src="https://i.postimg.cc/RhjYc0CN/5c42fad86dcf7a79a17660c5b2402aa3.jpg" class="avatar">
+
+                    <div>
+                        <div class="username">vitin</div>
+                        <div class="location">no volei</div>
+                    </div>
+                </div>
+
+                <button class="more">···</button>
+            </div>
+
+            <div class="post-image">
+                <img src="https://i.postimg.cc/cLp8VgTr/3ea437e7fa33e2306b2c37cec678c332.jpg">
+            </div>
+
+            <div class="post-actions">
+                <div class="left-actions">
+
+                    <button class="like-button" onclick="like(this)">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                    </button>
+
+                    <button>
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2 11 13"/>
+                            <path d="M22 2 15 22l-4-9-9-4z"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button class="save-button" onclick="save(this)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="post-info">
+                <div class="likes">0 curtidas</div>
+
+                <div class="caption">
+                    <strong>vitin</strong>
+                    mas um dia no volei pra ganhar(perder feio) do gabriel #medo #ogabrielmelhor
+                </div>
+
+                <div class="date">há 2 semanas</div>
+            </div>
+
+        </article>
+
+        <!-- POST 5 -->
+
+        <article class="post">
+
+            <div class="post-header">
+                <div class="user">
+                    <img src="https://i.postimg.cc/XqSjvnMn/Screenshot-20261122-233040-Instagram.jpg" class="avatar">
+
+                    <div>
+                        <div class="username">SAMUECA</div>
+                        <div class="location">sla</div>
+                    </div>
+                </div>
+
+                <button class="more">···</button>
+            </div>
+
+            <div class="post-image">
+                <img src="https://i.postimg.cc/NFjy11fQ/IMG-20261122-235114-687.webp">
+            </div>
+
+            <div class="post-actions">
+                <div class="left-actions">
+
+                    <button class="like-button" onclick="like(this)">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+                        </svg>
+                    </button>
+
+                    <button>
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M22 2 11 13"/>
+                            <path d="M22 2 15 22l-4-9-9-4z"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button class="save-button" onclick="save(this)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="post-info">
+                <div class="likes">0 curtidas</div>
+
+                <div class="caption">
+                    <strong>SAMUECA</strong>
+                    a vida de vela e complicada #PAULOeANNE #faleitoleve
+                </div>
+
+                <div class="date">há 3 semanas</div>
+            </div>
+
+        </article>
+
+    </main>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="profile-card">
+            <div class="profile">
+
+                <img src="meu-avatar.jpg" class="profile-photo">
+
+                <div>
+                    <div class="profile-name">gabriel</div>
+                    <div class="profile-description">meu pequeno universo</div>
+                </div>
+
+                <button class="switch">Trocar</button>
+            </div>
+        </div>
+
+        <div class="suggestions">
+
+            <div class="suggestions-title">
+                Sugestões para você
+                <span>Ver tudo</span>
+            </div>
+
+            <div class="suggestion">
+                <img src="sugestao-1.jpg" class="suggestion-avatar">
+                <div class="suggestion-info">
+                    <div class="suggestion-name">mariana</div>
+                    <div class="suggestion-sub">Seguido por amigos</div>
+                </div>
+                <button class="follow-button">Seguir</button>
+            </div>
+
+            <div class="suggestion">
+                <img src="sugestao-2.jpg" class="suggestion-avatar">
+                <div class="suggestion-info">
+                    <div class="suggestion-name">isabela</div>
+                    <div class="suggestion-sub">Sugestão para você</div>
+                </div>
+                <button class="follow-button">Seguir</button>
+            </div>
+
+            <div class="suggestion">
+                <img src="sugestao-3.jpg" class="suggestion-avatar">
+                <div class="suggestion-info">
+                    <div class="suggestion-name">luiza</div>
+                    <div class="suggestion-sub">Seguido por amigos</div>
+                </div>
+                <button class="follow-button">Seguir</button>
+            </div>
+
+            <div class="suggestion">
+                <img src="sugestao-4.jpg" class="suggestion-avatar">
+                <div class="suggestion-info">
+                    <div class="suggestion-name">memórias</div>
+                    <div class="suggestion-sub">Sugestão para você</div>
+                </div>
+                <button class="follow-button">Seguir</button>
+            </div>
+
+        </div>
+
+        <div class="quote">
+            "um lugar para guardar<br>
+            o que o tempo não leva."
+        </div>
+
+        <div class="footer">
+            Sobre · Ajuda · Privacidade · Termos<br>
+            © 2026 diários
+        </div>
+
+    </aside>
+
+</div>
+
+<!-- MOBILE NAV -->
+
+<nav class="mobile-nav">
+
+    <button>
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>
+        </svg>
+    </button>
+
+    <button>
+        <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-4-4"/>
+        </svg>
+    </button>
+
+    <button>
+        <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <path d="M12 8v8M8 12h8"/>
+        </svg>
+    </button>
+
+    <button>
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.8A8.5 8.5 0 1 1 21 11.5z"/>
+        </svg>
+    </button>
+
+    <button>
+        <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+    </button>
+
+</nav>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+function like(button) {
+
+    const post = button.closest('.post');
+    const likes = post.querySelector('.likes');
+
+    const liked = button.classList.toggle('liked');
+
+    if (liked) {
+        likes.textContent = '1 curtida';
+    } else {
+        likes.textContent = '0 curtidas';
+    }
+
+}
+
+function save(button) {
+    button.classList.toggle('saved');
+}
+
+</script>
+
+</body>
+</html>
