@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Estoque de Produtos</title>
+
+  <!-- Folha de estilos (arquivo separado) -->
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="page">
+    <div>
+      <h1>Sistema de Estoque de Produtos</h1>
+      <p>Cadastre produtos, liste o estoque e atualize valor e quantidade.</p>
+    </div>
+    <span class="tag-js">JavaScript</span>
+  </header>
+
+  <!-- ===================== RESUMO (totais) ===================== -->
+  <section class="stats">
+    <div class="stat">
+      <span class="label">Produtos</span>
+      <span class="value" id="statProdutos">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">Itens em estoque</span>
+      <span class="value" id="statItens">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">Valor total</span>
+      <span class="value" id="statValor">R$ 0,00</span>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- ===================== 1) CADASTRAR PRODUTO ===================== -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Novo produto</h2>
+        <span class="hint">Todos os campos</span>
+      </div>
+
+      <div class="panel-body">
+        <!-- O id="formProduto" é usado pelo JavaScript para capturar o envio -->
+        <form id="formProduto" autocomplete="off" novalidate>
+
+          <div class="field">
+            <label for="codigo">Código</label>
+            <input type="text" id="codigo" name="codigo"
+                   maxlength="12" placeholder="Ex.: P001">
+          </div>
+
+          <div class="field">
+            <label for="descricao">Descrição</label>
+            <input type="text" id="descricao" name="descricao"
+                   maxlength="60" placeholder="Ex.: Teclado mecânico">
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="quantidade">Quantidade</label>
+              <input type="number" id="quantidade" name="quantidade"
+                     min="0" step="1" placeholder="0">
+            </div>
+
+            <div class="field">
+              <label for="valor">Valor (R$)</label>
+              <input type="number" id="valor" name="valor"
+                     min="0" step="0.01" placeholder="0,00">
+            </div>
+          </div>
+
+          <div class="actions-form">
+            <button type="submit" class="btn primary">Cadastrar</button>
+            <button type="reset" class="btn ghost">Limpar</button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== 2) LISTAR PRODUTOS ===================== -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Produtos cadastrados</h2>
+        <span class="hint">Clique em alterar valor ou quantidade</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <!-- thead = cabeçalho fixo da tabela -->
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descrição</th>
+              <th class="num">Qtd.</th>
+              <th class="num">Valor unit.</th>
+              <th class="num">Total</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <!-- tbody = parte preenchida dinamicamente pelo JavaScript -->
+          <tbody id="corpoTabela"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="page-note">Os dados ficam salvos no próprio navegador (localStorage).</footer>
+</div>
+
+<!-- ===================== 3) JANELA DE ALTERAÇÃO =====================
+     Usada tanto para "Alterar valor" quanto para "Alterar quantidade" -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+
+    <h3 id="modalTitulo">Alterar valor</h3>
+    <p class="modal-sub" id="modalDescricao"></p>
+
+    <div class="field">
+      <label for="modalInput" id="modalLabel">Novo valor (R$)</label>
+      <input type="number" id="modalInput" min="0" step="0.01" autocomplete="off">
+    </div>
+
+    <p class="modal-erro" id="modalErro" hidden></p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="modalCancelar">Cancelar</button>
+      <button type="button" class="btn primary" id="modalSalvar">Salvar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 4) ÁREA DE AVISOS ===================== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== SCRIPT (arquivo separado) ===================== -->
+<script src="script.js"></script>
+
+<script src="script.js"></script></body>
+</html>
