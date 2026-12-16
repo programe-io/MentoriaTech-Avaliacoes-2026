@@ -1,8 +1,15 @@
-let curtidas = 0;
 
-function curtir() {
-    curtidas++;
+function publicar() {
 
-    document.getElementById("likes").innerHTML =
-        curtidas + " curtidas";
+    let mensagem = document.getElementById("mensagem").value;
+
+    if (mensagem == "") {
+        alert("Digite alguma coisa!");
+        return;
+    }
+
+    document.getElementById("feed").innerHTML +=
+    "<p>" + mensagem + "</p>";
+
+    document.getElementById("mensagem").value = "";
 }
