@@ -1,12 +1,26 @@
   <script>
-    function verificar() {
-      let senha = document.getElementById("campo").value;
-      let msg = document.getElementById("mensagem");
+    function curtir(botao) {
+      const contador = botao.querySelector("span");
+      let total = Number(contador.textContent);
 
-      if (senha === "1234") {
-        msg.textContent = "Acesso liberado!";
+      if (botao.textContent.includes("🤍")) {
+        botao.innerHTML = `❤️ <span>${total + 1}</span> curtidas`;
       } else {
-        msg.textContent = "Senha incorreta.";
+        botao.innerHTML = `🤍 <span>${total - 1}</span> curtidas`;
       }
+    }
+
+    function comentar(botao) {
+      const caixa = botao.parentElement;
+      const input = caixa.querySelector("input");
+      if (input.value.trim() === "") return;
+
+      const lista = caixa.previousElementSibling;
+      const novoComentario = document.createElement("p");
+      novoComentario.innerHTML = `<strong>@voce</strong> ${input.value}`;
+      novoComentario.style.margin = "4px 0";
+
+      lista.appendChild(novoComentario);
+      input.value = "";
     }
   </script>
