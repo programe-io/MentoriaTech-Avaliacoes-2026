@@ -1,11 +1,12 @@
-// 1. Declaração de variáveis
-const nome = "Visitante";
-let contador = 0;
+  <script>
+    function verificar() {
+      let senha = document.getElementById("campo").value;
+      let msg = document.getElementById("mensagem");
 
-// 2. Criação de uma função
-function darBoasVindas(usuario) {
-  console.log("Olá, " + usuario + "! Bem-vindo.");
-}
-
-// 3. Execução da função
-darBoasVindas(nome);
+      if (senha === "1234") {
+        msg.textContent = "Acesso liberado!";
+      } else {
+        msg.textContent = "Senha incorreta.";
+      }
+    }
+  </script>
