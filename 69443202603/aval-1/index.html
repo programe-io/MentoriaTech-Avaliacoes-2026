@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estoque</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            max-width: 700px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<div class="container">
+
+    <h1>Sistema de Estoque</h1>
+
+    <h2>Cadastrar Produto</h2>
+
+    <input type="text" id="codigo" placeholder="Código do produto">
+    <input type="text" id="descricao" placeholder="Descrição do produto">
+    <input type="number" id="quantidade" placeholder="Quantidade">
+    <input type="number" id="valor" placeholder="Valor" step="0.01">
+
+    <button onclick="cadastrarProduto()">
+        Cadastrar Produto
+    </button>
+
+    <h2>Alterar Produto</h2>
+
+    <input type="text" id="codigoAlterar" placeholder="Código do produto">
+
+    <input type="number" id="novoValor" placeholder="Novo valor" step="0.01">
+
+    <button onclick="alterarValor()">
+        Alterar Valor
+    </button>
+
+    <input type="number" id="novaQuantidade" placeholder="Nova quantidade">
+
+    <button onclick="alterarQuantidade()">
+        Alterar Quantidade
+    </button>
+
+    <h2>Produtos Cadastrados</h2>
+
+    <button onclick="listarProdutos()">
+        Listar Produtos
+    </button>
+
+    <div id="listaProdutos"></div>
+
+</div>
+
+<script>
+
+    // Vetor para armazenar os produtos
+    let produtos = [];
+
+    // Cadastrar novo produto
+    function cadastrarProduto() {
+
+        let codigo = document.getElementById("codigo").value;
+        let descricao = document.getElementById("descricao").value;
+        let quantidade = Number(document.getElementById("quantidade").value);
+        let valor = Number(document.getElementById("valor").value);
+
+        if (!codigo || !descricao || quantidade < 0 ||
+            valor < 0 || document.getElementById("quantidade").value === "" ||
+            document.getElementById("valor").value === "") {
+            alert("Preencha todos os campos corretamente!");
+            return;
+        }
+
+        let existe = produtos.find(p => p.codigo === codigo);
+
+        if (existe) {
+            alert("Já existe um produto com esse código!");
+            return;
+        }
+
+        let produto = {
+            codigo: codigo,
+            descricao: descricao,
+            quantidade: quantidade,
+            valor: valor
+        };
+
+        produtos.push(produto);
+
+        alert("Produto cadastrado com sucesso!");
+
+        document.getElementById("codigo").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("quantidade").value = "";
+        document.getElementById("valor").value = "";
+
+        listarProdutos();
+    }
+
+    // Listar produtos cadastrados
+    function listarProdutos() {
+
+        let tabela = `
+            <table>
+                <tr>
+                    <th>Código</th>
+                    <th>Descrição</th>
+                    <th>Quantidade</th>
+                    <th>Valor</th>
+                </tr>
+        `;
+
+        produtos.forEach(function(produto) {
+
+            tabela += `
+                <tr>
+                    <td>${produto.codigo}</td>
+                    <td>${produto.descricao}</td>
+                    <td>${produto.quantidade}</td>
+                    <td>R$ ${produto.valor.toFixed(2)}</td>
+                </tr>
+            `;
+
+        });
+
+        tabela += "</table>";
+
+        document.getElementById("listaProdutos").innerHTML =
+            produtos.length > 0 ? tabela : "Nenhum produto cadastrado.";
+    }
+
+    // Alterar valor do produto
+    function alterarValor() {
+
+        let codigo = document.getElementById("codigoAlterar").value;
+        let novoValorTexto = document.getElementById("novoValor").value;
+
+        if (codigo === "" || novoValorTexto === "") {
+            alert("Informe o código e o novo valor!");
+            return;
+        }
+
+        let produto = produtos.find(p => p.codigo === codigo);
+
+        if (produto) {
+
+            let novoValor = Number(novoValorTexto);
+
+            if (!Number.isFinite(novoValor) || novoValor < 0) {
+                alert("Informe um valor válido!");
+                return;
+            }
+
+            produto.valor = novoValor;
+
+            alert("Valor alterado com sucesso!");
+
+            listarProdutos();
+
+        } else {
+
+            alert("Produto não encontrado!");
+
+        }
+    }
+
+    // Alterar quantidade do produto
+    function alterarQuantidade() {
+
+        let codigo = document.getElementById("codigoAlterar").value;
+        let novaQuantidadeTexto = document.getElementById("novaQuantidade").value;
+
+        if (codigo === "" || novaQuantidadeTexto === "") {
+            alert("Informe o código e a nova quantidade!");
+            return;
+        }
+
+        let produto = produtos.find(p => p.codigo === codigo);
+
+        if (produto) {
+
+            let novaQuantidade = Number(novaQuantidadeTexto);
+
+            if (!Number.isInteger(novaQuantidade) || novaQuantidade < 0) {
+                alert("Informe uma quantidade inteira válida!");
+                return;
+            }
+
+            produto.quantidade = novaQuantidade;
+
+            alert("Quantidade alterada com sucesso!");
+
+            listarProdutos();
+
+        } else {
+
+            alert("Produto não encontrado!");
+
+        }
+    }
+
+</script>
+
+<script src="script.js"></script></body>
+</html>
