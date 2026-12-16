@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Tarefas</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 7px;
+    color: #cbd5e1;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000c;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.card strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 12px;
+    color: #172554;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px #0000000c;
+}
+
+.panel h2 {
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+    grid-column: 1 / -1;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    background: #2563eb;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.btn-green { background: #16a34a; }
+.btn-red { background: #dc2626; }
+.btn-orange { background: #ea580c; }
+.btn-gray { background: #64748b; }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.filters input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filters select {
+    max-width: 220px;
+}
+
+.task-list {
+    display: grid;
+    gap: 12px;
+}
+
+.task {
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #2563eb;
+    padding: 17px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.task h3 {
+    margin-bottom: 8px;
+}
+
+.task p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+}
+
+.priority {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 5px 9px;
+    border-radius: 20px;
+}
+
+.alta {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.media {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.baixa {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.status {
+    font-size: 12px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.concluida {
+    border-left-color: #16a34a;
+}
+
+.pendente {
+    border-left-color: #ea580c;
+}
+
+.vazio {
+    color: #64748b;
+    text-align: center;
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 12px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    .task-actions button {
+        font-size: 12px;
+    }
+}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+
+<body>
+
+<header>
+    <h1>📋 Gerenciador de Tarefas</h1>
+    <p>Organize suas atividades e acompanhe sua produtividade.</p>
+</header>
+
+<main class="container">
+
+    <section class="dashboard">
+        <div class="card">
+            <p>Total de tarefas</p>
+            <strong id="total">0</strong>
+        </div>
+
+        <div class="card">
+            <p>Pendentes</p>
+            <strong id="pendentes">0</strong>
+        </div>
+
+        <div class="card">
+            <p>Em andamento</p>
+            <strong id="andamento">0</strong>
+        </div>
+
+        <div class="card">
+            <p>Concluídas</p>
+            <strong id="concluidas">0</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>➕ Cadastrar nova tarefa</h2>
+
+        <form id="formTarefa">
+
+            <div class="form-grid">
+
+                <input type="text" id="titulo"
+                placeholder="Título da tarefa" required>
+
+                <input type="text" id="responsavel"
+                placeholder="Responsável">
+
+                <select id="categoria">
+                    <option value="Pessoal">Pessoal</option>
+                    <option value="Trabalho">Trabalho</option>
+                    <option value="Estudos">Estudos</option>
+                    <option value="Outros">Outros</option>
+                </select>
+
+                <select id="prioridade">
+                    <option value="baixa">Prioridade baixa</option>
+                    <option value="media" selected>Prioridade média</option>
+                    <option value="alta">Prioridade alta</option>
+                </select>
+
+                <input type="date" id="prazo">
+
+                <select id="status">
+                    <option value="Pendente">Pendente</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Concluída">Concluída</option>
+                </select>
+
+                <textarea id="descricao"
+                placeholder="Descrição da tarefa"></textarea>
+
+            </div>
+
+            <br>
+            <button type="submit" id="btnSalvar">
+                Cadastrar tarefa
+            </button>
+
+            <button type="button" class="btn-gray"
+            onclick="cancelarEdicao()" id="btnCancelar"
+            style="display:none">
+                Cancelar edição
+            </button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>📝 Lista de tarefas</h2>
+
+        <div class="filters">
+
+            <input type="text" id="pesquisa"
+            placeholder="Pesquisar tarefa...">
+
+            <select id="filtroStatus">
+                <option value="">Todos os status</option>
+                <option value="Pendente">Pendentes</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluída">Concluídas</option>
+            </select>
+
+            <select id="filtroPrioridade">
+                <option value="">Todas as prioridades</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+            </select>
+
+        </div>
+
+        <div class="task-list" id="listaTarefas"></div>
+    </section>
+
+</main>
+
+<footer>
+    Gerenciador de Tarefas © 2026
+</footer>
+
+<script>
+
+let tarefas = JSON.parse(
+    localStorage.getItem("tarefas")
+) || [];
+
+let editando = null;
+
+function salvar() {
+    localStorage.setItem("tarefas", JSON.stringify(tarefas));
+}
+
+function atualizar() {
+
+    document.getElementById("total").textContent =
+        tarefas.length;
+
+    document.getElementById("pendentes").textContent =
+        tarefas.filter(t => t.status === "Pendente").length;
+
+    document.getElementById("andamento").textContent =
+        tarefas.filter(t => t.status === "Em andamento").length;
+
+    document.getElementById("concluidas").textContent =
+        tarefas.filter(t => t.status === "Concluída").length;
+
+    let busca = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    let filtroStatus = document.getElementById("filtroStatus").value;
+
+    let filtroPrioridade =
+        document.getElementById("filtroPrioridade").value;
+
+    let lista = document.getElementById("listaTarefas");
+
+    let filtradas = tarefas.filter(t =>
+
+        (t.titulo.toLowerCase().includes(busca) ||
+        t.responsavel.toLowerCase().includes(busca)) &&
+
+        (!filtroStatus || t.status === filtroStatus) &&
+
+        (!filtroPrioridade || t.prioridade === filtroPrioridade)
+
+    );
+
+    lista.innerHTML = "";
+
+    if (filtradas.length === 0) {
+        lista.innerHTML =
+            '<div class="vazio">Nenhuma tarefa encontrada.</div>';
+        return;
+    }
+
+    filtradas.forEach(t => {
+
+        let classeStatus =
+            t.status === "Concluída" ? "concluida" :
+            t.status === "Pendente" ? "pendente" : "";
+
+        let prioridadeNome = {
+            alta: "Alta",
+            media: "Média",
+            baixa: "Baixa"
+        };
+
+        let data = t.prazo
+            ? new Date(t.prazo + "T00:00:00").toLocaleDateString("pt-BR")
+            : "Não definida";
+
+        lista.innerHTML += `
+        <article class="task ${classeStatus}">
+
+            <div>
+                <h3>${escapar(t.titulo)}</h3>
+
+                <p>${escapar(t.descricao || "Sem descrição")}</p>
+
+                <p>👤 ${escapar(t.responsavel || "Não definido")}</p>
+
+                <p>📁 ${escapar(t.categoria)} | 📅 ${data}</p>
+
+                <span class="priority ${t.prioridade}">
+                    Prioridade ${prioridadeNome[t.prioridade]}
+                </span>
+
+                <span class="status">
+                    ${t.status}
+                </span>
+            </div>
+
+            <div class="task-actions">
+
+                <button class="btn-orange"
+                onclick="editar('${t.id}')">
+                    Editar
+                </button>
+
+                <button class="btn-green"
+                onclick="concluir('${t.id}')">
+                    Concluir
+                </button>
+
+                <button class="btn-red"
+                onclick="excluir('${t.id}')">
+                    Excluir
+                </button>
+
+            </div>
+
+        </article>
+        `;
+    });
+}
+
+// Evita interpretar conteúdo cadastrado como HTML.
+function escapar(valor) {
+    return String(valor).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+document.getElementById("formTarefa")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    let dados = {
+        titulo: document.getElementById("titulo").value.trim(),
+        responsavel: document.getElementById("responsavel").value.trim(),
+        categoria: document.getElementById("categoria").value,
+        prioridade: document.getElementById("prioridade").value,
+        prazo: document.getElementById("prazo").value,
+        status: document.getElementById("status").value,
+        descricao: document.getElementById("descricao").value.trim()
+    };
+
+    if (!dados.titulo) return;
+
+    if (editando) {
+
+        let tarefa = tarefas.find(t => t.id === editando);
+
+        if (tarefa) Object.assign(tarefa, dados);
+
+        editando = null;
+
+    } else {
+
+        tarefas.push({
+            id: Date.now().toString() +
+                Math.random().toString(16).slice(2),
+            ...dados
+        });
+
+    }
+
+    salvar();
+    atualizar();
+    this.reset();
+    document.getElementById("btnSalvar").textContent =
+        "Cadastrar tarefa";
+
+    document.getElementById("btnCancelar").style.display = "none";
+
+});
+
+function editar(id) {
+
+    let t = tarefas.find(x => x.id === id);
+
+    if (!t) return;
+
+    editando = id;
+
+    document.getElementById("titulo").value = t.titulo;
+    document.getElementById("responsavel").value = t.responsavel;
+    document.getElementById("categoria").value = t.categoria;
+    document.getElementById("prioridade").value = t.prioridade;
+    document.getElementById("prazo").value = t.prazo;
+    document.getElementById("status").value = t.status;
+    document.getElementById("descricao").value = t.descricao;
+
+    document.getElementById("btnSalvar").textContent =
+        "Salvar alterações";
+
+    document.getElementById("btnCancelar").style.display = "inline-block";
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function cancelarEdicao() {
+
+    editando = null;
+
+    document.getElementById("formTarefa").reset();
+
+    document.getElementById("btnSalvar").textContent =
+        "Cadastrar tarefa";
+
+    document.getElementById("btnCancelar").style.display = "none";
+}
+
+function concluir(id) {
+
+    let t = tarefas.find(x => x.id === id);
+
+    if (!t) return;
+
+    t.status = "Concluída";
+
+    salvar();
+    atualizar();
+}
+
+function excluir(id) {
+
+    if (!confirm("Deseja excluir esta tarefa?")) return;
+
+    tarefas = tarefas.filter(t => t.id !== id);
+
+    if (editando === id) cancelarEdicao();
+
+    salvar();
+    atualizar();
+}
+
+document.getElementById("pesquisa")
+.addEventListener("input", atualizar);
+
+document.getElementById("filtroStatus")
+.addEventListener("change", atualizar);
+
+document.getElementById("filtroPrioridade")
+.addEventListener("change", atualizar);
+
+atualizar();
+
+</script>
+
+</body>
+</html>
