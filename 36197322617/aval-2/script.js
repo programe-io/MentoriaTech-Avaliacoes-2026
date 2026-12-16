@@ -1,201 +1,198 @@
 
-// Vetor para armazenar as tarefas
-let tarefas = [];
+// Vetor para armazenar os produtos
+let produtos = [];
 
-// Função para cadastrar uma tarefa
-function cadastrarTarefa() {
 
-    let codigo = Number(document.getElementById("codigo").value);
+// FUNÇÃO PARA CADASTRAR PRODUTO
+function cadastrarProduto() {
 
-    let titulo = document.getElementById("titulo").value;
+    let codigo = document.getElementById("codigo").value;
+    let descricao = document.getElementById("descricao").value;
+    let quantidade = document.getElementById("quantidade").value;
+    let valor = document.getElementById("valor").value;
 
-    let prioridade = document.getElementById("prioridade").value;
-
-    // Validar campos vazios
+    // Verificar se os campos estão preenchidos
     if (
-        document.getElementById("codigo").value === "" ||
-        titulo.trim() === "" ||
-        prioridade === ""
+        codigo === "" ||
+        descricao.trim() === "" ||
+        quantidade === "" ||
+        valor === ""
     ) {
         alert("Preencha todos os campos!");
         return;
     }
 
-    // Validar título
-    if (titulo.trim().length < 5) {
-        alert("O título deve ter no mínimo 5 caracteres!");
+    codigo = Number(codigo);
+    quantidade = Number(quantidade);
+    valor = Number(valor);
+
+    // Validar os valores
+    if (
+        !Number.isInteger(codigo) ||
+        codigo <= 0 ||
+        !Number.isInteger(quantidade) ||
+        quantidade < 0 ||
+        !Number.isFinite(valor) ||
+        valor < 0
+    ) {
+        alert("Digite valores válidos!");
         return;
     }
 
-    // Validar código
-    if (codigo <= 0 || !Number.isInteger(codigo)) {
-        alert("Informe um código válido!");
-        return;
-    }
-
-    // Validar prioridade
-    prioridade = Number(prioridade);
-
-    if (prioridade < 1 || prioridade > 3) {
-        alert("A prioridade deve ser entre 1 e 3!");
-        return;
-    }
-
-    // Verificar código duplicado
-    let existe = tarefas.find(t => t.codigo === codigo);
+    // Verificar se o produto já existe
+    let existe = produtos.find(p => p.codigo === codigo);
 
     if (existe) {
-        alert("Já existe uma tarefa com esse código!");
+        alert("Produto já cadastrado!");
         return;
     }
 
-    // Criar objeto da tarefa
-    let tarefa = {
+    // Criar objeto do produto
+    let produto = {
         codigo: codigo,
-        titulo: titulo,
-        prioridade: prioridade,
-        concluida: false
+        descricao: descricao,
+        quantidade: quantidade,
+        valor: valor
     };
 
-    // Adicionar tarefa ao vetor
-    tarefas.push(tarefa);
+    // Adicionar produto ao vetor
+    produtos.push(produto);
 
-    alert("Tarefa cadastrada com sucesso!");
+    alert("Produto cadastrado com sucesso!");
 
     limparCampos();
 
-    listarTarefas();
+    listarProdutos();
 }
 
 
-// Função para listar as tarefas
-function listarTarefas() {
+// FUNÇÃO PARA LISTAR PRODUTOS
+function listarProdutos() {
 
-    let tabela = document.getElementById("listaTarefas");
+    let tabela = document.getElementById("listaProdutos");
 
     tabela.innerHTML = "";
 
-    tarefas.forEach(tarefa => {
+    produtos.forEach(produto => {
 
         let linha = tabela.insertRow();
 
-        linha.insertCell(0).textContent = tarefa.codigo;
+        linha.insertCell(0).textContent = produto.codigo;
 
-        linha.insertCell(1).textContent = tarefa.titulo;
+        linha.insertCell(1).textContent = produto.descricao;
 
-        let prioridadeTexto = "";
+        linha.insertCell(2).textContent = produto.quantidade;
 
-        if (tarefa.prioridade === 1) {
-            prioridadeTexto = "1 - Alta";
-        } else if (tarefa.prioridade === 2) {
-            prioridadeTexto = "2 - Média";
-        } else {
-            prioridadeTexto = "3 - Baixa";
-        }
-
-        linha.insertCell(2).textContent = prioridadeTexto;
-
-        let status = linha.insertCell(3);
-
-        if (tarefa.concluida) {
-
-            status.textContent = "Concluída";
-            status.className = "concluida";
-
-        } else {
-
-            status.textContent = "Pendente";
-            status.className = "pendente";
-
-        }
+        linha.insertCell(3).textContent =
+            produto.valor.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
 
     });
 
 }
 
 
-// Função para marcar tarefa como concluída
-function concluirTarefa() {
+// FUNÇÃO PARA ALTERAR O VALOR
+function alterarValor() {
 
-    let codigo = document.getElementById("codigoAlterar").value;
+    let codigo = document.getElementById("codigoValor").value;
 
-    if (codigo === "") {
-        alert("Informe o código da tarefa!");
+    let novoValor = document.getElementById("novoValor").value;
+
+    if (codigo === "" || novoValor === "") {
+        alert("Informe o código e o novo valor!");
         return;
     }
 
     codigo = Number(codigo);
+    novoValor = Number(novoValor);
 
-    let tarefa = tarefas.find(t => t.codigo === codigo);
+    if (
+        !Number.isInteger(codigo) ||
+        codigo <= 0 ||
+        !Number.isFinite(novoValor) ||
+        novoValor < 0
+    ) {
+        alert("Digite valores válidos!");
+        return;
+    }
 
-    if (tarefa) {
+    // Procurar produto pelo código
+    let produto = produtos.find(p => p.codigo === codigo);
 
-        if (tarefa.concluida) {
-            alert("Essa tarefa já está concluída!");
-            return;
-        }
+    if (produto) {
 
-        tarefa.concluida = true;
+        produto.valor = novoValor;
 
-        alert("Tarefa concluída com sucesso!");
+        alert("Valor alterado com sucesso!");
 
-        listarTarefas();
+        listarProdutos();
 
     } else {
 
-        alert("Tarefa não encontrada!");
+        alert("Produto não encontrado!");
 
     }
 
 }
 
 
-// Função para alterar a prioridade
-function alterarPrioridade() {
+// FUNÇÃO PARA ALTERAR A QUANTIDADE
+function alterarQuantidade() {
 
-    let codigo = document.getElementById("codigoAlterar").value;
+    let codigo = document.getElementById("codigoQuantidade").value;
 
-    let novaPrioridade = document.getElementById("novaPrioridade").value;
+    let novaQuantidade = document.getElementById("novaQuantidade").value;
 
-    if (codigo === "" || novaPrioridade === "") {
-        alert("Informe o código e a nova prioridade!");
+    if (codigo === "" || novaQuantidade === "") {
+        alert("Informe o código e a nova quantidade!");
         return;
     }
 
     codigo = Number(codigo);
-    novaPrioridade = Number(novaPrioridade);
+    novaQuantidade = Number(novaQuantidade);
 
-    if (novaPrioridade < 1 || novaPrioridade > 3) {
-        alert("A prioridade deve ser entre 1 e 3!");
+    if (
+        !Number.isInteger(codigo) ||
+        codigo <= 0 ||
+        !Number.isInteger(novaQuantidade) ||
+        novaQuantidade < 0
+    ) {
+        alert("Digite valores válidos!");
         return;
     }
 
-    let tarefa = tarefas.find(t => t.codigo === codigo);
+    // Procurar produto pelo código
+    let produto = produtos.find(p => p.codigo === codigo);
 
-    if (tarefa) {
+    if (produto) {
 
-        tarefa.prioridade = novaPrioridade;
+        produto.quantidade = novaQuantidade;
 
-        alert("Prioridade alterada com sucesso!");
+        alert("Quantidade alterada com sucesso!");
 
-        listarTarefas();
+        listarProdutos();
 
     } else {
 
-        alert("Tarefa não encontrada!");
+        alert("Produto não encontrado!");
 
     }
 
 }
 
 
-// Função para limpar os campos
+// FUNÇÃO PARA LIMPAR OS CAMPOS DE CADASTRO
 function limparCampos() {
 
     document.getElementById("codigo").value = "";
 
-    document.getElementById("titulo").value = "";
+    document.getElementById("descricao").value = "";
 
-    document.getElementById("prioridade").value = "";
+    document.getElementById("quantidade").value = "";
+
+    document.getElementById("valor").value = "";
 
 }
