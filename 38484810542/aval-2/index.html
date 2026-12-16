@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Tarefas</title>
+
+  <!-- Folha de estilos (arquivo separado) -->
+  <link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="page">
+    <div>
+      <h1>Gerenciador de Tarefas</h1>
+      <p>Cadastre tarefas, marque como concluídas e ajuste a prioridade.</p>
+    </div>
+    <span class="tag-js">Projeto JavaScript</span>
+  </header>
+
+  <!-- ===================== RESUMO ===================== -->
+  <section class="stats">
+    <div class="stat">
+      <span class="label">Total de tarefas</span>
+      <span class="value" id="statTotal">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">Pendentes</span>
+      <span class="value" id="statPendentes">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">Concluídas</span>
+      <span class="value" id="statConcluidas">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">Prioridade alta</span>
+      <span class="value" id="statAlta">0</span>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- ===================== 1) CADASTRAR TAREFA ===================== -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Nova tarefa</h2>
+        <span class="hint">Todos os campos</span>
+      </div>
+
+      <div class="panel-body">
+        <!-- O JavaScript captura o envio deste formulário -->
+        <form id="formTarefa" autocomplete="off" novalidate>
+
+          <div class="field">
+            <label for="codigo">Código</label>
+            <input type="text" id="codigo" name="codigo"
+                   maxlength="10" placeholder="Ex.: T001">
+          </div>
+
+          <div class="field">
+            <label for="titulo">Título da tarefa</label>
+            <input type="text" id="titulo" name="titulo"
+                   maxlength="80" placeholder="Ex.: Estudar JavaScript">
+            <small class="hint-field">Mínimo de 5 caracteres.</small>
+          </div>
+
+          <div class="field">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+              <option value="" selected>Selecione a prioridade</option>
+              <option value="1">1 - Alta</option>
+              <option value="2">2 - Média</option>
+              <option value="3">3 - Baixa</option>
+            </select>
+            <small class="hint-field">A prioridade deve estar entre 1 (alta) e 3 (baixa).</small>
+          </div>
+
+          <div class="actions-form">
+            <button type="submit" class="btn primary">Cadastrar</button>
+            <button type="reset" class="btn ghost">Limpar</button>
+          </div>
+
+        </form>
+
+        <!-- Legenda das prioridades -->
+        <div class="legenda">
+          <span class="badge prio-1">1 - Alta</span>
+          <span class="badge prio-2">2 - Média</span>
+          <span class="badge prio-3">3 - Baixa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2) LISTAR TAREFAS ===================== -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Tarefas cadastradas</h2>
+        <span class="hint">Conclua ou altere a prioridade</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <!-- thead = cabeçalho fixo -->
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Título</th>
+              <th>Prioridade</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <!-- tbody = preenchido pelo JavaScript a cada cadastro -->
+          <tbody id="corpoTabela"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="page-note">Os dados ficam salvos no próprio navegador (localStorage).</footer>
+</div>
+
+<!-- ===================== 3) JANELA PARA ALTERAR PRIORIDADE ===================== -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+
+    <h3 id="modalTitulo">Alterar prioridade</h3>
+    <p class="modal-sub" id="modalDescricao"></p>
+
+    <div class="field">
+      <label for="modalPrioridade">Nova prioridade</label>
+      <select id="modalPrioridade">
+        <option value="1">1 - Alta</option>
+        <option value="2">2 - Média</option>
+        <option value="3">3 - Baixa</option>
+      </select>
+    </div>
+
+    <p class="modal-erro" id="modalErro" hidden></p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="modalCancelar">Cancelar</button>
+      <button type="button" class="btn primary" id="modalSalvar">Salvar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 4) ÁREA DE AVISOS ===================== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== SCRIPT (arquivo separado) ===================== -->
+<script src="script.js"></script>
+
+<script src="script.js"></script></body>
+</html>
