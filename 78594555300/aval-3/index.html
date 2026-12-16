@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram</title>
+  <style>
+    /* ================= RESET & VARIÁVEIS ================= */
+    :root {
+      --bg-primary: #000000;
+      --bg-elevated: #121212;
+      --bg-hover: #1a1a1a;
+      --border-color: #262626;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a8a8a8;
+      --blue-link: #0095f6;
+      --blue-verified: #0095f6;
+      --like-red: #ff3040;
+      --story-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    /* ================= SIDEBAR ESQUERDA (DESKTOP) ================= */
+    .sidebar {
+      width: 244px;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-right: 1px solid var(--border-color);
+      padding: 28px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-primary);
+      z-index: 50;
+    }
+
+    .brand-logo {
+      padding: 0 12px 26px;
+      font-family: 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 1.95rem;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: background 0.15s;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .nav-item.active {
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    /* ================= ÁREA PRINCIPAL ================= */
+    .main-wrapper {
+      margin-left: 244px;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      padding: 24px 20px 80px;
+    }
+
+    .feed-column {
+      width: 100%;
+      max-width: 470px;
+    }
+
+    /* ================= HEADER MOBILE ================= */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mobile-header .brand-logo {
+      padding: 0;
+      font-size: 1.6rem;
+    }
+
+    .mobile-actions {
+      display: flex;
+      gap: 18px;
+    }
+
+    /* ================= BARRA DE STORIES ================= */
+    .stories-bar {
+      display: flex;
+      gap: 16px;
+      padding: 8px 4px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 74px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--story-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+
+    .story-item:active .story-ring {
+      transform: scale(0.94);
+    }
+
+    .story-ring.seen {
+      background: #363636;
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2.5px solid var(--bg-primary);
+      object-fit: cover;
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .story-username {
+      font-size: 0.75rem;
+      color: var(--text-primary);
+      max-width: 74px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ================= POST CARD ================= */
+    .post {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 2px 12px;
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-avatar-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      background: var(--story-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .post-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--bg-primary);
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .verified-badge {
+      width: 14px;
+      height: 14px;
+      color: var(--blue-verified);
+      flex-shrink: 0;
+    }
+
+    .post-time {
+      color: var(--text-secondary);
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+
+    .post-location {
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    /* ================= MÍDIA DO POST ================= */
+    .post-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #111;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .post-media-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+      position: relative;
+    }
+
+    .media-overlay-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .media-center-emblem {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .media-number {
+      font-size: 5.5rem;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0.92;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .media-subtitle {
+      margin-top: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+
+    .double-tap-heart {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 90px;
+      height: 90px;
+      color: #fff;
+      filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .double-tap-heart.animate {
+      animation: heartPop 0.8s ease forwards;
+    }
+
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      25% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+      45% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+      80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    /* ================= AÇÕES & LEGENDA ================= */
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 8px;
+    }
+
+    .actions-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.12s;
+    }
+
+    .icon-btn:hover svg {
+      opacity: 0.7;
+    }
+
+    .icon-btn:active svg {
+      transform: scale(0.88);
+    }
+
+    .icon-btn.liked svg {
+      fill: var(--like-red);
+      color: var(--like-red);
+    }
+
+    .icon-btn.saved svg {
+      fill: var(--text-primary);
+    }
+
+    .likes-count {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .post-caption {
+      font-size: 0.875rem;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .post-caption strong {
+      margin-right: 5px;
+    }
+
+    .view-comments {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .comment-line {
+      font-size: 0.85rem;
+    }
+
+    .comment-line strong {
+      margin-right: 5px;
+    }
+
+    .add-comment {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .add-comment input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .add-comment button {
+      color: var(--blue-link);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    /* ================= PAINEL DIREITO (SUGESTÕES) ================= */
+    .right-panel {
+      width: 319px;
+      padding-top: 12px;
+    }
+
+    .profile-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .switch-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .switch-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .suggestions-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .follow-btn {
+      color: var(--blue-link);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .follow-btn.following {
+      color: var(--text-primary);
+    }
+
+    /* ================= VISUALIZADOR DE STORIES (MODAL) ================= */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-modal.open {
+      display: flex;
+    }
+
+    .story-viewer {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      height: 90vh;
+      max-height: 740px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .story-progress-bars {
+      display: flex;
+      gap: 4px;
+      z-index: 10;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+    }
+
+    .story-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      z-index: 10;
+    }
+
+    .story-author-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-body-content {
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .story-body-content h2 {
+      font-size: 1.65rem;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .story-body-content p {
+      font-size: 1.05rem;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .story-tap-zones {
+      position: absolute;
+      inset: 60px 0 70px;
+      display: flex;
+      z-index: 5;
+    }
+
+    .tap-left, .tap-right {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .story-reply-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .story-reply-bar input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 99px;
+      padding: 10px 16px;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    /* ================= BOTTOM NAV MOBILE ================= */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border-color);
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+    }
+
+    /* ================= RESPONSIVIDADE ================= */
+    @media (max-width: 1160px) {
+      .right-panel { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .bottom-nav { display: flex; }
+      body { flex-direction: column; }
+      .main-wrapper {
+        margin-left: 0;
+        padding: 8px 0 70px;
+      }
+      .stories-bar {
+        padding: 8px 12px 14px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .post-media {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+      }
+      .post-header, .post-actions, .likes-count, .post-caption, .view-comments, .comments-list, .add-comment {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+
+  <!-- CABEÇALHO MOBILE -->
+  <header class="mobile-header">
+    <div class="brand-logo">Instagram</div>
+    <div class="mobile-actions">
+      <button aria-label="Notificações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button aria-label="Mensagens">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-logo">Instagram</div>
+      <nav class="nav-list">
+        <button class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005Z"/></svg>
+          <span>Página inicial</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Pesquisa</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Explorar</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <span>Reels</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Mensagens</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Notificações</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Criar</span>
+        </button>
+      </nav>
+    </div>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Mais</span>
+    </button>
+  </aside>
+
+  <!-- CONTEÚDO CENTRAL -->
+  <div class="main-wrapper">
+    <main class="feed-column">
+      <!-- STORIES (VIRGÍNIA, ANGELOTI, BOLZANI + JOGADORES) -->
+      <section class="stories-bar" id="storiesBar" aria-label="Stories"></section>
+
+      <!-- FEED DE POSTS (NEYMAR, BRUNO HENRIQUE, MESSI, SERGIO RAMOS) -->
+      <section id="feedContainer"></section>
+    </main>
+
+    <!-- PAINEL DIREITO DE SUGESTÕES -->
+    <aside class="right-panel">
+      <div class="profile-switch">
+        <div class="switch-user">
+          <div class="switch-avatar">VC</div>
+          <div>
+            <div style="font-size: 0.875rem; font-weight: 600;">voce_oficial</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">Seu Perfil</div>
+          </div>
+        </div>
+        <button style="color: var(--blue-link); font-size: 0.78rem; font-weight: 600;">Mudar</button>
+      </div>
+
+      <div class="suggestions-header">
+        <span>Sugestões para você</span>
+        <span style="color: var(--text-primary); font-size: 0.78rem;">Ver tudo</span>
+      </div>
+
+      <div id="suggestionsList"></div>
+    </aside>
+  </div>
+
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav class="bottom-nav">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005Z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="2" y="2" width="20" height="20" rx="5"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+    <div style="width: 24px; height: 24px; border-radius: 50%; background: #3b82f6;"></div>
+  </nav>
+
+  <!-- MODAL VISUALIZADOR DE STORIES -->
+  <div class="story-modal" id="storyModal">
+    <div class="story-viewer" id="storyViewer">
+      <div>
+        <div class="story-progress-bars" id="storyProgressBars"></div>
+        <div class="story-top-bar">
+          <div class="story-author-info">
+            <div class="story-avatar" id="modalAvatar" style="width: 34px; height: 34px; border: none; font-size: 0.9rem;"></div>
+            <strong id="modalUsername" style="font-size: 0.875rem;"></strong>
+            <span id="modalTime" style="font-size: 0.8rem; opacity: 0.75;"></span>
+          </div>
+          <button onclick="closeStory()" style="font-size: 1.5rem; line-height: 1;">&times;</button>
+        </div>
+      </div>
+
+      <div class="story-tap-zones">
+        <div class="tap-left" onclick="prevSlide()"></div>
+        <div class="tap-right" onclick="nextSlide()"></div>
+      </div>
+
+      <div class="story-body-content" id="storyBodyContent"></div>
+
+      <div class="story-reply-bar">
+        <input type="text" id="storyReplyInput" placeholder="Enviar mensagem..." onkeydown="if(event.key==='Enter') sendStoryReply()">
+        <button onclick="sendStoryReply()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 40 40" fill="currentColor"><path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z"/></svg>`;
+
+    // ================= DADOS DOS STORIES (VIRGÍNIA, ANGELOTI, BOLZANI + EXTRAS) =================
+    const storiesData = [
+      {
+        id: "virginia",
+        username: "virginia",
+        initials: "VF",
+        avatarBg: "linear-gradient(135deg, #ec4899, #f43f5e)",
+        seen: false,
+        slides: [
+          {
+            time: "2 h",
+            bg: "linear-gradient(160deg, #be185d 0%, #831843 50%, #1f2937 100%)",
+            emoji: "✨💄",
+            title: "Bom diaaa, grupo!",
+            caption: "Começando os trabalhos cedo por aqui com lançamento novo da WePink 💖"
+          },
+          {
+            time: "1 h",
+            bg: "linear-gradient(160deg, #db2777 0%, #4c1d95 100%)",
+            emoji: "✈️🌴",
+            title: "Partiu Mangaratiba!",
+            caption: "Fim de semana em família descansando depois de semana corrida 🙏✨"
+          }
+        ]
+      },
+      {
+        id: "angeloti",
+        username: "angeloti",
+        initials: "AG",
+        avatarBg: "linear-gradient(135deg, #f59e0b, #ea580c)",
+        seen: false,
+        slides: [
+          {
+            time: "3 h",
+            bg: "linear-gradient(160deg, #b45309 0%, #78350f 55%, #090d16 100%)",
+            emoji: "☕📸",
+            title: "Rotina da manhã",
+            caption: "Café preto sem açúcar antes de gravar os conteúdos do dia!"
+          },
+          {
+            time: "45 min",
+            bg: "linear-gradient(160deg, #0f766e 0%, #115e59 100%)",
+            emoji: "🏋️‍♂️🔥",
+            title: "Treino pago!",
+            caption: "Sem errar na dieta hoje, foco total no objetivo 💪"
+          }
+        ]
+      },
+      {
+        id: "bolzani",
+        username: "bolzani",
+        initials: "BZ",
+        avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
+        seen: false,
+        slides: [
+          {
+            time: "4 h",
+            bg: "linear-gradient(160deg, #1d4ed8 0%, #1e3a8a 60%, #090d16 100%)",
+            emoji: "🚗💨",
+            title: "Rolezinho noturno",
+            caption: "Aquele rolê clássico na cidade ouvindo um som 🎶🔥"
+          },
+          {
+            time: "20 min",
+            bg: "linear-gradient(160deg, #4338ca 0%, #312e81 100%)",
+            emoji: "🎮🎧",
+            title: "On na resenha",
+            caption: "Cola na live que hoje o papo tá bom demais!"
+          }
+        ]
+      },
+      {
+        id: "neymar_story",
+        username: "neymarjr",
+        initials: "NJ",
+        avatarBg: "linear-gradient(135deg, #16a34a, #eab308)",
+        seen: false,
+        slides: [
+          {
+            time: "5 h",
+            bg: "linear-gradient(160deg, #15803d 0%, #14532d 100%)",
+            emoji: "⚽🇧🇷",
+            title: "Ousadia & Alegria",
+            caption: "Mais um dia fazendo o que eu mais amo dentro de campo 🙏⚽"
+          }
+        ]
+      },
+      {
+        id: "messi_story",
+        username: "leomessi",
+        initials: "LM",
+        avatarBg: "linear-gradient(135deg, #38bdf8, #0284c7)",
+        seen: false,
+        slides: [
+          {
+            time: "6 h",
+            bg: "linear-gradient(160deg, #0369a1 0%, #0c4a6e 100%)",
+            emoji: "🧉🇦🇷",
+            title: "Mate da tarde",
+            caption: "Tranquilo en casa después del entrenamiento 🧉"
+          }
+        ]
+      }
+    ];
+
+    // ================= DADOS DOS POSTS (NEYMAR, BRUNO HENRIQUE, MESSI, SERGIO RAMOS) =================
+    const postsData = [
+      {
+        id: 1,
+        username: "neymarjr",
+        location: "Santos, Brasil",
+        time: "2 h",
+        initials: "NJ",
+        avatarBg: "linear-gradient(135deg, #15803d, #ca8a04)",
+        mediaBg: "linear-gradient(145deg, #064e3b 0%, #166534 45%, #ca8a04 100%)",
+        mediaTag: "MATCHDAY 🇧🇷",
+        mediaNumber: "10",
+        mediaSubtitle: "OUSADIA & ALEGRIA",
+        likes: 1842910,
+        liked: false,
+        saved: false,
+        caption: "Tudo passa, menos a vontade de vencer dentro das quatro linhas. Obrigado pela energia de sempre! ⚽🙏✨ #NJ10",
+        comments: [
+          { user: "virginia", text: "Pra cima!! 👏🔥" },
+          { user: "leomessi", text: "Crack hermano 🙌" }
+        ]
+      },
+      {
+        id: 2,
+        username: "brunohenrique",
+        location: "Estádio do Maracanã",
+        time: "4 h",
+        initials: "BH",
+        avatarBg: "linear-gradient(135deg, #dc2626, #111827)",
+        mediaBg: "linear-gradient(145deg, #991b1b 0%, #b91c1c 50%, #09090b 100%)",
+        mediaTag: "OTO PATAMAR 🔴⚫",
+        mediaNumber: "27",
+        mediaSubtitle: "REI DOS CLÁSSICOS",
+        likes: 492310,
+        liked: true,
+        saved: false,
+        caption: "Noite mágica no Maraca! Aqui é trabalho, entrega e raça até o último minuto. Seguimos juntos Nação! 🔴⚫⚡",
+        comments: [
+          { user: "bolzani", text: "Monstro demais BH27!! 🔴⚫" },
+          { user: "angeloti", text: "Decisivo como sempre 🔥" }
+        ]
+      },
+      {
+        id: 3,
+        username: "leomessi",
+        location: "Miami, Florida",
+        time: "6 h",
+        initials: "LM",
+        avatarBg: "linear-gradient(135deg, #0284c7, #bae6fd)",
+        mediaBg: "linear-gradient(145deg, #0c4a6e 0%, #0284c7 55%, #f472b6 100%)",
+        mediaTag: "INTER MIAMI & AFA",
+        mediaNumber: "10",
+        mediaSubtitle: "LEO MESSI • GOAT",
+        likes: 4215800,
+        liked: false,
+        saved: true,
+        caption: "Gran triunfo del equipo hoy. Seguimos sumando y disfrutando cada partido con esta camiseta. ⚽🏆",
+        comments: [
+          { user: "neymarjr", text: "Ídolo ❤️⚽" },
+          { user: "sergioramos", text: "Grande Leo! 👏" }
+        ]
+      },
+      {
+        id: 4,
+        username: "sergioramos",
+        location: "Sevilla, España",
+        time: "9 h",
+        initials: "SR",
+        avatarBg: "linear-gradient(135deg, #1e293b, #64748b)",
+        mediaBg: "linear-gradient(145deg, #0f172a 0%, #334155 55%, #991b1b 100%)",
+        mediaTag: "CAPITÁN • SR4",
+        mediaNumber: "4",
+        mediaSubtitle: "MENTALIDAD GANADORA",
+        likes: 915420,
+        liked: false,
+        saved: false,
+        caption: "El trabajo duro no se negocia. Cabeza fría, corazón caliente y siempre listos para la próxima batalla. 💪🛡️ #SR4",
+        comments: [
+          { user: "leomessi", text: "Siempre al 100% máquina 💪" }
+        ]
+      }
+    ];
+
+    const suggestionsData = [
+      { user: "virginia", name: "Virginia Fonseca", initials: "VF", bg: "#db2777", following: false },
+      { user: "angeloti", name: "Angeloti Oficial", initials: "AG", bg: "#d97706", following: false },
+      { user: "bolzani", name: "Bolzani", initials: "BZ", bg: "#2563eb", following: false },
+      { user: "sergioramos", name: "Sergio Ramos", initials: "SR", bg: "#334155", following: true }
+    ];
+
+    // ================= RENDERIZAÇÃO DO FEED E STORIES =================
+    function formatNumber(num) {
+      return num.toLocaleString("pt-BR");
+    }
+
+    function renderStories() {
+      const bar = document.getElementById("storiesBar");
+      bar.innerHTML = storiesData.map((story, index) => `
+        <div class="story-item" onclick="openStory(${index})">
+          <div class="story-ring ${story.seen ? 'seen' : ''}">
+            <div class="story-avatar" style="background: ${story.avatarBg}">
+              ${story.initials}
+            </div>
+          </div>
+          <span class="story-username">${story.username}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderPosts() {
+      const container = document.getElementById("feedContainer");
+      container.innerHTML = postsData.map(post => `
+        <article class="post">
+          <div class="post-header">
+            <div class="post-user">
+              <div class="post-avatar-ring">
+                <div class="post-avatar" style="background: ${post.avatarBg}">${post.initials}</div>
+              </div>
+              <div class="post-meta">
+                <div class="post-author-row">
+                  <span>${post.username}</span>
+                  ${verifiedSVG}
+                  <span class="post-time">• ${post.time}</span>
+                </div>
+                <span class="post-location">${post.location}</span>
+              </div>
+            </div>
+            <button aria-label="Mais opções">•••</button>
+          </div>
+
+          <div class="post-media" ondblclick="doubleTapLike(${post.id})">
+            <div class="post-media-art" style="background: ${post.mediaBg}">
+              <span class="media-overlay-tag">${post.mediaTag}</span>
+              <div class="media-center-emblem">
+                <div class="media-number">${post.mediaNumber}</div>
+                <div class="media-subtitle">${post.mediaSubtitle}</div>
+              </div>
+            </div>
+            <svg class="double-tap-heart" id="heart-anim-${post.id}" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+
+          <div class="post-actions">
+            <div class="actions-left">
+              <button class="icon-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})" aria-label="Curtir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+              <button class="icon-btn" onclick="focusComment(${post.id})" aria-label="Comentar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+              </button>
+              <button class="icon-btn" aria-label="Compartilhar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </div>
+            <button class="icon-btn ${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})" aria-label="Salvar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="likes-count">${formatNumber(post.likes)} curtidas</div>
+
+          <div class="post-caption">
+            <strong>${post.username}</strong>${post.caption}
+          </div>
+
+          <span class="view-comments">Ver todos os ${post.comments.length} comentários</span>
+
+          <div class="comments-list">
+            ${post.comments.map(c => `
+              <div class="comment-line"><strong>${c.user}</strong>${c.text}</div>
+            `).join("")}
+          </div>
+
+          <form class="add-comment" onsubmit="addComment(event, ${post.id})">
+            <input type="text" id="input-comment-${post.id}" placeholder="Adicione um comentário..." required>
+            <button type="submit">Publicar</button>
+          </form>
+        </article>
+      `).join("");
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById("suggestionsList");
+      container.innerHTML = suggestionsData.map((s, idx) => `
+        <div class="suggestion-row">
+          <div class="switch-user">
+            <div class="switch-avatar" style="width: 36px; height: 36px; font-size: 0.8rem; background: ${s.bg}">${s.initials}</div>
+            <div>
+              <div style="font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 4px;">
+                ${s.user} ${verifiedSVG}
+              </div>
+              <div style="font-size: 0.74rem; color: var(--text-secondary);">Sugestão para você</div>
+            </div>
+          </div>
+          <button class="follow-btn ${s.following ? 'following' : ''}" onclick="toggleFollow(${idx})">
+            ${s.following ? 'Seguindo' : 'Seguir'}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // ================= INTERAÇÕES DO FEED =================
+    function toggleLike(id) {
+      const post = postsData.find(p => p.id === id);
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderPosts();
+    }
+
+    function doubleTapLike(id) {
+      const post = postsData.find(p => p.id === id);
+      if (!post.liked) {
+        post.liked = true;
+        post.likes += 1;
+        renderPosts();
+      }
+      const anim = document.getElementById(`heart-anim-${id}`);
+      anim.classList.remove("animate");
+      void anim.offsetWidth;
+      anim.classList.add("animate");
+    }
+
+    function toggleSave(id) {
+      const post = postsData.find(p => p.id === id);
+      post.saved = !post.saved;
+      renderPosts();
+    }
+
+    function focusComment(id) {
+      document.getElementById(`input-comment-${id}`).focus();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById(`input-comment-${id}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const post = postsData.find(p => p.id === id);
+      post.comments.push({ user: "voce_oficial", text });
+      renderPosts();
+    }
+
+    function toggleFollow(idx) {
+      suggestionsData[idx].following = !suggestionsData[idx].following;
+      renderSuggestions();
+    }
+
+    // ================= CONTROLE DO VISUALIZADOR DE STORIES =================
+    let activeStoryIdx = 0;
+    let activeSlideIdx = 0;
+    let storyTimer = null;
+
+    function openStory(storyIdx) {
+      activeStoryIdx = storyIdx;
+      activeSlideIdx = 0;
+      storiesData[storyIdx].seen = true;
+      renderStories();
+      document.getElementById("storyModal").classList.add("open");
+      showSlide();
+    }
+
+    function showSlide() {
+      clearInterval(storyTimer);
+      const story = storiesData[activeStoryIdx];
+      const slide = story.slides[activeSlideIdx];
+
+      const viewer = document.getElementById("storyViewer");
+      viewer.style.background = slide.bg;
+
+      document.getElementById("modalAvatar").style.background = story.avatarBg;
+      document.getElementById("modalAvatar").textContent = story.initials;
+      document.getElementById("modalUsername").innerHTML = `${story.username} ${verifiedSVG}`;
+      document.getElementById("modalTime").textContent = slide.time;
+
+      document.getElementById("storyBodyContent").innerHTML = `
+        <div style="font-size: 3.5rem; margin-bottom: 12px;">${slide.emoji}</div>
+        <h2>${slide.title}</h2>
+        <p>${slide.caption}</p>
+      `;
+
+      const barsContainer = document.getElementById("storyProgressBars");
+      barsContainer.innerHTML = story.slides.map((_, i) => `
+        <div class="progress-track">
+          <div class="progress-fill" id="bar-fill-${i}" style="width: ${i < activeSlideIdx ? '100%' : '0%'}"></div>
+        </div>
+      `).join("");
+
+      let progress = 0;
+      const currentFill = document.getElementById(`bar-fill-${activeSlideIdx}`);
+      storyTimer = setInterval(() => {
+        progress += 2;
+        currentFill.style.width = `${progress}%`;
+        if (progress >= 100) {
+          nextSlide();
+        }
+      }, 80);
+    }
+
+    function nextSlide() {
+      const story = storiesData[activeStoryIdx];
+      if (activeSlideIdx < story.slides.length - 1) {
+        activeSlideIdx++;
+        showSlide();
+      } else if (activeStoryIdx < storiesData.length - 1) {
+        openStory(activeStoryIdx + 1);
+      } else {
+        closeStory();
+      }
+    }
+
+    function prevSlide() {
+      if (activeSlideIdx > 0) {
+        activeSlideIdx--;
+        showSlide();
+      } else if (activeStoryIdx > 0) {
+        openStory(activeStoryIdx - 1);
+      }
+    }
+
+    function closeStory() {
+      clearInterval(storyTimer);
+      document.getElementById("storyModal").classList.remove("open");
+    }
+
+    function sendStoryReply() {
+      const input = document.getElementById("storyReplyInput");
+      if (!input.value.trim()) return;
+      input.value = "";
+      input.placeholder = "Resposta enviada! ✓";
+      setTimeout(() => { input.placeholder = "Enviar mensagem..."; }, 1800);
+    }
+
+    // Inicializa tudo
+    renderStories();
+    renderPosts();
+    renderSuggestions();
+  </script>
+</body>
+</html>
