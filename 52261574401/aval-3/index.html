@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clone Instagram — Capital Inicial</title>
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #f3f4f6;
+            color: #0f172a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding-bottom: 80px;
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.75;
+        }
+
+        /* Cabeçalho */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .menu-mobile-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            font-size: 24px;
+        }
+
+        .search-box {
+            display: none;
+        }
+
+        .desktop-nav {
+            display: none;
+        }
+
+        /* Conteúdo principal */
+        .main {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .feed-column {
+            width: 100%;
+            max-width: 512px;
+            margin: 0 auto;
+        }
+
+        /* Stories */
+        .stories-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stories-list {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .story-ring {
+            width: 64px;
+            height: 64px;
+            border-radius: 9999px;
+            padding: 2px;
+            background: linear-gradient(to bottom right, #ec4899, #ef4444, #eab308);
+        }
+
+        .story-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background-color: #0f172a;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+        }
+
+        .story-avatar--amber {
+            background-color: #171717;
+            color: #fbbf24;
+        }
+
+        .story-avatar--zinc {
+            background-color: #27272a;
+            color: #ffffff;
+            font-size: 10px;
+        }
+
+        .story-avatar--rose {
+            background-color: #1c1917;
+            color: #fb7185;
+        }
+
+        .story-label {
+            font-size: 12px;
+            margin-top: 4px;
+            width: 64px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Postagem */
+        .post-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .post-avatar-ring {
+            width: 48px;
+            height: 48px;
+            border-radius: 9999px;
+            padding: 2px;
+            background: linear-gradient(to bottom right, #ec4899, #ef4444, #eab308);
+        }
+
+        .post-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background-color: #020617;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .post-username {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .post-location {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .post-media {
+            background-color: #0a0a0a;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-body {
+            padding: 12px;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .post-actions-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-lg {
+            font-size: 24px;
+        }
+
+        .icon-md {
+            font-size: 20px;
+        }
+
+        .post-likes {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .post-caption {
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .post-caption-user {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .post-caption-text {
+            color: rgba(15, 23, 42, 0.9);
+        }
+
+        .post-comments-btn {
+            display: block;
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .post-comments-btn:hover {
+            text-decoration: underline;
+            opacity: 1;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+
+        /* Barra inferior mobile */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background-color: #ffffff;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .bottom-nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 4px 16px;
+        }
+
+        .bottom-nav-btn {
+            padding: 8px;
+        }
+
+        /* Responsividade desktop */
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 32px;
+            }
+
+            .header-inner {
+                height: 64px;
+            }
+
+            .menu-mobile-btn {
+                display: none;
+            }
+
+            .search-box {
+                display: flex;
+                align-items: center;
+            }
+
+            .search-input {
+                width: 256px;
+                height: 36px;
+                background-color: #f3f4f6;
+                border: none;
+                border-radius: 8px;
+                padding: 0 16px;
+                font-size: 14px;
+                outline: none;
+            }
+
+            .search-input:focus {
+                box-shadow: 0 0 0 2px #d1d5db;
+            }
+
+            .desktop-nav {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .desktop-nav-btn {
+                display: flex;
+                align-items: center;
+            }
+
+            .profile-ring {
+                width: 28px;
+                height: 28px;
+                border-radius: 9999px;
+                padding: 2px;
+                background: linear-gradient(to bottom right, #ec4899, #ef4444, #eab308);
+            }
+
+            .profile-badge {
+                width: 100%;
+                height: 100%;
+                border-radius: 9999px;
+                background-color: #0f172a;
+                color: #ffffff;
+                font-size: 10px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .main {
+                padding: 32px;
+            }
+
+            .feed-column {
+                margin: 0;
+            }
+
+            .story-ring {
+                width: 80px;
+                height: 80px;
+            }
+
+            .story-label {
+                width: 80px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+    </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <h1 class="brand-title">Instagram</h1>
+
+            <button class="menu-mobile-btn" aria-label="Menu">
+                <i class="bx bx-menu"></i>
+            </button>
+
+            <div class="search-box">
+                <input
+                    type="text"
+                    placeholder="Pesquisar Capital Inicial..."
+                    class="search-input"
+                >
+            </div>
+
+            <nav class="desktop-nav" aria-label="Navegação principal">
+                <button class="desktop-nav-btn" title="Início">
+                    <i class="bx bx-home icon-lg"></i>
+                </button>
+
+                <button class="desktop-nav-btn" title="Explorar">
+                    <i class="bx bx-search icon-lg"></i>
+                </button>
+
+                <button class="desktop-nav-btn" title="Nova publicação">
+                    <i class="bx bx-plus icon-lg"></i>
+                </button>
+
+                <button class="desktop-nav-btn" title="Curtidas">
+                    <i class="bx bx-heart icon-lg"></i>
+                </button>
+
+                <button class="profile-ring" title="Perfil">
+                    <span class="profile-badge">CI</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="feed-column">
+
+            <!-- Stories -->
+            <section class="stories-card" aria-label="Stories">
+                <div class="stories-list">
+
+                    <div class="story-item">
+                        <div class="story-ring">
+                            <div class="story-avatar">CI</div>
+                        </div>
+                        <span class="story-label">Seu story</span>
+                    </div>
+
+                    <div class="story-item">
+                        <div class="story-ring">
+                            <div class="story-avatar story-avatar--amber">DINHO</div>
+                        </div>
+                        <span class="story-label">Dinho</span>
+                    </div>
+
+                    <div class="story-item">
+                        <div class="story-ring">
+                            <div class="story-avatar story-avatar--zinc">ACÚSTICO</div>
+                        </div>
+                        <span class="story-label">Acústico</span>
+                    </div>
+
+                    <div class="story-item">
+                        <div class="story-ring">
+                            <div class="story-avatar story-avatar--rose">BSB</div>
+                        </div>
+                        <span class="story-label">Brasília</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Postagem principal -->
+            <article class="post-card">
+
+                <header class="post-header">
+                    <div class="post-author">
+                        <div class="post-avatar-ring">
+                            <div class="post-avatar">CI</div>
+                        </div>
+
+                        <div>
+                            <p class="post-username">capitalinicial</p>
+                            <p class="post-location">Brasília, DF</p>
+                        </div>
+                    </div>
+
+                    <button aria-label="Mais opções">
+                        <i class="bx bx-dots-horizontal-rounded icon-md"></i>
+                    </button>
+                </header>
+
+                <!-- Imagem principal: troque o src pela sua foto ou URL -->
+                <div class="post-media">
+                    <img
+                        src="COLOQUE_AQUI_O_LINK_DA_IMAGEM"
+                        alt="Capital Inicial ao vivo no palco"
+                        class="post-image"
+                    >
+                </div>
+
+                <div class="post-body">
+                    <div class="post-actions">
+                        <div class="post-actions-left">
+                            <button aria-label="Curtir">
+                                <i class="bx bx-heart icon-lg"></i>
+                            </button>
+
+                            <button aria-label="Comentar">
+                                <i class="bx bx-message-circle-reply icon-lg"></i>
+                            </button>
+
+                            <button aria-label="Compartilhar">
+                                <i class="bx bx-send icon-lg"></i>
+                            </button>
+                        </div>
+
+                        <button aria-label="Salvar">
+                            <i class="bx bx-bookmark icon-lg"></i>
+                        </button>
+                    </div>
+
+                    <p class="post-likes">18,4 mil curtidas</p>
+
+                    <p class="post-caption">
+                        <span class="post-caption-user">capitalinicial</span>
+                        <span class="post-caption-text">
+                            Qual música da banda não pode faltar no setlist? 🎸🔥
+                            #CapitalInicial #RockBrasileiro #PrimeirosErros
+                        </span>
+                    </p>
+
+                    <button class="post-comments-btn">
+                        Ver todos os 642 comentários
+                    </button>
+
+                    <p class="post-time">Há 2 horas</p>
+                </div>
+
+            </article>
+
+        </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação inferior">
+        <div class="bottom-nav-inner">
+            <button class="bottom-nav-btn" aria-label="Início">
+                <i class="bx bx-home icon-lg"></i>
+            </button>
+
+            <button class="bottom-nav-btn" aria-label="Explorar">
+                <i class="bx bx-search icon-lg"></i>
+            </button>
+
+            <button class="bottom-nav-btn" aria-label="Nova publicação">
+                <i class="bx bx-plus icon-lg"></i>
+            </button>
+
+            <button class="bottom-nav-btn" aria-label="Curtidas">
+                <i class="bx bx-heart icon-lg"></i>
+            </button>
+
+            <button class="bottom-nav-btn" aria-label="Perfil">
+                <i class="bx bx-user icon-lg"></i>
+            </button>
+        </div>
+    </nav>
+
+</body>
+
+</html>
