@@ -4,8 +4,8 @@ function calcularIMC() {
           let altura = Number(document.getElementById("altura").value);
             let resultado = document.getElementById("resultado");
 
-              if (nome == "" || peso <= 0 || altura <= 0) {
-                  resultado.innerText = "Preencha nome, peso e altura corretamente.";
+              if (nome == "" || peso == 0 || altura == 0) {
+                  resultado.innerHTML = "Preencha todos os campos!";
                       return;
                         }
 
@@ -18,25 +18,16 @@ function calcularIMC() {
                                         classificacao = "Peso normal";
                                           } else if (imc < 30) {
                                               classificacao = "Sobrepeso";
-                                                } else if (imc < 35) {
-                                                    classificacao = "Obesidade grau I";
-                                                      } else if (imc < 40) {
-                                                          classificacao = "Obesidade grau II";
-                                                            } else {
-                                                                classificacao = "Obesidade grau III";
-                                                                  }
+                                                } else {
+                                                    classificacao = "Obesidade";
+                                                      }
 
-                                                                    resultado.innerText = "Paciente: " + nome +
-                                                                        "\nPeso: " + peso + " kg" +
-                                                                            "\nAltura: " + altura + " m" +
-                                                                                "\nIMC: " + imc.toFixed(2) +
-                                                                                    "\nClassificação: " + classificacao;
-                                                                                    }
-
-                                                                                    function limpar() {
-                                                                                      document.getElementById("nome").value = "";
-                                                                                        document.getElementById("peso").value = "";
-                                                                                          document.getElementById("altura").value = "";
-                                                                                            document.getElementById("resultado").innerText = "";
-                                                                                            }
+                                                        resultado.innerHTML = `
+                                                            <h3>Paciente: ${nome}</h3>
+                                                                <p>Peso: ${peso} kg</p>
+                                                                    <p>Altura: ${altura} m</p>
+                                                                        <p><strong>IMC: ${imc.toFixed(2)}</strong></p>
+                                                                            <p>Classificação: ${classificacao}</p>
+                                                                              `;
+                                                                              }
 }
