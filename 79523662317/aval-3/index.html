@@ -6,65 +6,74 @@
   <link href="style.css" rel="stylesheet">
 </head>
 <body>
-  class TemporizadorRegressivo {
-  constructor(segundosIniciais, aoAtualizar, aoFinalizar) {
-    this.segundosIniciais = Math.max(0, Math.floor(segundosIniciais));
-    this.restante = this.segundosIniciais;
-    this.aoAtualizar = aoAtualizar;
-    this.aoFinalizar = aoFinalizar;
-    this.intervaloId = null;
-  }
+  
+from flask import Flask, render_template, request, redirect
+import json
+import os
 
-  formatarTempo(totalSegundos = this.restante) {
-    const minutos = Math.floor(totalSegundos / 60);
-    const segundos = totalSegundos % 60;
-    return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
-  }
+app = Flask(__name__)
 
-  iniciar() {
-    if (this.intervaloId !== null || this.restante <= 0) return;
+ARQUIVO = "avaliacoes.json"
 
-    this.intervaloId = setInterval(() => {
-      this.restante -= 1;
 
-      if (typeof this.aoAtualizar === "function") {
-        this.aoAtualizar(this.restante, this.formatarTempo(this.restante));
-      }
+def carregar_avaliacoes():
+    if os.path.exists(ARQUIVO):
+        with open(ARQUIVO, "r", encoding="utf-8") as arquivo:
+            return json.load(arquivo)
+    return []
 
-      if (this.restante <= 0) {
-        this.pausar();
-        if (typeof this.aoFinalizar === "function") {
-          this.aoFinalizar();
-        }
-      }
-    }, 1000);
-  }
 
-  pausar() {
-    if (this.intervaloId !== null) {
-      clearInterval(this.intervaloId);
-      this.intervaloId = null;
+def salvar_avaliacoes(avaliacoes):
+    with open(ARQUIVO, "w", encoding="utf-8") as arquivo:
+        json.dump(avaliacoes, arquivo, ensure_ascii=False, indent=4)
+
+
+@app.route("/")
+def inicio():
+    avaliacoes = carregar_avaliacoes()
+
+    if avaliacoes:
+        media = sum(a["nota"] for a in avaliacoes) / len(avaliacoes)
+    else:
+        media = 0
+
+    return render_template(
+        "index.html",
+        avaliacoes=avaliacoes,
+        media=round(media, 1)
+    )
+
+
+@app.route("/avaliar", methods=["POST"])
+def avaliar():
+    nome = request.form.get("nome", "").strip()
+    comentario = request.form.get("comentario", "").strip()
+
+    try:
+        nota = int(request.form.get("nota", 0))
+    except ValueError:
+        return redirect("/")
+
+    if not nome or not comentario or nota < 1 or nota > 5:
+        return redirect("/")
+
+    avaliacoes = carregar_avaliacoes()
+
+    nova_avaliacao = {
+        "nome": nome,
+        "nota": nota,
+        "comentario": comentario
     }
-  }
 
-  resetar() {
-    this.pausar();
-    this.restante = this.segundosIniciais;
-    if (typeof this.aoAtualizar === "function") {
-      this.aoAtualizar(this.restante, this.formatarTempo(this.restante));
-    }
-  }
-}
+    avaliacoes.append(nova_avaliacao)
+    salvar_avaliacoes(avaliacoes)
 
-// Exemplo de uso:
-const timer = new TemporizadorRegressivo(
-  90,
-  (_, tempoFormatado) => console.log("Tempo restante:", tempoFormatado),
-  () => console.log("Tempo encerrado!")
-);
+    return redirect("/")
 
-console.log("Início:", timer.formatarTempo());
-timer.iniciar();
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
   <script src="script.js"></script>
   
 </body>

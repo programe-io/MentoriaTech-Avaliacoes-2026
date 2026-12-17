@@ -1,59 +1,204 @@
-class TemporizadorRegressivo {
-  constructor(segundosIniciais, aoAtualizar, aoFinalizar) {
-    this.segundosIniciais = Math.max(0, Math.floor(segundosIniciais));
-    this.restante = this.segundosIniciais;
-    this.aoAtualizar = aoAtualizar;
-    this.aoFinalizar = aoFinalizar;
-    this.intervaloId = null;
-  }
 
-  formatarTempo(totalSegundos = this.restante) {
-    const minutos = Math.floor(totalSegundos / 60);
-    const segundos = totalSegundos % 60;
-    return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
-  }
-
-  iniciar() {
-    if (this.intervaloId !== null || this.restante <= 0) return;
-
-    this.intervaloId = setInterval(() => {
-      this.restante -= 1;
-
-      if (typeof this.aoAtualizar === "function") {
-        this.aoAtualizar(this.restante, this.formatarTempo(this.restante));
-      }
-
-      if (this.restante <= 0) {
-        this.pausar();
-        if (typeof this.aoFinalizar === "function") {
-          this.aoFinalizar();
-        }
-      }
-    }, 1000);
-  }
-
-  pausar() {
-    if (this.intervaloId !== null) {
-      clearInterval(this.intervaloId);
-      this.intervaloId = null;
-    }
-  }
-
-  resetar() {
-    this.pausar();
-    this.restante = this.segundosIniciais;
-    if (typeof this.aoAtualizar === "function") {
-      this.aoAtualizar(this.restante, this.formatarTempo(this.restante));
-    }
-  }
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-// Exemplo de uso:
-const timer = new TemporizadorRegressivo(
-  90,
-  (_, tempoFormatado) => console.log("Tempo restante:", tempoFormatado),
-  () => console.log("Tempo encerrado!")
-);
+body {
+    font-family: 'Arial', sans-serif;
+    background: #eef1f8;
+    color: #333;
+    line-height: 1.6;
+}
 
-console.log("Início:", timer.formatarTempo());
-timer.iniciar();
+/* CABEÇALHO */
+header {
+    background: linear-gradient(135deg, #17275b, #4169e1);
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 17px;
+    opacity: 0.9;
+}
+
+/* CONTEÚDO PRINCIPAL */
+main {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* CARTÕES */
+.card {
+    background: #ffffff;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+.card h2 {
+    color: #263b80;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e8ecf5;
+    padding-bottom: 10px;
+}
+
+/* FORMULÁRIO */
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd2df;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border 0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #4169e1;
+    box-shadow: 0 0 5px rgba(65,105,225,0.2);
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* BOTÃO */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #263b80, #4169e1);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: #17275b;
+    transform: scale(1.02);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* RESULTADO DAS NOTAS */
+.resultado {
+    text-align: center;
+}
+
+.resultado h3 {
+    color: #e6a000;
+    font-size: 38px;
+    margin: 15px 0;
+}
+
+.resultado p {
+    color: #666;
+    font-size: 16px;
+}
+
+/* AVALIAÇÕES DOS USUÁRIOS */
+.avaliacao {
+    padding: 18px;
+    margin-top: 15px;
+    background: #f7f8fc;
+    border-left: 5px solid #4169e1;
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.avaliacao:hover {
+    background: #edf1ff;
+}
+
+.avaliacao h3 {
+    color: #263b80;
+    margin-bottom: 5px;
+}
+
+.avaliacao p {
+    color: #555;
+}
+
+/* RODAPÉ */
+footer {
+    background: #17275b;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 40px;
+}
+
+/* ANIMAÇÃO DE ENTRADA */
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: aparecer 0.6s ease;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 600px) {
+    header {
+        padding: 30px 15px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    main {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .resultado h3 {
+        font-size: 30px;
+    }
+}
