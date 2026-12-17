@@ -1,0 +1,57 @@
+Fechado, só o último 👇
+
+*2.02 - PROJETO Mini Feed Social - Salva como `feed.html`*
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Feed Social - Ar Quente</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #F3F4F6; }
+header { background: white; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; }
+header h1 { font-size: 22px; } header h1 span { color: #F97316; }
+header button { background: #F97316; color: white; border: none; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+.container { max-width: 500px; margin: 20px auto; padding: 0 10px; }
+.criar { background: white; border-radius: 15px; padding: 15px; margin-bottom: 15px; display: flex; gap: 10px; }
+.criar input { flex: 1; border: 1px solid #E5E7EB; border-radius: 20px; padding: 10px 15px; outline: none; }
+.criar button { background: #111827; color: white; border: none; padding: 10px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+.post { background: white; border-radius: 15px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.topo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.avatar { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; font-weight: bold; }
+.laranja { background: #F97316; }.azul { background: #3B82F6; }.roxo { background: #7C3AED; }
+.topo small { color: #6B7280; }
+.post p { line-height: 1.5; margin: 10px 0; }
+.foto { width: 100%; border-radius: 12px; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 60px; color: white; margin: 10px 0; }
+.foto1 { background: linear-gradient(135deg, #F97316, #FBBF24); }
+.foto2 { background: linear-gradient(135deg, #3B82F6, #60A5FA); }
+.foto3 { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
+.acoes { display: flex; gap: 15px; border-top: 1px solid #E5E7EB; padding-top: 10px; }
+.acoes button { background: none; border: none; cursor: pointer; font-size: 15px; }
+.acoes button.ativo { color: #EF4444; font-weight: bold; }
+.comentarios { margin-top: 10px; font-size: 14px; color: #374151; }
+footer { text-align: center; color: #6B7280; padding: 20px; font-size: 13px; }
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head>
+<body>
+<header><h1>MiniFeed <span>Ar Quente 🔥</span></h1><button onclick="alert('Grupo Ar Quente - 7º Ano')">Meu Perfil</button></header>
+<div class="container">
+<div class="criar"><input id="novoPost" placeholder="O que tu aprendeu hoje sobre o clima?"><button onclick="publicar()">Postar</button></div>
+<div id="feed">
+<div class="post"><div class="topo"><div class="avatar laranja">A</div><div><b>Grupo Ar Quente</b><br><small>@ar_quente • agora</small></div></div><p>Você sabia? A <b>mPa</b> viaja do Sul até a Amazônia e causa a FRIAGEM! 🥶</p><div class="foto foto3">❄️🌬️</div><div class="acoes"><button onclick="curtir(this)">❤️ <span>128</span></button><button onclick="comentar(this)">💬 Comentar</button><button>↗️ Compartilhar</button></div><div class="comentarios"><b>Profª Mara Rúbia:</b> Excelente! 🔥</div></div>
+<div class="post"><div class="topo"><div class="avatar azul">M</div><div><b>Maria - 7º Ano</b><br><small>@maria_clima • 2h atrás</small></div></div><p>Aprendi as 5 massas: mEc, mEa, mTa, mTc e mPa. A mais seca é a mTc! ☀️</p><div class="foto foto1">☀️🌡️</div><div class="acoes"><button onclick="curtir(this)">❤️ <span>89</span></button><button onclick="comentar(this)">💬 Comentar</button><button>↗️ Compartilhar</button></div></div>
+<div class="post"><div class="topo"><div class="avatar roxo">J</div><div><b>João - 7º Ano</b><br><small>@joao_geo • 5h atrás</small></div></div><p>Chuva no litoral = mTa e mEa. Seca no interior = mTc. Frio = mPa. Decorei! 💧❄️</p><div class="foto foto2">🌧️🌊</div><div class="acoes"><button onclick="curtir(this)">❤️ <span>64</span></button><button onclick="comentar(this)">💬 Comentar</button><button>↗️ Compartilhar</button></div></div>
+</div>
+</div>
+<footer>2.02 - PROJETO Mini Feed Social | Grupo Ar Quente - Profª Mara Rúbia</footer>
+<script>
+function curtir(btn){ let span=btn.querySelector('span'); let num=parseInt(span.innerText); if(btn.classList.contains('ativo')){ btn.classList.remove('ativo'); span.innerText=num-1; } else { btn.classList.add('ativo'); span.innerText=num+1; } }
+function comentar(btn){ let nome=prompt('Teu nome:'); let texto=prompt('Teu comentário:'); if(nome && texto){ let post=btn.closest('.post'); let div=post.querySelector('.comentarios'); if(!div){ div=document.createElement('div'); div.className='comentarios'; post.appendChild(div); } div.innerHTML+=`<br><b>${nome}:</b> ${texto}`; } }
+function publicar(){ let input=document.getElementById('novoPost'); if(input.value.trim()===''){ alert('Escreve alguma coisa primeiro!'); return; } let feed=document.getElementById('feed'); let novo=document.createElement('div'); novo.className='post'; novo.innerHTML=`<div class="topo"><div class="avatar laranja">V</div><div><b>Você</b><br><small>@voce • agora</small></div></div><p>${input.value}</p><div class="acoes"><button onclick="curtir(this)">❤️ <span>0</span></button><button onclick="comentar(this)">💬 Comentar</button><button>↗️ Compartilhar</button></div><div class="comentarios"></div>`; feed.prepend(novo); input.value=''; }
+</script>
+<script src="script.js"></script></body>
+</html>
