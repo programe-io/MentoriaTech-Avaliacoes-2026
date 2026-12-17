@@ -1,34 +1,19 @@
-const main = document.querySelector("main");
-if (main) {
-  main.setAttribute("class", "content");
-}
+JavaScript
+// 1. Criando o array inicial
+let tarefas = ["Estudar JavaScript", "Praticar arrays", "Fazer exercícios"];
 
-const inputN1 = document.querySelector("#n1");
-const inputN2 = document.querySelector("#n2");
-const btnSomar = document.querySelector("#somar");
-const btnLimpar = document.querySelector("#limpar");
-const resultado = document.querySelector("#resultado");
+// 2. Usando métodos do questionário
+tarefas.push("Revisar código");   // Adiciona ao final
+tarefas.shift();                  // Remove o primeiro ("Estudar JavaScript")
+tarefas.splice(1, 0, "Ler docs"); // Insere "Ler docs" no índice 1 sem apagar nada
 
-btnSomar.addEventListener("click", () => {
-  if (inputN1.value === "" || inputN2.value === "") {
-    resultado.textContent = "Preencha os dois valores";
-    resultado.removeAttribute("data-paridade");
-    return;
-  }
-
-  const soma = Number(inputN1.value) + Number(inputN2.value);
-  resultado.textContent = `Resultado: ${soma}`;
-
-  if (soma % 2 === 0) {
-    resultado.setAttribute("data-paridade", "par");
-  } else {
-    resultado.setAttribute("data-paridade", "impar");
-  }
-});
-
-btnLimpar.addEventListener("click", () => {
-  inputN1.value = "";
-  inputN2.value = "";
-  resultado.textContent = "";
-  resultado.removeAttribute("data-paridade");
-});
+// 3. Exibindo o resultado na área de Pré-visualização do Código
+document.body.innerHTML = `
+  <div style="font-family: sans-serif; padding: 20px;">
+    <h2>Lista de Tarefas (${tarefas.length} itens)</h2>
+    <ul>
+      ${tarefas.map((item, indice) => `<li><strong>[${indice}]</strong> ${item}</li>`).join("")}
+    </ul>
+    <p>Posição de "Revisar código": índice <strong>${tarefas.indexOf("Revisar código")}</strong></p>
+  </div>
+`;
