@@ -1,76 +1,38 @@
-document.addEventListener("DOMContentLoaded", () => {
-        const sections = document.querySelectorAll("main section");
+// Controle do menu responsivo em dispositivos móveis
+const menuBtn = document.getElementById('menu-btn');
+const menuNav = document.getElementById('menu-nav');
 
-            // 1. Criar barra de progresso de leitura no topo
-                const progressBar = document.createElement("div");
-                    progressBar.id = "reading-progress";
-                        Object.assign(progressBar.style, {
-                                position: "fixed",
-                                        top: "0",
-                                                left: "0",
-                                                        height: "4px",
-                                                                width: "0%",
-                                                                        backgroundColor: "#000000",
-                                                                                zIndex: "9999",
-                                                                                        transition: "width 0.1s ease-out"
-                                                                                            });
-                                                                                                document.body.prepend(progressBar);
+if (menuBtn && menuNav) {
+  menuBtn.addEventListener('click', () => {
+      menuNav.classList.toggle('ativo');
+        });
 
-                                                                                                    const updateProgressBar = () => {
-                                                                                                            const scrollTop = window.scrollY;
-                                                                                                                    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                                                                                                                            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-                                                                                                                                    progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-                                                                                                                                        };
+          // Fecha o menu ao clicar em um link no celular
+            const links = menuNav.querySelectorAll('a');
+              links.forEach((link) => {
+                  link.addEventListener('click', () => {
+                        menuNav.classList.remove('ativo');
+                            });
+                              });
+                              }
 
-                                                                                                                                            // 2. Indicador discreto da largura atual do ecrã (útil para testar responsividade)
-                                                                                                                                                const viewportBadge = document.createElement("div");
-                                                                                                                                                    viewportBadge.id = "viewport-badge";
-                                                                                                                                                        Object.assign(viewportBadge.style, {
-                                                                                                                                                                position: "fixed",
-                                                                                                                                                                        bottom: "1rem",
-                                                                                                                                                                                right: "1rem",
-                                                                                                                                                                                        backgroundColor: "#111111",
-                                                                                                                                                                                                color: "#ffffff",
-                                                                                                                                                                                                        fontSize: "0.75rem",
-                                                                                                                                                                                                                fontFamily: "monospace",
-                                                                                                                                                                                                                        padding: "0.35rem 0.65rem",
-                                                                                                                                                                                                                                borderRadius: "6px",
-                                                                                                                                                                                                                                        opacity: "0.85",
-                                                                                                                                                                                                                                                zIndex: "9998",
-                                                                                                                                                                                                                                                        pointerEvents: "none"
-                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                document.body.appendChild(viewportBadge);
+                              // Exibe em tempo real a largura e o tipo de tela (útil para testes de responsividade)
+                              const statusTela = document.getElementById('status-tela');
 
-                                                                                                                                                                                                                                                                    const updateViewportBadge = () => {
-                                                                                                                                                                                                                                                                            const width = window.innerWidth;
-                                                                                                                                                                                                                                                                                    let mode = "Mobile";
-                                                                                                                                                                                                                                                                                            if (width >= 1024) mode = "Desktop";
-                                                                                                                                                                                                                                                                                                    else if (width >= 768) mode = "Tablet";
-                                                                                                                                                                                                                                                                                                            viewportBadge.textContent = `${width}px · ${mode}`;
-                                                                                                                                                                                                                                                                                                                };
+                              function atualizarStatusTela() {
+                                if (!statusTela) return;
+                                  const largura = window.innerWidth;
+                                    let tipo = 'Smartphone (Mobile)';
 
-                                                                                                                                                                                                                                                                                                                    // 3. Destacar suavemente a secção visível no ecrã
-                                                                                                                                                                                                                                                                                                                        if ("IntersectionObserver" in window && sections.length > 0) {
-                                                                                                                                                                                                                                                                                                                                const observer = new IntersectionObserver(
-                                                                                                                                                                                                                                                                                                                                            (entries) => {
-                                                                                                                                                                                                                                                                                                                                                            entries.forEach((entry) => {
-                                                                                                                                                                                                                                                                                                                                                                                entry.target.style.transition = "opacity 0.25s ease";
-                                                                                                                                                                                                                                                                                                                                                                                                    entry.target.style.opacity = entry.isIntersecting ? "1" : "0.75";
-                                                                                                                                                                                                                                                                                                                                                                                                                    });
-                                                                                                                                                                                                                                                                                                                                                                                                                                },
-                                                                                                                                                                                                                                                                                                                                                                                                                                            { threshold: 0.25 }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    );
+                                      if (largura >= 1024) {
+                                          tipo = 'Computador (Desktop)';
+                                            } else if (largura >= 768) {
+                                                tipo = 'Tablet';
+                                                  }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            sections.forEach((section) => observer.observe(section));
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                    statusTela.textContent = `Visualização atual: ${largura}px — Modo: ${tipo}`;
+                                                    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    // Eventos de scroll e resize
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                        window.addEventListener("scroll", updateProgressBar, { passive: true });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            window.addEventListener("resize", updateViewportBadge, { passive: true });
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                // Inicializar valores ao carregar
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    updateProgressBar();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        updateViewportBadge();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        });
-})
+                                                    window.addEventListener('resize', atualizarStatusTela);
+                                                    window.addEventListener('load', atualizarStatusTela);
+                                                    
