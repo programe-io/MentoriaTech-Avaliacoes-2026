@@ -1,205 +1,215 @@
 
-const STORAGE_KEY = "ficha_anamnese_registros_v2";
+(() => {
+  "use strict";
 
-const form = document.getElementById("anamneseForm");
-const records = document.getElementById("records");
-const searchInput = document.getElementById("searchInput");
-const saveBtn = document.getElementById("saveBtn");
+  const KEY = "ficha_anamnese_app_v3";
+  const form = document.getElementById("anamneseForm");
+  const records = document.getElementById("records");
+  const search = document.getElementById("searchInput");
+  const saveButton = document.getElementById("saveBtn");
 
-let fichas = carregarFichas();
-let fichaEmEdicao = null;
+  let fichas = loadRecords();
+  let editingId = null;
 
-function carregarFichas() {
+  function loadRecords() {
     try {
-        const dados = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(dados) ? dados : [];
-    } catch {
-        return [];
+      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+      console.error("Erro ao carregar fichas:", error);
+      return [];
     }
-}
+  }
 
-function persistir() {
+  function saveRecords() {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fichas));
-        return true;
-    } catch {
-        alert("Erro ao salvar as fichas.");
-        return false;
+      localStorage.setItem(KEY, JSON.stringify(fichas));
+      return true;
+    } catch (error) {
+      console.error("Erro ao salvar:", error);
+      alert("Não foi possível salvar. Verifique o armazenamento do navegador.");
+      return false;
     }
-}
+  }
 
-function dadosDoFormulario() {
-    return Object.fromEntries(new FormData(form).entries());
-}
+  function readForm() {
+    const data = {};
+    new FormData(form).forEach((value, key) => {
+      data[key] = String(value).trim();
+    });
+    return data;
+  }
 
-function iniciarNovaFicha() {
+  function resetForm() {
     form.reset();
-    fichaEmEdicao = null;
-    saveBtn.textContent = "Salvar ficha";
-}
+    editingId = null;
+    saveButton.textContent = "Salvar ficha";
+  }
 
-form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const dados = dadosDoFormulario();
-    dados.nome = (dados.nome || "").trim();
-    dados.queixa = (dados.queixa || "").trim();
+    const data = readForm();
 
-    if (!dados.nome || !dados.queixa) {
-        alert("Preencha o nome e a queixa principal.");
-        return;
+    if (!data.nome || !data.queixa) {
+      alert("Preencha o nome completo e a queixa principal.");
+      return;
     }
 
-    if (fichaEmEdicao !== null) {
-        fichas = fichas.map(ficha =>
-            ficha.id === fichaEmEdicao
-                ? { ...ficha, dados }
-                : ficha
-        );
+    if (editingId) {
+      fichas = fichas.map(item =>
+        item.id === editingId ? { ...item, data } : item
+      );
     } else {
-        fichas.unshift({
-            id: Date.now().toString(36) + Math.random().toString(36).slice(2),
-            dados,
-            criadoEm: new Date().toISOString()
-        });
+      const id = Date.now().toString(36) +
+        Math.random().toString(36).slice(2);
+
+      fichas.unshift({ id, data });
     }
 
-    if (!persistir()) return;
+    if (!saveRecords()) return;
 
-    iniciarNovaFicha();
-    renderizar();
+    resetForm();
+    render();
     alert("Ficha salva com sucesso!");
-});
+  });
 
-function editarFicha(id) {
-    const ficha = fichas.find(item => item.id === id);
-    if (!ficha) return;
+  function makeButton(label, className, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.className = className;
+    button.addEventListener("click", handler);
+    return button;
+  }
 
-    fichaEmEdicao = id;
+  function editRecord(id) {
+    const item = fichas.find(record => record.id === id);
+    if (!item) return;
 
-    Object.entries(ficha.dados).forEach(([nome, valor]) => {
-        const campo = form.elements.namedItem(nome);
-        if (campo) campo.value = valor ?? "";
+    Object.entries(item.data).forEach(([key, value]) => {
+      const field = form.elements.namedItem(key);
+      if (field) field.value = value || "";
     });
 
-    saveBtn.textContent = "Atualizar ficha";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
+    editingId = id;
+    saveButton.textContent = "Atualizar ficha";
 
-function excluirFicha(id) {
-    const ficha = fichas.find(item => item.id === id);
-    if (!ficha) return;
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
 
-    if (!confirm(`Excluir a ficha de ${ficha.dados.nome}?`)) return;
+  function deleteRecord(id) {
+    const item = fichas.find(record => record.id === id);
 
-    fichas = fichas.filter(item => item.id !== id);
+    if (!item || !confirm("Excluir a ficha de " + item.data.nome + "?")) {
+      return;
+    }
 
-    if (!persistir()) return;
+    fichas = fichas.filter(record => record.id !== id);
 
-    if (fichaEmEdicao === id) iniciarNovaFicha();
+    if (!saveRecords()) return;
 
-    renderizar();
-}
+    if (editingId === id) resetForm();
 
-function criarBotao(texto, classe, acao) {
-    const botao = document.createElement("button");
-    botao.type = "button";
-    botao.textContent = texto;
-    botao.className = classe;
-    botao.addEventListener("click", acao);
-    return botao;
-}
+    render();
+  }
 
-function renderizar() {
-    const termo = searchInput.value.trim().toLowerCase();
+  function printRecord(id) {
+    const item = fichas.find(record => record.id === id);
+    if (!item) return;
 
-    const filtradas = fichas.filter(ficha =>
-        (ficha.dados.nome || "").toLowerCase().includes(termo)
+    const previousData = readForm();
+    const previousId = editingId;
+
+    Object.entries(item.data).forEach(([key, value]) => {
+      const field = form.elements.namedItem(key);
+      if (field) field.value = value || "";
+    });
+
+    window.print();
+
+    Object.entries(previousData).forEach(([key, value]) => {
+      const field = form.elements.namedItem(key);
+      if (field) field.value = value || "";
+    });
+
+    editingId = previousId;
+    saveButton.textContent = previousId
+      ? "Atualizar ficha"
+      : "Salvar ficha";
+  }
+
+  function render() {
+    const term = search.value
+      .trim()
+      .toLocaleLowerCase("pt-BR");
+
+    const matches = fichas.filter(item =>
+      (item.data.nome || "")
+        .toLocaleLowerCase("pt-BR")
+        .includes(term)
     );
 
     records.replaceChildren();
 
-    if (!filtradas.length) {
-        const vazio = document.createElement("p");
-        vazio.className = "empty";
-        vazio.textContent = "Nenhuma ficha encontrada.";
-        records.appendChild(vazio);
-        return;
+    if (matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = fichas.length
+        ? "Nenhum paciente encontrado."
+        : "Nenhuma ficha cadastrada.";
+
+      records.appendChild(empty);
+      return;
     }
 
-    filtradas.forEach(ficha => {
-        const linha = document.createElement("article");
-        linha.className = "record";
+    matches.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "record";
 
-        const info = document.createElement("div");
+      const info = document.createElement("div");
 
-        const nome = document.createElement("strong");
-        nome.textContent = ficha.dados.nome;
+      const name = document.createElement("strong");
+      name.textContent = item.data.nome || "Paciente sem nome";
 
-        const data = document.createElement("small");
-        data.textContent =
-            "Atendimento: " +
-            (ficha.dados.dataAtendimento || "Não informada");
+      const date = document.createElement("small");
+      date.textContent =
+        "Atendimento: " +
+        (item.data.dataAtendimento || "Não informado");
 
-        info.append(nome, data);
+      info.append(name, date);
 
-        const acoes = document.createElement("div");
-        acoes.className = "record-actions";
+      const actions = document.createElement("div");
+      actions.className = "recordActions";
 
-        acoes.append(
-            criarBotao("Editar", "", () => editarFicha(ficha.id)),
-            criarBotao("Imprimir", "", () => imprimirFicha(ficha.id)),
-            criarBotao("Excluir", "danger", () => excluirFicha(ficha.id))
-        );
+      actions.append(
+        makeButton("Editar", "", () => editRecord(item.id)),
+        makeButton("Imprimir", "", () => printRecord(item.id)),
+        makeButton("Excluir", "danger", () => deleteRecord(item.id))
+      );
 
-        linha.append(info, acoes);
-        records.appendChild(linha);
+      row.append(info, actions);
+      records.appendChild(row);
     });
-}
+  }
 
-function imprimirFicha(id) {
-    const ficha = fichas.find(item => item.id === id);
-    if (!ficha) return;
+  document.getElementById("newBtn")
+    .addEventListener("click", resetForm);
 
-    const dadosAnteriores = dadosDoFormulario();
-    const idAnterior = fichaEmEdicao;
-
-    form.reset();
-
-    Object.entries(ficha.dados).forEach(([nome, valor]) => {
-        const campo = form.elements.namedItem(nome);
-        if (campo) campo.value = valor ?? "";
+  document.getElementById("clearBtn")
+    .addEventListener("click", () => {
+      if (confirm("Limpar os campos preenchidos?")) {
+        resetForm();
+      }
     });
 
-    window.print();
+  document.getElementById("printBtn")
+    .addEventListener("click", () => window.print());
 
-    form.reset();
+  search.addEventListener("input", render);
 
-    if (idAnterior !== null) {
-        Object.entries(dadosAnteriores).forEach(([nome, valor]) => {
-            const campo = form.elements.namedItem(nome);
-            if (campo) campo.value = valor ?? "";
-        });
-
-        fichaEmEdicao = idAnterior;
-        saveBtn.textContent = "Atualizar ficha";
-    } else {
-        iniciarNovaFicha();
-    }
-}
-
-document.getElementById("newBtn").addEventListener("click", iniciarNovaFicha);
-
-document.getElementById("clearBtn").addEventListener("click", () => {
-    if (confirm("Limpar os campos preenchidos?")) {
-        iniciarNovaFicha();
-    }
-});
-
-document.getElementById("printBtn").addEventListener("click", () => {
-    window.print();
-});
-
-searchInput.addEventListener("input", renderizar);
-
-renderizar();
+  render();
+})();
