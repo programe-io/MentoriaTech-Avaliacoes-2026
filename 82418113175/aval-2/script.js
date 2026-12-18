@@ -1,2 +1,1 @@
-let nome = "ana"; 
-console.log("oi." + nome )
+const n = 7; console.log(n % 2 ? "impar":)
