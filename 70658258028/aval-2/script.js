@@ -1,0 +1,95 @@
+
+let tarefas = [];
+
+function cadastrarTarefa() {
+    let codigo = Number(document.getElementById("codigo").value);
+        let titulo = document.getElementById("titulo").value.trim();
+            let prioridade = Number(document.getElementById("prioridade").value);
+
+                if (!codigo || titulo.length < 5 || ![1, 2, 3].includes(prioridade)) {
+                        alert("Preencha os campos corretamente!");
+                                return;
+                                    }
+
+                                        if (tarefas.some(t => t.codigo === codigo)) {
+                                                alert("Esse código já está cadastrado!");
+                                                        return;
+                                                            }
+
+                                                                let tarefa = {
+                                                                        codigo: codigo,
+                                                                                titulo: titulo,
+                                                                                        prioridade: prioridade,
+                                                                                                concluida: false
+                                                                                                    };
+
+                                                                                                        tarefas.push(tarefa);
+
+                                                                                                            alert("Tarefa cadastrada com sucesso!");
+
+                                                                                                                document.getElementById("codigo").value = "";
+                                                                                                                    document.getElementById("titulo").value = "";
+                                                                                                                        document.getElementById("prioridade").value = "";
+
+                                                                                                                            listarTarefas();
+                                                                                                                            }
+
+                                                                                                                            function listarTarefas() {
+                                                                                                                                let lista = document.getElementById("listaTarefas");
+
+                                                                                                                                    if (tarefas.length === 0) {
+                                                                                                                                            lista.innerHTML = "Nenhuma tarefa cadastrada.";
+                                                                                                                                                    return;
+                                                                                                                                                        }
+
+                                                                                                                                                            lista.innerHTML = "";
+
+                                                                                                                                                                tarefas.forEach(tarefa => {
+                                                                                                                                                                        lista.innerHTML += `
+                                                                                                                                                                                    <div>
+                                                                                                                                                                                                    <hr>
+                                                                                                                                                                                                                    <strong>Código:</strong> ${tarefa.codigo}<br>
+                                                                                                                                                                                                                                    <strong>Título:</strong> ${tarefa.titulo}<br>
+                                                                                                                                                                                                                                                    <strong>Prioridade:</strong> ${tarefa.prioridade}<br>
+                                                                                                                                                                                                                                                                    <strong>Status:</strong> 
+                                                                                                                                                                                                                                                                                    ${tarefa.concluida ? "Concluída" : "Pendente"}
+                                                                                                                                                                                                                                                                                                    <hr>
+                                                                                                                                                                                                                                                                                                                </div>
+                                                                                                                                                                                                                                                                                                                        `;
+                                                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                                                                                            function concluirTarefa() {
+                                                                                                                                                                                                                                                                                                                                let codigo = Number(document.getElementById("codigoConcluir").value);
+
+                                                                                                                                                                                                                                                                                                                                    let tarefa = tarefas.find(t => t.codigo === codigo);
+
+                                                                                                                                                                                                                                                                                                                                        if (tarefa) {
+                                                                                                                                                                                                                                                                                                                                                tarefa.concluida = true;
+                                                                                                                                                                                                                                                                                                                                                        alert("Tarefa marcada como concluída!");
+                                                                                                                                                                                                                                                                                                                                                                listarTarefas();
+                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                            alert("Tarefa não encontrada!");
+                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                                                                                                                function alterarPrioridade() {
+                                                                                                                                                                                                                                                                                                                                                                                    let codigo = Number(document.getElementById("codigoAlterar").value);
+                                                                                                                                                                                                                                                                                                                                                                                        let prioridade = Number(document.getElementById("novaPrioridade").value);
+
+                                                                                                                                                                                                                                                                                                                                                                                            if (![1, 2, 3].includes(prioridade)) {
+                                                                                                                                                                                                                                                                                                                                                                                                    alert("Escolha uma prioridade entre 1 e 3!");
+                                                                                                                                                                                                                                                                                                                                                                                                            return;
+                                                                                                                                                                                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                    let tarefa = tarefas.find(t => t.codigo === codigo);
+
+                                                                                                                                                                                                                                                                                                                                                                                                                        if (tarefa) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                tarefa.prioridade = prioridade;
+                                                                                                                                                                                                                                                                                                                                                                                                                                        alert("Prioridade alterada com sucesso!");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                listarTarefas();
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            alert("Tarefa não encontrada!");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                
