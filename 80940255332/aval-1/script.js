@@ -1,65 +1,84 @@
 
-// Elementos principais
-const searchInput = document.getElementById("search");
-const cards = document.querySelectorAll(".card");
-const menuLinks = document.querySelectorAll(".sidebar a");
+let documentos = JSON.parse(
+    localStorage.getItem("documentos")) || [];
 
-// Pesquisa de informações
-if (searchInput) {
-    searchInput.addEventListener("input", function () {
-            const pesquisa = this.value.toLowerCase();
+    function atualizarDocumentos() {
+        const lista = document.getElementById("lista-documentos");
+            const contador = document.getElementById("total-documentos");
 
-                    cards.forEach(card => {
-                                const conteudo = card.textContent.toLowerCase();
+                lista.innerHTML = "";
 
-                                            card.style.display = conteudo.includes(pesquisa)
-                                                            ? "block"
-                                                                            : "none";
-                                                                                    });
-                                                                                        });
-                                                                                        }
+                    documentos.forEach((documento, index) => {
+                            const item = document.createElement("li");
 
-                                                                                        // Navegação do menu
-                                                                                        menuLinks.forEach(link => {
-                                                                                            link.addEventListener("click", function () {
-                                                                                                    menuLinks.forEach(item => {
-                                                                                                                item.classList.remove("ativo");
-                                                                                                                        });
+                                    const titulo = document.createElement("strong");
+                                            titulo.textContent = documento.nome;
 
-                                                                                                                                this.classList.add("ativo");
-                                                                                                                                    });
-                                                                                                                                    });
+                                                    const descricao = document.createElement("p");
+                                                            descricao.textContent = documento.descricao;
 
-                                                                                                                                    // Adicionar documentos
-                                                                                                                                    function adicionarDocumento() {
-                                                                                                                                        const nome = prompt("Digite o nome do documento:");
+                                                                    const botao = document.createElement("button");
+                                                                            botao.textContent = "Excluir";
 
-                                                                                                                                            if (nome && nome.trim() !== "") {
-                                                                                                                                                    const lista = document.getElementById("lista-documentos");
+                                                                                    botao.onclick = function() {
+                                                                                                excluirDocumento(index);
+                                                                                                        };
 
-                                                                                                                                                            const item = document.createElement("li");
-                                                                                                                                                                    item.textContent = nome;
+                                                                                                                item.appendChild(titulo);
+                                                                                                                        item.appendChild(descricao);
+                                                                                                                                item.appendChild(botao);
 
-                                                                                                                                                                            lista.appendChild(item);
+                                                                                                                                        lista.appendChild(item);
+                                                                                                                                            });
 
-                                                                                                                                                                                    atualizarContador();
-                                                                                                                                                                                        }
-                                                                                                                                                                                        }
+                                                                                                                                                contador.textContent = documentos.length;
 
-                                                                                                                                                                                        // Atualizar contador
-                                                                                                                                                                                        function atualizarContador() {
-                                                                                                                                                                                            const lista = document.getElementById("lista-documentos");
-                                                                                                                                                                                                const contador = document.getElementById("total-documentos");
+                                                                                                                                                    localStorage.setItem(
+                                                                                                                                                            "documentos",
+                                                                                                                                                                    JSON.stringify(documentos)
+                                                                                                                                                                        );
+                                                                                                                                                                        }
 
-                                                                                                                                                                                                    if (lista && contador) {
-                                                                                                                                                                                                            contador.textContent = lista.children.length;
-                                                                                                                                                                                                                }
-                                                                                                                                                                                                                }
+                                                                                                                                                                        function adicionarDocumento() {
+                                                                                                                                                                            const nome = document.getElementById("nomeDocumento").value.trim();
+                                                                                                                                                                                const descricao = document.getElementById("descricao").value.trim();
 
-                                                                                                                                                                                                                // Mensagem de boas-vindas
-                                                                                                                                                                                                                function boasVindas() {
-                                                                                                                                                                                                                    alert("Bem-vindo à Plataforma Base Técnica!");
-                                                                                                                                                                                                                    }
+                                                                                                                                                                                    if (nome === "" || descricao === "") {
+                                                                                                                                                                                            alert("Preencha todos os campos!");
+                                                                                                                                                                                                    return;
+                                                                                                                                                                                                        }
 
-                                                                                                                                                                                                                    atualizarContador();
-                                                                                                                                                                                                                    
+                                                                                                                                                                                                            documentos.push({
+                                                                                                                                                                                                                    nome: nome,
+                                                                                                                                                                                                                            descricao: descricao
+                                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                                    document.getElementById("nomeDocumento").value = "";
+                                                                                                                                                                                                                                        document.getElementById("descricao").value = "";
+
+                                                                                                                                                                                                                                            atualizarDocumentos();
+
+                                                                                                                                                                                                                                                alert("Documento cadastrado com sucesso!");
+                                                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                                                function excluirDocumento(index) {
+                                                                                                                                                                                                                                                    if (confirm("Deseja excluir este documento?")) {
+                                                                                                                                                                                                                                                            documentos.splice(index, 1);
+                                                                                                                                                                                                                                                                    atualizarDocumentos();
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                                        // Pesquisa de documentos
+                                                                                                                                                                                                                                                                        document.getElementById("search").addEventListener("input", function() {
+                                                                                                                                                                                                                                                                            const pesquisa = this.value.toLowerCase();
+
+                                                                                                                                                                                                                                                                                document.querySelectorAll("#lista-documentos li").forEach(item => {
+                                                                                                                                                                                                                                                                                        item.style.display = item.textContent.toLowerCase().includes(pesquisa)
+                                                                                                                                                                                                                                                                                                    ? "block"
+                                                                                                                                                                                                                                                                                                                : "none";
+                                                                                                                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                                                                                                                    });
+
+                                                                                                                                                                                                                                                                                                                    // Inicialização
+                                                                                                                                                                                                                                                                                                                    atualizarDocumentos();
+                                                                                                                                                                                                                                                                                                                    
