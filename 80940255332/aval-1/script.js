@@ -1,41 +1,65 @@
-body {
-        margin: 0;
-            background-color: #f5eadb;
-                font-family: Arial, sans-serif;
-                    text-align: center;
-                        color: #4e342e;
-                        }
 
-                        header {
-                            background-color: #6d4c41;
-                                color: white;
-                                    padding: 30px;
-                                    }
+// Elementos principais
+const searchInput = document.getElementById("search");
+const cards = document.querySelectorAll(".card");
+const menuLinks = document.querySelectorAll(".sidebar a");
 
-                                    main {
-                                        padding: 30px;
-                                        }
+// Pesquisa de informações
+if (searchInput) {
+    searchInput.addEventListener("input", function () {
+            const pesquisa = this.value.toLowerCase();
 
-                                        .produto {
-                                            background-color: white;
-                                                margin: 15px auto;
-                                                    padding: 10px;
-                                                        max-width: 350px;
-                                                            border-radius: 12px;
-                                                            }
+                    cards.forEach(card => {
+                                const conteudo = card.textContent.toLowerCase();
 
-                                                            button {
-                                                                background-color: #8d6e63;
-                                                                    color: white;
-                                                                        padding: 13px 25px;
-                                                                            border: none;
-                                                                                border-radius: 8px;
-                                                                                    cursor: pointer;
-                                                                                    }
+                                            card.style.display = conteudo.includes(pesquisa)
+                                                            ? "block"
+                                                                            : "none";
+                                                                                    });
+                                                                                        });
+                                                                                        }
 
-                                                                                    footer {
-                                                                                        background-color: #6d4c41;
-                                                                                            color: white;
-                                                                                                padding: 15px;
-                                                                                                }
-}
+                                                                                        // Navegação do menu
+                                                                                        menuLinks.forEach(link => {
+                                                                                            link.addEventListener("click", function () {
+                                                                                                    menuLinks.forEach(item => {
+                                                                                                                item.classList.remove("ativo");
+                                                                                                                        });
+
+                                                                                                                                this.classList.add("ativo");
+                                                                                                                                    });
+                                                                                                                                    });
+
+                                                                                                                                    // Adicionar documentos
+                                                                                                                                    function adicionarDocumento() {
+                                                                                                                                        const nome = prompt("Digite o nome do documento:");
+
+                                                                                                                                            if (nome && nome.trim() !== "") {
+                                                                                                                                                    const lista = document.getElementById("lista-documentos");
+
+                                                                                                                                                            const item = document.createElement("li");
+                                                                                                                                                                    item.textContent = nome;
+
+                                                                                                                                                                            lista.appendChild(item);
+
+                                                                                                                                                                                    atualizarContador();
+                                                                                                                                                                                        }
+                                                                                                                                                                                        }
+
+                                                                                                                                                                                        // Atualizar contador
+                                                                                                                                                                                        function atualizarContador() {
+                                                                                                                                                                                            const lista = document.getElementById("lista-documentos");
+                                                                                                                                                                                                const contador = document.getElementById("total-documentos");
+
+                                                                                                                                                                                                    if (lista && contador) {
+                                                                                                                                                                                                            contador.textContent = lista.children.length;
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                                }
+
+                                                                                                                                                                                                                // Mensagem de boas-vindas
+                                                                                                                                                                                                                function boasVindas() {
+                                                                                                                                                                                                                    alert("Bem-vindo à Plataforma Base Técnica!");
+                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                    atualizarContador();
+                                                                                                                                                                                                                    
