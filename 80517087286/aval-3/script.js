@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html>
-<body>
-  <h2>Contador: <span id="num">0</span></h2>
-    <button onclick="alterar(-1)">➖ Diminuir</button>
-      <button onclick="alterar(1)">➕ Aumentar</button>
+let numeroSecreto = Math.floor(Math.random() * 10) + 1;
 
-        <script>
-            let contador = 0;
-                function alterar(valor) {
-                      contador += valor;
-                            document.getElementById('num').textContent = contador;
-                                }
-                                  </script>
-                                  </body>
-                                  </html>
+function verificar() {
+    let palpite = Number(document.getElementById("palpite").value);
+
+        if (palpite === numeroSecreto) {
+                document.getElementById("mensagem").innerText =
+                            "Parabéns! Você acertou!";
+                                } else {
+                                        document.getElementById("mensagem").innerText =
+                                                    "Tente novamente!";
+                                                        }
+                                                        }
