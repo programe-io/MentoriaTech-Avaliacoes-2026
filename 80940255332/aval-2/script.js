@@ -1,41 +1,21 @@
-body {
-        margin: 0;
-            background-color: #f5eadb;
-                font-family: Arial, sans-serif;
-                    text-align: center;
-                        color: #4e342e;
-                        }
+const botao = document.getElementById("btn");
+const dica = document.getElementById("dica");
 
-                        header {
-                            background-color: #6d4c41;
-                                color: white;
-                                    padding: 30px;
-                                    }
+const dicas = [
+    "Economize água todos os dias!",
+        "Separe o lixo para reciclagem!",
+            "Plante árvores e cuide das plantas!",
+                "Evite desperdiçar energia!"
+                ];
 
-                                    main {
-                                        padding: 30px;
+                let numero = 0;
+
+                botao.addEventListener("click", function() {
+                    dica.textContent = dicas[numero];
+
+                        numero++;
+
+                            if (numero >= dicas.length) {
+                                    numero = 0;
                                         }
-
-                                        .produto {
-                                            background-color: white;
-                                                margin: 15px auto;
-                                                    padding: 10px;
-                                                        max-width: 350px;
-                                                            border-radius: 12px;
-                                                            }
-
-                                                            button {
-                                                                background-color: #8d6e63;
-                                                                    color: white;
-                                                                        padding: 13px 25px;
-                                                                            border: none;
-                                                                                border-radius: 8px;
-                                                                                    cursor: pointer;
-                                                                                    }
-
-                                                                                    footer {
-                                                                                        background-color: #6d4c41;
-                                                                                            color: white;
-                                                                                                padding: 15px;
-                                                                                                }
-}
+                                        });
